@@ -28,7 +28,7 @@ def test_EncodingFigureHasAccessibleProvenanceAndPairedNarratives():
     assert "SPDX-License-Identifier: Apache-2.0" in source
     assert "Computed using the scalar public API" in source
 
-    for locale in ("en", "ru", "zh-CN"):
+    for locale in ("en", "ru"):
         pagePath = PROJECT_ROOT / f"docs/site/content/{locale}/guides/linguistic-encoding.md"
         figurePath = PROJECT_ROOT / "docs/site/content/en/assets/figures/linguistic-encoding.svg"
         figureLinks = re.findall(r"\]\(([^)]+linguistic-encoding\.svg)\)", pagePath.read_text())

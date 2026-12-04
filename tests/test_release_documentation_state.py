@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parents[1]
 MIGRATION_PATHS = (
     "docs/migration/1.0.3-to-2.0.0.md",
     "docs/site/content/ru/migration/1.0.3-to-2.0.0.md",
-    "docs/site/content/zh-CN/migration/1.0.3-to-2.0.0.md",
 )
 PYPI_RELEASE = "https://pypi.org/project/fuzzyroutines/2.0.0/"
 GITHUB_RELEASE = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.0.0"
@@ -36,8 +35,8 @@ def test_ReadmeLinksRemainUsableFromThePackageIndex():
 
 
 @pytest.mark.parametrize("relativePath", (
-    "README.md", "docs/index.html", "docs/ru/index.html", "docs/zh-CN/index.html", "docs/llms.txt",
-    *(f"docs/site/content/{locale}/{guide}.md" for locale in ("en", "ru", "zh-CN")
+    "README.md", "docs/index.html", "docs/ru/index.html", "docs/llms.txt",
+    *(f"docs/site/content/{locale}/{guide}.md" for locale in ("en", "ru")
       for guide in ("quick-start", "agent-quickstart", "guides/numpy-batches")),
 ))
 def test_ProductEntryPointsInstallTheDocumentedSourceVersion(relativePath):
@@ -50,7 +49,7 @@ def test_ProductEntryPointsInstallTheDocumentedSourceVersion(relativePath):
     assert "2.0.0" in text and "PyPI" in text, "Keep the published baseline distinct from conditional release availability"
 
 
-@pytest.mark.parametrize("locale", ("en", "ru", "zh-CN"))
+@pytest.mark.parametrize("locale", ("en", "ru"))
 @pytest.mark.parametrize("installedVersion", ("2.1.0", "2.0.0", "2.1.0rc1"))
 def test_BatchGuideChecksTheInstalledCandidateBeforeUsingItsApi(locale, installedVersion, monkeypatch):
     """Exercise the copyable version guard against the candidate and wrong versions."""

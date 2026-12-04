@@ -8,9 +8,7 @@ SPDX-License-Identifier: Apache-2.0
   const language = document.documentElement.lang;
   const labels = language.startsWith('ru')
     ? {open: 'Увеличить изображение', close: 'Закрыть изображение', title: 'Просмотр изображения'}
-    : language.startsWith('zh')
-      ? {open: '放大图片', close: '关闭图片', title: '图片预览'}
-      : {open: 'Enlarge image', close: 'Close image', title: 'Image preview'};
+    : {open: 'Enlarge image', close: 'Close image', title: 'Image preview'};
   const viewer = document.createElement('dialog');
   // Native modal semantics keep focus inside and the background inert.
   if (typeof viewer.showModal !== 'function') return;

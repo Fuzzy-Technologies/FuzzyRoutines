@@ -17,7 +17,7 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).parents[1]
 SITE_ROOT = PROJECT_ROOT / "docs"
-LOCALES = ("en", "ru", "zh-CN")
+LOCALES = ("en", "ru")
 
 
 class PageParser(HTMLParser):
@@ -157,7 +157,7 @@ def test_LandingLocalesPreserveLayoutAndExecutableContent():
     english = LandingPath("en").read_text(encoding="utf-8")
     codePattern = r'<code id="([^\"]+)">(.*?)</code>'
 
-    for locale in ("ru", "zh-CN"):
+    for locale in LOCALES[1:]:
         translated = ParsePage(LandingPath(locale))
         layout = [(tag, {key: value for key, value in attributes.items() if key in protectedAttributes})
                   for tag, attributes in translated.elements]
@@ -179,7 +179,9 @@ def test_LandingLanguageLinksAndApiDestinationsAreExplicit(locale):
     assert urlsplit(canonical).path == pageRoute
     languageLinks = [(tag, attributes) for tag, attributes in parser.elements
                      if tag == "a" and "hreflang" in attributes and "/api/" not in attributes["href"]]
-    assert len(languageLinks) == 3
+    assert [attributes["hreflang"] for _, attributes in languageLinks] == list(LOCALES)
+    assert [attributes["hreflang"] for tag, attributes in parser.elements
+            if tag == "link" and attributes.get("rel") == "alternate"] == list(LOCALES)
 
     for _, attributes in languageLinks:
         target = attributes["hreflang"]

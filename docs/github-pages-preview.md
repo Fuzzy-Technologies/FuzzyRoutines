@@ -31,13 +31,13 @@ python -m http.server 8000 --directory _build/pages/site
 
 The complete routes are:
 
-- `/` for the product overview;
+- `/` for the default English product overview and `/ru/` for the Russian overview;
 - `/api/latest/en/` for the canonical English reference;
-- `/api/latest/ru/` and `/api/latest/zh-CN/` for reviewed Russian and Simplified Chinese references;
+- `/api/latest/ru/` for the Russian reference or an explicit link to the corresponding English page;
 - `/api/versions/` for the current package version and tagged documentation sources.
 
 ## Publication boundary
 
-Pull requests and pushes to `develop` build both a downloadable preview and the official Pages artifact without deploying it. The deployment job has `pages: write` and OpenID Connect permissions, but its fail-closed condition permits production publication only for a push to `master`. Package publication is a separate workflow and is neither required nor triggered by documentation deployment.
+Pull requests build a downloadable review preview and the official Pages artifact. The deployment job runs only on a push to `master`. Package publication follows its own workflow.
 
 The repository owner must select **GitHub Actions** as the Pages source once. Thereafter the workflow publishes to <https://fuzzy-technologies.github.io/FuzzyRoutines/> when an approved documentation change reaches `master`.

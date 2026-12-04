@@ -14,7 +14,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Context
 
-FuzzyRoutines requires English, Russian, and Simplified Chinese documentation
+FuzzyRoutines publishes English documentation and a reviewed Russian adaptation
 without placing translated docstrings in Python source or allowing translations
 to remain silently current after the English contract changes. The selected
 MkDocs, Material, mkdocstrings-python, and Griffe stack in ADR-0010 provides the
@@ -42,18 +42,21 @@ layout reserved for Task #206.
 
 ### Canonical language and locale keys
 
-English is the canonical source language. The only initial publication locale
-keys are:
+English is the canonical source and default publication language. The active
+publication locales are:
 
 | Locale  | Language             | Role                         |
 |---------|----------------------|------------------------------|
 | `en`    | English              | Canonical source             |
 | `ru`    | Russian              | Reviewed native translation  |
-| `zh-CN` | Simplified Chinese   | Reviewed native translation  |
 
 Locale keys are stable identifiers used in paths, manifests, navigation, and
 search indexes. A future locale requires an explicit manifest and glossary; it
 must not reuse or silently alias one of these keys.
+
+Starting with 2.2, publication generates routes for English and Russian. A
+locale removed from the inventory has no generated pages or redirects. Tagged
+release sources preserve the documentation published with those releases.
 
 ### Source and translation ownership
 
@@ -65,15 +68,15 @@ Canonical inputs remain:
 - stable identifiers, manifests, locale glossaries, and reviewed translations;
 - MkDocs configuration, theme assets, and pinned documentation dependencies.
 
-Russian and Simplified Chinese text lives outside Python source. Generated HTML,
+The Russian adaptation lives outside Python source. Generated HTML,
 generated search indexes, and generated fallback pages remain disposable build
 outputs under `_build/` and are never edited or committed.
 
 ### Shared scientific figures
 
 Scientific figures use one canonical SVG set with English text inside the
-images: titles, axis labels, legends, annotations, and units. English, Russian,
-and Simplified Chinese documentation reuse these same bytes. There are no
+images: titles, axis labels, legends, annotations, and units. English and Russian
+documentation reuse these same bytes. There are no
 translated SVG variants or separate generation runs per locale.
 
 Captions, surrounding explanations, and descriptive Markdown alternatives are
@@ -198,7 +201,7 @@ pipeline has passed its own build and drift gates.
 - Hash mismatches make translation debt measurable and fail closed.
 - Stable IDs allow file moves and localized titles without breaking locale
   relationships.
-- Separate locale indexes prevent Russian, Chinese, and English search results
+- Separate locale indexes prevent Russian and English search results
   from becoming one ambiguous corpus.
 - Human mathematical review adds deliberate latency but prevents fluent text
   from being mistaken for validated mathematics.

@@ -26,14 +26,12 @@ from tools.locale_documentation import DiscoverCanonicalUnits, ValidateLocales
 
 PROJECTROOT = Path(__file__).resolve().parents[1]
 CONTENTROOT = "docs/site/content/en"
-LANGUAGES = {"en": "en", "ru": "ru", "zh-CN": "zh"}
+LANGUAGES = ("en", "ru")
 CATEGORIES = {
     "ru": {"Worked scenarios": "Практические сценарии", "API reference": "Справочник API", "Modern API": "Современный API", "Historical API": "Исторический API", "Mathematics": "Математические основы", "Migration": "Миграция", "API contracts": "Контракты API", "Product overview": "О проекте", "Languages and versions": "Языки и версии"},
-    "zh-CN": {"Worked scenarios": "应用场景", "API reference": "API 参考", "Modern API": "现代 API", "Historical API": "历史 API", "Mathematics": "数学基础", "Migration": "迁移", "API contracts": "API 契约", "Product overview": "项目概览", "Languages and versions": "语言与版本"},
 }
 PREVIEWBANNERS = {
     "ru": "Предварительная версия для рецензирования. Переводы ещё не утверждены; отсутствующие разделы показаны на английском. Это не принятая русская документация релиза.",
-    "zh-CN": "供审阅的预览版本。译文尚未获得批准；缺失部分以英文显示。此版本并非发布版的已批准中文文档。",
 }
 
 
@@ -169,6 +167,9 @@ def LocalizeNavigation(navigation, locale, contentRoot):
             if isinstance(value, list):
                 value = LocalizeNavigation(value, locale, contentRoot)
 
+            elif title == "Product overview" and locale == "ru":
+                value += "ru/"
+
             elif value.endswith(".md") and (contentRoot / value).is_file():
                 text = (contentRoot / value).read_text(encoding="utf-8")
                 match = re.search(r"^# (.+?)(?:\s*\{#[^}]+\})?$", text, re.MULTILINE)
@@ -206,18 +207,20 @@ def BuildLocale(projectRoot, outputRoot, locale, project, units, records, report
     settings["site_dir"] = str(outputRoot / locale / "site")
     settings["site_url"] = f"https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/{locale}/"
     settings["edit_uri"] = f"edit/develop/docs/site/content/{locale}/"
-    settings["theme"]["language"] = LANGUAGES[locale]
+    settings["theme"]["language"] = locale
     settings["hooks"] = [str(projectRoot / "tools/locale_site_hook.py")]
     settings["extra"] = {
         "localeRoot": "/FuzzyRoutines/api/latest",
         "localePreviewBanner": "" if evidence["approved"] else PREVIEWBANNERS[locale],
     }
-    settings["extra"]["localePreviewTitle"] = {"ru": "Версия для рецензирования", "zh-CN": "审阅版本"}.get(locale, "Review preview")
+    if locale == "ru":
+        settings["extra"]["localePreviewTitle"] = "Версия для рецензирования"
+
     settings["markdown_extensions"].append("admonition")
 
     for plugin in settings["plugins"]:
         if isinstance(plugin, dict) and "mkdocstrings" in plugin:
-            plugin["mkdocstrings"]["locale"] = LANGUAGES[locale]
+            plugin["mkdocstrings"]["locale"] = locale
             options = plugin["mkdocstrings"]["handlers"]["python"]["options"]
 
             if locale != "en":
@@ -238,10 +241,6 @@ def BuildLocale(projectRoot, outputRoot, locale, project, units, records, report
         if not (siteRoot / artifact).is_file():
             raise AssertionError(f"missing {locale} artifact: {artifact}")
 
-    searchIndex = json.loads((siteRoot / "search/search_index.json").read_text(encoding="utf-8"))
-    if locale == "zh-CN" and not any("\u200b" in entry["text"] for entry in searchIndex["docs"]):
-        raise AssertionError("Chinese search needs segmented text; install the pinned jieba documentation dependency")
-
     sourceAssets = projectRoot / project["branding"]["assetRoot"]
     for asset in sourceAssets.rglob("*"):
         if asset.is_file() and (siteRoot / "assets" / asset.relative_to(sourceAssets)).read_bytes() != asset.read_bytes():
@@ -255,7 +254,7 @@ def Main(arguments=None):
     """Build the requested locale into a fresh, explicitly disposable directory."""
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--locale", choices=tuple(LANGUAGES), required=True)
+    parser.add_argument("--locale", choices=LANGUAGES, required=True)
     parser.add_argument("--output", type=Path, required=True)
     options = parser.parse_args(arguments)
     project, units, records, report = ReadInputs(PROJECTROOT)

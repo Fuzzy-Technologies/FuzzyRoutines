@@ -12,7 +12,7 @@ const { chromium } = require(path.join(dependencyRoot, 'playwright'));
 const previewRoot = path.resolve(process.argv[2] || '_build/pages/review');
 const outputRoot = path.resolve(process.argv[3] || '_build/browser-review');
 const origin = 'http://documentation.test';
-const locales = ['en', 'ru', 'zh-CN'];
+const locales = ['en', 'ru'];
 const routes = [
   'guides/universal-fuzzy-scale', 'quick-start', 'contracts/compatibility',
   'migration/1.0.3-to-2.0.0', 'agent-quickstart',
@@ -144,7 +144,7 @@ async function InspectLanding(context, viewport, evidence, locale) {
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.copiedText !== null);
     assert.equal(await page.evaluate(() => window.copiedText), source.trim(), `${target}: copied code`);
-    assert.equal(await button.innerText(), {en: 'Copied', ru: 'Скопировано', 'zh-CN': '已复制'}[locale], `${target}: localized success feedback`);
+    assert.equal(await button.innerText(), {en: 'Copied', ru: 'Скопировано'}[locale], `${target}: localized success feedback`);
     result.clipboard.push({target, success: true, keyboard: true});
     await page.evaluate(() => {window.copiedText = null;});
   }
@@ -180,7 +180,7 @@ async function Main() {
     if (url.href.startsWith('https://cdn.jsdelivr.net/npm/mathjax@3.2.2/')) {
       return ServeFile(route, path.join(dependencyRoot, 'mathjax'), decodeURIComponent(url.pathname).replace('/npm/mathjax@3.2.2', ''));
     }
-    // Use installed system fonts, including Noto CJK, without CDN requests.
+    // Keep the review offline while retaining the installed system fonts.
     if (url.hostname === 'fonts.googleapis.com') return route.fulfill({contentType: 'text/css', body: ''});
     // Repository badges are optional metadata, unavailable in this offline review.
     // Return a real HTTP error instead of a failed transport or invented release.
@@ -191,6 +191,18 @@ async function Main() {
     return route.abort('blockedbyclient');
   });
   try {
+    const retired = await context.newPage();
+    evidence.retiredRoutes = [];
+    for (const route of ['zh-CN/', 'api/latest/zh-CN/', 'api/latest/zh-CN/quick-start/', 'api/latest/zh-CN/search/search_index.json']) {
+      const url = `${origin}/FuzzyRoutines/${route}`;
+      const response = await retired.goto(url, {waitUntil: 'domcontentloaded'});
+      assert.equal(response.status(), 404, url);
+      assert.equal(response.request().redirectedFrom(), null, url);
+      assert.equal(retired.url(), url);
+      evidence.retiredRoutes.push({route, status: response.status()});
+    }
+    await retired.close();
+
     for (const viewport of [{width: 1440, height: 1000}, {width: 390, height: 844}]) {
       for (const locale of locales) await InspectLanding(context, viewport, evidence, locale);
       for (const locale of locales) for (const pageRoute of routes) {
@@ -215,7 +227,7 @@ async function Main() {
           languages: [...document.querySelectorAll('a[hreflang]')].map(link => ({language: link.hreflang, path: new URL(link.href).pathname})),
         }));
         result.typography = await InspectTypography(page);
-        assert.equal(await page.locator('html').getAttribute('lang'), locale === 'zh-CN' ? 'zh' : locale, `${url}: document language`);
+        assert.equal(await page.locator('html').getAttribute('lang'), locale, `${url}: document language`);
         if (pageRoute.startsWith('guides/') && pageRoute !== 'guides/universal-fuzzy-scale') {
           result.imageViewer = await InspectImageViewer(page, '.md-content img', `${locale}-${pageRoute.replaceAll('/', '-')}-viewer-${viewport.width}.png`);
         }
@@ -261,7 +273,9 @@ async function Main() {
         assert.deepEqual(result.emptyAlternatives, [], url);
         assert.deepEqual(result.mathErrors, [], url);
         assert.equal(result.renderedMath, result.mathBlocks, `${url}: unrendered mathematics`);
-        for (const target of locales) assert.ok(result.languages.some(link => link.language === target && link.path === `/FuzzyRoutines/api/latest/${target}/${pageRoute}/`), `${url}: language route ${target}`);
+        assert.deepEqual(result.languages, locales.map(language => ({
+          language, path: `/FuzzyRoutines/api/latest/${language}/${pageRoute}/`,
+        })), `${url}: available languages`);
         await page.close();
       }
       // Include every actual scientific asset as a reviewable responsive image.

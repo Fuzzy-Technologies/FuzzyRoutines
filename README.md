@@ -14,9 +14,9 @@ Turn measurements into interpretable linguistic grades with explicit fuzzy mathe
 Classify measurements, combine fuzzy criteria, inspect sets and explain results.
 **CPython 3.13–3.14 · no mandatory runtime dependencies · Apache-2.0**
 
-[Latest documentation](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/) ·
-[Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/) ·
-[简体中文](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/zh-CN/)
+[Project website](https://fuzzy-technologies.github.io/FuzzyRoutines/) ·
+[English documentation](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/) ·
+[Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/)
 
 ## Try it: is 24 °C comfortable or warm?
 
