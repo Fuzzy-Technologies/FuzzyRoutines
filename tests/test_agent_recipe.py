@@ -134,11 +134,10 @@ def test_AgentInstructionsPreserveCommandsAcrossLocales():
 
     english = (PROJECT_ROOT / "docs/site/content/en/agent-quickstart.md").read_text(encoding="utf-8")
 
-    for locale in ("ru", "zh-CN"):
-        translated = (PROJECT_ROOT / f"docs/site/content/{locale}/agent-quickstart.md").read_text(encoding="utf-8")
-        assert ProtectedPageParts(translated) == ProtectedPageParts(english)
+    russian = (PROJECT_ROOT / "docs/site/content/ru/agent-quickstart.md").read_text(encoding="utf-8")
+    assert ProtectedPageParts(russian) == ProtectedPageParts(english)
 
-    for locale in ("en", "ru", "zh-CN"):
+    for locale in ("en", "ru"):
         index = (PROJECT_ROOT / f"docs/site/content/{locale}/index.md").read_text(encoding="utf-8")
         assert "agent-quickstart.md" in index
 

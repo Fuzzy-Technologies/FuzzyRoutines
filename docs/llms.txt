@@ -9,7 +9,6 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 - [Agent entrypoint and versioned capability map](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/): exact 2.1.0 installation, memberships, plots and JSON evidence; reviewed-wheel fallback before PyPI availability.
 - [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/agent-quickstart/): запрос помощнику, версии API и объяснение результатов.
-- [简体中文](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/zh-CN/agent-quickstart/): 智能体请求、API 版本与结果解释。
 - [API reference](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/api/): supported imports and contracts; `/latest/` is moving documentation, not an installed-version guarantee.
 - [Migration from 1.0.3](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/migration/1.0.3-to-2.0.0/): compatibility and corrected numerical behavior.
 
@@ -21,6 +20,6 @@ SPDX-License-Identifier: Apache-2.0 -->
 - [Optional NumPy batches](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/guides/numpy-batches/): `fuzzyroutines.batches.EvaluateMembershipBatch` and `FuzzifyBatch`, with optional `numpy` extra and explicit `backend="numpy"`. No automatic switch; custom or composed membership callables remain scalar.
 - [CPU neural integration example](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/guides/neural-integration/): repository PyTorch script with fixed fuzzy encodings, raw/centroid/full-grade ablations and a separate membership-output head. Optional dependencies; no Torch dependency in the core and no guaranteed accuracy improvement.
 - [Differentiable Sugeno research](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/guides/differentiable-sugeno/): bounded repository prototype, zero/first-order consequences, trainable smooth memberships, scalar parity and gradient checks. Decision: no public tensor backend in 2.1. Preserve its recorded experimental limits and use matching source files.
-- Project homepage: [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/), [简体中文](https://fuzzy-technologies.github.io/FuzzyRoutines/zh-CN/).
+- Project homepage: [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/).
 
 Repository neural/research programs are separate from the installed package. Membership grades do not need to sum to one; define normalization, domains and no-match handling for the application. Without a Python execution environment, explain the commands and expected values without claiming execution. Preserve artifact hashes, versions, inputs and numerical evidence when reporting a run.

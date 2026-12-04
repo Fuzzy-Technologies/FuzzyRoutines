@@ -5,10 +5,9 @@
 
 """Compose the product page and generated API reference for GitHub Pages.
 
-The command copies reviewed product pages in English, Russian and Simplified
-Chinese into a disposable Pages root. English is the canonical API reference.
-API locale routes retain explicit fallbacks until reviewed API translations
-exist; the product landing pages are independent of that API review state.
+The command stages the English and Russian product pages in a disposable Pages
+root. English is the canonical API reference. Russian API routes display
+explicit fallbacks until all required translations are approved.
 """
 
 import argparse
@@ -26,7 +25,6 @@ PROJECTMETADATA = PROJECTROOT / "pyproject.toml"
 PUBLICROOT = "https://fuzzy-technologies.github.io/FuzzyRoutines"
 LOCALES = {
     "ru": ("Русский", "Перевод пока не опубликован."),
-    "zh-CN": ("简体中文", "翻译尚未发布。"),
 }
 
 
@@ -111,7 +109,7 @@ def WriteLocaleFallback(routeRoot, locale, languageName, statusText, pageRoute="
     englishUrl = f"{PUBLICROOT}/api/latest/en/{pageRoute}"
     stylesheetPath = "../" * (3 + pageRoute.count("/")) + "assets/site.css"
     versionsUrl = f"{PUBLICROOT}/api/versions/"
-    productUrl = f"{PUBLICROOT}/"
+    productUrl = f"{PUBLICROOT}/{locale}/"
     pageText = f"""<!doctype html>
 <!--
 SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
@@ -186,7 +184,6 @@ SPDX-License-Identifier: Apache-2.0
           <div class="hero-actions">
             <a class="button primary" href="latest/en/" hreflang="en">English</a>
             <a class="button" href="latest/ru/" hreflang="ru">Русский</a>
-            <a class="button" href="latest/zh-CN/" hreflang="zh-CN">简体中文</a>
             <a class="button" href="versions/">Versions</a>
           </div>
         </div>
@@ -311,10 +308,8 @@ def ComposeSite(apiSite, outputRoot, localeRoot=None, *, includeDrafts=False):
     requiredOutput = (
         outputRoot / "index.html",
         outputRoot / "ru" / "index.html",
-        outputRoot / "zh-CN" / "index.html",
         englishRoot / "index.html",
         apiRoot / "latest" / "ru" / "index.html",
-        apiRoot / "latest" / "zh-CN" / "index.html",
         apiRoot / "versions" / "index.html",
     )
     for requiredPath in requiredOutput:

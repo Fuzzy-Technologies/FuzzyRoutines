@@ -77,7 +77,7 @@ jobs:
             --registry=https://registry.npmjs.org --no-audit --no-fund --ignore-scripts \
             playwright@1.62.1 mathjax@3.2.2
 
-      - name: Install Chromium system dependencies and CJK fonts
+      - name: Install Chromium system dependencies
         if: steps.scope.outputs.documentation == 'true'
         timeout-minutes: 6
         shell: bash
@@ -118,10 +118,7 @@ jobs:
           Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
           APT
 
-            timeout --kill-after=5s 150s bash -euo pipefail -c '
-              "$1" install-deps chromium
-              sudo -n apt-get install -y --no-install-recommends "$2"
-            ' -- "$playwright" 'fonts-noto-cjk=1:20230817+repack1-3'
+            timeout --kill-after=5s 150s "$playwright" install-deps chromium
           }
 
           if ! InstallFromArchive https://archive.ubuntu.com/ubuntu; then

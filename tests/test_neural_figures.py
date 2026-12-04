@@ -56,12 +56,12 @@ def test_NeuralFiguresHaveAccessibleProvenanceAndLocalizedNarratives():
         assert "recorded PyTorch CPU experiment" in source
         assert "SPDX-License-Identifier: Apache-2.0" in source
 
-        for locale in ("en", "ru", "zh-CN"):
+        for locale in ("en", "ru"):
             narrative = (PROJECT_ROOT / f"docs/site/content/{locale}/guides/neural-integration.md").read_text()
             prefix = "../assets" if locale == "en" else "../../en/assets"
             assert f"{prefix}/figures/{name}.svg" in narrative
 
-    pages = tuple(PROJECT_ROOT / f"docs/site/content/{locale}/guides/neural-integration.md" for locale in ("en", "ru", "zh-CN"))
+    pages = tuple(PROJECT_ROOT / f"docs/site/content/{locale}/guides/neural-integration.md" for locale in ("en", "ru"))
     assert ValidateSourceLinks(PROJECT_ROOT, pages) == ()
 
 
