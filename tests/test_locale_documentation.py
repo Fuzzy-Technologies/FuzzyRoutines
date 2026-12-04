@@ -5,6 +5,7 @@
 
 """Executable contracts for multilingual manifests and source-drift gates."""
 
+import tomllib
 from pathlib import Path
 
 from tools.locale_documentation import (
@@ -154,8 +155,15 @@ state = "missing"
 
 
 def test_CurrentLocaleManifestsMatchCanonicalEnglishInventory():
-    """Keep every canonical page and public symbol represented exactly once."""
+    """Keep the canonical inventory complete and reject retired locale sources."""
 
+    project = tomllib.loads((PROJECTROOT / "docs/i18n/project.toml").read_text(encoding="utf-8"))
+    assert project["sourceLocale"] == "en"
+    assert project["locales"] == ["en", "ru"]
+    content = PROJECTROOT / project["contentRoot"]
+    assert {directory.name for directory in content.iterdir() if directory.is_dir()} == {"en", "ru"}
+    symbols = PROJECTROOT / "docs/i18n/symbols"
+    assert {directory.name for directory in symbols.iterdir() if directory.is_dir()} == {"ru"}
     assert ValidateLocales(PROJECTROOT).diagnostics == ()
 
 
