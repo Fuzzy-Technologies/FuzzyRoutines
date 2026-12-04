@@ -5,6 +5,7 @@
 
 """Executable contracts for multilingual manifests and source-drift gates."""
 
+import tomllib
 from pathlib import Path
 
 from tools.locale_documentation import (
@@ -65,7 +66,7 @@ def _PrepareFixture(
 projectId = "fixture"
 projectName = "Fixture"
 sourceLocale = "en"
-locales = ["en", "ru", "zh-CN"]
+locales = ["en", "ru", "de"]
 packageNames = ["fixture"]
 contentRoot = "docs/site/content"
 unitManifest = "docs/i18n/units.toml"
@@ -79,7 +80,7 @@ assetRoot = "docs/site/assets"
 
 [glossaries]
 ru = "docs/i18n/glossaries/ru.toml"
-zh-CN = "docs/i18n/glossaries/zh-CN.toml"
+de = "docs/i18n/glossaries/de.toml"
 ''',
     )
     _Write(
@@ -87,8 +88,8 @@ zh-CN = "docs/i18n/glossaries/zh-CN.toml"
         _Glossary("ru", "ядро"),
     )
     _Write(
-        projectRoot / "docs" / "i18n" / "glossaries" / "zh-CN.toml",
-        _Glossary("zh-CN", "核"),
+        projectRoot / "docs" / "i18n" / "glossaries" / "de.toml",
+        _Glossary("de", "Kern"),
     )
 
     unit = CanonicalUnit(
@@ -141,7 +142,7 @@ reviewClass = "mathematical"
 [units.translations.ru]
 {ruPath}state = "{ruState}"
 {reviews}
-[units.translations.zh-CN]
+[units.translations.de]
 state = "missing"
 '''
 
@@ -154,8 +155,15 @@ state = "missing"
 
 
 def test_CurrentLocaleManifestsMatchCanonicalEnglishInventory():
-    """Keep every canonical page and public symbol represented exactly once."""
+    """Keep the canonical inventory complete and reject retired locale sources."""
 
+    project = tomllib.loads((PROJECTROOT / "docs/i18n/project.toml").read_text(encoding="utf-8"))
+    assert project["sourceLocale"] == "en"
+    assert project["locales"] == ["en", "ru"]
+    content = PROJECTROOT / project["contentRoot"]
+    assert {directory.name for directory in content.iterdir() if directory.is_dir()} == {"en", "ru"}
+    symbols = PROJECTROOT / "docs/i18n/symbols"
+    assert {directory.name for directory in symbols.iterdir() if directory.is_dir()} == {"ru"}
     assert ValidateLocales(PROJECTROOT).diagnostics == ()
 
 
@@ -166,7 +174,7 @@ def test_ReleaseGateRejectsMissingOrDraftTranslations(tmpPath):
     assert not ValidateLocales(tmpPath).diagnostics
     report = ValidateLocales(tmpPath, requireApproved=True)
     assert any("ru release requires approved, got draft" in item for item in report.diagnostics)
-    assert any("zh-CN release requires approved, got missing" in item for item in report.diagnostics)
+    assert any("de release requires approved, got missing" in item for item in report.diagnostics)
 
 
 def test_TranslationEditInvalidatesHumanReviewEvenWhenEnglishIsUnchanged(tmpPath):
@@ -203,14 +211,11 @@ def test_ApiTranslationProtectsIndentedExamplesAndEveryDocumentedField():
     assert ProtectedPageParts(source) != ProtectedPageParts(translated.replace("value = 1", "value = 2"))
 
 
-def test_CurrentGlossariesUseReviewedMathematicalTerminology():
-    """Protect the reviewed Russian and Simplified Chinese terminology."""
+def test_RussianGlossaryUsesReviewedMathematicalTerminology():
+    """Protect the reviewed Russian terminology."""
 
     russianGlossary = (
         PROJECTROOT / "docs" / "i18n" / "glossaries" / "ru.toml"
-    ).read_text(encoding="utf-8")
-    chineseGlossary = (
-        PROJECTROOT / "docs" / "i18n" / "glossaries" / "zh-CN.toml"
     ).read_text(encoding="utf-8")
 
     for requiredTerm in (
@@ -223,18 +228,6 @@ def test_CurrentGlossariesUseReviewedMathematicalTerminology():
             f"Russian glossary lost the reviewed term: {requiredTerm}"
         )
 
-    for requiredTerm in (
-        'preferred = "论域"',
-        'preferred = "模糊集的支集"',
-        'preferred = "模糊集的核"',
-        'preferred = "积分域"',
-    ):
-        assert requiredTerm in chineseGlossary, (
-            f"Simplified Chinese glossary lost the reviewed term: {requiredTerm}"
-        )
-
-    assert 'preferred = "正支撑集"' not in chineseGlossary
-    assert "equals the set height" not in chineseGlossary
 
 
 def test_MissingCanonicalUnitHasActionableCompletenessDiagnostic(tmpPath):
@@ -381,9 +374,9 @@ def test_GlossaryConceptInventoriesMustMatchAcrossLocales(tmpPath):
 
     _PrepareFixture(tmpPath)
     _Write(
-        tmpPath / "docs" / "i18n" / "glossaries" / "zh-CN.toml",
+        tmpPath / "docs" / "i18n" / "glossaries" / "de.toml",
         '''schemaVersion = 1
-locale = "zh-CN"
+locale = "de"
 terms = []
 ''',
     )

@@ -57,7 +57,10 @@ def test_PreviewBannerAndLanguageSwitchKeepTheCurrentPage():
     page = SimpleNamespace(url="guides/alpha-cuts/")
     context = {"page": page}
     assert OnPageContext(context, page=page, config=configuration, nav=None) is context
-    assert all(item["link"].endswith("/guides/alpha-cuts/") for item in configuration.extra["alternate"])
+    assert [(item["lang"], item["link"]) for item in configuration.extra["alternate"]] == [
+        ("en", "/FuzzyRoutines/api/latest/en/guides/alpha-cuts/"),
+        ("ru", "/FuzzyRoutines/api/latest/ru/guides/alpha-cuts/"),
+    ]
     rendered = OnPageMarkdown("# Page", page=page, config=configuration, files=None)
     assert "Draft translation" in rendered
     assert rendered.endswith("# Page")
@@ -139,14 +142,13 @@ def test_TranslatedRealApiRetainsConstructorContracts(tmpPath):
     assert str(constructor.parameters["family"].annotation) == "str"
 
 
-@pytest.mark.parametrize("locale,pageTitle,description", (
-    ("ru", "Расчёт", "Вычислить значение без изменения входных данных."),
-    ("zh-CN", "计算", "使用隶属函数计算温度的隶属度。"),
-))
-def test_OnePageLocaleBuildRendersTranslatedApiAndPreservesStableAnchors(tmpPath, locale, pageTitle, description):
+def test_OnePageLocaleBuildRendersTranslatedApiAndPreservesStableAnchors(tmpPath):
     """Exercise real MkDocs/Griffe wiring on one small page instead of a full local gate."""
 
     pytest.importorskip("mkdocs")
+    locale = "ru"
+    pageTitle = "Расчёт"
+    description = "Вычислить значение без изменения входных данных."
     sourceRoot = tmpPath / "source"
     assets = sourceRoot / "docs/site/content/en/assets"
     assets.mkdir(parents=True)
@@ -193,12 +195,12 @@ plugins:
     outputRoot = tmpPath / "output"
     BuildLocale(sourceRoot, outputRoot, locale, {"branding": {"assetRoot": "docs/site/content/en/assets"}}, units, records, report)
     rendered = (outputRoot / locale / "site/index.html").read_text(encoding="utf-8")
+    assert '<html lang="ru"' in rendered
     assert 'id="calculation"' in rendered
     assert 'id="sample.Calculate"' in rendered
     assert description in rendered
-    assert ("Версия для рецензирования" if locale == "ru" else "审阅版本") in rendered
+    assert "Версия для рецензирования" in rendered
     assert 'src="assets/figure.svg"' in rendered
     search = json.loads((outputRoot / locale / "site/search/search_index.json").read_text(encoding="utf-8"))
-    assert any(description in item["text"].replace("\u200b", "") for item in search["docs"])
-    if locale == "zh-CN":
-        assert any("\u200b隶属\u200b" in item["text"] for item in search["docs"])
+    assert search["config"]["lang"] == ["ru"]
+    assert any(description in item["text"] for item in search["docs"])

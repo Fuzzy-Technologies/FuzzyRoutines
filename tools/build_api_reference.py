@@ -274,7 +274,7 @@ def BuildReference():
     environment = os.environ.copy()
     environment["FUZZYROUTINES_INSTALLED_PACKAGES"] = str(installedPackagesPath)
     environment["PYTHONPATH"] = str(guardRoot)
-    for locale in ("en", "ru", "zh-CN"):
+    for locale in ("en", "ru"):
         RunCommand(
             [
                 environmentPython,

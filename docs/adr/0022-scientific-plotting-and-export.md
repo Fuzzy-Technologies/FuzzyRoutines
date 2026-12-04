@@ -156,7 +156,7 @@ project-file schema or changes to existing generators. The implementation
 in [#394](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/394)
 owns the installed optional renderer and its API documentation;
 [#395](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/395)
-owns project-file plotting and its user workflow. Their EN/RU/zh-CN guides
+owns project-file plotting and its user workflow. Their EN/RU guides
 should explain units, cut provenance, discrete markers, fonts and formats.
 
 The [acceptance fixtures](evidence/0022-plotting-contract.md) separate

@@ -8,14 +8,14 @@ SPDX-License-Identifier: Apache-2.0
 - Status: accepted design from Task #205; validation from #255, rendering and release gates from #297
 - Decision: [ADR-0011](../adr/0011-multilingual-documentation-pipeline.md)
 - Generator foundation: [ADR-0010](../adr/0010-api-documentation-architecture.md)
-- Initial locales: `en`, `ru`, `zh-CN`
+- Publication locales: `en` (canonical and default), `ru` (reviewed adaptation)
 
 ## Scope boundary
 
 This document specifies tracked inputs, deterministic state transitions and
-three-language rendering. Automation may prepare explicitly labelled draft
-artifacts; it never grants human approval. Stable tagged publication requires
-every required Russian and Simplified Chinese unit to be current and approved.
+English and Russian rendering. Automation prepares explicitly labelled review
+artifacts. Stable tagged publication requires current editorial and applicable
+technical or mathematical approval for every required Russian unit.
 
 The required corpus is all 35 canonical site pages, 18 existing mathematical,
 migration, compatibility and public-typing documents, 193 public symbol units
@@ -25,14 +25,14 @@ avoiding a second canonical copy. Development protocols, ADRs, audit records,
 benchmark reports and research provenance remain English engineering records;
 they are outside the translated user corpus and remain linked as references.
 
-`tools/build_api_reference.py` builds one wheel, then renders English, Russian
-and Simplified Chinese in the isolated documentation environment. Static Griffe
+`tools/build_api_reference.py` builds one wheel, then renders English and Russian
+in the isolated documentation environment. Static Griffe
 extensions replace in-memory docstring bodies using validated external fragments;
 Python source, signatures and installed package content remain unchanged.
 Page paths and explicit source-language heading IDs remain stable across locales.
 Language navigation stays on the current page. Search is built for each locale.
 
-CI retains all three sites in a labelled review artifact. Production composition
+CI retains both locale builds in a labelled review artifact. Production composition
 copies a target locale only when all its units are approved; otherwise its public
 route retains an explicit English fallback. A stable tag additionally runs
 `python -m tools.locale_documentation validate --require-approved`, which rejects
@@ -50,18 +50,15 @@ docs/
 │   ├── mkdocs.yml
 │   ├── content/
 │   │   ├── en/                  # canonical narrative Markdown
-│   │   ├── ru/                  # reviewed Russian pages
-│   │   └── zh-CN/               # reviewed Simplified Chinese pages
+│   │   └── ru/                  # Russian adaptation
 │   └── assets/                  # shared, language-neutral theme assets
 ├── i18n/
 │   ├── project.toml             # reusable project inputs and locale policy
 │   ├── units.toml               # page/symbol identity and translation state
 │   ├── symbols/                 # translated API-symbol Markdown fragments
-│   │   ├── ru/
-│   │   └── zh-CN/
+│   │   └── ru/
 │   └── glossaries/
-│       ├── ru.toml
-│       └── zh-CN.toml
+│       └── ru.toml
 └── api-evaluation/              # Task #198 evidence, not production input
 ```
 
@@ -70,7 +67,6 @@ Generated output remains outside this tree:
 ```text
 _build/api-reference/locales/en/site/
 _build/api-reference/locales/ru/site/
-_build/api-reference/locales/zh-CN/site/
 ```
 
 Task #206 owns the public URL and Pages artifact layout. The generated path
@@ -79,8 +75,8 @@ above remains a local contract and does not redefine deployment URLs.
 ## Shared scientific figures
 
 The canonical teaching SVGs live in `docs/site/content/en/assets/figures/`.
-Their embedded text is English for every locale. Russian and Simplified Chinese
-pages reuse this set; they do not own translated SVGs. A locale build may copy
+Their embedded text is English for every locale. Russian pages reuse this set.
+A locale build may copy
 the assets into its generated output to preserve relative URLs, but copies must
 remain byte-identical to the canonical source. Task #297 must verify asset
 resolution and byte parity when translated publication is implemented.
@@ -201,7 +197,7 @@ schemaVersion = 1
 projectId = "fuzzyroutines"
 projectName = "FuzzyRoutines"
 sourceLocale = "en"
-locales = ["en", "ru", "zh-CN"]
+locales = ["en", "ru"]
 packageNames = ["fuzzyroutines"]
 contentRoot = "docs/site/content"
 unitManifest = "docs/i18n/units.toml"
@@ -250,9 +246,6 @@ reviewedSourceHash = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef012
 reviewedTranslationHash = "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
 reviewer = "mathematical-reviewer-handle"
 reviewedAt = "2026-09-18T00:00:00Z"
-
-[units.translations.zh-CN]
-state = "missing"
 ```
 
 Required fields by unit kind are shown below. Opted-in `module` units use the
@@ -329,9 +322,7 @@ note = "Coordinates where membership is strictly positive; not a numerical integ
 references = ["docs/mathematics/universe-support-contract.md"]
 ```
 
-The Simplified Chinese glossary uses the same IDs and records preferred Chinese
-terms; it may also retain the canonical English term in parentheses where the
-editorial standard requires it. Glossary validation detects duplicate IDs,
+Glossary validation detects duplicate IDs,
 missing preferred values, prohibited terminology, and references to unknown
 concepts. A glossary change requires locale editorial review; mathematical
 concept changes require mathematical review.
@@ -367,11 +358,11 @@ navigation titles come from approved locale metadata; missing titles fall back
 to a visibly labelled English title. The locale switcher maps the current page
 ID and fragment/symbol ID into the target locale.
 
-Search is built separately for `en`, `ru`, and `zh-CN` so stemming, tokenization,
+Search is built separately for `en` and `ru` so stemming, tokenization,
 and ranking do not mix languages. A localized index contains only approved
 locale content. Explicit English fallback blocks use `lang="en"` and the
 generator's search-exclusion marker. Search results may offer a separate link
-to English, but they must not label English prose as a Russian or Chinese hit.
+to English under its original language label.
 
 ## Missing and stale fallback
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Примеры переносимой конфигурации нечётких моделей
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](README.md)
 
 В [ADR-0021](../../adr/0021-versioned-project-configuration.md) предложена
 [схема версии 1](../../../fuzzyroutines/config-v1.schema.json). Установите
