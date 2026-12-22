@@ -11,6 +11,8 @@ assistant needs a Python execution environment; a chat-only assistant can read
 and explain the example, but cannot honestly report that it executed it.
 No local PC, Docker, GPU, model provider or agent framework is required.
 
+[Choose between labels, rules and scores](guides/which-method.md).
+
 ## Copyable request
 
 > Read https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/ . Check Python first, install exactly FuzzyRoutines 2.1.0 from PyPI, and run the recipes from the `v2.1.0` source tag to construct the historical Universal Fuzzy Scale and classify illustrative risk scores. Return the package version, inputs, five membership grades, selected label or no match, and numerical checks. If plotting is available, produce a headless graph. Explain the weak coverage near 0.17 and why membership grades are not probabilities. If execution is unavailable, give the commands and label the results as expected.
