@@ -234,3 +234,27 @@ def test_ProjectSingletonStillNeedsAModelForEvaluation(tmpPath):
     code, stdout, stderr = _Run(*command, "--model", "historical")
     assert (code, stderr) == (0, ""), stderr
     assert json.loads(stdout)["result"]["grade"] == 1.0
+
+
+def test_FailedOutputPipeUsesTheIoExitStatus():
+    """Reject a broken result stream while a JSON diagnostic can still be written."""
+
+    import os
+    import subprocess
+    import sys
+
+    pytest.importorskip("jsonschema")
+    readEnd, writeEnd = os.pipe()
+    os.close(readEnd)
+
+    with os.fdopen(writeEnd, "wb") as target:
+        result = subprocess.run(
+            (sys.executable, "-m", "fuzzyroutines", "validate", "--project", str(_FIXTURES / "valid-project.json")),
+            stdout=target, stderr=subprocess.PIPE, timeout=30, check=False,
+        )
+
+    assert result.returncode == 5, result.stderr
+    diagnostic = json.loads(result.stderr)
+    assert diagnostic["resultVersion"] == 1
+    assert diagnostic["error"]["category"] == "io"
+    assert diagnostic["error"]["message"]

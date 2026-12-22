@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import logging
 from argparse import Namespace
 from collections.abc import Mapping
 from pathlib import Path
@@ -137,9 +138,22 @@ def _PlotResult(command: Namespace, document: ModelConfiguration | ProjectSnapsh
         raise _PlotUsageError(f"Unknown scale ID: {scaleId!r}.")
 
     title, coordinateLabel, termColors = _PlotScale(definition, preset, units.get(definition.universeId))
-    ExportMembershipPlot(
-        definition.scale, command.output, formatName=command.plotFormat, background=command.background,
-        overwrite=command.overwrite, title=title, coordinateLabel=coordinateLabel, termColors=termColors,
-    )
+
+    def _KeepDiagnostic(record: logging.LogRecord) -> bool:
+        """Exclude only Matplotlib's cold-start progress notice from the CLI protocol."""
+
+        return record.getMessage() != "Matplotlib is building the font cache; this may take a moment."
+
+    fontLogger = logging.getLogger("matplotlib.font_manager")
+    fontLogger.addFilter(_KeepDiagnostic)
+
+    try:
+        ExportMembershipPlot(
+            definition.scale, command.output, formatName=command.plotFormat, background=command.background,
+            overwrite=command.overwrite, title=title, coordinateLabel=coordinateLabel, termColors=termColors,
+        )
+
+    finally:
+        fontLogger.removeFilter(_KeepDiagnostic)
 
     return {"output": command.output, "format": command.plotFormat}

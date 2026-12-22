@@ -6,6 +6,7 @@
 """Calculator plot evidence for formats, target selection and publication."""
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -85,6 +86,38 @@ def test_ExportRealImagesFromProjectFiles(tmpPath, monkeypatch, capsys, configFo
     assert capsys.readouterr().err == ""
     assert Path(supplied).read_bytes() == expectedBytes
     assert tuple(Path("output folder").iterdir()) == (Path(supplied),)
+
+
+@pytest.mark.skipif(not Path("/dev/full").exists(), reason="requires an always-failing output device")
+@pytest.mark.parametrize("command", ["plot", "membership"])
+def test_StdoutFailureReturnsIoDiagnosticAndKeepsPublishedPlot(tmpPath, command):
+    """Report buffered stdout failures through the v1 diagnostic before shutdown."""
+
+    pytest.importorskip("jsonschema")
+    output = tmpPath / "result.svg"
+
+    if command == "plot":
+        pytest.importorskip("matplotlib")
+        options = ("--output", str(output))
+
+    else:
+        options = ("--scale", "temperature", "--term", "cool", "--x", "20")
+
+    with Path("/dev/full").open("wb") as stream:
+        completed = subprocess.run(
+            [sys.executable, "-m", "fuzzyroutines", command, "--project", str(_PROJECT), *options],
+            cwd=Path(__file__).resolve().parents[1], stdout=stream, stderr=subprocess.PIPE,
+            encoding="utf-8", timeout=30, check=False,
+        )
+
+    assert completed.returncode == 5, completed.stderr
+    diagnostic = json.loads(completed.stderr)
+    assert diagnostic["resultVersion"] == 1
+    assert diagnostic["error"]["category"] == "io"
+    assert diagnostic["error"]["message"]
+
+    if command == "plot":
+        assert ElementTree.parse(output).getroot().tag == "{http://www.w3.org/2000/svg}svg"
 
 
 @pytest.mark.parametrize(
@@ -238,3 +271,28 @@ def test_RejectTaggedYamlWithoutCallingModelConstructors(tmpPath, capsys):
     assert json.loads(stderr)["error"]["category"] == "configuration"
     render.assert_not_called()
     assert not output.exists()
+
+
+def test_ColdFontCacheKeepsTheDiagnosticStreamClean(tmpPath, capsys, caplog):
+    """Keep font-cache progress out of calculator JSON without hiding other messages."""
+
+    import logging
+
+    pytest.importorskip("jsonschema")
+    logger = logging.getLogger("matplotlib.font_manager")
+    filters = tuple(logger.filters)
+    progress = "Matplotlib is building the font cache; this may take a moment."
+
+    def _Render(*args, **kwargs):
+        """Simulate the delayed notification seen on a cold macOS installation."""
+
+        logger.warning(progress)
+        logger.warning("unrelated diagnostic")
+
+    with patch("fuzzyroutines._cli_plot.ExportMembershipPlot", side_effect=_Render):
+        assert Main(("plot", "--project", str(_PROJECT), "--output", str(tmpPath / "result.svg"))) == 0
+
+    assert tuple(logger.filters) == filters
+    assert "unrelated diagnostic" in caplog.messages
+    assert progress not in caplog.messages
+    assert capsys.readouterr().err == ""
