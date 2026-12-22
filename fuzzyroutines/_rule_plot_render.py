@@ -75,6 +75,7 @@ def RenderMamdani(
             centroid = _Position(result.value, coordinates)
             if 0 <= centroid <= 1:
                 summary.axvline(centroid, color=_PALETTE[2], linestyle=":", label="Centroid", gid="centroid")
+
             else:
                 summary.text(0.02, 0.88, "Centroid outside display window", transform=summary.transAxes, fontsize=8)
 
@@ -153,6 +154,7 @@ def RenderFailure(
     delimitedInputs = ", ".join(f"{name}={_Number(value)}" for name, value in inputs.items())
     if zeroFiring:
         state = "Firing strength = 0"
+
     else:
         state = "Firing evidence unavailable"
 

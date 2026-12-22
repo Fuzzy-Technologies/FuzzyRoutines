@@ -146,9 +146,11 @@ def test_SvgSeparatesZeroFiringFromUnavailableEvidence(tmpPath, failure):
     if failure == "no-fire":
         model = replace(model, rules=tuple(replace(rule, weight=0) for rule in model.rules))
         expected = "no rule fires"
+
     elif failure == "underflow":
         model = replace(model, rules=tuple(replace(rule, weight=nextafter(0, 1)) for rule in model.rules))
         expected = "underflowed to zero"
+
     else:
         model = replace(model, rules=(
             model.rules[0], replace(model.rules[1], consequent=AffineConsequent(3, ())), model.rules[2],
