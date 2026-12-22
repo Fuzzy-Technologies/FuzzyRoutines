@@ -220,6 +220,18 @@ symbol = "fuzzyroutines._cli"
 reason = "Private Python dispatcher behind the installed fuzzyroutines command; the supported interface is the command contract in ADR-0025."
 
 [[exclusions]]
+symbol = "fuzzyroutines._cli_numpy"
+reason = "Private NumPy adapter for explicitly selected calculator batches."
+
+[[exclusions]]
+symbol = "fuzzyroutines._cli_batch"
+reason = "Private batch input and result handling behind the installed calculator command."
+
+[[exclusions]]
+symbol = "fuzzyroutines._cli_plot"
+reason = "Internal selection and presentation binding for the plot command in ADR-0025."
+
+[[exclusions]]
 symbol = "fuzzyroutines._config_envelope"
 reason = "Internal version and kind dispatch behind the public configuration codec."
 

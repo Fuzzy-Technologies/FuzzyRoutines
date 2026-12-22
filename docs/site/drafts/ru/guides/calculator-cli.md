@@ -132,6 +132,73 @@ fuzzyroutines infer --project 'модель α.json' --term-input 'risk=middle' 
 {"command":"infer","result":{"kind":"sugeno","method":"normalized-weighted-average","trace":{"inputGrades":[{"grade":1.0,"input":"risk","term":"middle"}],"rules":[{"antecedentGrade":1.0,"consequentValue":0.25,"contribution":0.25,"firingStrength":1.0,"normalizedStrength":1.0,"rule":"balanced","weight":1.0}]},"value":0.25},"resultVersion":1}
 ```
 
+## Пакетное вычисление {#batch}
+
+Передайте файл через `--input PATH` или прочитайте stdin через `--input -`.
+Для обоих источников укажите `--format json` или `--format csv`. Форматы
+принимают данные в UTF-8 объёмом до 1 048 576 байт и 4 096 строк.
+Перечислите каждый ID входа ровно один раз с учётом регистра. В первом
+столбце `$id` можно передать строковые идентификаторы, в том числе
+повторяющиеся.
+
+```bash
+printf '%s\n' '$id,risk' 'quarter,0.25' 'outside,1.1' |
+  fuzzyroutines infer-batch --project 'модель α.json' --input - --format csv --on-error row
+```
+
+Те же данные в формате JSON записываются так
+`{"columns":["$id","risk"],"rows":[["quarter",0.25],["outside",1.1]]}`.
+Значение `null` в JSON и пустая ячейка CSV считаются пропущенными
+значениями. Правила проверки конечных чисел и области определения те же,
+что у `infer`. Каждая строка задаёт полный набор входов. Значения из
+сохранённого сценария не подставляются.
+
+Пример завершается с кодом `0` и пишет две записи JSON Lines в stdout.
+Запись с индексом `0` и ID `quarter` содержит значение `0.25`. Запись с
+индексом `1` и ID `outside` содержит ошибку вычисления
+`outside-domain`. Обрабатывайте поле `result` или `error` в каждой
+записи. В режиме по умолчанию `--on-error fail-fast` те же данные дают
+код `4`, пустой stdout и диагностику с идентификатором строки в
+stderr. Ошибка формата, неверные столбцы и превышение лимита завершают
+команду целиком в обоих режимах.
+
+Движок по умолчанию `--backend scalar` поддерживает Мамдани и Сугено.
+Чтобы вычислить подходящую модель Сугено через публичный пакетный API
+NumPy, установите дополнения `config` и `numpy` и укажите
+`--backend numpy`. Пакетный вывод не включает трассировку.
+
+## Экспорт графиков функций принадлежности {#plot}
+
+Для графиков из JSON установите `[config,plot]`, для YAML установите
+`[config,yaml,plot]`. Для экспорта графическая сессия не нужна.
+
+Выполните команды из корня репозитория на примере [проекта шкалы температуры](../../../../adr/evidence/0025/plot-project.json).
+Создайте каталог для графиков. Пути с пробелами заключайте в кавычки.
+
+```bash
+mkdir -p 'plot output'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/temperature.png'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --plot temperature --output 'plot output/temperature.jpg' --background '#101820'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --model weather --scale temperature --output 'plot output/temperature.svg'
+```
+
+Пресет задаёт модель, шкалу, заголовок, подпись оси и цвета термов.
+Единицы измерения из проекта добавляются к подписи оси выбранного универсума.
+Если `--plot` и `--scale` опущены, команда использует график по умолчанию,
+когда он относится к выбранной модели. Укажите `--scale` для самостоятельной
+модели или для шкалы проекта без пресета. Шкала с одним термом даёт одну
+кривую принадлежности. Для непрерывных графиков нужен ограниченный универсум.
+
+Формат определяется расширением файла. Для `.jpg` и `.jpeg` укажите
+непрозрачный цвет `--background '#RRGGBB'`. Флаг `--overwrite` позволяет
+атомарно заменить существующий график. Команда сохраняет график по указанному
+пути и возвращает одну запись JSON. Для команды экспорта SVG выше результат
+выглядит так.
+
+```json
+{"command":"plot","result":{"format":"svg","output":"plot output/temperature.svg"},"resultVersion":1}
+```
+
 ## Обработка ошибок в скриптах {#errors}
 
 Код завершения `0` означает успех. При ошибке stdout пуст, а в stderr

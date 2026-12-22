@@ -6,6 +6,7 @@
 """Private optional headless rendering of prepared scalar plot data."""
 
 import importlib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from io import BytesIO
 from threading import RLock
@@ -54,6 +55,7 @@ def RenderPlot(
     transparent: bool = False,
     background: str | None = None,
     svgTextAsPaths: bool = False,
+    termColors: Mapping[str, str] | None = None,
 ) -> bytes:
     """Encode a single-panel scientific figure using the optional backend.
 
@@ -67,6 +69,7 @@ def RenderPlot(
         transparent: Whether the canvas and axes backgrounds are clear.
         background: Explicit opaque `#RRGGBB` color required for JPEG.
         svgTextAsPaths: Whether SVG text becomes outlines.
+        termColors: Validated overrides keyed by exact series label.
 
     Returns:
         Complete PNG, JPEG or UTF-8 SVG bytes with deterministic metadata.
@@ -122,7 +125,7 @@ def RenderPlot(
             figure = importlib.import_module("matplotlib.figure").Figure(figsize=(10.8, 5.3), dpi=160)
 
             try:
-                _DrawPlot(figure, series, window, title, coordinateLabel)
+                _DrawPlot(figure, series, window, title, coordinateLabel, termColors or {})
                 return _EncodePlot(figure, outputFormat, title, jpegBackground)
 
             finally:
@@ -149,6 +152,7 @@ def _DrawPlot(
     window: tuple[MembershipScalar, MembershipScalar],
     title: str,
     coordinateLabel: str,
+    termColors: Mapping[str, str],
 ) -> None:
     """Draw each supplied path independently and every marker without a line."""
 
@@ -166,7 +170,7 @@ def _DrawPlot(
     handles = []
 
     for seriesIndex, item in enumerate(series):
-        color = _PALETTE[seriesIndex % len(_PALETTE)]
+        color = termColors.get(item.label, _PALETTE[seriesIndex % len(_PALETTE)])
         cycle = seriesIndex // len(_PALETTE)
         lineStyle = _LINE_STYLES[cycle % len(_LINE_STYLES)]
         markerStyle = _POINT_STYLES[cycle % len(_POINT_STYLES)]

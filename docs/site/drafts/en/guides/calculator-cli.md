@@ -7,7 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 Use the installed `fuzzyroutines` command to validate v1 models and projects,
 evaluate one membership grade, classify a coordinate, or run scalar Mamdani
-or Sugeno inference. Use `.json`, `.yaml`, or `.yml` files.
+or Sugeno inference. Use `.json`, `.yaml`, or `.yml` files for the model
+or project. For batches, supply observations separately as JSON or CSV.
 
 Run `python -m fuzzyroutines` with the same arguments to use the current
 interpreter when several Python environments are installed.
@@ -128,6 +129,69 @@ fuzzyroutines infer --project 'модель α.json' --term-input 'risk=middle' 
 
 ```json
 {"command":"infer","result":{"kind":"sugeno","method":"normalized-weighted-average","trace":{"inputGrades":[{"grade":1.0,"input":"risk","term":"middle"}],"rules":[{"antecedentGrade":1.0,"consequentValue":0.25,"contribution":0.25,"firingStrength":1.0,"normalizedStrength":1.0,"rule":"balanced","weight":1.0}]},"value":0.25},"resultVersion":1}
+```
+
+## Run a batch {#batch}
+
+Read from a file with `--input PATH` or from stdin with `--input -`.
+Specify `--format json` or `--format csv` for either source. Both formats
+accept UTF-8 input of up to 1,048,576 bytes and 4,096 data rows. Declare
+each case-sensitive input ID once. The optional first column `$id`
+preserves caller-supplied string IDs, including repeats.
+
+```bash
+printf '%s\n' '$id,risk' 'quarter,0.25' 'outside,1.1' |
+  fuzzyroutines infer-batch --project 'модель α.json' --input - --format csv --on-error row
+```
+
+The equivalent JSON input is
+`{"columns":["$id","risk"],"rows":[["quarter",0.25],["outside",1.1]]}`.
+JSON null and empty CSV coordinates count as missing values. Numeric
+coordinates use the same domain and finite number rules as `infer`.
+Each row supplies its entire binding, without inputs from a saved evaluation.
+
+The example exits `0` and writes two JSON Lines records to stdout. Index
+`0` has the ID `quarter` and the value `0.25`. Index `1` has the ID
+`outside` and an `outside-domain` evaluation error. Handle each record's
+`result` or `error` field. With the default `--on-error fail-fast`, the
+same input exits `4`, leaves stdout empty, and sends the diagnostic with
+the failing row's identity to stderr. Malformed input, invalid headers,
+and exceeded limits fail either policy for the whole invocation.
+
+The default `--backend scalar` supports Mamdani and Sugeno. Install the
+`numpy` extra alongside `config` and pass `--backend numpy` to evaluate an
+eligible Sugeno model through the public NumPy batch API. Batch output is
+trace-free.
+
+## Export membership figures {#plot}
+
+Install `[config,plot]` for JSON plots or `[config,yaml,plot]` for YAML
+plots. The renderer works without a graphical session.
+
+From the repository root, render the [temperature project](../../../../adr/evidence/0025/plot-project.json).
+Create the parent directory and quote paths with spaces.
+
+```bash
+mkdir -p 'plot output'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/temperature.png'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --plot temperature --output 'plot output/temperature.jpg' --background '#101820'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --model weather --scale temperature --output 'plot output/temperature.svg'
+```
+
+A preset supplies the model, scale, title, axis label, and any term colors.
+The project appends the selected universe's declared units to the axis label.
+Without `--plot` or `--scale`, a project uses the default plot when it belongs
+to the selected model. Use `--scale` for a standalone model or for a project
+scale without its preset. Scales with one term produce a single membership
+curve. Continuous plot sampling needs a bounded universe.
+
+The filename suffix selects the format. Both `.jpg` and `.jpeg` require a
+quoted opaque `--background '#RRGGBB'`. Add `--overwrite` to replace an
+existing figure atomically. The command writes the figure to the given path
+and returns one JSON record. For the SVG command above, the record is
+
+```json
+{"command":"plot","result":{"format":"svg","output":"plot output/temperature.svg"},"resultVersion":1}
 ```
 
 ## Handle failures in scripts {#errors}

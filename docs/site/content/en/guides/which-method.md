@@ -1,0 +1,80 @@
+<!--
+SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# Which method fits the question?
+
+**You have a measurement and need a label.** Use a [scale](risk.md) on its
+declared domain. At `x = 0.25`, the ramps `1 − x` and `x` give grades
+`0.75` and `0.25`. A maximum policy picks the low term. At `0.5` the grades
+tie. Inspect `isTie` and `isMatch` before indexing `selectedTerms`. Even a
+unique winner can be weak. A threshold can leave the selection empty and
+preserve every grade. See the [historical scale](universal-fuzzy-scale.md)
+and [coverage audit](scale-audit.md).
+
+**You need a response.** Use the [same two ramps and unit rule weights](inference.md)
+on `[0, 1]`. Keeping the input at `0.25` isolates the effect of the consequences.
+
+- **Mamdani** retains the output shape. Clip the output ramps by the firing
+  strengths and take the maximum. Its area is `1/2` and first moment `37/192`,
+  so the centroid is `37/96`. Specify a finite window and check convergence
+  under [CentroidPolicy](centroid.md). A zero area has no centroid.
+- **Zero-order Sugeno** gives a direct scalar. With constants `0.2` and `0.8`
+  the normalized weighted result is `0.35`.
+- **First-order Sugeno** lets each local response vary with the input. The
+  affine consequences `x/2` and `0.5 + x/2` give `0.25` after weighting.
+  Check every consequence against the declared output domain.
+
+All three models raise `UndefinedResultError` when no rule fires.
+
+## Combining grades
+
+Run the [operator example](api-recipes.md) at `0.4` and `0.7`.
+Each pair is dual under `1 − x`. AND has neutral element 1 and OR has
+neutral element 0.
+
+| Family      | AND  | OR   | Behavior                     |
+| ----------- | ---- | ---- | ---------------------------- |
+| `logic`     | 0.4  | 0.7  | Minimum and maximum          |
+| `algebraic` | 0.28 | 0.82 | Product and algebraic sum    |
+| `boundary`  | 0.1  | 1    | Bounded sums with saturation |
+| `drastic`   | 0    | 1    | Jump at the boundary         |
+
+`logic` preserves the limiting grade. `algebraic` changes smoothly.
+`boundary` reaches 0 or 1 over a whole region. With `drastic`, two
+interior grades always yield 0 for AND and 1 for OR.
+
+## When one score is enough
+
+For four comparable grades in `[0, 1]`, use fixed nonnegative weights
+summing to one if strong factors can compensate for weak ones. Weights
+express importance and grades express membership. Neither supplies a
+calibrated event probability. If a critical condition must set a floor,
+take the maximum of the weighted score and that condition.
+
+```python
+from math import isclose
+from fuzzyroutines import SNormPolicy, TNormPolicy
+
+for factors, expected in (
+    ((0.8, 0.6, 0.5, 0.2), (0.60, 0.80, 0.80)),
+    ((0.2, 0.8, 0.6, 0.4), (0.46, 0.20, 0.46)),
+):
+    a, b, c, d = factors
+    weighted = 0.40*a + 0.25*b + 0.20*c + 0.15*d
+    critical = TNormPolicy("logic").Evaluate(a, SNormPolicy("algebraic").Evaluate(b, c))
+    score = SNormPolicy("logic").Evaluate(weighted, critical)
+    actual = (weighted, critical, score)
+    assert all(isclose(x, y, rel_tol=0, abs_tol=1e-14) for x, y in zip(actual, expected, strict=True))
+```
+
+The first case rises from `0.60` to `0.80`. The second stays at `0.46`.
+Increasing a single grade cannot decrease the score. The sum has nonnegative
+coefficients, and `b + c − b*c` has slopes `1 − c` and `1 − b`. Minimum and
+maximum preserve this order. This argument covers the entire cube. A sampled
+grid checks only its own points. The membership of a middle term can still fall.
+
+Grouping can matter. With `m(x, y) = (x + y)/2`, `m(m(0, 0), 1) = 0.5`
+while `m(0, m(0, 1)) = 0.25`. Preserve the total weight of each group when
+combining partial means.

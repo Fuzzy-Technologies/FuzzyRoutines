@@ -36,6 +36,7 @@ optional arguments, and an ellipsis indicates a repeatable option.
 fuzzyroutines membership --project PATH [--model NAME] --scale ID --term ID --x NUMBER
 fuzzyroutines fuzzify --project PATH [--model NAME] --scale ID --x NUMBER
 fuzzyroutines infer --project PATH [--model NAME] [--evaluation ID] [--input ID=NUMBER ...] [--term-input ID=TERM ... --encoding representative-centroid] [--explain]
+fuzzyroutines infer-batch --project PATH [--model NAME] --input PATH --format json|csv [--on-error fail-fast|row] [--backend scalar|numpy]
 fuzzyroutines validate --project PATH
 fuzzyroutines plot --project PATH [--model NAME] [--plot ID | --scale ID] --output PATH [--background COLOR] [--overwrite]
 ```
@@ -67,14 +68,25 @@ ID fails without falling back. An explicit `--scale` and an explicit
   named scenario per ID. An unknown ID, a duplicate ID across input options,
   or any missing final input fails. `--explain` enables the trace. In its
   absence, use the selected scenario's trace flag or false without a scenario.
+- **Infer-batch** evaluates explicitly supplied numeric rows. It accepts a
+  local file or reads stdin when `--input -` is supplied. The selected model
+  provides the input schema. Each row provides a complete binding and uses
+  the model's declared evaluation policy. Saved evaluations and their trace
+  flags do not apply. The default `scalar` backend uses the same Mamdani or
+  Sugeno evaluation as `infer`. Explicit `numpy` uses the public
+  `EvaluateSugenoBatch` for eligible Sugeno models as defined in ADR-0023.
+  An unavailable dependency returns exit `6`. An unsupported model returns
+  exit `2`. No backend fallback occurs.
 - **Validate** checks the entire envelope, including unused models, and
   returns its kind and schema version on success. It never runs inference
   or renders a plot. Other commands also validate the entire envelope before
   selecting their target.
 - **Plot** uses the explicitly selected preset or scale. When neither is
   supplied, use the declared default plot if it applies to the selected
-  model. A plot without a preset or scale fails. Preset title, units and
-  colors affect presentation only. Require an explicit output path with
+  model. A plot without a preset or scale fails. Use preset title, axis label
+  and colors when selected. Append the selected model's declared universe
+  units in parentheses to the axis label. Unspecified term colors retain their
+  palette slots. Require an explicit output path with
   `.png`, `.jpg`, `.jpeg`, or `.svg` suffix, matched case-insensitively.
   JPEG requires `--background COLOR` for both `.jpg` and `.jpeg`. The color
   must be an opaque `#RRGGBB` token: a literal `#` followed by exactly six
@@ -84,7 +96,9 @@ ID fails without falling back. An explicit `--scale` and an explicit
   with PNG or SVG are usage errors before any rendering or output write.
   A pre-existing output fails unless `--overwrite` is supplied. The plot
   task owns the remaining format and sampling policies. No rendering occurs
-  when support is unavailable.
+  when support is unavailable. The destination directory must exist. A scale
+  with one term renders a single membership function. A continuous universe
+  must be bounded for this command.
 
 Numeric tokens use the JSON number grammar and ADR-0021's finite binary64
 conversion policy. Each resulting input coordinate must belong to its
@@ -100,7 +114,7 @@ implicit mapping from labels to numbers.
 
 ### Streams and exit status
 
-Machine operations emit one UTF-8 JSON object followed by LF. A success object
+Single-result machine operations emit one UTF-8 JSON object followed by LF. A success object
 on stdout has `resultVersion: 1`, `command`, and `result`. Within
 `result`, use the command-specific fields below. Keys use ASCII ordering and
 arrays retain declaration order. Numbers are finite. Locale, color, and
@@ -123,6 +137,12 @@ on stdout and return zero.
   `rules` (ordered records with `rule` ID, `antecedentGrade`, `weight` and
   `firingStrength`). A Sugeno rule record also carries `consequentValue`,
   `normalizedStrength`, and `contribution`. No trace key is emitted when off.
+- `infer-batch` returns one JSON Lines record per successful or reported
+  failed row, in input order. Each record has `resultVersion: 1`,
+  `command: "infer-batch"`, and `row` containing a zero-based `index` and
+  the supplied string `id`, if available. A successful record carries the
+  same `result` fields as `infer` with its trace disabled. A failed
+  record carries `error` with `category`, `detailCategory`, and `message`.
 - `validate` returns `kind` and `schemaVersion`.
 - `plot` returns `output` (the supplied path) and `format` (one of
   `png`, `jpeg`, or `svg`). The file is the only plot payload.
@@ -144,11 +164,45 @@ Process requests in command syntax, file access and validation, selection and
 binding, then evaluation or rendering order. Report the first failure. No
 failed command emits a partial successful JSON result.
 
+### Batch input and row policy
+
+The explicit `--format` applies to either source. Both formats use UTF-8
+and accept at most 1,048,576 bytes and 4,096 data rows. The command checks
+the table before producing output and evaluates NumPy rows in bounded
+chunks. A JSON table has exactly two members, `columns` and `rows`. The
+former is an array of column names and the latter is an array of positional
+row arrays. CSV uses comma separators, double-quoted fields, and a header
+containing the same names. Both formats require each case-sensitive model
+input ID exactly once, in any column order.
+
+An optional first column named `$id` carries a nonempty string, preserved
+verbatim on the corresponding result or error. IDs may repeat. The index
+always identifies the input record, even when a row ID is unavailable.
+Quoted multiline CSV fields occupy a single record. An empty table with
+a valid schema emits zero records.
+
+JSON coordinates are number tokens. CSV coordinates use the same JSON
+number grammar and finite binary64 conversion as `infer`. JSON null and
+an empty CSV coordinate are missing values. Wrong widths, bad row IDs,
+missing values, and invalid numbers are row errors with category
+`usage`. Domain violations, undefined results including no firing, and
+numerical errors are row errors with category `evaluation`. Coordinates
+are neither clipped nor imputed. Malformed input, invalid columns, limit
+violations, and backend availability or eligibility errors fail the
+invocation in either mode.
+
+By default, `--on-error fail-fast` reports the first failing row on
+stderr with its `row` identity, returns exit `2` or `4`, and leaves
+stdout empty. With `--on-error row`, a completely processed table exits
+`0` with one result or error per input row on stdout and empty stderr.
+Global failures have no row identity and retain their standard exit
+category.
+
 ### Acceptance cases
 
-The commands below are proposed. Run the JSON cases against the tracked
+Run the evaluation cases against the tracked
 [project fixture](../schemas/config-v1/fixtures/valid-project.json) from
-the repository root. The YAML invocation assumes an equivalent v1 project
+the repository root. The plot commands use the [temperature project](evidence/0025/plot-project.json). The YAML invocation assumes an equivalent v1 project
 file supplied by the caller once the optional codec is installed.
 
 ```sh
@@ -157,9 +211,12 @@ fuzzyroutines membership --project docs/schemas/config-v1/fixtures/valid-project
 fuzzyroutines fuzzify --project docs/schemas/config-v1/fixtures/valid-project.json --model weighted --scale risk --x 0.25
 fuzzyroutines infer --project docs/schemas/config-v1/fixtures/valid-project.json --evaluation quarter --explain
 fuzzyroutines infer --project model.yaml --model weighted --input risk=0.8 --explain
-fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json --plot risk --output risk.svg
-fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json --plot risk --output risk.jpg --background '#F5F5F5'
-fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json --plot risk --output missing-background.jpeg
+printf '%s\n' '$id,risk' 'quarter,0.25' 'outside,1.1' | fuzzyroutines infer-batch --project docs/schemas/config-v1/fixtures/valid-project.json --input - --format csv --on-error row
+mkdir -p 'plot output'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/temperature.png'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --plot temperature --output 'plot output/temperature.jpg' --background '#101820'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --scale temperature --output 'plot output/temperature.svg'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/missing-background.jpeg'
 ```
 
 Validation returns project v1. Membership and fuzzification return the
@@ -173,9 +230,15 @@ fails with configuration exit `3` and the underlying reference pointer.
 Re-running the plot command against the same path without `--overwrite`
 fails with I/O exit `5`.
 
+The batch command returns the value `0.296875` with row ID `quarter` at
+index `0` and an `outside-domain` evaluation error with row ID `outside`
+at index `1`. Repeating it with `--backend numpy` preserves both outcomes
+when the NumPy extra is installed. Omitting `--on-error row` returns exit
+`4` and the error record on stderr.
+
 With the renderer installed and a fresh output path, the JPEG command with
-`#F5F5F5` exits `0`, writes an opaque RGB JPEG to `risk.jpg`, and emits
-`{"command":"plot","result":{"format":"jpeg","output":"risk.jpg"},"resultVersion":1}`
+`#101820` exits `0`, writes an opaque RGB JPEG, and emits
+`{"command":"plot","result":{"format":"jpeg","output":"plot output/temperature.jpg"},"resultVersion":1}`
 on stdout followed by LF. The missing-background command exits `2`, leaves
 stdout empty, emits a JSON error on stderr with `error.category` equal to
 `usage`, and does not create `missing-background.jpeg`.
@@ -184,9 +247,10 @@ stdout empty, emits a JSON error on stderr with `error.category` equal to
 
 The installed evaluation and model inspection implementation belongs to
 [#390](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/390), with
+bounded tabular inference in [#391](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/391),
 the JSON codec in [#385](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/385)
 and renderer in [#394](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/394).
-When those capabilities ship, their executable examples, English guides and
-Russian adaptations must follow [ADR-0010](0010-api-documentation-architecture.md)
-and [ADR-0011](0011-multilingual-documentation-pipeline.md). This design adds
-no executable command or dependency.
+Project-file plotting belongs to [#395](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/395).
+Executable examples and the EN/RU guides follow
+[ADR-0010](0010-api-documentation-architecture.md) and
+[ADR-0011](0011-multilingual-documentation-pipeline.md).

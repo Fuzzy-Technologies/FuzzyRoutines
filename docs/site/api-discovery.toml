@@ -33,15 +33,15 @@
 [en]
 title = "FuzzyRoutines task guide"
 headings = ["Task", "Import and call", "Inputs", "Result", "Example"]
-example = "Run example"
-note = "Membership grades express degree of membership. For classification, check `isMatch` before reading `selectedTerms`. Inputs and policy determine the result. Each runnable example builds any model or set used in its call."
+example = "Online example (moving)"
+note = "Membership grades express degree of membership. For classification, check `isMatch` before reading `selectedTerms`. Inputs and policy determine the result. Each runnable example builds any model or set used in its call. [Choose a method online](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/guides/which-method/)"
 index = "Search the versioned API index"
 
 [ru]
 title = "Типовые задачи FuzzyRoutines"
 headings = ["Задача", "Импорт и вызов", "Входные данные", "Результат", "Пример"]
-example = "Код (EN)"
-note = "Оценка принадлежности показывает, насколько объект соответствует терму. Перед обращением к `selectedTerms` проверьте `isMatch`. Примеры содержат код построения нужных моделей и множеств."
+example = "Сайт (EN)"
+note = "Оценка принадлежности показывает, насколько объект соответствует терму. Перед обращением к `selectedTerms` проверьте `isMatch`. Примеры содержат код построения нужных моделей и множеств. [Выбор метода онлайн](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/guides/which-method/)"
 index = "Поиск по указателю API для этой версии"
 
 [[tasks]]

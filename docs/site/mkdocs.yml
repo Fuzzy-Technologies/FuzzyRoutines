@@ -39,6 +39,7 @@ nav:
   - Agent quick start: agent-quickstart.md
   - Worked scenarios:
       - Overview: guides/index.md
+      - Choose a method: guides/which-method.md
       - Temperature comfort: guides/temperature.md
       - Severity and abstention: guides/risk.md
       - Sensor criteria: guides/sensors.md

@@ -13,8 +13,12 @@ python -m tools.build_api_discovery --output _build/api-discovery --check
 The generated guides start with representative tasks. Use the English guide
 or its Russian adaptation. Both use the same API imports, calls and executable
 English examples. Links to the online reference use the moving `latest`
-route. The generated files carry the exact version from `pyproject.toml`.
-Packaging and the installed entry point belong to #467.
+route. The wheels and source archives include the reference and the
+quick-start guides for the version declared by their distribution metadata.
+Start with `help(fuzzyroutines)` or locate
+`fuzzyroutines/offline/quick-start.en.md` in the installed distribution files.
+The source archive carries the generated payload so it can build a wheel
+without the checkout or the documentation toolchain.
 
 ## Machine format
 

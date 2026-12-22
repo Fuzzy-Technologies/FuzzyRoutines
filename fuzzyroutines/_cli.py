@@ -17,8 +17,16 @@ from io import UnsupportedOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NoReturn, TextIO
 
+from ._cli_batch import EvaluateBatch, _BatchError
+from ._cli_plot import _PlotOutputFormat, _PlotResult, _PlotUsageError
 from ._config_json import _MAX_BYTES, _NUMBER, DecodeConfigJson, JsonNumber
-from .configuration import ConfigurationError, MamdaniBinding, ModelConfiguration, ScaleDefinition, _DecodeModelData
+from .configuration import (
+    ConfigurationError,
+    MamdaniBinding,
+    ModelConfiguration,
+    ScaleDefinition,
+    _DecodeModelData,
+)
 from .encoding import LinguisticCodec
 from .exceptions import FuzzyRoutinesError
 from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace
@@ -70,23 +78,34 @@ def _Write(stream: TextIO, record: dict[str, object]) -> None:
         buffer.write(payload.encode("utf-8"))
 
 
-def _WriteResult(stream: TextIO, record: dict[str, object]) -> None:
-    """Report output failure before shutdown without buffering it on stdout."""
+def _WriteResults(stream: TextIO, command: str, records: list[dict[str, object]]) -> None:
+    """Write bounded records without leaving failed bytes in the interpreter's stdout buffer."""
+
+    if not records:
+        return
 
     destination: AbstractContextManager[TextIO]
 
     try:
         try:
-            destination = open(stream.fileno(), "w", encoding="utf-8", newline="\n", closefd=False)
+            target = open(stream.fileno(), "w", encoding="utf-8", newline="\n", closefd=False)
 
         except UnsupportedOperation:
             destination = nullcontext(stream)
 
+        else:
+            destination = target
+
         with destination as output:
-            _Write(output, record)
+            for record in records:
+                _Write(output, {"resultVersion": 1, "command": command, **record})
+
             output.flush()
 
     except OSError as error:
+        if command == "infer-batch":
+            raise _BatchError("io", "output-write", str(error)) from error
+
         raise _CommandError("io", str(error)) from error
 
 
@@ -131,7 +150,7 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--version", action="store_true", help="show the installed package version")
     commands = parser.add_subparsers(dest="command")
 
-    for name in ("validate", "membership", "fuzzify", "infer"):
+    for name in ("validate", "membership", "fuzzify", "infer", "infer-batch", "plot"):
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--project", required=True, type=Path)
 
@@ -151,6 +170,20 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             command.add_argument("--term-input", dest="termInput", action="append", default=[])
             command.add_argument("--encoding", choices=("representative-centroid",))
             command.add_argument("--explain", action="store_true")
+
+        if name == "infer-batch":
+            command.add_argument("--input", required=True, metavar="PATH", help="batch file or - for stdin")
+            command.add_argument("--format", required=True, choices=("json", "csv"))
+            command.add_argument("--on-error", dest="onError", choices=("fail-fast", "row"), default="fail-fast")
+            command.add_argument("--backend", choices=("scalar", "numpy"), default="scalar")
+
+        if name == "plot":
+            target = command.add_mutually_exclusive_group()
+            target.add_argument("--plot", metavar="ID")
+            target.add_argument("--scale", metavar="ID")
+            command.add_argument("--output", required=True, metavar="PATH")
+            command.add_argument("--background", metavar="COLOR")
+            command.add_argument("--overwrite", action="store_true")
 
     # argparse treats a negative exponent token as an option. Bind any valid
     # negative JSON number to --x before dispatching to the shared decoder.
@@ -176,6 +209,9 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             raise _CommandError("usage", "--term-input and --encoding representative-centroid require each other.")
 
         parsed.input = _InputOptions(parsed.input, parsed.termInput)
+
+    if parsed.command == "plot":
+        parsed.plotFormat = _PlotOutputFormat(parsed.output, parsed.background)
 
     return parsed
 
@@ -408,7 +444,7 @@ def _ProjectSelection(
     return model, evaluation
 
 
-def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
+def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str, object]]:
     """Validate the entire envelope before resolving targets and running evaluation."""
 
     document = _Load(command.project)
@@ -416,6 +452,24 @@ def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
 
     if command.command == "validate":
         return {"kind": "model" if standalone else "project", "schemaVersion": 1}
+
+    if command.command == "plot":
+        try:
+            return _PlotResult(command, document)
+
+        except ImportError as error:
+            message = str(error)
+
+            if "fuzzyroutines[plot]" not in message:
+                message = f"{message} Install fuzzyroutines[plot] for scientific plot rendering."
+
+            raise _CommandError("capability", message) from error
+
+        except OSError as error:
+            raise _CommandError("io", str(error)) from error
+
+        except (ArithmeticError, RuntimeError, TypeError, ValueError) as error:
+            raise _CommandError("evaluation", str(error)) from error
 
     if isinstance(document, ModelConfiguration):
         if command.model is not None or getattr(command, "evaluation", None) is not None:
@@ -436,6 +490,12 @@ def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
         explain = command.explain or (evaluation is not None and evaluation.trace)
 
         return _Infer(model, values, explain)
+
+    if command.command == "infer-batch":
+        return EvaluateBatch(
+            model, command.input, command.format, command.onError, command.backend, sys.stdin,
+            lambda values: _Infer(model, values, False),
+        )
 
     return _ScaleResult(command, model)
 
@@ -458,15 +518,28 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             return 0
 
         result = _Dispatch(command)
-        _WriteResult(sys.stdout, {"resultVersion": 1, "command": command.command, "result": result})
+
+        records: list[dict[str, object]] = result if isinstance(result, list) else [{"result": result}]
+        _WriteResults(sys.stdout, command.command, records)
 
     except SystemExit as error:
         return int(error.code or 0)
 
-    except _CommandError as error:
-        _Write(sys.stderr, {"resultVersion": 1, "error": {"category": error.category, "message": str(error)}})
+    except _BatchError as error:
+        diagnostic: dict[str, object] = {"resultVersion": 1, "error": error.Diagnostic()}
+
+        if error.row is not None:
+            diagnostic["row"] = error.row
+
+        _Write(sys.stderr, diagnostic)
 
         return _EXIT_CODES[error.category]
+
+    except (_CommandError, _PlotUsageError) as error:
+        category = error.category if isinstance(error, _CommandError) else "usage"
+        _Write(sys.stderr, {"resultVersion": 1, "error": {"category": category, "message": str(error)}})
+
+        return _EXIT_CODES[category]
 
     except ConfigurationError as error:
         _Write(sys.stderr, {"resultVersion": 1, "error": {

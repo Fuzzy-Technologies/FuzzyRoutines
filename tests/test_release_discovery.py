@@ -9,13 +9,14 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PUBLISHED_VERSION = "2.1.0"
 
 
-def test_DiscoveryAndCitationFollowThePackagedVersion():
-    """Reject a stale release tag, a moving agent link or an inconsistent citation."""
+def test_OnlineDiscoveryAndCitationFollowThePublishedVersion():
+    """Keep candidate builds from implying that their source tag or release exists."""
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    version = project["version"]
+    version = PUBLISHED_VERSION
     urls = project["urls"]
     guide = "docs/site/content/en/agent-quickstart.md"
     assert urls["Agent Quick Start"] == f"{urls['Repository']}/blob/v{version}/{guide}"

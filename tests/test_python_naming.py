@@ -25,6 +25,7 @@ EXTERNAL_METHODS = {
     "tools/locale_griffe_extension.py": {"on_instance"},
     "tools/locale_site_hook.py": {"on_page_context", "on_page_markdown"},
     "tools/reproducible_artifacts.py": {"make_archive"},
+    "tools/packaged_discovery.py": {"make_release_tree", "run"},
     "tools/documentation_gates.py": {"handle_starttag"},
     "tools/verify_api_discovery.py": {"find_spec"},
     "tests/test_pages_site.py": {"handle_starttag"},
@@ -69,6 +70,13 @@ def _NamingViolations(sourceText, relativePath, *, embedded=False):
             if relativePath == "tools/reproducible_artifacts.py":
                 externalParameters.update(id(argument) for argument in node.args.args)
                 externalReferences.update(id(child) for child in ast.walk(node) if isinstance(child, ast.Name))
+
+        if isinstance(node, ast.FunctionDef) and node.name == "make_release_tree":
+            if relativePath == "tools/packaged_discovery.py":
+                externalParameters.update(id(argument) for argument in node.args.args if argument.arg == "base_dir")
+                externalReferences.update(
+                    id(child) for child in ast.walk(node) if isinstance(child, ast.Name) and child.id == "base_dir"
+                )
 
         if relativePath == "tests/test_python_naming.py" and isinstance(node, ast.FunctionDef):
             if node.name in {"test_NamingGuardRejectsSnakeCaseAndChecksEmbeddedPython", "test_ExternalExceptionCannotHideOrdinarySnakeCaseLocals"}:
@@ -191,6 +199,9 @@ def test_ExternalExceptionCannotHideOrdinarySnakeCaseLocals():
     assert {violation.rsplit(": ", 1)[-1] for violation in _NamingViolations(sourceText, "example.py")} == {
         "make_archive", "base_name", "root_dir", "archive_path",
     }
+    releaseTree = "def make_release_tree(self, base_dir, files):\n    archive_path = base_dir\n"
+    violations = _NamingViolations(releaseTree, "tools/packaged_discovery.py")
+    assert len(violations) == 1 and "archive_path" in violations[0]
 
 
 def test_AllTrackedPythonDeclarationsFollowProjectNaming():
