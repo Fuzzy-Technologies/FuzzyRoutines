@@ -20,7 +20,7 @@ from itertools import pairwise
 from numbers import Integral, Rational
 from typing import cast
 
-from fuzzyroutines._point_geometry import _PieceMoments, _PointPieces
+from fuzzyroutines._point_geometry import _PieceMoments, _PointPieces, _RequirePointUniverse
 from fuzzyroutines.domain import (
     ContinuousUniverse,
     IntegrationDomain,
@@ -622,8 +622,21 @@ def _Centroid(
     elif not isinstance(policy, CentroidPolicy):
         raise InvalidParameterTypeError("policy must be a CentroidPolicy")
 
-    integrationDomain.ValidateWithin(fuzzySet.universe)
     pointSource = _ContinuousPointSource(fuzzySet)
+
+    if pointSource is not None:
+        _RequirePointUniverse(fuzzySet.universe)
+        contains, validate = integrationDomain.Contains, integrationDomain.ValidateWithin
+
+        if (
+            getattr(contains, "__func__", None) is not IntegrationDomain.Contains
+            or getattr(contains, "__self__", None) is not integrationDomain
+            or getattr(validate, "__func__", None) is not IntegrationDomain.ValidateWithin
+            or getattr(validate, "__self__", None) is not integrationDomain
+        ):
+            raise InvalidParameterTypeError("exact point centroid requires standard closed integration-domain membership")
+
+    integrationDomain.ValidateWithin(fuzzySet.universe)
 
     if pointSource is not None:
         window = ContinuousUniverse(integrationDomain.left, integrationDomain.right, True, True)

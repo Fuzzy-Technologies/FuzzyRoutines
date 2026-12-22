@@ -10,7 +10,7 @@ from fractions import Fraction
 from itertools import pairwise
 
 from fuzzyroutines.domain import ContinuousUniverse
-from fuzzyroutines.exceptions import InvalidDomainError
+from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterTypeError
 from fuzzyroutines.numeric import _ExactRealRatio
 from fuzzyroutines.point_membership import PiecewiseLinearMembership
 
@@ -64,10 +64,23 @@ def _ClipPiece(
     return _PointPiece(left, right, leftGrade, rightGrade, leftClosed, rightClosed)
 
 
+def _RequirePointUniverse(universe: ContinuousUniverse) -> None:
+    """Require the standard endpoint-based membership contract for exact geometry."""
+
+    contains = universe.Contains
+
+    if (
+        getattr(contains, "__func__", None) is not ContinuousUniverse.Contains
+        or getattr(contains, "__self__", None) is not universe
+    ):
+        raise InvalidParameterTypeError("exact point geometry requires standard continuous universe membership")
+
+
 def _PointPieces(source: PiecewiseLinearMembership, universe: ContinuousUniverse) -> tuple[_PointPiece, ...]:
     """Return a complete ordered partition, with shared continuous knots allowed."""
 
-    bounds = universe._ComparisonKey()
+    _RequirePointUniverse(universe)
+    bounds = ContinuousUniverse._ComparisonKey(universe)
     left, right = bounds[:2]
     knots = tuple((_ExactRealRatio(coordinate), _ExactRealRatio(grade)) for coordinate, grade in source.knots)
     first, last = knots[0], knots[-1]

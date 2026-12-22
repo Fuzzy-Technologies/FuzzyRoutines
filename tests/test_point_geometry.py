@@ -14,7 +14,7 @@ from fuzzyroutines import (
     DiscreteUniverse, Height, IntegrationDomain, ScalarFuzzySet,
 )
 from fuzzyroutines._point_geometry import _PieceMoments, _PointPieces
-from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterTypeError, UndefinedResultError
+from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterError, InvalidParameterTypeError, UndefinedResultError
 from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 
@@ -219,4 +219,84 @@ def test_ExactContinuousCutRejectsAnOverriddenSetEvaluator():
     with pytest.raises(InvalidParameterTypeError, match="built-in piecewise-linear membership"):
         AlphaCut(fuzzySet, 0.5, continuous=True)
 
+    with pytest.raises(InvalidParameterError, match="exact continuous height is unavailable"):
+        Height(fuzzySet)
+
     assert Centroid(fuzzySet, IntegrationDomain(0, 2)) == 1
+
+
+def test_ExactPointGeometryRejectsACustomUniverseWithAnInteriorGap():
+    """Reject closed endpoint evidence when membership excludes interior coordinates."""
+
+    class GapUniverse(ContinuousUniverse):
+        """A nominally closed interval whose membership has an interior hole."""
+
+        def Contains(self, coordinate):
+            """Exclude the interval around the declared grade-one knot."""
+
+            return super().Contains(coordinate) and not Fraction(1, 2) < coordinate < Fraction(3, 2)
+
+    curve = PiecewiseLinearMembership(((0, 0), (1, 1), (2, 0)))
+    universe = GapUniverse(0, 2, True, True)
+    fuzzySet = ScalarFuzzySet(universe, curve)
+    domain = IntegrationDomain(0, 2)
+    assert universe.Contains(0) and universe.Contains(2) and not universe.Contains(1)
+
+    with pytest.raises(InvalidDomainError):
+        fuzzySet.Membership(1)
+
+    with pytest.raises(InvalidParameterTypeError, match="standard continuous universe membership"):
+        DeriveProperties(curve, universe)
+
+    with pytest.raises(InvalidParameterTypeError, match="standard continuous universe membership"):
+        Height(fuzzySet)
+
+    with pytest.raises(InvalidParameterTypeError, match="standard continuous universe membership"):
+        AlphaCut(fuzzySet, 1, continuous=True)
+
+    with pytest.raises(InvalidParameterTypeError, match="standard continuous universe membership"):
+        Centroid(fuzzySet, domain)
+
+
+def test_ExactPointCentroidRequiresAnUnmodifiedIntegrationDomainContract():
+    """A replacement continuous window must represent the original closed domain."""
+
+    class GapDomain(IntegrationDomain):
+        """Exclude the center of the declared integration interval."""
+
+        def Contains(self, coordinate):
+            """Delegate endpoint validation and exclude the coordinate at one."""
+
+            return super().Contains(coordinate) and coordinate != 1
+
+    class UncheckedDomain(IntegrationDomain):
+        """Permit a window whose bounds extend outside the input universe."""
+
+        def ValidateWithin(self, universe):
+            """Skip the standard endpoint validation."""
+
+            return self
+
+    curve = PiecewiseLinearMembership(((0, 0), (1, 1), (2, 0)), boundary="zero")
+    fuzzySet = ScalarFuzzySet(ContinuousUniverse(0, 2, True, True), curve)
+
+    for domain in (GapDomain(0, 2), UncheckedDomain(-1, 2)):
+        with pytest.raises(InvalidParameterTypeError, match="standard closed integration-domain membership"):
+            Centroid(fuzzySet, domain)
+
+
+def test_ExactPointGeometryAcceptsInheritedStandardMembership():
+    """Preserve inherited membership when the interval contracts are unchanged."""
+
+    class InheritedUniverse(ContinuousUniverse):
+        """Inherit the standard endpoint and membership rules."""
+
+    class InheritedDomain(IntegrationDomain):
+        """Inherit the standard closed integration-domain rules."""
+
+    curve = PiecewiseLinearMembership(((0, 0), (1, 1), (2, 0)))
+    universe = InheritedUniverse(0, 2, True, True)
+    fuzzySet = ScalarFuzzySet(universe, curve)
+    assert Height(fuzzySet) == 1
+    assert AlphaCut(fuzzySet, 1, continuous=True) == DeriveProperties(curve, universe).core
+    assert Centroid(fuzzySet, InheritedDomain(0, 2)) == 1
