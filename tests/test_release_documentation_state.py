@@ -46,7 +46,19 @@ def test_ProductEntryPointsInstallTheDocumentedSourceVersion(relativePath):
     sourceVersion = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     pins = re.findall(r"fuzzyroutines(?:\[numpy\])?==([0-9.]+)", text)
     assert pins and set(pins) == {sourceVersion}, "Primary installation commands must match the release source"
-    assert "2.0.0" in text and "PyPI" in text, "Keep the published baseline distinct from conditional release availability"
+    assert f"https://pypi.org/project/fuzzyroutines/{sourceVersion}/" in text
+    assert "$FUZZYROUTINES_WHEEL" not in text, "Published instructions must work without local artifacts"
+
+
+@pytest.mark.parametrize("relativePath", ("README.md", "docs/llms.txt"))
+def test_AgentDiscoveryMatchesReleaseTag(relativePath):
+    """Link to the exact guide and executable even when the hosted site moves."""
+
+    text = (ROOT / relativePath).read_text(encoding="utf-8")
+    sourceVersion = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    prefix = f"https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v{sourceVersion}/"
+    for target in ("docs/site/content/en/agent-quickstart.md", "examples/agent_recipe.py"):
+        assert f"]({prefix}{target})" in text and (ROOT / target).is_file()
 
 
 @pytest.mark.parametrize("locale", ("en", "ru"))
@@ -55,13 +67,13 @@ def test_BatchGuideChecksTheInstalledCandidateBeforeUsingItsApi(locale, installe
     """Exercise the copyable version guard against the candidate and wrong versions."""
 
     text = (ROOT / "docs/site/content" / locale / "guides/numpy-batches.md").read_text(encoding="utf-8")
-    recipe = next(block for block in re.findall(r"```bash\n(.*?)\n```", text, re.DOTALL) if "$FUZZYROUTINES_WHEEL" in block)
+    recipe = next(block for block in re.findall(r"```bash\n(.*?)\n```", text, re.DOTALL) if "fuzzyroutines[numpy]==" in block)
     commands = [shlex.split(line) for line in recipe.splitlines()]
     guard = next(command for command in commands if "-c" in command)
     guardIndex = commands.index(guard)
     installIndex = next(index for index, command in enumerate(commands) if command[:4] == ["python", "-m", "pip", "install"])
     assert installIndex < guardIndex, "Check the package that was just installed"
-    assert "$FUZZYROUTINES_WHEEL" in commands[installIndex], "Install the reviewed local wheel rather than the published 2.0 baseline"
+    assert commands[installIndex][4:] == ["fuzzyroutines[numpy]==2.1.0"]
     assert "-I" in guard, "A checkout must not shadow the installed candidate"
     monkeypatch.setattr(importlib.metadata, "version", lambda package: installedVersion)
     with pytest.raises(SystemExit) as outcome:

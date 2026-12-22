@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 ## Start and verify
 
+- [Agent Quick Start for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/agent-quickstart.md) · [Example for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/examples/agent_recipe.py)
 - [Current agent guide and capability map](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/): exact installation, memberships, plots and JSON evidence.
 - [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/agent-quickstart/): запрос помощнику, версии API и объяснение результатов.
 - [API reference](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/api/): supported imports and contracts; `/latest/` is moving documentation, not an installed-version guarantee.

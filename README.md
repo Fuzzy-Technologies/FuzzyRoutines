@@ -65,6 +65,8 @@ Copy this request:
 > chosen thresholds and distinguish membership grades from probabilities.
 > If Python execution is unavailable, label the output as expected.
 
+[Agent Quick Start for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/agent-quickstart.md) · [Example for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/examples/agent_recipe.py)
+
 [Current quick start](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/quick-start/) ·
 [Current agent guide and capability map](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/)
 

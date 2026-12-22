@@ -13,6 +13,7 @@ CPython 3.13 или 3.14 установите [опубликованную ве
 
 ```bash
 python -m pip install 'fuzzyroutines[numpy]==2.1.0'
+python -I -c "from importlib.metadata import version; raise SystemExit(0 if version('fuzzyroutines') == '2.1.0' else 1)"
 ```
 
 ```python
