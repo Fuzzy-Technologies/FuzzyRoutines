@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-OPTIONAL_BACKENDS = frozenset({"jsonschema", "numpy", "referencing", "yaml"})
+OPTIONAL_BACKENDS = frozenset({"jsonschema", "matplotlib", "numpy", "referencing", "yaml"})
 
 
 class BlockOptionalImports:

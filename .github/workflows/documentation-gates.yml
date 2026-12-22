@@ -117,6 +117,8 @@ jobs:
           "$configPython" -I "$GITHUB_WORKSPACE/tools/guide_example_coverage.py" \
             --require-installed --extra config --extra numpy --extra yaml --check-index \
             --output "$GITHUB_WORKSPACE/_build/documentation-gates/api-examples-all.json"
+          cd "$GITHUB_WORKSPACE"
+          python -m tools.build_api_discovery --check --execution _build/documentation-gates/api-examples-all.json
 
       - name: Verify reproducible figures with the installed scalar API
         if: steps.scope.outputs.documentation == 'true'

@@ -123,3 +123,22 @@ def test_RejectsMissingExampleFence(tmpPath):
 
     with pytest.raises(ValueError, match="missing example block"):
         LoadExamples(tmpPath)
+
+
+def test_VerifyTaskLinksBeyondTheTwoPrintedExamples():
+    """A valid third reference must still execute the exact documented operation."""
+
+    from tools.build_api_discovery import CheckTaskExamples
+
+    name = "fuzzyroutines.linguistic.LinguisticScale.Fuzzify"
+    task = {"symbol": name, "example": "guides/results.md#classification", "block": 4}
+    report = {
+        "missing": [], "omittedOptionalPages": [], "omittedOptionalSymbols": [],
+        "coverage": {name: ["canonical-api-modern-scale-builders-1",
+                            "canonical-guides-linguistic-encoding-1", "canonical-guides-results-4"]},
+    }
+    CheckTaskExamples([task], report)
+    with pytest.raises(ValueError, match="does not execute"):
+        CheckTaskExamples([dict(task, block=3)], report)
+    with pytest.raises(ValueError, match="complete"):
+        CheckTaskExamples([task], dict(report, omittedOptionalPages=["guides/numpy-batches.md"]))

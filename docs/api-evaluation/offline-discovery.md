@@ -46,6 +46,11 @@ explicit extracted contract. Read the linked reference for inherited behavior
 and any applicable limitations. A migration destination is a related modern
 operation with its own contract.
 
+The `extras` list covers the documented operation, including all supported
+formats. When present, `extrasByFormat` gives the smaller installation for a
+specific format. The full installed run checks every task link, including
+examples that fall outside the two printed references for a symbol.
+
 Example references identify an English documentation path and a one-based
 Python block number. The documentation gate executes and checks the original
 example index, including the configurations selected with the NumPy, JSON and

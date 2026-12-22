@@ -78,6 +78,7 @@ ru = { task = "Объединение множеств", inputs = "Общий у
 symbol = "fuzzyroutines.linguistic.LinguisticScale.Fuzzify"
 call = 'scale.Fuzzify(1, FuzzificationPolicy(tiePolicy="all"))'
 imports = ["fuzzyroutines.FuzzificationPolicy"]
+block = 4
 example = "guides/results.md#a-classification-keeps-all-grades-and-its-selection-policy"
 en = { task = "Classify a number", inputs = "Coordinate in every term universe", result = "Ordered grades and policy evidence" }
 ru = { task = "Классификация числа", inputs = "Координата в универсуме каждого терма", result = "Оценки, максимум и сведения о ничьей" }

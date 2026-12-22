@@ -364,6 +364,9 @@ def BuildEntries(inventory, bindings, examples, directives, contentRoot, setting
             "examples": examples[name],
         }
 
+        if module == "fuzzyroutines.project_configuration" and "yaml" in required and "formatName" in unit.signature:
+            entries[name]["extrasByFormat"] = {"json": ["config"], "yaml": ["config", "yaml"]}
+
     return entries
 
 
@@ -392,8 +395,12 @@ def BuildGuide(settings, locale, entries, version, siteUrl, contentRoot):
         if not path.is_file() or (anchor and anchor not in _HeadingAnchors(path)):
             raise ValueError(f"broken guide anchor for {name}: {task['example']}")
 
+        # The printed index is capped at two examples. A newly published
+        # guide can displace a valid task link without changing its code.
         if not any(example["page"] == page for example in entry["examples"]):
-            raise ValueError(f"guide example does not use {name}: {page}")
+            block = task.get("block", 0)
+            if not 1 <= block <= len(PYTHON_FENCE.findall(path.read_text(encoding="utf-8"))):
+                raise ValueError(f"missing task example for {name}: {page}")
 
         # Use canonical English section identifiers across both guides.
         relativeUrl = page.removesuffix(".md").removesuffix("/index") + "/"
@@ -415,6 +422,22 @@ def BuildGuide(settings, locale, entries, version, siteUrl, contentRoot):
     return data
 
 
+def CheckTaskExamples(tasks, report):
+    """Verify task links against complete installed execution, including unprinted examples."""
+
+    if report["missing"] or report["omittedOptionalPages"] or report["omittedOptionalSymbols"]:
+        raise ValueError("task verification requires complete installed example coverage")
+
+    for task in tasks:
+        name = task["symbol"]
+        page = task["example"].partition("#")[0]
+        prefix = "canonical-" + "-".join(Path(page).with_suffix("").parts) + "-"
+        matches = [key for key in report["coverage"].get(name, []) if key.startswith(prefix)
+                   and key.removeprefix(prefix).isdecimal()]
+        if not matches or ("block" in task and prefix + str(task["block"]) not in matches):
+            raise ValueError(f"guide example does not execute {name}: {page}")
+
+
 def BuildDiscovery(projectRoot=PROJECT_ROOT):
     """Build exact-version discovery resources without importing the package."""
 
@@ -431,6 +454,16 @@ def BuildDiscovery(projectRoot=PROJECT_ROOT):
 
     bindings = ExportBindings(projectRoot, coverage["surfaces"], inventory)
     extras = metadata["optional-dependencies"]
+    # Optional execution scopes also describe newly registered modules.
+    # Apply a scope only to a documented call-time dependency, never to
+    # plain records or exceptions that share the same module.
+    for scope in coverage["optionalExamples"]:
+        for name, unit in inventory.items():
+            if name.rpartition(".")[0] not in scope["modules"] or "ImportError:" not in unit.body:
+                continue
+            requirements = ["config", "yaml"] if scope["extra"] == "yaml" else [scope["extra"]]
+            settings["callExtras"].setdefault(name, requirements)
+
     settingsNames = set(settings["modernAlternatives"]) | set(settings["callExtras"])
 
     if bindings.keys() != inventory.keys() or settingsNames - bindings.keys():
@@ -489,7 +522,11 @@ def Main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "_build/api-discovery")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--execution", type=Path, help="complete installed guide coverage report")
     options = parser.parse_args(arguments)
+    if options.execution:
+        tasks = ReadToml(PROJECT_ROOT / "docs/site/api-discovery.toml")["tasks"]
+        CheckTaskExamples(tasks, json.loads(options.execution.read_bytes()))
     artifacts = BuildDiscovery()
 
     if options.check:
