@@ -13,6 +13,7 @@ separate architecture decision.
 
 import bisect
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import pairwise
 from typing import cast
 
@@ -130,6 +131,27 @@ class DiscreteUniverse:
             raise InvalidDomainError("discrete universe points must be strictly increasing and distinct")
 
         object.__setattr__(self, "points", validatedPoints)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the exact coordinate sequence of two discrete universes."""
+
+        if self is other:
+            return True
+
+        if type(self) is not type(other):
+            return NotImplemented
+
+        return self._ComparisonKey() == cast(DiscreteUniverse, other)._ComparisonKey()
+
+    def __hash__(self) -> int:
+        """Hash the coordinates using the same representation as equality."""
+
+        return hash(self._ComparisonKey())
+
+    def _ComparisonKey(self) -> tuple[Fraction, ...]:
+        """Represent ordered coordinates independently of their scalar types."""
+
+        return tuple(map(_ExactRealRatio, self.points))
 
     def Contains(self, coordinate: MembershipScalar) -> bool:
         """Return whether a finite scalar coordinate is declared in the universe.

@@ -18,6 +18,8 @@ from fuzzyroutines import (
     Height,
     MembershipCallable,
     ScalarFuzzySet,
+    SNormPolicy,
+    Union,
 )
 from fuzzyroutines.exceptions import (
     InvalidDomainError,
@@ -206,6 +208,30 @@ def test_DiscreteMembershipRejectsRoundedNumPyCoordinateAlias():
 
     with pytest.raises(InvalidDomainError, match="fuzzy set universe"):
         fuzzySet.Membership(float(offset))
+
+
+def test_DiscreteUniverseEqualityAndHashUseExactCoordinates():
+    """Keep set compatibility consistent with exact membership of stored points."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    left = DiscreteUniverse((float(offset),))
+    right = DiscreteUniverse((np.int64(offset + 1),))
+    equivalent = DiscreteUniverse((offset + 1,))
+
+    assert left != right and right != left
+    assert right == equivalent and hash(right) == hash(equivalent)
+    assert len({left, right, equivalent}) == 2
+
+    leftSet = ScalarFuzzySet(left, lambda coordinate: 1)
+    rightSet = ScalarFuzzySet(right, lambda coordinate: 1)
+    equivalentSet = ScalarFuzzySet(equivalent, lambda coordinate: 0)
+    policy = SNormPolicy("logic")
+
+    with pytest.raises(InvalidDomainError, match="require exactly equal universes"):
+        Union(leftSet, rightSet, policy)
+
+    assert Union(rightSet, equivalentSet, policy).Membership(offset + 1) == 1
 
 
 def test_PointContractsUseExactMixedScalarOrdering():
