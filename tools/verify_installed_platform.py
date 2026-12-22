@@ -237,6 +237,24 @@ def InstallAndProbe(directory, artifact, release, extra=""):
     return json.loads(report)
 
 
+def CheckProjectCommands(directory, wheel, checkout):
+    """Reuse the verified NumPy environment only after all isolation probes passed."""
+
+    interpreter = directory / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    requirements = f"fuzzyroutines[config,plot,yaml] @ {wheel.as_uri()}"
+    pip = [str(interpreter), "-I", "-m", "pip", "--disable-pip-version-check"]
+    subprocess.run(
+        [*pip, "install", "--only-binary=:all:", "-c", str(checkout / "docs/requirements-plots.txt"), requirements],
+        cwd=directory, check=True,
+    )
+    subprocess.run([*pip, "check"], cwd=directory, check=True)
+    subprocess.run(
+        [str(interpreter), "-I", str(checkout / "tools/verify_installed_cli.py"),
+         "--expect-config", "--expect-yaml", "--expect-plot"],
+        cwd=directory, check=True,
+    )
+
+
 def Main():
     """Run the three consumer cases and write evidence only after all pass."""
 
@@ -274,6 +292,9 @@ def Main():
             print(f"Installed distribution smoke: {case}", flush=True)
             result = InstallAndProbe(consumer / case, artifact, project["version"], extra)
             cases[case] = {"artifact": artifact.name, "sha256": digest, **result}
+
+        CheckProjectCommands(consumer / "wheel-numpy", artifacts["wheel"][0], checkout)
+        cases["wheel-numpy"]["subsequent_project_checks"] = ["json", "yaml", "png", "jpeg", "svg"]
 
     report = json.dumps({
         "source_revision": revision, "platform": platform.platform(), "python": sys.version,

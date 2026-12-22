@@ -50,7 +50,13 @@ def Main(arguments: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--expect-yaml", dest="expectYaml", action="store_true", help="exercise both v1 document kinds in YAML",
     )
+    parser.add_argument(
+        "--expect-plot", dest="expectPlot", action="store_true", help="render installed project presets",
+    )
     options = parser.parse_args(arguments)
+
+    if options.expectPlot and not (options.expectConfig and options.expectYaml):
+        parser.error("--expect-plot needs --expect-config and --expect-yaml")
 
     installed = distribution("fuzzyroutines")
     installedRoot = Path(str(installed.locate_file(""))).resolve()
@@ -71,7 +77,8 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             """Invoke the console script without source import overrides."""
 
             return subprocess.run(
-                (executable, *command), cwd=work, env=environment, capture_output=True, timeout=15, check=False,
+                (executable, *command), cwd=work, env=environment, capture_output=True,
+                timeout=60 if command[0] == "plot" else 15, check=False,
             )
 
         helpResult = Run("--help")
@@ -152,6 +159,32 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             yamlPath.write_bytes(b"---\nkind: project\n")
             error = _CheckFailure(Run("validate", "--project", yamlPath.name), 6, "capability")
             assert "fuzzyroutines[config,yaml]" in str(error.get("message")), "Missing YAML must have installation guidance."
+
+        if options.expectPlot:
+            from xml.etree import ElementTree
+
+            from PIL import Image
+
+            example = Path(__file__).resolve().parents[1] / "docs/adr/evidence/0025/plot-project.json"
+            document = work / "температура α.yaml"
+            document.write_bytes(ConvertProjectJsonToYaml(example.read_bytes()))
+
+            for extension in ("png", "jpg", "svg"):
+                target = work / f"график β.{extension}"
+                extra = ("--background", "#FFFFFF") if extension == "jpg" else ()
+                plotted = Run("plot", "--project", document.name, "--output", target.name, *extra)
+                assert (plotted.returncode, plotted.stderr) == (0, b""), plotted.stderr
+                expectedFormat = "jpeg" if extension == "jpg" else extension
+                assert _Record(plotted.stdout)["result"] == {"output": target.name, "format": expectedFormat}
+
+                if extension == "svg":
+                    assert ElementTree.parse(target).getroot().tag.endswith("}svg"), "Expected SVG markup"
+                    assert "#ff8c9d" in target.read_text(encoding="utf-8").lower(), "Configured color was lost"
+
+                else:
+                    with Image.open(target) as image:
+                        assert image.format == expectedFormat.upper() and min(image.size) > 0
+                        image.verify()
 
         project["models"]["centroid"]["scales"]["risk"]["universe"] = "missing"
         projectPath.write_text(json.dumps(project), encoding="utf-8")
