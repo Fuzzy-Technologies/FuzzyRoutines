@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-"""Check the standalone calculator's wire IDs and command-line streams."""
+"""Check the calculator's v1 envelopes, wire IDs and command-line streams."""
 
 import json
 from contextlib import redirect_stderr as RedirectStderr
@@ -13,6 +13,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
+
+import pytest
 
 from fuzzyroutines._cli import Main
 
@@ -181,8 +183,54 @@ class StandaloneCalculatorTests(TestCase):
     def test_OptionalCodecFailureIsReportedAsCapability(self) -> None:
         """Use a stable capability diagnostic when the lazy validator is absent."""
 
-        with patch("fuzzyroutines._cli.LoadModel", side_effect=ImportError("Install fuzzyroutines[config].")):
+        with patch("fuzzyroutines.configuration.CheckConfigStructure", side_effect=ImportError("Install fuzzyroutines[config].")):
             code, stdout, stderr = _Run("validate", "--project", str(_FIXTURES / "valid-historical-scale.json"))
 
         self.assertEqual((code, stdout), (6, ""), "Missing optional validation must not leak a traceback.")
         self.assertEqual(json.loads(stderr)["error"]["category"], "capability")
+
+
+def test_ProjectSelectorsControlDefaultAndExplicitInference(tmpPath):
+    """Enforce scenario precedence, explicit overrides and exact project IDs."""
+
+    pytest.importorskip("jsonschema")
+    path = tmpPath / "project.json"
+    project = json.loads((_FIXTURES / "valid-project.json").read_bytes())
+    project["evaluations"]["centred"] = {"model": "centroid", "inputs": {"risk": 0.25}, "trace": False}
+    path.write_text(json.dumps(project), encoding="utf-8")
+    command = ("infer", "--project", str(path))
+    code, stdout, stderr = _Run(*command, "--evaluation", "centred")
+    assert (code, stderr) == (0, ""), stderr
+    assert json.loads(stdout)["result"] == {"kind": "mamdani", "method": "adaptive-simpson", "value": 0.5}
+
+    code, stdout, stderr = _Run(*command, "--model", "weighted", "--evaluation", "quarter", "--input", "risk=0.8")
+    assert (code, stderr) == (0, ""), stderr
+    overridden = json.loads(stdout)["result"]
+    assert overridden["value"] == pytest.approx(0.848)
+    assert overridden["trace"]["inputGrades"] == [{"input": "risk", "term": "high", "grade": pytest.approx(0.92)}]
+
+    code, stdout, stderr = _Run(*command, "--input", "risk=0.8")
+    assert (code, stderr) == (0, ""), stderr
+    assert json.loads(stdout)["result"] == {key: value for key, value in overridden.items() if key != "trace"}
+
+    for selectors in (("--model", "centroid"), ("--model", "Weighted"), ("--evaluation", "Quarter")):
+        code, stdout, stderr = _Run(*command, *selectors)
+        assert (code, stdout) == (2, ""), selectors
+        assert json.loads(stderr)["error"]["category"] == "usage"
+
+
+def test_ProjectSingletonStillNeedsAModelForEvaluation(tmpPath):
+    """Validate a singleton project but require an explicit selection to evaluate it."""
+
+    pytest.importorskip("jsonschema")
+    path = tmpPath / "singleton.json"
+    model = json.loads((_FIXTURES / "valid-historical-scale.json").read_bytes())
+    path.write_text(json.dumps({"kind": "project", "schemaVersion": 1, "models": {"historical": model}}), encoding="utf-8")
+    arguments = ("--project", str(path))
+    assert _Run("validate", *arguments)[0] == 0
+    command = ("membership", *arguments, "--scale", "universal", "--term", "high", "--x", "0.75")
+    code, stdout, stderr = _Run(*command)
+    assert (code, stdout) == (2, "") and json.loads(stderr)["error"]["category"] == "usage"
+    code, stdout, stderr = _Run(*command, "--model", "historical")
+    assert (code, stderr) == (0, ""), stderr
+    assert json.loads(stdout)["result"]["grade"] == 1.0

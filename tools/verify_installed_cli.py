@@ -41,11 +41,14 @@ def _CheckFailure(result: subprocess.CompletedProcess[bytes], code: int, categor
 
 
 def Main(arguments: Sequence[str] | None = None) -> int:
-    """Check one clean wheel environment, with or without the configuration extra."""
+    """Check one clean wheel environment with the declared configuration extras."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--expect-config", dest="expectConfig", action="store_true", help="exercise commands using the real validator",
+    )
+    parser.add_argument(
+        "--expect-yaml", dest="expectYaml", action="store_true", help="exercise both v1 document kinds in YAML",
     )
     options = parser.parse_args(arguments)
 
@@ -75,8 +78,8 @@ def Main(arguments: Sequence[str] | None = None) -> int:
         assert (helpResult.returncode, helpResult.stderr) == (0, b""), "Help must succeed without a diagnostic."
         assert b"usage: fuzzyroutines" in helpResult.stdout, "Help must describe the installed command."
         versionResult = Run("--version")
-        assert (versionResult.returncode, versionResult.stdout, versionResult.stderr) == (
-            0, f"fuzzyroutines {installed.version}\n".encode("ascii"), b"",
+        assert (versionResult.returncode, versionResult.stdout.splitlines(), versionResult.stderr) == (
+            0, [f"fuzzyroutines {installed.version}".encode("ascii")], b"",
         ), "The console version must match the installed distribution."
 
         scalePath = work / "историческая шкала α.json"
@@ -98,7 +101,56 @@ def Main(arguments: Sequence[str] | None = None) -> int:
         }, "The historical fixture must retain its wire IDs and scalar grade."
         assert Run(*command).stdout == result.stdout, "Repeated invocations must produce the same bytes."
 
-        model = json.loads((fixtureRoot / "valid-project.json").read_bytes())["models"]["weighted"]
+        projectPath = work / "набор моделей β.json"
+        projectPath.write_bytes((fixtureRoot / "valid-project.json").read_bytes())
+        projectArgs = ("--project", projectPath.name)
+        validation = Run("validate", *projectArgs)
+        assert (validation.returncode, validation.stderr) == (0, b""), validation.stderr
+        assert _Record(validation.stdout)["result"] == {"kind": "project", "schemaVersion": 1}, (
+            "A complete project must validate and preserve its envelope kind."
+        )
+        inference = Run("infer", *projectArgs)
+        assert (inference.returncode, inference.stderr) == (0, b""), inference.stderr
+        evaluation = _Record(inference.stdout)["result"]
+        assert isinstance(evaluation, dict) and evaluation["value"] == 0.296875, "Use the declared default evaluation."
+        assert [rule["rule"] for rule in evaluation["trace"]["rules"]] == ["base", "increase"], (
+            "Default traces must retain the declared order and IDs."
+        )
+        assert Run("infer", *projectArgs, "--evaluation", "quarter").stdout == inference.stdout, (
+            "The same named scenario must reproduce the default output bytes."
+        )
+        _CheckFailure(Run("infer", *projectArgs, "--model", "centroid", "--evaluation", "quarter"), 2, "usage")
+
+        project = json.loads(projectPath.read_bytes())
+        yamlPath = work / "набор моделей β.YML"
+
+        if options.expectYaml:
+            from fuzzyroutines.yaml_configuration import ConvertProjectJsonToYaml
+
+            yamlPath.write_bytes(ConvertProjectJsonToYaml(projectPath.read_bytes()))
+            yamlResult = Run("infer", "--project", yamlPath.name, "--evaluation", "quarter")
+            assert (yamlResult.returncode, yamlResult.stdout, yamlResult.stderr) == (0, inference.stdout, b""), (
+                "Equivalent JSON and YAML scenarios must produce the same result bytes."
+            )
+            modelPath = work / "отдельная модель α.yaml"
+            modelPath.write_text(json.dumps(project["models"]["weighted"]), encoding="utf-8")
+            modelResult = Run("infer", "--project", modelPath.name, "--input", "risk=0.25", "--explain")
+            assert (modelResult.returncode, modelResult.stdout, modelResult.stderr) == (0, inference.stdout, b""), (
+                "YAML must also support an equivalent standalone model."
+            )
+
+        else:
+            yamlPath.write_bytes(b"---\nkind: project\n")
+            error = _CheckFailure(Run("validate", "--project", yamlPath.name), 6, "capability")
+            assert "fuzzyroutines[config,yaml]" in str(error.get("message")), "Missing YAML must have installation guidance."
+
+        project["models"]["centroid"]["scales"]["risk"]["universe"] = "missing"
+        projectPath.write_text(json.dumps(project), encoding="utf-8")
+        error = _CheckFailure(Run("infer", *projectArgs), 3, "configuration")
+        assert (error.get("detailCategory"), error.get("pointer")) == (
+            "unresolved-reference", "/models/centroid/scales/risk/universe",
+        ), "An invalid unused model must fail validation with its original pointer."
+        model = project["models"]["weighted"]
 
         for rule in model["inference"]["rules"]:
             rule["weight"] = 0

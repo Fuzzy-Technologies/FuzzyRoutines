@@ -3,19 +3,18 @@ SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Калькулятор для отдельной JSON-модели {#standalone-json-calculator}
+# Нечёткий калькулятор {#standalone-json-calculator}
 
-Установленная команда `fuzzyroutines` проверяет отдельные JSON-модели v1,
+Установленная команда `fuzzyroutines` проверяет модели и проекты v1,
 вычисляет степень принадлежности, классифицирует координату и выполняет
-скалярный вывод Мамдани или Сугено. На текущем этапе 2.2 доступны отдельные
-модели в `.json`. Поддержка проектных файлов, YAML и графиков ведётся отдельно.
+скалярный вывод Мамдани или Сугено. Используйте файлы `.json`, `.yaml` или `.yml`.
 
 ## Установка команды {#install}
 
 В новом окружении CPython 3.13 или 3.14 задайте в `FUZZYROUTINES_WHEEL`
 абсолютный путь к проверенному wheel с этой командой. Дополнение `config`
 устанавливает валидатор схемы. Справка и версия работают и с базовым wheel,
-выводят обычный текст в stdout. Версия берётся из метаданных пакета.
+выводят обычный текст в stdout. Версия берётся из метаданных пакета. Для файлов YAML установите `[config,yaml]`.
 
 ```bash
 : "${FUZZYROUTINES_WHEEL:?Set the absolute path to the reviewed CLI wheel}"
@@ -90,6 +89,27 @@ fuzzyroutines infer --project 'модель α.json' --input 'risk=0.5'
 {"command":"membership","result":{"coordinate":0.25,"grade":0.5,"scale":"risk","term":"middle"},"resultVersion":1}
 {"command":"fuzzify","result":{"confidence":0.5,"coordinate":0.25,"match":true,"memberships":[{"grade":0.5,"term":"middle"}],"scale":"risk","selectedTerms":["middle"],"tiedTerms":["middle"]},"resultVersion":1}
 {"command":"infer","result":{"kind":"sugeno","method":"normalized-weighted-average","value":0.25},"resultVersion":1}
+```
+
+## Выбор модели или сценария проекта {#project-selection}
+
+В проекте v1 параметр `--model` выбирает модель по идентификатору с учётом
+регистра. Явный `--evaluation` выбирает модель сценария. Если вы указали оба
+параметра, они должны ссылаться на одну модель. Без этих параметров команда
+использует `defaults.model`, если он задан. В проекте из одной модели выбор
+тоже обязателен.
+
+В примере YAML-проект `проект β.yaml` содержит сохранённый сценарий `quarter`.
+Явно указанный вход заменяет значение с тем же идентификатором в сценарии.
+Если сценарий не указан, явные входы образуют полный набор. При вызове без
+сценария и явных входов используется сценарий по умолчанию, если он относится
+к выбранной модели. Параметр `--explain` включает трассировку. Сохранённый
+сценарий тоже может включать её.
+
+```bash
+fuzzyroutines validate --project 'проект β.yaml'
+fuzzyroutines infer --project 'проект β.yaml' --evaluation quarter
+fuzzyroutines infer --project 'проект β.yaml' --evaluation quarter --input 'risk=0.8' --explain
 ```
 
 ## Явное кодирование терма {#representatives}

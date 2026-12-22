@@ -13,6 +13,11 @@ extra = "config"
 pages = ["api/modern/configuration.md"]
 modules = ["fuzzyroutines.configuration"]
 
+[[optionalExamples]]
+extra = "yaml"
+pages = ["api/modern/yaml.md"]
+modules = ["fuzzyroutines.yaml_configuration", "fuzzyroutines.project_configuration"]
+
 [[surfaces]]
 module = "fuzzyroutines"
 source = "fuzzyroutines/__init__.py"
@@ -130,6 +135,16 @@ module = "fuzzyroutines.configuration"
 source = "fuzzyroutines/configuration.py"
 mode = "exports"
 
+[[surfaces]]
+module = "fuzzyroutines.yaml_configuration"
+source = "fuzzyroutines/yaml_configuration.py"
+mode = "authored"
+
+[[surfaces]]
+module = "fuzzyroutines.project_configuration"
+source = "fuzzyroutines/project_configuration.py"
+mode = "exports"
+
 [[exclusions]]
 symbol = "fuzzyroutines._cli"
 reason = "Private Python dispatcher behind the installed fuzzyroutines command; the supported interface is the command contract in ADR-0025."
@@ -173,3 +188,11 @@ reason = "Internal schema validator used by the public configuration codec."
 [[exclusions]]
 symbol = "fuzzyroutines._config_sugeno_model"
 reason = "Internal Sugeno reconstruction used by the public configuration codec."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_yaml"
+reason = "Internal bounded YAML reader for the separately scoped project API."
+
+[[exclusions]]
+symbol = "fuzzyroutines._project_snapshot"
+reason = "Internal typed snapshot reconstruction for the separately scoped public project API."

@@ -186,7 +186,7 @@ The installed evaluation and model inspection implementation belongs to
 [#390](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/390), with
 the JSON codec in [#385](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/385)
 and renderer in [#394](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/394).
-When those capabilities ship, their executable examples and adaptive EN, RU,
-and zh-CN guides must follow [ADR-0010](0010-api-documentation-architecture.md)
+When those capabilities ship, their executable examples, English guides and
+Russian adaptations must follow [ADR-0010](0010-api-documentation-architecture.md)
 and [ADR-0011](0011-multilingual-documentation-pipeline.md). This design adds
 no executable command or dependency.

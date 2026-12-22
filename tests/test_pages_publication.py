@@ -30,27 +30,30 @@ def CreateApiFixture(apiRoot):
     (apiRoot / "search" / "search_index.json").write_text("{}", encoding="utf-8")
 
 
-def test_PagesCompositionPublishesEnglishAndHonestLocaleFallbacks(tmpPath):
-    """Keep every advertised language route real and semantically honest."""
+def test_PagesCompositionPublishesEnglishAndHonestRussianFallbacks(tmpPath):
+    """Keep both supported routes and remove retired routes from rebuilt output."""
 
     apiRoot = tmpPath / "generated-api"
     outputRoot = tmpPath / "pages"
     CreateApiFixture(apiRoot)
 
+    for route in ("zh-CN", "api/latest/zh-CN"):
+        directory = outputRoot / route
+        directory.mkdir(parents=True)
+        (directory / "index.html").write_text("Previous locale artifact", encoding="utf-8")
+
     composePagesSite.ComposeSite(apiRoot, outputRoot)
 
     englishPage = outputRoot / "api" / "latest" / "en" / "index.html"
     russianPage = outputRoot / "api" / "latest" / "ru" / "index.html"
-    chinesePage = outputRoot / "api" / "latest" / "zh-CN" / "index.html"
-
     assert englishPage.read_text(encoding="utf-8") == "<html>English API</html>"
-    for fallbackPage in (russianPage, chinesePage):
-        fallbackText = fallbackPage.read_text(encoding="utf-8")
+    fallbackText = russianPage.read_text(encoding="utf-8")
 
-        assert "Reviewed documentation is not available" in fallbackText
-        assert "/api/latest/en/" in fallbackText
-        assert 'rel="canonical"' in fallbackText
-        assert fallbackPage.is_file()
+    assert "Reviewed documentation is not available" in fallbackText
+    assert "/api/latest/en/" in fallbackText
+    assert 'rel="canonical"' in fallbackText
+    assert not (outputRoot / "zh-CN").exists()
+    assert {route.name for route in (outputRoot / "api/latest").iterdir()} == {"en", "ru"}
 
 
 def test_PagesCompositionRejectsIncompleteApiInputBeforeWriting(tmpPath):
@@ -141,7 +144,7 @@ def test_PagesCompositionDistributesStandaloneAgentEntrypoints(tmpPath):
     assert (outputRoot / "recipes/requirements-plots.txt").read_bytes() == (PROJECTROOT / "docs/requirements-plots.txt").read_bytes()
 
 
-def test_LandingLocalesPublishIndependentlyOfApiTranslationApproval(tmpPath):
+def test_RussianLandingPublishesIndependentlyOfApiTranslationApproval(tmpPath):
     """Product locales remain complete pages even when API locales use explicit fallback."""
 
     apiRoot = tmpPath / "generated-api"
@@ -149,12 +152,11 @@ def test_LandingLocalesPublishIndependentlyOfApiTranslationApproval(tmpPath):
     CreateApiFixture(apiRoot)
     composePagesSite.ComposeSite(apiRoot, outputRoot)
 
-    for locale in ("ru", "zh-CN"):
-        page = outputRoot / locale / "index.html"
-        assert page.read_bytes() == (PROJECTROOT / "docs" / locale / "index.html").read_bytes()
-        assert f'<html lang="{locale}">' in page.read_text(encoding="utf-8")
-        assert 'id="quickstart-code"' in page.read_text(encoding="utf-8")
-        assert "Reviewed documentation is not available" in (outputRoot / f"api/latest/{locale}/index.html").read_text(encoding="utf-8")
+    page = outputRoot / "ru/index.html"
+    assert page.read_bytes() == (PROJECTROOT / "docs/ru/index.html").read_bytes()
+    assert '<html lang="ru">' in page.read_text(encoding="utf-8")
+    assert 'id="quickstart-code"' in page.read_text(encoding="utf-8")
+    assert "Reviewed documentation is not available" in (outputRoot / "api/latest/ru/index.html").read_text(encoding="utf-8")
 
 
 def test_MissingProductLocaleDoesNotReplaceExistingArtifact(tmpPath, monkeypatch):
@@ -164,9 +166,8 @@ def test_MissingProductLocaleDoesNotReplaceExistingArtifact(tmpPath, monkeypatch
     outputRoot = tmpPath / "pages"
     CreateApiFixture(apiRoot)
     productRoot = tmpPath / "product"
-    (productRoot / "ru").mkdir(parents=True)
+    productRoot.mkdir()
     (productRoot / "index.html").write_text("English", encoding="utf-8")
-    (productRoot / "ru/index.html").write_text("Russian", encoding="utf-8")
     outputRoot.mkdir()
     previous = outputRoot / "previous.html"
     previous.write_text("Existing artifact", encoding="utf-8")
@@ -179,6 +180,6 @@ def test_MissingProductLocaleDoesNotReplaceExistingArtifact(tmpPath, monkeypatch
         assert "localized product page is missing" in str(error)
 
     else:
-        raise AssertionError("Missing Chinese landing source must fail composition.")
+        raise AssertionError("Missing Russian landing source must fail composition.")
 
     assert previous.read_text(encoding="utf-8") == "Existing artifact"

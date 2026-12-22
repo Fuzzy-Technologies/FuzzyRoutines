@@ -3,12 +3,11 @@ SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Standalone JSON calculator {#standalone-json-calculator}
+# Fuzzy calculator {#standalone-json-calculator}
 
-Use the installed `fuzzyroutines` command to validate a standalone v1 JSON
-model, evaluate one membership grade, classify a coordinate, or run scalar
-Mamdani or Sugeno inference. This 2.2 checkpoint covers standalone `.json`
-models. Project envelopes, YAML and plot commands are tracked separately.
+Use the installed `fuzzyroutines` command to validate v1 models and projects,
+evaluate one membership grade, classify a coordinate, or run scalar Mamdani
+or Sugeno inference. Use `.json`, `.yaml`, or `.yml` files.
 
 ## Install the command {#install}
 
@@ -16,7 +15,7 @@ In a fresh CPython 3.13 or 3.14 environment, point `FUZZYROUTINES_WHEEL`
 to the absolute path of the reviewed wheel containing this CLI. Install its
 `config` extra for schema validation. Help and version write plain text to
 stdout and also work with the base wheel. Version prints the wheel's metadata
-version.
+version. Install `[config,yaml]` for YAML files.
 
 ```bash
 : "${FUZZYROUTINES_WHEEL:?Set the absolute path to the reviewed CLI wheel}"
@@ -89,6 +88,26 @@ results use sorted keys and one trailing LF. Arrays retain model order.
 {"command":"membership","result":{"coordinate":0.25,"grade":0.5,"scale":"risk","term":"middle"},"resultVersion":1}
 {"command":"fuzzify","result":{"confidence":0.5,"coordinate":0.25,"match":true,"memberships":[{"grade":0.5,"term":"middle"}],"scale":"risk","selectedTerms":["middle"],"tiedTerms":["middle"]},"resultVersion":1}
 {"command":"infer","result":{"kind":"sugeno","method":"normalized-weighted-average","value":0.25},"resultVersion":1}
+```
+
+## Select a project model or evaluation {#project-selection}
+
+With a v1 project, use `--model` to choose a case-sensitive model ID.
+An explicit `--evaluation` selects its model unless you also provide the
+same model ID. With neither option, the command uses `defaults.model`
+when declared. A one-model project still needs a selection.
+
+The example assumes a YAML project called `проект β.yaml` with a saved
+evaluation named `quarter`. Explicit inputs override that named evaluation
+by input ID. Without a named evaluation, explicit inputs form the entire
+binding. If you supply neither, inference uses the declared default
+evaluation when it belongs to the selected model. `--explain` enables the
+trace, and saved evaluations can request it directly.
+
+```bash
+fuzzyroutines validate --project 'проект β.yaml'
+fuzzyroutines infer --project 'проект β.yaml' --evaluation quarter
+fuzzyroutines infer --project 'проект β.yaml' --evaluation quarter --input 'risk=0.8' --explain
 ```
 
 ## Encode a term explicitly {#representatives}

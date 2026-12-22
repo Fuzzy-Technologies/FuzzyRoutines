@@ -3,7 +3,9 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-"""Dispatch standalone JSON calculator commands through the scalar API."""
+"""Dispatch installed calculator commands through the v1 codecs and scalar API."""
+
+from __future__ import annotations
 
 import argparse
 import json
@@ -11,14 +13,18 @@ import sys
 from collections.abc import Sequence
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Literal, NoReturn, TextIO
+from typing import TYPE_CHECKING, Literal, NoReturn, TextIO
 
 from ._config_json import _MAX_BYTES, _NUMBER, DecodeConfigJson, JsonNumber
-from .configuration import ConfigurationError, LoadModel, MamdaniBinding, ModelConfiguration, ScaleDefinition
+from .configuration import ConfigurationError, MamdaniBinding, ModelConfiguration, ScaleDefinition, _DecodeModelData
 from .encoding import LinguisticCodec
 from .exceptions import FuzzyRoutinesError
 from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace
 from .linguistic import FuzzificationPolicy
+from .yaml_configuration import _RequireYaml
+
+if TYPE_CHECKING:
+    from .project_configuration import ProjectEvaluation, ProjectSnapshot
 
 type _ErrorCategory = Literal["usage", "configuration", "evaluation", "io", "capability"]
 
@@ -52,7 +58,14 @@ class _ArgumentParser(argparse.ArgumentParser):
 def _Write(stream: TextIO, record: dict[str, object]) -> None:
     """Write one sorted, finite JSON object and LF."""
 
-    stream.write(json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n")
+    payload = json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+    buffer = getattr(stream, "buffer", None)
+
+    if buffer is None:
+        stream.write(payload)
+
+    else:
+        buffer.write(payload.encode("utf-8"))
 
 
 def _ParseNumber(token: str) -> float:
@@ -145,15 +158,12 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     return parsed
 
 
-def _Load(path: Path) -> ModelConfiguration:
-    """Load one bounded standalone JSON file with lazy codec validation."""
+def _Load(path: Path) -> ModelConfiguration | ProjectSnapshot:
+    """Load one bounded v1 envelope with lazy codec validation."""
 
     suffix = path.suffix.lower()
 
-    if suffix in (".yaml", ".yml"):
-        raise _CommandError("capability", "YAML project loading is not available in this command.")
-
-    if suffix != ".json":
+    if suffix not in (".json", ".yaml", ".yml"):
         raise _CommandError("configuration", f"Unsupported configuration suffix: {suffix!r}.")
 
     try:
@@ -164,7 +174,28 @@ def _Load(path: Path) -> ModelConfiguration:
         raise _CommandError("io", str(error)) from error
 
     try:
-        return LoadModel(encoded)
+        if suffix == ".json":
+            wire = DecodeConfigJson(encoded)
+
+            if not isinstance(wire, dict) or wire.get("kind") != "project":
+                return _DecodeModelData(wire)
+
+            formatName: Literal["json", "yaml"] = "json"
+
+        else:
+            _RequireYaml()
+            from ._config_yaml import DecodeConfigYaml
+
+            wire = DecodeConfigYaml(encoded)
+
+            if not isinstance(wire, dict) or wire.get("kind") != "project":
+                return _DecodeModelData(wire)
+
+            formatName = "yaml"
+
+        from .project_configuration import LoadProject
+
+        return LoadProject(encoded, formatName=formatName)
 
     except ImportError as error:
         raise _CommandError("capability", str(error)) from error
@@ -225,7 +256,7 @@ def _Representative(definition: ScaleDefinition, termName: str, inputId: str) ->
 def _Infer(
     model: ModelConfiguration, values: dict[str, float | str], explain: bool,
 ) -> dict[str, object]:
-    """Evaluate a standalone rule model and render its optional wire-ID trace."""
+    """Evaluate the selected rule model and render its optional wire-ID trace."""
 
     binding = model.inference
 
@@ -316,25 +347,79 @@ def _Infer(
     return result
 
 
-def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
-    """Load the document before resolving targets and running evaluation."""
+def _ProjectSelection(
+    command: argparse.Namespace, project: ProjectSnapshot,
+) -> tuple[ModelConfiguration, ProjectEvaluation | None]:
+    """Resolve an exact model ID and an optional scenario in contract order."""
 
-    model = _Load(command.project)
+    modelId = command.model
+    evaluationId = getattr(command, "evaluation", None)
+    evaluation = None
+
+    if evaluationId is not None:
+        evaluation = project.evaluations.get(evaluationId)
+
+        if evaluation is None:
+            raise _CommandError("usage", f"Unknown evaluation ID: {evaluationId!r}.")
+
+        if modelId is not None and modelId != evaluation.modelId:
+            raise _CommandError("usage", f"Evaluation {evaluationId!r} belongs to model {evaluation.modelId!r}.")
+
+        modelId = evaluation.modelId
+
+    try:
+        model = project.SelectModel(modelId)
+
+    except KeyError as error:
+        message = "An explicit project model ID is required." if modelId is None else f"Unknown model ID: {modelId!r}."
+
+        raise _CommandError("usage", message) from error
+
+    defaults = project.defaults
+
+    if (
+        command.command == "infer" and evaluation is None and not command.input and defaults is not None
+        and defaults.evaluationId is not None and model is project.models[defaults.modelId]
+    ):
+        evaluation = project.evaluations[defaults.evaluationId]
+
+    return model, evaluation
+
+
+def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
+    """Validate the entire envelope before resolving targets and running evaluation."""
+
+    document = _Load(command.project)
+    standalone = isinstance(document, ModelConfiguration)
 
     if command.command == "validate":
-        return {"kind": "model", "schemaVersion": 1}
+        return {"kind": "model" if standalone else "project", "schemaVersion": 1}
 
-    if command.model is not None or getattr(command, "evaluation", None) is not None:
-        raise _CommandError("usage", "Standalone models do not accept model or evaluation selectors.")
+    if isinstance(document, ModelConfiguration):
+        if command.model is not None or getattr(command, "evaluation", None) is not None:
+            raise _CommandError("usage", "Standalone models do not accept model or evaluation selectors.")
+
+        model, evaluation = document, None
+
+    else:
+        model, evaluation = _ProjectSelection(command, document)
 
     if command.command == "infer":
-        return _Infer(model, command.input, command.explain)
+        values: dict[str, float | str] = {}
+
+        if evaluation is not None:
+            values.update(evaluation.inputs)
+
+        values.update(command.input)
+        explain = command.explain or (evaluation is not None and evaluation.trace)
+
+        return _Infer(model, values, explain)
 
     return _ScaleResult(command, model)
 
 
 def Main(arguments: Sequence[str] | None = None) -> int:
-    """Run the standalone JSON command checkpoint and return its exit status."""
+    """Run the installed calculator and return its exit status."""
 
     try:
         command = _Arguments(sys.argv[1:] if arguments is None else arguments)
