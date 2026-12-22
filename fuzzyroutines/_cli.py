@@ -11,7 +11,9 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from contextlib import AbstractContextManager, nullcontext
 from importlib.metadata import PackageNotFoundError, version
+from io import UnsupportedOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NoReturn, TextIO
 
@@ -66,6 +68,26 @@ def _Write(stream: TextIO, record: dict[str, object]) -> None:
 
     else:
         buffer.write(payload.encode("utf-8"))
+
+
+def _WriteResult(stream: TextIO, record: dict[str, object]) -> None:
+    """Report output failure before shutdown without buffering it on stdout."""
+
+    destination: AbstractContextManager[TextIO]
+
+    try:
+        try:
+            destination = open(stream.fileno(), "w", encoding="utf-8", newline="\n", closefd=False)
+
+        except UnsupportedOperation:
+            destination = nullcontext(stream)
+
+        with destination as output:
+            _Write(output, record)
+            output.flush()
+
+    except OSError as error:
+        raise _CommandError("io", str(error)) from error
 
 
 def _ParseNumber(token: str) -> float:
@@ -436,7 +458,7 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             return 0
 
         result = _Dispatch(command)
-        _Write(sys.stdout, {"resultVersion": 1, "command": command.command, "result": result})
+        _WriteResult(sys.stdout, {"resultVersion": 1, "command": command.command, "result": result})
 
     except SystemExit as error:
         return int(error.code or 0)
