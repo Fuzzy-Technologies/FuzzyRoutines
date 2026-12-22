@@ -76,7 +76,7 @@ interpreter, a free-threaded build, or an alternative implementation.
 ## Decision
 
 Keep CPython 3.13 and 3.14 as the supported 2.2 matrix and retain
-`Requires-Python >=3.13`. The known Python 3.11 consumer recipe and the
+`Requires-Python >=3.13`. The historical Python 3.11 consumer recipe and the
 CPython 3.12 source smoke do not justify changing either boundary. Maintain
 the historical public API and scale semantics in accordance with
 [ADR-0001](0001-backward-compatibility-contract.md) and
@@ -88,6 +88,46 @@ new cell. Record isolated sdist and wheel builds and installs, the base and
 optional-dependency matrices, strict typing, deterministic scalar and
 historical-scale tests, and a reproducible consumer integration run. Review
 those results before changing metadata, classifiers, documentation, or CI.
+
+### CPython 3.15 reassessment on 2026-12-22
+
+[Task #471](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/471)
+keeps 3.15 experimental. The current
+[consumer metadata](https://github.com/Fuzzy-Technologies/TKSBrokerAPI/blob/aff953060b856d6aaaa820f56c7c9f2a917257e8/pyproject.toml)
+requires Python 3.14 or later. Its [container](https://github.com/Fuzzy-Technologies/TKSBrokerAPI/blob/aff953060b856d6aaaa820f56c7c9f2a917257e8/deploy/Dockerfile)
+uses 3.14-slim and its [requirements](https://github.com/Fuzzy-Technologies/TKSBrokerAPI/blob/aff953060b856d6aaaa820f56c7c9f2a917257e8/requirements.txt)
+select FuzzyRoutines 2.1.0 or later within 2.x. This supersedes the older
+deployment recipe above. The production lock and interpreter remain unknown.
+
+On Linux x86-64, [develop at d14c5d4](https://github.com/Fuzzy-Technologies/FuzzyRoutines/commit/d14c5d4f40decc32588c64714f78d152c9dc46ce)
+still builds with metadata version 2.1.0. CPython 3.13.18, 3.14.11 and 3.15.3
+produced identical wheels. The sdist gzip bytes differed on 3.15 while
+the decompressed tar streams matched. Run the locked build with
+`python -m tools.reproducible_artifacts --output-directory dist`.
+Install each distribution separately in a fresh environment, run
+`python -I -m pip check` and exercise the historical scale, Mamdani and
+Sugeno probes outside the repository. Repeat the wheel install with
+`--only-binary=:all:` for each of the five optional cases below.
+
+- Core wheel and sdist, JSON config, YAML, resolver-selected NumPy 2.5.5
+  and all three extras together passed on all three interpreters.
+  Config used jsonschema 4.26.0 and referencing 0.37.0. YAML used PyYAML 6.0.5.
+- The NumPy 2.3.5 minimum installed on 3.13 and 3.14. It had no usable
+  binary on 3.15. A wheel-only dependency check on that interpreter also
+  rejected the plotting lock at NumPy 2.3.5 and the documentation lock at
+  MarkupSafe 3.0.3. Source builds of these dependencies were not evaluated.
+- All three interpreters passed the four installed consumer typing checks
+  with the pinned typing dependencies and `python -m tools.typecheck --installed`.
+- On 3.15 the locked source typing check passed for 33 modules. The full
+  test runner recorded 2,019 passes, six failures and 15 skips. All six
+  failures were agent recipe tests encountering the 3.13/3.14 version
+  guard. Keep this guard while support is under evaluation.
+
+Recheck interpreter-specific minimums and documentation pins, then run the
+installed typing and full documentation gates with a real 2.2 candidate.
+Windows and macOS on 3.15, optional research dependencies, and the final
+consumer replay are still unverified. Do not expand classifiers or the
+supported CI matrix until those results have been reviewed.
 
 ## Reproduce the source check
 
