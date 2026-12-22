@@ -1,0 +1,342 @@
+{
+  "kind": "project",
+  "schemaVersion": 1,
+  "models": {
+    "historical": {
+      "kind": "model",
+      "memberships": {
+        "high": {
+          "family": "bell",
+          "parameters": {
+            "left": 0.6,
+            "plateauEnd": 0.77,
+            "plateauStart": 0.66
+          }
+        },
+        "low": {
+          "family": "bell",
+          "parameters": {
+            "left": 0.17,
+            "plateauEnd": 0.34,
+            "plateauStart": 0.23
+          }
+        },
+        "max": {
+          "family": "s_shoulder",
+          "parameters": {
+            "left": 0.77,
+            "right": 0.95
+          }
+        },
+        "med": {
+          "family": "bell",
+          "parameters": {
+            "left": 0.34,
+            "plateauEnd": 0.6,
+            "plateauStart": 0.4
+          }
+        },
+        "min": {
+          "family": "hyperbolic",
+          "parameters": {
+            "cutoff": 0,
+            "exponent": 20,
+            "scale": 8
+          }
+        }
+      },
+      "scales": {
+        "universal": {
+          "fuzzification": {
+            "minimumConfidence": 0,
+            "tiePolicy": "last",
+            "tieTolerance": 0
+          },
+          "representatives": {
+            "policy": {
+              "absoluteTolerance": 1e-12,
+              "maximumDepth": 20,
+              "relativeTolerance": 1e-10
+            },
+            "windows": {
+              "high": {
+                "left": 0.6,
+                "right": 0.83
+              },
+              "low": {
+                "left": 0.17,
+                "right": 0.4
+              },
+              "max": {
+                "left": 0.77,
+                "right": 1
+              },
+              "med": {
+                "left": 0.34,
+                "right": 0.66
+              },
+              "min": {
+                "left": 0,
+                "right": 0.23
+              }
+            }
+          },
+          "terms": [
+            {
+              "id": "min",
+              "membership": "min",
+              "name": "Min"
+            },
+            {
+              "id": "low",
+              "membership": "low",
+              "name": "Low"
+            },
+            {
+              "id": "med",
+              "membership": "med",
+              "name": "Med"
+            },
+            {
+              "id": "high",
+              "membership": "high",
+              "name": "High"
+            },
+            {
+              "id": "max",
+              "membership": "max",
+              "name": "Max"
+            }
+          ],
+          "universe": "normalized"
+        }
+      },
+      "schemaVersion": 1,
+      "universes": {
+        "normalized": {
+          "kind": "continuous",
+          "left": 0,
+          "leftClosed": true,
+          "right": 1,
+          "rightClosed": true
+        }
+      }
+    },
+    "linear": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "normalized": {
+          "kind": "continuous",
+          "left": 0,
+          "leftClosed": true,
+          "right": 1,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "min": {
+          "family": "triangle",
+          "parameters": {
+            "left": -0.25,
+            "peak": 0,
+            "right": 0.25
+          }
+        },
+        "low": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.25,
+            "right": 0.5
+          }
+        },
+        "med": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0.25,
+            "peak": 0.5,
+            "right": 0.75
+          }
+        },
+        "high": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0.5,
+            "peak": 0.75,
+            "right": 1
+          }
+        },
+        "max": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0.75,
+            "peak": 1,
+            "right": 1
+          }
+        }
+      },
+      "scales": {
+        "ruspini": {
+          "universe": "normalized",
+          "terms": [
+            {
+              "id": "min",
+              "membership": "min",
+              "name": "Min"
+            },
+            {
+              "id": "low",
+              "membership": "low",
+              "name": "Low"
+            },
+            {
+              "id": "med",
+              "membership": "med",
+              "name": "Med"
+            },
+            {
+              "id": "high",
+              "membership": "high",
+              "name": "High"
+            },
+            {
+              "id": "max",
+              "membership": "max",
+              "name": "Max"
+            }
+          ],
+          "fuzzification": {
+            "tiePolicy": "first",
+            "tieTolerance": 0,
+            "minimumConfidence": 0
+          }
+        }
+      }
+    },
+    "points": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "normalized": {
+          "kind": "continuous",
+          "left": 0,
+          "leftClosed": true,
+          "right": 1,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "low": {
+          "family": "piecewise_linear",
+          "parameters": {
+            "knots": [
+              [
+                0,
+                1
+              ],
+              [
+                0.125,
+                0
+              ]
+            ],
+            "boundary": "zero"
+          }
+        },
+        "med": {
+          "family": "piecewise_linear",
+          "parameters": {
+            "knots": [
+              [
+                0.25,
+                0
+              ],
+              [
+                0.5,
+                0.8
+              ],
+              [
+                0.75,
+                0
+              ]
+            ],
+            "boundary": "zero"
+          }
+        },
+        "high": {
+          "family": "piecewise_linear",
+          "parameters": {
+            "knots": [
+              [
+                0.625,
+                0
+              ],
+              [
+                0.875,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "boundary": "zero"
+          }
+        }
+      },
+      "scales": {
+        "points": {
+          "universe": "normalized",
+          "terms": [
+            {
+              "id": "low",
+              "membership": "low",
+              "name": "Low"
+            },
+            {
+              "id": "med",
+              "membership": "med",
+              "name": "Med"
+            },
+            {
+              "id": "high",
+              "membership": "high",
+              "name": "High"
+            }
+          ],
+          "fuzzification": {
+            "tiePolicy": "first",
+            "tieTolerance": 0,
+            "minimumConfidence": 0
+          }
+        }
+      }
+    }
+  },
+  "presentation": {
+    "plots": {
+      "historical": {
+        "model": "historical",
+        "scale": "universal",
+        "title": "Historical Universal Fuzzy Scale",
+        "xLabel": "Normalized score"
+      },
+      "linear": {
+        "model": "linear",
+        "scale": "ruspini",
+        "title": "Linear Ruspini partition",
+        "xLabel": "Normalized score"
+      },
+      "points": {
+        "model": "points",
+        "scale": "points",
+        "title": "Point-defined scale",
+        "xLabel": "Normalized score"
+      }
+    }
+  },
+  "defaults": {
+    "model": "historical",
+    "plot": "historical"
+  }
+}

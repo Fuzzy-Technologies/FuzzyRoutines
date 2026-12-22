@@ -5670,6 +5670,18 @@ reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a per
 reviewedAt = "2026-10-10T18:08:54Z"
 
 [[units]]
+id = "page:guides.scale-design"
+kind = "page"
+sourcePath = "docs/site/content/en/guides/scale-design.md"
+sourceHash = "sha256:4726f172c076f3684a6426d6b4891ed0497929a01dc338f392dcacf26baf519f"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/guides/scale-design.md"
+sourceHash = "sha256:4726f172c076f3684a6426d6b4891ed0497929a01dc338f392dcacf26baf519f"
+
+[[units]]
 id = "page:guides.sensors"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/sensors.md"
@@ -6691,13 +6703,13 @@ evidence = "Independent review of historical preset b8f77c0, codec4f20bb9 and co
 id = "page:agent-quickstart"
 kind = "page"
 sourcePath = "docs/site/content/en/agent-quickstart.md"
-sourceHash = "sha256:3bfdafafa1f2aa0ff9f778fd2d2c008fa2f1928c43a3ead3eab14f0e2d6819c5"
+sourceHash = "sha256:648a43c85e768ee654c5329bcb3a5e8d68519dcd8f495c245d50fcdd9eb7753d"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/agent-quickstart.md"
-sourceHash = "sha256:3bfdafafa1f2aa0ff9f778fd2d2c008fa2f1928c43a3ead3eab14f0e2d6819c5"
+sourceHash = "sha256:648a43c85e768ee654c5329bcb3a5e8d68519dcd8f495c245d50fcdd9eb7753d"
 
 [[units]]
 id = "module:fuzzyroutines.encoding"
