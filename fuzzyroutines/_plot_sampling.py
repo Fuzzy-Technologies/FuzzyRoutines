@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from fractions import Fraction
 from itertools import groupby, pairwise
 from math import inf, nextafter
-from numbers import Rational
 from typing import cast
 
 from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse
@@ -22,7 +21,7 @@ from fuzzyroutines.exceptions import (
 )
 from fuzzyroutines.fuzzysets import ScalarFuzzySet
 from fuzzyroutines.membership import MembershipScalar
-from fuzzyroutines.numeric import _RequireFiniteReal
+from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
 
 
 class PlotSamplingError(FuzzyRoutinesError):
@@ -66,13 +65,13 @@ def SampleDiscretePlot(
     points = universe.points
 
     if window is not None:
-        left = _RequireFiniteReal(window[0], "left display limit")
-        right = _RequireFiniteReal(window[1], "right display limit")
+        left = _ExactRealRatio(_RequireFiniteReal(window[0], "left display limit"))
+        right = _ExactRealRatio(_RequireFiniteReal(window[1], "right display limit"))
 
         if left >= right:
             raise InvalidDomainError("Plot display limits must satisfy left < right.")
 
-        points = tuple(point for point in points if left <= cast(float, point) <= right)
+        points = tuple(point for point in points if left <= _ExactRealRatio(point) <= right)
 
     return _SamplePoints(fuzzySet, seriesName, points)
 
@@ -119,8 +118,10 @@ class _PlotInterval:
     def Includes(self, point: float) -> bool:
         """Check membership without changing the scalar representation."""
 
-        return (self.left < point or (self.leftClosed and self.left == point)) and (
-            point < self.right or (self.rightClosed and point == self.right)
+        left, position, right = map(_ExactRealRatio, (self.left, point, self.right))
+
+        return (left < position or (self.leftClosed and left == position)) and (
+            position < right or (self.rightClosed and position == right)
         )
 
 
@@ -168,7 +169,7 @@ def SampleClosedPlotSegment(
     left = _RequireFiniteReal(window[0], "left display limit")
     right = _RequireFiniteReal(window[1], "right display limit")
 
-    if left >= right or not universe.Contains(left) or not universe.Contains(right):
+    if _ExactRealRatio(left) >= _ExactRealRatio(right) or not universe.Contains(left) or not universe.Contains(right):
         raise InvalidDomainError("The closed plot segment must have increasing endpoints inside the universe.")
 
     interval = _PlotInterval(left, right, True, True)
@@ -268,25 +269,31 @@ def SampleSegmentedPlot(
     if interval is None:
         return SegmentedPlotSamples((), ())
 
-    declared = sorted(_RequireFiniteReal(point, "plot break coordinate") for point in breakCoordinates)
-    visibleBreaks = tuple(point for point, _ in groupby(declared) if interval.Includes(point))
+    declared = sorted(
+        (_RequireFiniteReal(point, "plot break coordinate") for point in breakCoordinates), key=_ExactRealRatio,
+    )
+    breaks = (next(points) for _, points in groupby(declared, key=_ExactRealRatio))
+    visibleBreaks = tuple(point for point in breaks if interval.Includes(point))
 
     if not visibleBreaks:
         segment = _SamplePlotInterval(fuzzySet, seriesName, interval, samplesPerSegment, extraCoordinates)
         return SegmentedPlotSamples((segment,), ())
 
-    interiorBreaks = (point for point in visibleBreaks if interval.left < point < interval.right)
+    leftLimit, rightLimit = map(_ExactRealRatio, (interval.left, interval.right))
+    if leftLimit == rightLimit:
+        return SegmentedPlotSamples((), _SamplePoints(fuzzySet, seriesName, visibleBreaks))
+
+    interiorBreaks = (point for point in visibleBreaks if leftLimit < _ExactRealRatio(point) < rightLimit)
     edges = (interval.left, *interiorBreaks, interval.right)
-    leftClosed = interval.leftClosed and interval.left != visibleBreaks[0]
-    rightClosed = interval.rightClosed and interval.right != visibleBreaks[-1]
+    leftClosed = interval.leftClosed and leftLimit != _ExactRealRatio(visibleBreaks[0])
+    rightClosed = interval.rightClosed and rightLimit != _ExactRealRatio(visibleBreaks[-1])
     segments = tuple(
         _SamplePlotInterval(
             fuzzySet, seriesName,
-            _PlotInterval(left, right, left == interval.left and leftClosed, right == interval.right and rightClosed),
+            _PlotInterval(left, right, edgeIndex == 0 and leftClosed, edgeIndex == len(edges) - 2 and rightClosed),
             samplesPerSegment, extraCoordinates,
         )
-        for left, right in pairwise(edges)
-        if left < right
+        for edgeIndex, (left, right) in enumerate(pairwise(edges))
     )
     return SegmentedPlotSamples(segments, _SamplePoints(fuzzySet, seriesName, visibleBreaks))
 
@@ -299,16 +306,18 @@ def _ClipPlotWindow(
     left = _RequireFiniteReal(window[0], "left display limit")
     right = _RequireFiniteReal(window[1], "right display limit")
 
-    if left >= right:
+    if _ExactRealRatio(left) >= _ExactRealRatio(right):
         raise InvalidDomainError("Plot display limits must satisfy left < right.")
 
     if universe.left is not None:
-        left = max(left, cast(float, universe.left))
+        left = max(left, cast(float, universe.left), key=_ExactRealRatio)
 
     if universe.right is not None:
-        right = min(right, cast(float, universe.right))
+        right = min(right, cast(float, universe.right), key=_ExactRealRatio)
 
-    if left > right or (left == right and not universe.Contains(left)):
+    leftLimit, rightLimit = map(_ExactRealRatio, (left, right))
+
+    if leftLimit > rightLimit or (leftLimit == rightLimit and not universe.Contains(left)):
         return None
 
     return _PlotInterval(left, right, universe.Contains(left), universe.Contains(right))
@@ -325,13 +334,13 @@ def _SamplePlotInterval(
 
     left, right = interval.left, interval.right
 
-    if left == right:
+    if _ExactRealRatio(left) == _ExactRealRatio(right):
         return _SampleContinuousGrid(fuzzySet, seriesName, interval, (left,), extraCoordinates)
 
     first = left if interval.leftClosed else _InteriorFloat(left, inf)
     last = right if interval.rightClosed else _InteriorFloat(right, -inf)
 
-    if first >= last:
+    if _ExactRealRatio(first) >= _ExactRealRatio(last):
         raise InvalidDomainError("Plot segment cannot supply the requested distinct grid coordinates.")
 
     grid = _ClosedPlotGrid(first, last, sampleCount)
@@ -352,7 +361,8 @@ def _InteriorFloat(edge: float, direction: float) -> float:
     """Find the closest binary64 value strictly toward the interval interior."""
 
     rounded = float(edge)
-    inside = rounded > edge if direction > 0 else rounded < edge
+    exact, converted = map(_ExactRealRatio, (edge, rounded))
+    inside = converted > exact if direction > 0 else converted < exact
     return rounded if inside else nextafter(rounded, direction)
 
 
@@ -366,7 +376,8 @@ def _SampleContinuousGrid(
     """Merge exact declared coordinates and evaluate the visible grid in order."""
 
     left, right = interval.left, interval.right
-    tagged = [(point, True) for point in (grid[0], grid[-1]) if point == left or point == right]
+    limits = {_ExactRealRatio(left), _ExactRealRatio(right)}
+    tagged = [(point, True) for point in (grid[0], grid[-1]) if _ExactRealRatio(point) in limits]
 
     for value in extraCoordinates:
         point = _RequireFiniteReal(value, "extra plot coordinate")
@@ -375,14 +386,21 @@ def _SampleContinuousGrid(
             tagged.append((point, False))
 
     tagged.extend((point, True) for point in grid)
-    tagged.sort(key=lambda entry: entry[0])
+
+    def CoordinateKey(entry: tuple[float, bool]) -> Fraction:
+        """Use the same exact coordinate identity for sorting and deduplication."""
+
+        return _ExactRealRatio(entry[0])
+
+    tagged.sort(key=CoordinateKey)
     coordinates = []
     added = []
 
-    for point, entries in groupby(tagged, key=lambda entry: entry[0]):
+    for _, entries in groupby(tagged, key=CoordinateKey):
+        point, onGrid = next(entries)
         coordinates.append(point)
 
-        if not any(onGrid for _, onGrid in entries):
+        if not onGrid and not any(onGrid for _, onGrid in entries):
             added.append(point)
 
     return ContinuousPlotSamples((left, right), len(grid), tuple(added), _SamplePoints(fuzzySet, seriesName, coordinates))
@@ -391,8 +409,7 @@ def _SampleContinuousGrid(
 def _ClosedPlotGrid(left: float, right: float, sampleCount: int) -> tuple[float, ...]:
     """Interpolate before binary64 conversion to avoid overflow and grid drift."""
 
-    exactLeft = Fraction(left) if isinstance(left, Rational) else Fraction(float(left))
-    exactRight = Fraction(right) if isinstance(right, Rational) else Fraction(float(right))
+    exactLeft, exactRight = map(_ExactRealRatio, (left, right))
     step = (exactRight - exactLeft) / (sampleCount - 1)
     grid = (left, *(float(exactLeft + index * step) for index in range(1, sampleCount - 1)), right)
 

@@ -391,3 +391,49 @@ def test_SegmentedPlotRejectsInvalidBreakBeforeEvaluation():
 
     with pytest.raises(InvalidParameterError, match="plot break coordinate"):
         SampleSegmentedPlot(fuzzySet, "invalid break", (0, 1), breakCoordinates=(float("nan"),), samplesPerSegment=2)
+
+
+def test_ClipMixedScalarIntervalsWithoutRoundingAcrossWindow():
+    """Keep an adjacent NumPy integer outside its rounded float limit."""
+
+    numpy = pytest.importorskip("numpy")
+    boundary = 2**53
+    point = numpy.int64(boundary + 1)
+    window = (boundary - 2, float(boundary))
+
+    def UnexpectedEvaluation(coordinate: MembershipScalar) -> MembershipScalar:
+        """Reject every attempted evaluation outside the display window."""
+
+        pytest.fail(f"Unexpected scalar evaluation at {coordinate!r}.")
+
+    discrete = ScalarFuzzySet(DiscreteUniverse((point, boundary + 4)), UnexpectedEvaluation)
+    continuous = ScalarFuzzySet(
+        ContinuousUniverse(point, boundary + 4, leftClosed=True), UnexpectedEvaluation,
+    )
+
+    assert SampleDiscretePlot(discrete, "adjacent point", window=window) == ()
+    assert SampleClippedPlotSegment(continuous, "adjacent bound", window, sampleCount=2) is None
+
+
+def test_KeepMixedScalarKnotsDistinctFromTheRoundedBaseGrid():
+    """Evaluate both a declared integer knot and a different float grid point."""
+
+    numpy = pytest.importorskip("numpy")
+    boundary = 2**53
+    knot = numpy.int64(boundary + 1)
+    window = (boundary - 4, boundary + 4)
+
+    def Evaluate(coordinate: MembershipScalar) -> MembershipScalar:
+        """Distinguish the caller-provided knot from grid values."""
+
+        return int(coordinate is knot)
+
+    fuzzySet = ScalarFuzzySet(ContinuousUniverse(*window, leftClosed=True, rightClosed=True), Evaluate)
+    plot = SampleClosedPlotSegment(fuzzySet, "mixed grid", window, sampleCount=3, extraCoordinates=(knot,))
+
+    assert len(plot.samples) == 4
+    assert plot.samples[1] == (float(boundary), 0)
+    assert plot.samples[2][0] is knot
+    assert plot.samples[2][1] == 1
+    assert len(plot.addedCoordinates) == 1
+    assert plot.addedCoordinates[0] is knot

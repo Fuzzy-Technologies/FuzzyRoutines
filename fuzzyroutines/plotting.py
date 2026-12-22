@@ -29,7 +29,7 @@ from fuzzyroutines.membership import (
     MembershipScalar,
     _GetAnalyticalSource,
 )
-from fuzzyroutines.numeric import _RequireFiniteReal
+from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
 
 __all__ = ["ExportMembershipPlot", "PlotSamplingError"]
 
@@ -160,10 +160,10 @@ def _PlotWindow(terms: tuple[LinguisticTerm, ...], displayWindow: _Window | None
             else:
                 bounds.append((universe.left, universe.right))
 
-        left = min(cast(float, lower) for lower, _ in bounds)
-        right = max(cast(float, upper) for _, upper in bounds)
+        left = min((cast(float, lower) for lower, _ in bounds), key=_ExactRealRatio)
+        right = max((cast(float, upper) for _, upper in bounds), key=_ExactRealRatio)
 
-        if left == right:
+        if _ExactRealRatio(left) == _ExactRealRatio(right):
             point = float(left)
             padding = max(abs(point) * 0.05, 0.5)
             lower, upper = point - padding, point + padding
@@ -176,7 +176,7 @@ def _PlotWindow(terms: tuple[LinguisticTerm, ...], displayWindow: _Window | None
         left = _RequireFiniteReal(displayWindow[0], "left display limit")
         right = _RequireFiniteReal(displayWindow[1], "right display limit")
 
-    if left >= right or float(left) >= float(right):
+    if _ExactRealRatio(left) >= _ExactRealRatio(right) or float(left) >= float(right):
         raise InvalidDomainError("Plot display window must have distinct increasing display limits.")
 
     return left, right
@@ -205,7 +205,7 @@ def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) 
     parameters = source.parameters if source is not None else {}
     knots = tuple(parameters[key] for key in _KNOT_KEYS.get(source.name, ())) if source is not None else ()
     triangle = (parameters["a"], parameters["c"], parameters["b"]) if source is not None and source.name == "Triangle" else None
-    breaks = (triangle[1],) if triangle is not None and triangle[1] == triangle[2] else ()
+    breaks = (triangle[1],) if triangle is not None and _ExactRealRatio(triangle[1]) == _ExactRealRatio(triangle[2]) else ()
     sampled = SampleSegmentedPlot(
         fuzzySet, term.name, window, breakCoordinates=breaks,
         samplesPerSegment=sampleCount, extraCoordinates=knots,
@@ -234,10 +234,11 @@ def _PreparePiecewiseSeries(
     breaks: list[MembershipScalar] = []
     limits: list[_Sample] = []
     first, last = geometry.knots[0], geometry.knots[-1]
-    boundaries = ((first, interval.left < cast(float, first[0])), (last, cast(float, last[0]) < interval.right))
+    left, right = map(_ExactRealRatio, (interval.left, interval.right))
+    boundaries = ((first, left < _ExactRealRatio(first[0])), (last, _ExactRealRatio(last[0]) < right))
 
     for (coordinate, grade), exteriorVisible in boundaries:
-        if not interval.left <= cast(float, coordinate) <= interval.right:
+        if not left <= _ExactRealRatio(coordinate) <= right:
             continue
 
         included = interval.Includes(cast(float, coordinate))
@@ -264,19 +265,21 @@ def _TriangleLimits(
 ) -> tuple[_Sample, ...]:
     """Use formula limits at the triangle's declared knots without endpoint evaluation."""
 
-    start, peak, end = cast(tuple[float, float, float], triangle)
-    left, right = cast(tuple[float, float], window)
+    start, peak, end = map(_ExactRealRatio, triangle)
+    left, right = map(_ExactRealRatio, window)
+    universeLeft = None if universe.left is None else _ExactRealRatio(universe.left)
+    universeRight = None if universe.right is None else _ExactRealRatio(universe.right)
     limits: list[_Sample] = []
 
-    if universe.left == start and not universe.leftClosed and left <= start < right:
-        limits.append((start, 0))
+    if universeLeft == start and not universe.leftClosed and left <= start < right:
+        limits.append((triangle[0], 0))
 
-    if universe.right == end and not universe.rightClosed and left < end <= right:
-        limits.append((end, 1 if peak == end else 0))
+    if universeRight == end and not universe.rightClosed and left < end <= right:
+        limits.append((triangle[2], 1 if peak == end else 0))
 
-    if peak == end and left <= peak < right and (universe.left is None or cast(float, universe.left) <= peak) and (
-        universe.right is None or peak < cast(float, universe.right)
+    if peak == end and left <= peak < right and (universeLeft is None or universeLeft <= peak) and (
+        universeRight is None or peak < universeRight
     ):
-        limits.append((peak, 0))
+        limits.append((triangle[1], 0))
 
     return tuple(limits)
