@@ -130,11 +130,19 @@ def test_RejectOverriddenAtomGradesAndNonIntervalUniverses():
     """Validate even overridden grades and require an actual continuous interval."""
 
     class InvalidGradeSet(ScalarFuzzySet):
+        """Override the ordinary grade validation in a discrete evaluator."""
+
         def Membership(self, coordinate):
+            """Return grades outside the unit interval at both atoms."""
+
             return -1 if coordinate == 0 else 2
 
     class InterruptedUniverse(ContinuousUniverse):
+        """Model a domain with a missing interior point."""
+
         def Contains(self, coordinate):
+            """Exclude the peak of the test membership."""
+
             return super().Contains(coordinate) and coordinate != 1
 
     with pytest.raises(InvalidParameterError):
