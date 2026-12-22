@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Historical-scale consumer fixtures
 
-[Русский](historical-consumer-fixtures.ru.md) · [简体中文](historical-consumer-fixtures.zh-CN.md)
+[Русский](historical-consumer-fixtures.ru.md)
 
 Use these cases to verify a consumer's transition from FuzzyRoutines 1.x to
 2.x at the scale boundary. There is no application or data migration in

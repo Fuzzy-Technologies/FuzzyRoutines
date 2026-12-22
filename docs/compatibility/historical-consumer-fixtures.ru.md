@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Проверки совместимости исторической шкалы
 
-[English](historical-consumer-fixtures.md) · [简体中文](historical-consumer-fixtures.zh-CN.md)
+[English](historical-consumer-fixtures.md)
 
 Эти примеры помогают проверить переход приложения с FuzzyRoutines 1.x на 2.x
 в месте вызова шкалы. Код и данные приложений остаются в их репозиториях.

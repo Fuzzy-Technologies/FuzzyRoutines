@@ -151,6 +151,6 @@ fail.
 
 Task [#415](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/415)
 owns parser and serializer implementation, deterministic negative cases
-and adaptive EN/RU/zh-CN usage guides under
+and usage guides in English with Russian adaptations under
 [ADR-0010](0010-api-documentation-architecture.md) and
 [ADR-0011](0011-multilingual-documentation-pipeline.md).

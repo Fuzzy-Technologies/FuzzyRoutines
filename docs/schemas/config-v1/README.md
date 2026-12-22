@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Portable fuzzy configuration examples
 
-[Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+[Русский](README.ru.md)
 
 [ADR-0021](../../adr/0021-versioned-project-configuration.md) proposes
 the [version 1 schema](../../../fuzzyroutines/config-v1.schema.json). Install

@@ -252,8 +252,7 @@ attributes or approximate callbacks through sampling.
 ## Output
 
 Versioned offline schema and [isolated design fixtures](../schemas/config-v1/README.md),
-with [Russian](../schemas/config-v1/README.ru.md) and
-[Simplified Chinese](../schemas/config-v1/README.zh-CN.md) guides. The JSON codec in
+with a [Russian guide](../schemas/config-v1/README.ru.md). The JSON codec in
 [#385](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/385), optional
 YAML codec in [#386](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/386),
 and project handling in [#387](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/387)

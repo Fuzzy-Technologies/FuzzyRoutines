@@ -29,6 +29,6 @@ def test_OptionalCoverageDeclaresBothTheGuideAndItsPublicModule():
     assert scopes["numpy"]["modules"] == ["fuzzyroutines.batches"]
     assert any(surface["module"] == "fuzzyroutines.batches" for surface in manifest["surfaces"])
 
-    for locale in ("en", "ru", "zh-CN"):
+    for locale in ("en", "ru"):
         assert (PROJECT_ROOT / "docs/site/content" / locale / "guides/numpy-batches.md").is_file()
         assert (PROJECT_ROOT / "docs/site/content" / locale / "api/modern/batches.md").is_file()

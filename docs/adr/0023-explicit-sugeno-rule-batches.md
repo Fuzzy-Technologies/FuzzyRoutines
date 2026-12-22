@@ -251,7 +251,7 @@ then write results directly into their final buffers.
   Timing is not a CI threshold; do not infer a portable crossover or
   consumer throughput from synthetic data.
 - Verify installed execution with and without the optional dependency on
-  the ADR-0018 support matrix. Update API and EN/RU/zh-CN guides when the
+  the ADR-0018 support matrix. Update API and EN/RU guides when the
   batch operation is implemented; released scalar and membership/scale
   guides retain their current contracts.
 
