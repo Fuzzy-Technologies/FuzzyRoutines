@@ -1,0 +1,62 @@
+<!--
+SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# Проверка проекта базы правил {#inspect-a-draft-rule-base}
+
+Перед созданием модели Мамдани вызовите
+`InspectRules(inputs, rules, output=output)`. Для модели Сугено опустите
+аргумент `output`. Инспекция проверяет выражения правил и их связи с
+переменными и термами без вычисления степеней принадлежности.
+
+Ошибки указывают на неизвестные входные переменные, входные или выходные
+термы, входы аффинных коэффициентов, а также на повторяющиеся имена правил.
+Ссылки проверяются даже в правилах с нулевым весом.
+
+Предупреждения указывают на правила с нулевым весом, дубликаты активных
+правил и возможные конфликты. У дубликатов совпадают дерево антецедента
+с учётом порядка операндов, запись консеквента и вес. Возможный конфликт
+возникает при одинаковом антецеденте и разных выходных термах или разных
+аффинных функциях Сугено. Порядок коэффициентов и явно заданные нули
+не меняют аффинную функцию. Разные выходы могут задавать намеренное
+смешивание. Покрытие и частичное перекрытие правил требуют отдельного
+анализа.
+
+У каждой записи есть стабильный код `code`, категория `severity`,
+пояснение `message` и индекс `ruleIndex`, начиная с нуля. Для парного
+предупреждения в `relatedRuleIndex` указан индекс первого подходящего
+предшествующего правила.
+
+```python
+from fuzzyroutines import ContinuousUniverse, LinguisticTerm, ScalarFuzzySet, Triangle
+from fuzzyroutines.inference import FuzzyVariable, MamdaniRule, TermCondition
+from fuzzyroutines.rule_diagnostics import InspectRules
+
+universe = ContinuousUniverse(0, 1, leftClosed=True, rightClosed=True)
+terms = (
+    LinguisticTerm("low", ScalarFuzzySet(universe, Triangle(0, 0.25, 1))),
+    LinguisticTerm("high", ScalarFuzzySet(universe, Triangle(0, 0.75, 1))),
+)
+risk = FuzzyVariable("risk", terms)
+action = FuzzyVariable("action", terms)
+highRisk = TermCondition("risk", "high")
+rules = (
+    MamdaniRule("review", highRisk, "high"),
+    MamdaniRule("hold", highRisk, "low"),
+    MamdaniRule("draft", TermCondition("risk", "medium"), "high", weight=0),
+)
+findings = InspectRules((risk,), rules, output=action)
+
+assert [(item.code, item.severity, item.ruleIndex, item.relatedRuleIndex) for item in findings] == [
+    ("potential_conflict", "warning", 1, 0),
+    ("unknown_input_term", "error", 2, None),
+    ("zero_weight", "warning", 2, None),
+]
+```
+
+::: fuzzyroutines.rule_diagnostics
+    options:
+      members:
+        - InspectRules
+        - RuleDiagnostic

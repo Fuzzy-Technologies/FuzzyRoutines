@@ -6,6 +6,7 @@
 """Inspect typed scalar rule drafts without evaluating membership or inference."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Literal
 
 from fuzzyroutines.exceptions import InvalidParameterError, InvalidParameterTypeError
@@ -18,11 +19,14 @@ from fuzzyroutines.inference import (
     SugenoRule,
     _References,
 )
-from fuzzyroutines.membership import MembershipScalar
+from fuzzyroutines.numeric import _ExactRealRatio
 
 __all__ = ["InspectRules", "RuleDiagnostic"]
 
 type _Rule = MamdaniRule | SugenoRule
+type _Coefficient = tuple[str, Fraction]
+type _ConsequentRecord = str | Fraction | tuple[Fraction, tuple[_Coefficient, ...]]
+type _Output = str | tuple[Fraction, frozenset[_Coefficient]]
 type _Code = Literal[
     "unknown_input",
     "unknown_input_term",
@@ -43,24 +47,24 @@ class RuleDiagnostic:
         code: Stable machine-readable finding identifier.
         severity: Error for unresolved references or repeated names; otherwise
             warning.
-        rule_index: Zero-based index of the rule that produced the finding.
+        ruleIndex: Zero-based index of the rule that produced the finding.
         message: Human-readable explanation, including the unresolved name
             where applicable.
-        related_rule_index: First matching earlier rule index, if applicable.
+        relatedRuleIndex: First matching earlier rule index, if applicable.
     """
 
     code: _Code
     severity: Literal["error", "warning"]
-    rule_index: int
+    ruleIndex: int
     message: str
-    related_rule_index: int | None = None
+    relatedRuleIndex: int | None = None
 
 
 def _ReferenceErrors(
     rule: _Rule,
     index: int,
     inputs: dict[str, set[str]],
-    output_terms: set[str],
+    outputTerms: set[str],
 ) -> tuple[RuleDiagnostic, ...]:
     """Find each distinct unresolved reference in traversal order."""
 
@@ -78,7 +82,7 @@ def _ReferenceErrors(
                 key[0], "error", index, f"Unknown term {leaf.term!r} for input {leaf.variable!r}"
             )
 
-    if isinstance(rule, MamdaniRule) and rule.consequent not in output_terms:
+    if isinstance(rule, MamdaniRule) and rule.consequent not in outputTerms:
         key = ("unknown_output_term", rule.consequent, None)
         diagnostics[key] = RuleDiagnostic(key[0], "error", index, f"Unknown output term {rule.consequent!r}")
 
@@ -91,20 +95,34 @@ def _ReferenceErrors(
     return tuple(diagnostics.values())
 
 
-def _OutputSignature(
+def _RecordSignature(
     consequent: str | ConstantConsequent | AffineConsequent,
-) -> str | tuple[MembershipScalar, dict[str, MembershipScalar]]:
-    """Compare declared output terms or affine maps, treating omitted coefficients as zero."""
+) -> _ConsequentRecord:
+    """Preserve the declared consequent kind, order and exact scalar values."""
 
     if isinstance(consequent, str):
         return consequent
 
     if isinstance(consequent, ConstantConsequent):
-        return consequent.value, {}
+        return _ExactRealRatio(consequent.value)
 
-    return consequent.intercept, {
-        name: coefficient for name, coefficient in consequent.coefficients if coefficient != 0
-    }
+    coefficients = tuple((name, _ExactRealRatio(value)) for name, value in consequent.coefficients)
+
+    return _ExactRealRatio(consequent.intercept), coefficients
+
+
+def _OutputSignature(record: _ConsequentRecord) -> _Output:
+    """Compare outputs independently of coefficient order and explicit zeros."""
+
+    if isinstance(record, str):
+        return record
+
+    if isinstance(record, Fraction):
+        return record, frozenset()
+
+    intercept, coefficients = record
+
+    return intercept, frozenset((name, value) for name, value in coefficients if value != 0)
 
 
 def InspectRules(
@@ -144,30 +162,31 @@ def InspectRules(
     if output is not None and not isinstance(output, FuzzyVariable):
         raise InvalidParameterTypeError("output must be a fuzzy variable or None")
 
-    rule_type = MamdaniRule if output is not None else SugenoRule
+    ruleType = MamdaniRule if output is not None else SugenoRule
 
-    if not isinstance(rules, tuple) or not all(isinstance(rule, rule_type) for rule in rules):
-        raise InvalidParameterTypeError(f"rules must be a tuple of {rule_type.__name__} objects")
+    if not isinstance(rules, tuple) or not all(isinstance(rule, ruleType) for rule in rules):
+        raise InvalidParameterTypeError(f"rules must be a tuple of {ruleType.__name__} objects")
 
     bindings = {variable.name: {term.name for term in variable.terms} for variable in inputs}
 
     if len(bindings) != len(inputs):
         raise InvalidParameterError("input names must be unique")
 
-    output_terms = {term.name for term in output.terms} if output is not None else set()
+    outputTerms = {term.name for term in output.terms} if output is not None else set()
     diagnostics: list[RuleDiagnostic] = []
-    first_by_name: dict[str, int] = {}
-    active_rules: dict[Antecedent, list[tuple[int, _Rule]]] = {}
+    firstByName: dict[str, int] = {}
+    firstByPattern: dict[tuple[Antecedent, _ConsequentRecord, Fraction], int] = {}
+    outputsByAntecedent: dict[Antecedent, dict[_Output, int]] = {}
 
     for index, rule in enumerate(rules):
-        earlier_name = first_by_name.setdefault(rule.name, index)
+        earlierName = firstByName.setdefault(rule.name, index)
 
-        if earlier_name != index:
+        if earlierName != index:
             diagnostics.append(
-                RuleDiagnostic("duplicate_name", "error", index, f"Repeated rule name {rule.name!r}", earlier_name)
+                RuleDiagnostic("duplicate_name", "error", index, f"Repeated rule name {rule.name!r}", earlierName)
             )
 
-        errors = _ReferenceErrors(rule, index, bindings, output_terms)
+        errors = _ReferenceErrors(rule, index, bindings, outputTerms)
         diagnostics.extend(errors)
 
         if rule.weight == 0:
@@ -177,36 +196,28 @@ def InspectRules(
         if errors:
             continue
 
-        peers = active_rules.setdefault(rule.antecedent, [])
-        earlier_duplicate = next(
-            (
-                peer_index for peer_index, peer in peers
-                if rule.consequent == peer.consequent and rule.weight == peer.weight
-            ),
+        record = _RecordSignature(rule.consequent)
+        pattern = (rule.antecedent, record, _ExactRealRatio(rule.weight))
+        earlierDuplicate = firstByPattern.setdefault(pattern, index)
+        outputSignature = _OutputSignature(record)
+        earlierOutputs = outputsByAntecedent.setdefault(rule.antecedent, {})
+        earlierConflict = next(
+            (peerIndex for peerOutput, peerIndex in earlierOutputs.items() if outputSignature != peerOutput),
             None,
         )
-        output_signature = _OutputSignature(rule.consequent)
-        earlier_conflict = next(
-            (
-                peer_index for peer_index, peer in peers
-                if output_signature != _OutputSignature(peer.consequent)
-            ),
-            None,
-        )
+        earlierOutputs.setdefault(outputSignature, index)
 
-        if earlier_duplicate is not None:
+        if earlierDuplicate != index:
             diagnostics.append(
-                RuleDiagnostic("duplicate_rule", "warning", index, "Repeated active rule", earlier_duplicate)
+                RuleDiagnostic("duplicate_rule", "warning", index, "Repeated active rule", earlierDuplicate)
             )
 
-        if earlier_conflict is not None:
+        if earlierConflict is not None:
             diagnostics.append(
                 RuleDiagnostic(
                     "potential_conflict", "warning", index,
-                    "Identical antecedent has a different declared output", earlier_conflict,
+                    "Identical antecedent has a different declared output", earlierConflict,
                 )
             )
-
-        peers.append((index, rule))
 
     return tuple(diagnostics)

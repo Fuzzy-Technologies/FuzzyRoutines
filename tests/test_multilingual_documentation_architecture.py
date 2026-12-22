@@ -37,7 +37,7 @@ def test_MultilingualDecisionDefinesEveryRequiredInvariant():
     requiredFragments = (
         "`en`",
         "`ru`",
-        "`zh-CN`",
+        "default publication language",
         "page:mathematics.fuzzy-set.operations",
         "symbol:fuzzyroutines.fuzzysets.ScalarFuzzySet",
         "concept:fuzzy-set.positive-support",

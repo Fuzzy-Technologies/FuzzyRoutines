@@ -45,6 +45,10 @@ coefficients when comparing outputs for conflict. Weight differences alone
 do not constitute a conflict. Report the earliest earlier matching rule for
 each finding on a later rule.
 
+Compare numerical declarations by their exact ratios, including mixed
+integer and floating-point representations. Custom real scalars without
+an integer ratio use their Python float representation.
+
 For example, given an input `risk` with terms `low` and `high`, a
 reference to `risk.missing` is an error. Two unit-weight rules with
 `risk.high` and the same consequence trigger a duplicate warning. Another

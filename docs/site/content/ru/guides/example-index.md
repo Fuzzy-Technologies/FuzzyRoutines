@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Указатель примеров публичного API {#public-api-example-index}
 
-Все 229 учтённых публичных символов связаны с выполненными примерами (37 самостоятельных блоков Python), со всеми явно объявленными дополнениями. Корневые экспорты проверены как псевдонимы соответствующих объектов модулей.
+Все 243 учтённых публичных символов связаны с выполненными примерами (40 самостоятельных блоков Python), со всеми явно объявленными дополнениями. Корневые экспорты проверены как псевдонимы соответствующих объектов модулей.
 
 Для функций, конструкторов, методов и свойств требуется настоящее выполнение: одного импорта недостаточно. Конструкторы результатов также выполняются при возврате из производящей функции; явное восстановление показано в [записях результатов](results.md). Контракты типизации требуют настоящей аннотации, классы исключений — создания экземпляров. Закрытые вспомогательные объекты и автоматически созданные методы dataclass не входят в авторский публичный перечень.
 
@@ -24,7 +24,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.ContinuousFuzzyProperties`                                    | [alpha-cuts, блок 1](alpha-cuts.md); [api-recipes, блок 2](api-recipes.md)                                       |
 | `fuzzyroutines.ContinuousInterval`                                           | [alpha-cuts, блок 1](alpha-cuts.md); [api-recipes, блок 2](api-recipes.md)                                       |
 | `fuzzyroutines.ContinuousRegion`                                             | [alpha-cuts, блок 1](alpha-cuts.md); [api-recipes, блок 2](api-recipes.md)                                       |
-| `fuzzyroutines.ContinuousUniverse`                                           | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
+| `fuzzyroutines.ContinuousUniverse`                                           | [membership, блок 1](../api/modern/membership.md); [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md) |
 | `fuzzyroutines.CreateUniversalFuzzyScale`                                    | [linguistic-encoding, блок 1](linguistic-encoding.md); [universal-fuzzy-scale, блок 2](universal-fuzzy-scale.md) |
 | `fuzzyroutines.DeriveProperties`                                             | [alpha-cuts, блок 1](alpha-cuts.md); [api-recipes, блок 2](api-recipes.md)                                       |
 | `fuzzyroutines.Difference`                                                   | [alarm, блок 1](alarm.md)                                                                                        |
@@ -81,11 +81,11 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.IsNormal`                                                     | [api-recipes, блок 2](api-recipes.md)                                                                            |
 | `fuzzyroutines.LinguisticCodec`                                              | [linguistic-encoding, блок 1](linguistic-encoding.md); [linguistic-encoding, блок 2](linguistic-encoding.md)     |
 | `fuzzyroutines.LinguisticScale`                                              | [linguistic-encoding, блок 1](linguistic-encoding.md); [linguistic-encoding, блок 2](linguistic-encoding.md)     |
-| `fuzzyroutines.LinguisticTerm`                                               | [inference, блок 1](inference.md); [inference, блок 2](inference.md)                                             |
+| `fuzzyroutines.LinguisticTerm`                                               | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [inference, блок 1](inference.md)                 |
 | `fuzzyroutines.Logistic`                                                     | [membership-families, блок 1](membership-families.md)                                                            |
 | `fuzzyroutines.MembershipCallable`                                           | [membership, блок 1](../api/modern/membership.md); [custom, блок 1](custom.md)                                   |
-| `fuzzyroutines.MembershipFunction`                                           | [alarm, блок 1](alarm.md); [alpha-cuts, блок 1](alpha-cuts.md)                                                   |
-| `fuzzyroutines.MembershipScalar`                                             | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
+| `fuzzyroutines.MembershipFunction`                                           | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [alarm, блок 1](alarm.md)                         |
+| `fuzzyroutines.MembershipScalar`                                             | [membership, блок 1](../api/modern/membership.md); [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md) |
 | `fuzzyroutines.NegationPolicy`                                               | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                 |
 | `fuzzyroutines.Normalize`                                                    | [custom, блок 1](custom.md)                                                                                      |
 | `fuzzyroutines.SNormPolicy`                                                  | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                 |
@@ -94,14 +94,14 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.SampleProperties`                                             | [api-recipes, блок 2](api-recipes.md); [results, блок 2](results.md)                                             |
 | `fuzzyroutines.SampledAlphaCut`                                              | [alpha-cuts, блок 1](alpha-cuts.md); [results, блок 3](results.md)                                               |
 | `fuzzyroutines.SampledFuzzyProperties`                                       | [api-recipes, блок 2](api-recipes.md); [results, блок 2](results.md)                                             |
-| `fuzzyroutines.ScalarFuzzySet`                                               | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
+| `fuzzyroutines.ScalarFuzzySet`                                               | [membership, блок 1](../api/modern/membership.md); [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md) |
 | `fuzzyroutines.ScaleDiagnosticPoint`                                         | [results, блок 5](results.md); [scale-audit, блок 1](scale-audit.md)                                             |
 | `fuzzyroutines.ScaleDiagnosticsPolicy`                                       | [results, блок 5](results.md); [scale-audit, блок 1](scale-audit.md)                                             |
 | `fuzzyroutines.ScaleDiagnosticsResult`                                       | [results, блок 5](results.md); [scale-audit, блок 1](scale-audit.md)                                             |
 | `fuzzyroutines.TNormPolicy`                                                  | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                 |
 | `fuzzyroutines.TermMembership`                                               | [linguistic-encoding, блок 1](linguistic-encoding.md); [results, блок 4](results.md)                             |
 | `fuzzyroutines.Trapezoid`                                                    | [membership-families, блок 1](membership-families.md)                                                            |
-| `fuzzyroutines.Triangle`                                                     | [alpha-cuts, блок 1](alpha-cuts.md); [api-recipes, блок 2](api-recipes.md)                                       |
+| `fuzzyroutines.Triangle`                                                     | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [alpha-cuts, блок 1](alpha-cuts.md)               |
 | `fuzzyroutines.Union`                                                        | [alarm, блок 1](alarm.md); [centroid, блок 1](centroid.md)                                                       |
 | `fuzzyroutines.UniversalFuzzyScaleDomains`                                   | [linguistic-encoding, блок 1](linguistic-encoding.md); [universal-fuzzy-scale, блок 2](universal-fuzzy-scale.md) |
 | `fuzzyroutines.UniversalFuzzyScalePolicy`                                    | [linguistic-encoding, блок 1](linguistic-encoding.md); [universal-fuzzy-scale, блок 2](universal-fuzzy-scale.md) |
@@ -112,10 +112,20 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.batches.EvaluateMembershipBatch`                              | [numpy-batches, блок 1](numpy-batches.md)                                                                        |
 | `fuzzyroutines.batches.FuzzifyBatch`                                         | [numpy-batches, блок 1](numpy-batches.md)                                                                        |
 | `fuzzyroutines.batches.ScaleBatchResult`                                     | [numpy-batches, блок 1](numpy-batches.md)                                                                        |
+| `fuzzyroutines.configuration.AssembleModel`                                  | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.ConfigurationError`                             | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.DumpModel`                                      | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.LoadModel`                                      | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.MamdaniBinding`                                 | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.MamdaniCentroid`                                | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.ModelConfiguration`                             | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.ScaleDefinition`                                | [configuration, блок 1](../api/modern/configuration.md); [yaml, блок 1](../api/modern/yaml.md)                   |
+| `fuzzyroutines.configuration.ScaleRepresentatives`                           | [configuration, блок 1](../api/modern/configuration.md)                                                          |
+| `fuzzyroutines.configuration.SugenoBinding`                                  | [configuration, блок 1](../api/modern/configuration.md)                                                          |
 | `fuzzyroutines.defuzzification.Centroid`                                     | [membership, блок 1](../api/modern/membership.md); [api-recipes, блок 5](api-recipes.md)                         |
 | `fuzzyroutines.defuzzification.CentroidConvergenceError`                     | [errors, блок 1](errors.md)                                                                                      |
 | `fuzzyroutines.defuzzification.CentroidPolicy`                               | [membership, блок 1](../api/modern/membership.md); [api-recipes, блок 5](api-recipes.md)                         |
-| `fuzzyroutines.domain.ContinuousUniverse`                                    | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
+| `fuzzyroutines.domain.ContinuousUniverse`                                    | [membership, блок 1](../api/modern/membership.md); [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md) |
 | `fuzzyroutines.domain.ContinuousUniverse.Contains`                           | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
 | `fuzzyroutines.domain.ContinuousUniverse.isBounded`                          | [api-recipes, блок 1](api-recipes.md)                                                                            |
 | `fuzzyroutines.domain.DiscreteUniverse`                                      | [alpha-cuts, блок 1](alpha-cuts.md); [api-recipes, блок 1](api-recipes.md)                                       |
@@ -143,29 +153,29 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.fuzzysets.Intersection`                                       | [alarm, блок 1](alarm.md)                                                                                        |
 | `fuzzyroutines.fuzzysets.IsNormal`                                           | [api-recipes, блок 2](api-recipes.md)                                                                            |
 | `fuzzyroutines.fuzzysets.Normalize`                                          | [custom, блок 1](custom.md)                                                                                      |
-| `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
+| `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [membership, блок 1](../api/modern/membership.md); [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md) |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, блок 1](alarm.md); [centroid, блок 1](centroid.md)                                                       |
 | `fuzzyroutines.inference.AffineConsequent`                                   | [inference, блок 2](inference.md)                                                                                |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, блок 2](inference.md)                                                                                |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, блок 2](inference.md)                                                                                |
 | `fuzzyroutines.inference.AnyOf`                                              | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.ConstantConsequent`                                 | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.FuzzyVariable`                                      | [inference, блок 1](inference.md); [inference, блок 2](inference.md)                                             |
+| `fuzzyroutines.inference.ConstantConsequent`                                 | [inference, блок 2](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.FuzzyVariable`                                      | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [inference, блок 1](inference.md)                 |
 | `fuzzyroutines.inference.InferencePolicy`                                    | [inference, блок 1](inference.md); [inference, блок 2](inference.md)                                             |
 | `fuzzyroutines.inference.InputGrade`                                         | [inference, блок 1](inference.md); [inference, блок 2](inference.md)                                             |
-| `fuzzyroutines.inference.MamdaniModel`                                       | [inference, блок 1](inference.md)                                                                                |
-| `fuzzyroutines.inference.MamdaniModel.Evaluate`                              | [inference, блок 1](inference.md)                                                                                |
-| `fuzzyroutines.inference.MamdaniResult`                                      | [inference, блок 1](inference.md)                                                                                |
-| `fuzzyroutines.inference.MamdaniRule`                                        | [inference, блок 1](inference.md)                                                                                |
-| `fuzzyroutines.inference.MamdaniRuleTrace`                                   | [inference, блок 1](inference.md)                                                                                |
+| `fuzzyroutines.inference.MamdaniModel`                                       | [inference, блок 1](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.MamdaniModel.Evaluate`                              | [inference, блок 1](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.MamdaniResult`                                      | [inference, блок 1](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.MamdaniRule`                                        | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [inference, блок 1](inference.md)                 |
+| `fuzzyroutines.inference.MamdaniRuleTrace`                                   | [inference, блок 1](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
 | `fuzzyroutines.inference.NotCondition`                                       | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.SugenoModel`                                        | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.SugenoModel.Evaluate`                               | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.SugenoResult`                                       | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.SugenoRule`                                         | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.SugenoRuleTrace`                                    | [inference, блок 2](inference.md)                                                                                |
-| `fuzzyroutines.inference.TermCondition`                                      | [inference, блок 1](inference.md); [inference, блок 2](inference.md)                                             |
+| `fuzzyroutines.inference.SugenoModel`                                        | [inference, блок 2](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.SugenoModel.Evaluate`                               | [inference, блок 2](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.SugenoResult`                                       | [inference, блок 2](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.SugenoRule`                                         | [inference, блок 2](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.SugenoRuleTrace`                                    | [inference, блок 2](inference.md); [configuration, блок 1](../api/modern/configuration.md)                       |
+| `fuzzyroutines.inference.TermCondition`                                      | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [inference, блок 1](inference.md)                 |
 | `fuzzyroutines.linguistic.FuzzificationPolicy`                               | [linguistic-encoding, блок 1](linguistic-encoding.md); [linguistic-encoding, блок 2](linguistic-encoding.md)     |
 | `fuzzyroutines.linguistic.FuzzificationResult`                               | [linguistic-encoding, блок 1](linguistic-encoding.md); [results, блок 4](results.md)                             |
 | `fuzzyroutines.linguistic.FuzzificationResult.isMatch`                       | [results, блок 4](results.md); [risk, блок 1](risk.md)                                                           |
@@ -174,7 +184,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.linguistic.LinguisticScale.Diagnose`                          | [results, блок 5](results.md); [scale-audit, блок 1](scale-audit.md)                                             |
 | `fuzzyroutines.linguistic.LinguisticScale.Fuzzify`                           | [linguistic-encoding, блок 1](linguistic-encoding.md); [results, блок 4](results.md)                             |
 | `fuzzyroutines.linguistic.LinguisticScale.GetTermByName`                     | [linguistic-encoding, блок 1](linguistic-encoding.md); [results, блок 4](results.md)                             |
-| `fuzzyroutines.linguistic.LinguisticTerm`                                    | [inference, блок 1](inference.md); [inference, блок 2](inference.md)                                             |
+| `fuzzyroutines.linguistic.LinguisticTerm`                                    | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [inference, блок 1](inference.md)                 |
 | `fuzzyroutines.linguistic.ScaleDiagnosticPoint`                              | [results, блок 5](results.md); [scale-audit, блок 1](scale-audit.md)                                             |
 | `fuzzyroutines.linguistic.ScaleDiagnosticPoint.activeTerms`                  | [results, блок 5](results.md); [scale-audit, блок 1](scale-audit.md)                                             |
 | `fuzzyroutines.linguistic.ScaleDiagnosticPoint.isGap`                        | [results, блок 5](results.md); [scale-audit, блок 1](scale-audit.md)                                             |
@@ -202,13 +212,13 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.membership.Hyperbolic`                                        | [linguistic-encoding, блок 1](linguistic-encoding.md); [membership-families, блок 1](membership-families.md)     |
 | `fuzzyroutines.membership.Logistic`                                          | [membership-families, блок 1](membership-families.md)                                                            |
 | `fuzzyroutines.membership.MembershipCallable`                                | [membership, блок 1](../api/modern/membership.md); [custom, блок 1](custom.md)                                   |
-| `fuzzyroutines.membership.MembershipFunction`                                | [alarm, блок 1](alarm.md); [alpha-cuts, блок 1](alpha-cuts.md)                                                   |
+| `fuzzyroutines.membership.MembershipFunction`                                | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [alarm, блок 1](alarm.md)                         |
 | `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [alarm, блок 1](alarm.md); [alpha-cuts, блок 1](alpha-cuts.md)                                                   |
-| `fuzzyroutines.membership.MembershipFunction.parameters`                     | [membership-families, блок 1](membership-families.md)                                                            |
-| `fuzzyroutines.membership.MembershipScalar`                                  | [membership, блок 1](../api/modern/membership.md); [alarm, блок 1](alarm.md)                                     |
+| `fuzzyroutines.membership.MembershipFunction.parameters`                     | [membership-families, блок 1](membership-families.md); [configuration, блок 1](../api/modern/configuration.md)   |
+| `fuzzyroutines.membership.MembershipScalar`                                  | [membership, блок 1](../api/modern/membership.md); [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md) |
 | `fuzzyroutines.membership.SShoulder`                                         | [alarm, блок 1](alarm.md); [linguistic-encoding, блок 1](linguistic-encoding.md)                                 |
 | `fuzzyroutines.membership.Trapezoid`                                         | [membership-families, блок 1](membership-families.md)                                                            |
-| `fuzzyroutines.membership.Triangle`                                          | [alpha-cuts, блок 1](alpha-cuts.md); [api-recipes, блок 2](api-recipes.md)                                       |
+| `fuzzyroutines.membership.Triangle`                                          | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [alpha-cuts, блок 1](alpha-cuts.md)               |
 | `fuzzyroutines.operators.NegationPolicy`                                     | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                 |
 | `fuzzyroutines.operators.NegationPolicy.Evaluate`                            | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                 |
 | `fuzzyroutines.operators.SNormPolicy`                                        | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                 |
@@ -242,3 +252,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.relations.ComparisonPolicy.Included`                          | [api-recipes, блок 4](api-recipes.md); [custom, блок 1](custom.md)                                               |
 | `fuzzyroutines.relations.EqualOnDomain`                                      | [api-recipes, блок 4](api-recipes.md); [custom, блок 1](custom.md)                                               |
 | `fuzzyroutines.relations.IncludedOnDomain`                                   | [api-recipes, блок 4](api-recipes.md); [custom, блок 1](custom.md)                                               |
+| `fuzzyroutines.rule_diagnostics.InspectRules`                                | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md)                                                    |
+| `fuzzyroutines.rule_diagnostics.RuleDiagnostic`                              | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md)                                                    |
+| `fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml`                  | [yaml, блок 1](../api/modern/yaml.md)                                                                            |
+| `fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson`                  | [yaml, блок 1](../api/modern/yaml.md)                                                                            |

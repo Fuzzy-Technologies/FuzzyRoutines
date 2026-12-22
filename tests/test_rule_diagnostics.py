@@ -36,9 +36,9 @@ def _Variable(name: str) -> FuzzyVariable:
     """Make a declaration whose callbacks must stay unevaluated."""
 
     universe = ContinuousUniverse(0, 1, True, True)
-    fuzzy_set = ScalarFuzzySet(universe, _UnexpectedMembership)
+    fuzzySet = ScalarFuzzySet(universe, _UnexpectedMembership)
 
-    return FuzzyVariable(name, (LinguisticTerm("low", fuzzy_set), LinguisticTerm("high", fuzzy_set)))
+    return FuzzyVariable(name, (LinguisticTerm("low", fuzzySet), LinguisticTerm("high", fuzzySet)))
 
 
 def test_MamdaniReferencesAreReportedInTreeOrderForDisabledRule() -> None:
@@ -58,7 +58,7 @@ def test_MamdaniReferencesAreReportedInTreeOrderForDisabledRule() -> None:
     )
     findings = InspectRules((_Variable("risk"),), (draft,), output=_Variable("action"))
 
-    assert [(item.code, item.severity, item.rule_index) for item in findings] == [
+    assert [(item.code, item.severity, item.ruleIndex) for item in findings] == [
         ("unknown_input_term", "error", 0),
         ("unknown_input", "error", 0),
         ("unknown_output_term", "error", 0),
@@ -85,7 +85,7 @@ def test_DuplicatesAndConflictsUseExactAntecedentsAndEarliestRule() -> None:
     )
     findings = InspectRules((_Variable("risk"),), rules, output=_Variable("action"))
 
-    assert [(item.code, item.rule_index, item.related_rule_index) for item in findings] == [
+    assert [(item.code, item.ruleIndex, item.relatedRuleIndex) for item in findings] == [
         ("duplicate_rule", 2, 0),
         ("potential_conflict", 3, 0),
         ("zero_weight", 6, None),
@@ -105,13 +105,33 @@ def test_SugenoResolvesAffineInputsAndComparesDeclaredMaps() -> None:
     )
     findings = InspectRules((_Variable("risk"),), rules)
 
-    assert [(item.code, item.rule_index, item.related_rule_index) for item in findings] == [
+    assert [(item.code, item.ruleIndex, item.relatedRuleIndex) for item in findings] == [
         ("potential_conflict", 2, 0),
         ("duplicate_name", 3, 0),
         ("unknown_affine_input", 3, None),
         ("duplicate_rule", 4, 2),
         ("potential_conflict", 4, 0),
     ], "A bad affine binding must not produce a comparison warning, and distinct valid pairs must remain visible"
+
+
+def test_SugenoComparesDeclaredOutputsWithoutMixedScalarPromotion() -> None:
+    """Keep adjacent large outputs distinct while pairing equal exact constants."""
+
+    np = pytest.importorskip("numpy")
+    edge = 2**53
+    antecedent = TermCondition("risk", "high")
+    rules = (
+        SugenoRule("floating", antecedent, ConstantConsequent(float(edge))),
+        SugenoRule("integer", antecedent, ConstantConsequent(np.int64(edge + 1))),
+        SugenoRule("repeat", antecedent, ConstantConsequent(edge + 1)),
+    )
+    findings = InspectRules((_Variable("risk"),), rules)
+
+    assert [(item.code, item.ruleIndex, item.relatedRuleIndex) for item in findings] == [
+        ("potential_conflict", 1, 0),
+        ("duplicate_rule", 2, 1),
+        ("potential_conflict", 2, 0),
+    ]
 
 
 def test_EmptyDraftAndAmbiguousDeclarations() -> None:
