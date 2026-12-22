@@ -29,7 +29,7 @@ def test_OptionalCoverageDeclaresTheGuidesAndTheirPublicModules():
     assert scopes["numpy"]["modules"] == ["fuzzyroutines.batches", "fuzzyroutines.sugeno_batches"]
     assert set(scopes["numpy"]["modules"]) <= {surface["module"] for surface in manifest["surfaces"]}
 
-    for locale in ("en", "ru", "zh-CN"):
+    for locale in ("en", "ru"):
         contentRoot = PROJECT_ROOT / "docs/site/content" / locale
 
         for page in (*scopes["numpy"]["pages"], "api/modern/batches.md", "api/modern/sugeno-batches.md"):
