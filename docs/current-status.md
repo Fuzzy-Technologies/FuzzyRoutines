@@ -147,18 +147,17 @@ Representative accepted changes for the historical correctness baseline are
 
 ## Implemented multilingual documentation controls
 
-- ADR-0011 keeps English pages and source docstrings canonical while reserving
-  `ru` and `zh-CN` for accountable native editorial translations;
+- ADR-0011 keeps English pages and source docstrings canonical and English
+  pages default. Russian documentation uses accountable editorial adaptation;
 - stable page and public-symbol IDs bind every canonical English unit to a
   deterministic versioned SHA-256 source hash;
 - tracked locale glossaries share language-independent concept IDs;
 - the offline documentation gate rejects false approval, incomplete human
   review evidence, malformed locale state, and approved translations made
   stale by a canonical English change;
-- every required unit in the current manifest has hash-bound acceptance under
-  ADR-0011, with the applicable editorial, technical and mathematical reviews
-  recorded for each locale. Missing or stale approvals cannot be presented as
-  reviewed translations.
+- stable release qualification requires hash-bound acceptance of every required
+  Russian unit under ADR-0011, with applicable editorial, technical and
+  mathematical reviews.
 
 ## Implemented modern domain surface
 
@@ -221,9 +220,10 @@ The recent accepted documentation and domain wave is
 
 - ADR-0010's source standard, English public docstrings, installed-package API
   reference, and composed product/API site are implemented. Production Pages
-  deployment is restricted to the approved default branch. English, Russian
-  and Simplified Chinese references are implemented and approved; the version
-  index describes the policy for future immutable release snapshots.
+  deployment is restricted to the approved default branch. The current build
+  produces English and Russian references. Production composition uses explicit
+  English fallbacks while Russian review is pending. The version index points
+  to tagged documentation sources.
 - Python annotations and docstrings remain authoritative for the generated API
   reference, while mathematical narratives remain hand-authored Markdown;
 - the reproducible three-generator comparison is retained under

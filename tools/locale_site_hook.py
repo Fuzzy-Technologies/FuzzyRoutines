@@ -12,7 +12,7 @@ def on_page_context(context, *, page, config, nav):
     root = config.extra["localeRoot"]
     config.extra["alternate"] = [
         {"name": name, "lang": locale, "link": f"{root}/{locale}/{page.url}"}
-        for locale, name in (("en", "English"), ("ru", "Русский"), ("zh-CN", "简体中文"))
+        for locale, name in (("en", "English"), ("ru", "Русский"))
     ]
     return context
 

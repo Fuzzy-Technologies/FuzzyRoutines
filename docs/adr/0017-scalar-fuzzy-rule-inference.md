@@ -151,6 +151,6 @@ overflow, invalid models and numerical nonconvergence.
 ## Output
 
 A dependency-free `fuzzyroutines.inference` public module, typed reusable
-models, executable monitoring example, and EN/RU/zh-CN guide with reproducible
+models, executable monitoring example, and EN/RU guides with reproducible
 stage plots. Neural integrations may reuse fixed parameters but trainable
 Sugeno models remain a separate research contract.
