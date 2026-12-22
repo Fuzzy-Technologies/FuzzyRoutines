@@ -20,6 +20,8 @@ on `[0, 1]`. Keeping the input at `0.25` isolates the effect of the consequences
   strengths and take the maximum. Its area is `1/2` and first moment `37/192`,
   so the centroid is `37/96`. Specify a finite window and check convergence
   under [CentroidPolicy](centroid.md). A zero area has no centroid.
+  [Compare centroid, bisector and maximum-based methods](centroid.md#defuzzification-choices)
+  on asymmetric and tied outputs.
 - **Zero-order Sugeno** gives a direct scalar. With constants `0.2` and `0.8`
   the normalized weighted result is `0.35`.
 - **First-order Sugeno** lets each local response vary with the input. The

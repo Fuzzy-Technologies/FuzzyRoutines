@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 260 inventoried public symbols are linked to executed examples (47 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 261 inventoried public symbols are linked to executed examples (47 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -118,6 +118,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.configuration.LoadModel`                                      | [configuration, block 1](../api/modern/configuration.md)                                                                     |
 | `fuzzyroutines.configuration.MamdaniBinding`                                 | [configuration, block 1](../api/modern/configuration.md)                                                                     |
 | `fuzzyroutines.configuration.MamdaniCentroid`                                | [configuration, block 1](../api/modern/configuration.md)                                                                     |
+| `fuzzyroutines.configuration.MamdaniDefuzzification`                         | [configuration, block 1](../api/modern/configuration.md)                                                                     |
 | `fuzzyroutines.configuration.ModelConfiguration`                             | [configuration, block 1](../api/modern/configuration.md); [yaml, block 2](../api/modern/yaml.md)                             |
 | `fuzzyroutines.configuration.ScaleDefinition`                                | [configuration, block 1](../api/modern/configuration.md); [yaml, block 1](../api/modern/yaml.md)                             |
 | `fuzzyroutines.configuration.ScaleRepresentatives`                           | [configuration, block 1](../api/modern/configuration.md)                                                                     |
@@ -125,7 +126,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.defuzzification.Centroid`                                     | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)           |
 | `fuzzyroutines.defuzzification.CentroidConvergenceError`                     | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.defuzzification.CentroidPolicy`                               | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)           |
-| `fuzzyroutines.defuzzification.Defuzzify`                                    | [defuzzification, block 1](../api/modern/defuzzification.md)                                                                 |
+| `fuzzyroutines.defuzzification.Defuzzify`                                    | [defuzzification, block 1](../api/modern/defuzzification.md); [configuration, block 1](../api/modern/configuration.md)       |
 | `fuzzyroutines.domain.ContinuousUniverse`                                    | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)           |
 | `fuzzyroutines.domain.ContinuousUniverse.Contains`                           | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)           |
 | `fuzzyroutines.domain.ContinuousUniverse.isBounded`                          | [api-recipes, block 1](api-recipes.md)                                                                                       |
@@ -229,7 +230,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.plotting.ExportMembershipPlot`                                | [plot-export, block 1](plot-export.md)                                                                                       |
 | `fuzzyroutines.plotting.PlotSamplingError`                                   | [plot-export, block 1](plot-export.md)                                                                                       |
 | `fuzzyroutines.point_membership.DiscreteMembershipTable`                     | [defuzzification, block 1](../api/modern/defuzzification.md); [point-membership, block 1](../api/modern/point-membership.md) |
-| `fuzzyroutines.point_membership.PiecewiseLinearMembership`                   | [point-membership, block 1](../api/modern/point-membership.md)                                                               |
+| `fuzzyroutines.point_membership.PiecewiseLinearMembership`                   | [point-membership, block 1](../api/modern/point-membership.md); [configuration, block 1](../api/modern/configuration.md)     |
 | `fuzzyroutines.presets.CreateUniversalFuzzyScale`                            | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)           |
 | `fuzzyroutines.presets.UniversalFuzzyScaleDomains`                           | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)           |
 | `fuzzyroutines.presets.UniversalFuzzyScalePolicy`                            | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)           |

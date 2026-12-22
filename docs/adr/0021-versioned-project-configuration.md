@@ -64,12 +64,20 @@ and scenarios never change the model's stored policies, numbers, or ordering.
   `term`, `all`, `any`, or `not` nodes. Each `term` names an input and one of
   that input's terms. `all` and `any` take at least two ordered operands.
   Every rule explicitly records its product weight in `[0, 1]`.
-- Mamdani stores one output variable backed by a continuous scale; a rule
-  consequent selects a term from that scale. Activation and aggregation are
-  independent norm choices. With no `centroid` block the evaluation returns
-  the fuzzy result only; with the block the model declares its closed
-  integration domain and complete quadrature policy
-  ([ADR-0005](0005-numerical-defuzzification-policy.md)).
+- Mamdani stores one output variable backed by a continuous scale. Each rule
+  selects a consequent from that scale and the model declares its activation
+  and aggregation norms.
+- A Mamdani binding can omit scalar output selection or declare exactly one
+  block. The existing `centroid` block stores the closed integration window
+  and full quadrature policy ([ADR-0005](0005-numerical-defuzzification-policy.md)).
+  The `defuzzification` block stores a `domain` and the explicit method
+  `bisector`, `som`, `mom` or `lom`. Its finite closed window must lie in the
+  output universe. Codec validation requires minimum or product activation,
+  maximum aggregation, and supported piecewise-linear geometry for each rule
+  consequent, as specified in [#411](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/411).
+  Geometry validation reads the declarations without evaluating the model.
+  Runtime `MamdaniModel` evaluation retains its existing aggregate and
+  centroid interface.
 - Sugeno stores a continuous output universe. A rule can independently choose
   a zero-order `constant` or first-order `affine` consequent. An affine
   consequent stores the intercept and ordered input/coefficient pairs.
