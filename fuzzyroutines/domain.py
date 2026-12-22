@@ -11,6 +11,7 @@ only one-dimensional scalar coordinates; multidimensional universes require a
 separate architecture decision.
 """
 
+import bisect
 from dataclasses import dataclass
 from itertools import pairwise
 from typing import cast
@@ -20,7 +21,7 @@ from fuzzyroutines.exceptions import (
     InvalidParameterTypeError,
 )
 from fuzzyroutines.membership import MembershipScalar
-from fuzzyroutines.numeric import _RequireFiniteReal
+from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,7 +124,9 @@ class DiscreteUniverse:
             for pointIndex, point in enumerate(self.points)
         )
 
-        if any(leftPoint >= rightPoint for leftPoint, rightPoint in pairwise(validatedPoints)):
+        orderedPoints = map(_ExactRealRatio, validatedPoints)
+
+        if any(leftPoint >= rightPoint for leftPoint, rightPoint in pairwise(orderedPoints)):
             raise InvalidDomainError("discrete universe points must be strictly increasing and distinct")
 
         object.__setattr__(self, "points", validatedPoints)
@@ -143,7 +146,19 @@ class DiscreteUniverse:
         """
 
         coordinate = _RequireFiniteReal(coordinate, "coordinate")
-        return coordinate in self.points
+
+        return self._PointIndex(coordinate) is not None
+
+    def _PointIndex(self, coordinate: MembershipScalar) -> int | None:
+        """Find the exact index of a validated coordinate in the ordered points."""
+
+        position = _ExactRealRatio(coordinate)
+        index = bisect.bisect_left(self.points, position, key=_ExactRealRatio)
+
+        if index < len(self.points) and _ExactRealRatio(self.points[index]) == position:
+            return index
+
+        return None
 
 
 @dataclass(frozen=True, slots=True)

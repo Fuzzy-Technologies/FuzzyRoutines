@@ -51,14 +51,13 @@ interior jump or a vertical segment. Zero extension produces an endpoint
 jump when that endpoint has a nonzero grade; clamp extension is continuous.
 Non-finite inputs are invalid in all modes.
 
-Interpolation uses integer ratios so that opposite extreme finite endpoints
-do not overflow on subtraction and distinct rational knots do not collapse
-to a single binary64 coordinate. All-rational interpolation yields a
-`Fraction`. Otherwise the computed grade is rounded to a Python float.
-Real implementations without an integer ratio use their float representation
-for the interpolation; unresolved segment geometry raises
-`InvalidDomainError`. Exact knot and table lookups preserve the stored
-grade, including its numeric type.
+Ordering, lookup and interpolation use integer ratios. This preserves the
+distinction between adjacent integers and floating-point coordinates beyond
+the consecutive integer range of binary64, and keeps extreme finite widths
+representable. Real implementations without an integer ratio use their
+Python float representation. All-rational interpolation yields a `Fraction`.
+Otherwise the computed grade is rounded to a Python float. Exact knot and
+table lookups preserve the stored grade, including its numeric type.
 
 ## Consequences
 

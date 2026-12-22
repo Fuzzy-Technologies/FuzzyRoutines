@@ -188,3 +188,68 @@ def test_InterpolationHandlesExtremeAndPreciselySeparatedCoordinates():
     assert PiecewiseLinearMembership(((offset, 0), (offset + 2.0, 1)))(offset + 1) == 0.5
     assert PiecewiseLinearMembership(((0, 0), (3, 1)))(1) == Fraction(1, 3)
     assert PiecewiseLinearMembership(((0.0, 0), (3, 1)))(1) == 1.0 / 3
+
+
+def test_DiscreteMembershipRejectsRoundedNumPyCoordinateAlias():
+    """Match both table and fuzzy-set universe against the exact coordinate."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    table = DiscreteMembershipTable(((np.int64(offset + 1), 1),))
+    fuzzySet = ScalarFuzzySet(table.universe, table)
+
+    assert table(offset + 1) == fuzzySet.Membership(offset + 1) == 1
+    assert not table.universe.Contains(float(offset))
+
+    with pytest.raises(InvalidDomainError, match="declared table point"):
+        table(float(offset))
+
+    with pytest.raises(InvalidDomainError, match="fuzzy set universe"):
+        fuzzySet.Membership(float(offset))
+
+
+def test_PointContractsUseExactMixedScalarOrdering():
+    """Keep adjacent distinct mixed coordinates and reject equivalent ones."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    points = ((float(offset), Fraction(1, 4)), (np.int64(offset + 1), Fraction(3, 4)))
+    universe = DiscreteUniverse(tuple(coordinate for coordinate, _ in points))
+
+    for constructor in (DiscreteMembershipTable, PiecewiseLinearMembership):
+        evaluator = constructor(points)
+        assert all(evaluator(coordinate) == grade for coordinate, grade in points)
+
+        with pytest.raises(InvalidDomainError, match="strictly increasing"):
+            constructor(((float(offset), 0), (np.int64(offset), 1)))
+
+    assert universe.Contains(offset)
+    assert universe.Contains(offset + 1)
+    assert not universe.Contains(offset + 2)
+
+
+def test_PiecewiseBoundaryRejectsRoundedNumPyCoordinateAlias():
+    """Apply endpoint policy only after locating the exact coordinate."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    points = ((np.int64(offset + 1), Fraction(1, 4)), (offset + 4, 1))
+    curve = PiecewiseLinearMembership(points)
+
+    assert curve(offset + 1) is points[0][1]
+    assert PiecewiseLinearMembership(points, boundary="zero")(float(offset)) == 0
+    assert PiecewiseLinearMembership(points, boundary="clamp")(float(offset)) is points[0][1]
+
+    with pytest.raises(InvalidDomainError, match="outside the closed knot interval"):
+        curve(float(offset))
+
+
+def test_PiecewiseInterpolationUsesExactNumPyKnotWidths():
+    """Interpolate at a floating coordinate that rounds together with an integer knot."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    curve = PiecewiseLinearMembership(((np.int64(offset + 1), 0), (np.int64(offset + 5), 1)))
+
+    assert curve(float(offset + 4)) == 0.75
+    assert curve(offset + 4) == Fraction(3, 4)

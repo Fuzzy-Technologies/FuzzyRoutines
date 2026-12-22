@@ -67,6 +67,9 @@ be finite in $[0,1]$. Booleans and other non-real values raise
 `InvalidParameterTypeError`. Non-finite coordinates, non-finite or
 out-of-range grades, and unknown boundary strings raise
 `InvalidParameterError`. The inputs are neither sorted nor normalized.
+Coordinate comparisons preserve the represented values of integers, rational
+numbers and floating-point values, including NumPy scalars. A custom real
+type without an integer-ratio representation uses its Python float value.
 
 The piecewise callable's boundary policy does not override the universe of
 a containing `ScalarFuzzySet`. The scalar callable contract does not register
