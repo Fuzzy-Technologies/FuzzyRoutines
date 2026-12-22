@@ -16,9 +16,16 @@ from fuzzyroutines.exceptions import InvalidDomainError
 from fuzzyroutines.linguistic import FuzzificationPolicy
 from fuzzyroutines.project_configuration import LoadProject
 from fuzzyroutines.scale_builders import BuildLinearScale
+from tools.check_license_headers import ValidateHeader
 
 _ROOT = Path(__file__).resolve().parents[1]
 _PROJECT = _ROOT / "examples" / "scale_design_project.json"
+_CONTENT = _ROOT / "docs" / "site" / "content"
+_FIGURE_TITLES = {
+    "scale-design-historical.svg": "Historical Universal Fuzzy Scale",
+    "scale-design-linear.svg": "Linear Ruspini partition",
+    "scale-design-points.svg": "Point-defined scale",
+}
 
 
 def test_WeakHistoricalWinnerRetainsGradesAndExactLastPolicy():
@@ -123,24 +130,33 @@ def test_PortableProjectMatchesEveryRepresentableDesign():
             assert tuple(term.name for term in decoded.selectedTerms) == tuple(term.name for term in expected.selectedTerms)
 
 
+def test_DocumentedScaleFiguresAreLicensedAndLinkedInBothLocales():
+    """Keep the canonical assets reachable from both guide pages."""
+
+    assets = _CONTENT / "en" / "assets" / "figures"
+    english = (_CONTENT / "en" / "guides" / "scale-design.md").read_text(encoding="utf-8")
+    russian = (_CONTENT / "ru" / "guides" / "scale-design.md").read_text(encoding="utf-8")
+
+    for name in _FIGURE_TITLES:
+        assert not ValidateHeader(assets / name, _ROOT), f"{name} must carry its SPDX header"
+        assert f"(../assets/figures/{name})" in english, f"{name} must be linked from the English guide"
+        assert f"(../../en/assets/figures/{name})" in russian, f"{name} must be shared with the Russian guide"
+
+
 def test_PublicExporterGeneratesThreeReadableScaleFigures(tmpPath):
     """Render each design with the production exporter and inspect SVG evidence."""
 
     pytest.importorskip("matplotlib", reason="The public figure exporter is optional")
     pytest.importorskip("PIL", reason="The public figure exporter is optional")
     generated = ExportFigures(tmpPath)
-    tracked = _ROOT / "docs" / "site" / "content" / "en" / "assets" / "figures"
-    expectedTitles = {
-        "scale-design-historical.svg": "Historical Universal Fuzzy Scale",
-        "scale-design-linear.svg": "Linear Ruspini partition",
-        "scale-design-points.svg": "Point-defined scale",
-    }
-    assert {actual.name for actual in generated} == expectedTitles.keys(), "Each scale has its own comparable figure"
+    tracked = _CONTENT / "en" / "assets" / "figures"
+    assert {actual.name for actual in generated} == _FIGURE_TITLES.keys(), "Each scale has its own comparable figure"
 
     for actual in generated:
+        assert not ValidateHeader(actual, tmpPath), f"{actual.name} must be generated with its SPDX header"
         rendered = ElementTree.parse(actual).getroot()
         recorded = ElementTree.parse(tracked / actual.name).getroot()
         expectedLabels = {"Normalized score", "Low", "Med", "High"}
         assert expectedLabels <= {item.text for item in rendered.findall(".//{*}text")}
-        assert rendered.findtext("{*}title") == recorded.findtext("{*}title") == expectedTitles[actual.name]
+        assert rendered.findtext("{*}title") == recorded.findtext("{*}title") == _FIGURE_TITLES[actual.name]
         assert rendered.get("viewBox") == recorded.get("viewBox")

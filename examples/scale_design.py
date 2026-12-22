@@ -31,6 +31,12 @@ PROBES = (0, WEAK_SCORE, 0.375, 0.5, 0.875, 1)
 PEAKS = (("Min", 0), ("Low", 0.25), ("Med", 0.5), ("High", 0.75), ("Max", 1))
 COVERAGE_WARNING = 0.1
 MARGIN_WARNING = 0.01
+_SVG_LICENSE_LINES = (
+    "<!--",
+    "SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies",
+    "SPDX-License-Identifier: Apache-2.0",
+    "-->",
+)
 
 
 def BuildScales() -> dict[str, tuple[LinguisticScale, FuzzificationPolicy]]:
@@ -145,6 +151,7 @@ def ExportFigures(directory: Path, *, overwrite: bool = False) -> tuple[Path, ..
     for figure in figures:
         # SVG path data treats both spaces and line feeds as separators.
         lines = figure.read_text(encoding="utf-8").splitlines()
+        lines[1:1] = _SVG_LICENSE_LINES
         figure.write_text("".join(f"{line.rstrip()}\n" for line in lines), encoding="utf-8", newline="\n")
 
     return figures
