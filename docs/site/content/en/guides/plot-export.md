@@ -60,6 +60,9 @@ with TemporaryDirectory() as temporaryDirectory:
   boundary policy. A nonzero endpoint under zero extension splits the path
   wherever both sides are visible. When a narrow region cannot fit the base
   grid, the path uses the available endpoints and exact visible knots.
+  For very narrow windows, the renderer rescales the horizontal positions
+  and labels both ends in the original units. If distinct samples on a path
+  still coincide after rescaling, export fails before writing the file.
 - `DiscreteMembershipTable` with its discrete universe plots one marker per
   visible declared point, including points with zero grade.
 - Use `.png` or `.svg` with `transparent=True` for a clear background. JPEG

@@ -8227,13 +8227,13 @@ sourceHash = "sha256:2459e03ac25687992d4c0a28e9f741e5eb3727fe88e3a769c4adfa20a29
 id = "page:guides.plot-export"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/plot-export.md"
-sourceHash = "sha256:05fafcc341de3736e635d5d0516999a100220545c7df18441ffa99d5dad968db"
+sourceHash = "sha256:1787b48147cdc3a38e4768400da3421fc4be17c48fdfd6ff6b27db94448f4502"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/plot-export.md"
-sourceHash = "sha256:05fafcc341de3736e635d5d0516999a100220545c7df18441ffa99d5dad968db"
+sourceHash = "sha256:1787b48147cdc3a38e4768400da3421fc4be17c48fdfd6ff6b27db94448f4502"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"

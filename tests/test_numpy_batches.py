@@ -225,6 +225,55 @@ def test_PointScaleClassifiesUsingScalarGradesAtDecisionBoundaries(monkeypatch):
         assert tuple(name for name, selected in zip(result.termNames, expected, strict=True) if selected) == tuple(term.name for term in scalar.selectedTerms)
 
 
+def test_PointScaleHandlesSubnormalNumpyPolicyThresholds():
+    """Keep decision parity and the caller's error state for accepted NumPy scalars."""
+
+    tiny = nextafter(0, 1)
+    curve = PiecewiseLinearMembership(((0, 0), (1, 4 * tiny)))
+    flat = PiecewiseLinearMembership(((0, tiny), (1, tiny)))
+    scale = _Scale(curve, curve, flat)
+    policy = FuzzificationPolicy("all", minimumConfidence=np.float64(tiny), tieTolerance=np.float64(tiny))
+    values = [0, 0.25, 0.5, 0.75, 1]
+    expected = [scale.Fuzzify(value, policy) for value in values]
+
+    with np.errstate(all="raise"):
+        before = np.geterr()
+        result = FuzzifyBatch(scale, values, policy)
+        assert np.geterr() == before
+
+    assert result.selected.tolist() == [[False] * 3, [False] * 3, [True] * 3, [True, True, False], [True, True, False]]
+
+    for position, scalar in enumerate(expected):
+        np.testing.assert_array_equal(result.memberships[position], [value.grade for value in scalar.memberships])
+        assert tuple(name for name, tied in zip(result.termNames, result.tied[position], strict=True) if tied) == tuple(term.name for term in scalar.tiedTerms)
+
+
+def test_PointScaleRefinesOnlySlopedSegmentInteriors(monkeypatch):
+    """Skip exact knots and flat segments while refining both duplicate slopes."""
+
+    curve = PiecewiseLinearMembership(((0, 0.1), (1, 0.3), (2, 0.3), (3, 0.4)))
+    zero = PiecewiseLinearMembership(((0, -0.0), (3, -0.0)))
+    scale = _Scale(curve, curve, zero)
+    threshold = curve(0.04)
+    original = PiecewiseLinearMembership.__call__
+    evaluated = []
+
+    def RecordScalarCall(source, point):
+        """Record the coordinates requiring exact interpolation."""
+
+        evaluated.append(point)
+
+        return original(source, point)
+
+    monkeypatch.setattr(PiecewiseLinearMembership, "__call__", RecordScalarCall)
+    policy = FuzzificationPolicy("all", minimumConfidence=threshold)
+    result = FuzzifyBatch(scale, [0, 0.04, 1, 1.5, 2, 3], policy)
+    assert evaluated == [0.04, 0.04]
+    np.testing.assert_array_equal(result.memberships[1], [threshold, threshold, 0])
+    assert result.selected.tolist() == [[False] * 3] * 2 + [[True, True, False]] * 4
+    assert np.signbit(result.memberships[:, 2]).tolist() == [True, False, False, False, False, True]
+
+
 @pytest.mark.parametrize("function", FAMILIES)
 def test_AllFamiliesMatchScalarAtGridEndpointsAndAdjacentFloats(function):
     """Guard each kernel against canonical scalar formulas and branch boundaries."""

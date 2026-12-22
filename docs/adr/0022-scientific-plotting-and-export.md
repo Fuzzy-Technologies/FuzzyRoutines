@@ -68,6 +68,9 @@ requests that cannot yield the required distinct display coordinates for a
 visible continuous segment. Explicit piecewise-linear models can use the
 available endpoints and exact knots when their base grid cannot fit
 ([#401](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/401)).
+For very narrow windows, project exact coordinates onto a unit interval
+before conversion to binary64. Label both ends in the original units.
+Reject collisions within a projected series before writing output.
 Preserve each knot and input coordinate as declared. Record the effective display window, base
 sample count, added coordinates and any declared segmentation. Never round
 grades before drawing or testing an annotation.

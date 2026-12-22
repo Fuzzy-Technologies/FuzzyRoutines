@@ -309,7 +309,12 @@ def _PointInterpolation(np: Any, coordinates: Any, left: Any, right: Any, lower:
     weight = np.minimum(fromLeft, fromRight) / width
 
     # Swapping the endpoint grades at a midpoint must preserve exact ties.
-    return np.where(fromLeft == fromRight, (lower + upper) / 2, anchor + weight * (other - anchor))
+    grade = np.where(fromLeft == fromRight, (lower + upper) / 2, anchor + weight * (other - anchor))
+
+    # The scalar interpolator returns positive zero inside a zero-grade segment.
+    grade += 0.0
+
+    return grade
 
 
 def _PointKernel(np: Any, source: _PointSource, coordinates: Any) -> Any:
@@ -555,8 +560,8 @@ def _RefinePointDecisions(
 
     confidence = np.max(grades, axis=-1)
     difference = confidence[..., None] - grades
-    threshold = cast(float, policy.minimumConfidence)
-    tolerance = cast(float, policy.tieTolerance)
+    threshold = float(policy.minimumConfidence)
+    tolerance = float(policy.tieTolerance)
     # Grades lie in [0, 1]. Allow several rounding steps in each grade, as
     # well as the scalar policy's separate isclose allowance for positive ties.
     roundoff = 8 * math.ulp(1.0)
@@ -570,10 +575,18 @@ def _RefinePointDecisions(
     if not np.any(uncertain):
         return
 
+    points = coordinates[uncertain]
+
     for index, source in curves:
-        left, right = float(cast(float, source.knots[0][0])), float(cast(float, source.knots[-1][0]))
-        interior = uncertain & (coordinates > left) & (coordinates < right)
-        grades[..., index][interior] = [source(float(point)) for point in coordinates[interior]]
+        knots, knotGrades = np.asarray(source.knots, dtype=np.float64).T
+        right = np.clip(np.searchsorted(knots, points), 1, knots.size - 1)
+        left = right - 1
+        refine = (knots[left] < points) & (points < knots[right]) & (knotGrades[left] != knotGrades[right])
+
+        if np.any(refine):
+            affected = uncertain.copy()
+            affected[uncertain] = refine
+            grades[..., index][affected] = [source(float(point)) for point in points[refine]]
 
 
 def FuzzifyBatch(

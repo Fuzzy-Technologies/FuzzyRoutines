@@ -7,13 +7,16 @@
 
 import importlib
 from dataclasses import dataclass
+from fractions import Fraction
 from io import BytesIO
+from math import ulp
 from threading import RLock
 from typing import Any
 
 from fuzzyroutines._plot_export import _PlotFormat, _RequireJpegBackground
 from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterError
 from fuzzyroutines.membership import MembershipScalar
+from fuzzyroutines.numeric import _ExactRealRatio
 
 _PALETTE = ("#a99aff", "#4dd8d0", "#ffd166", "#ff8c9d", "#8cdb91")
 _LINE_STYLES = ("solid", "dashed", "dashdot", "dotted")
@@ -155,7 +158,7 @@ def _DrawPlot(
     axis = figure.add_subplot()
     figure.subplots_adjust(left=0.09, right=0.97, bottom=0.16, top=0.77)
     figure.suptitle(title, fontsize=18, fontweight="bold", y=0.95)
-    axis.set_xlim(float(window[0]), float(window[1]))
+    coordinateTransform = _PlotXAxis(axis, window)
     axis.set_ylim(0, 1)
     axis.set_yticks((0, 0.25, 0.5, 0.75, 1))
     axis.set_xlabel(coordinateLabel)
@@ -179,15 +182,15 @@ def _DrawPlot(
                 continue
 
             hasPath = True
-            coordinates, grades = _PlotValues(path)
+            coordinates, grades = _PlotValues(path, coordinateTransform)
             axis.plot(coordinates, grades, color=color, linestyle=lineStyle, gid=f"series-{seriesIndex}-path-{pathIndex}")
 
         if markers:
-            coordinates, grades = _PlotValues(tuple(markers))
+            coordinates, grades = _PlotValues(tuple(markers), coordinateTransform)
             axis.scatter(coordinates, grades, color=color, marker=markerStyle, clip_on=False, gid=f"series-{seriesIndex}-markers")
 
         if item.openMarkers:
-            coordinates, grades = _PlotValues(item.openMarkers)
+            coordinates, grades = _PlotValues(item.openMarkers, coordinateTransform)
             axis.scatter(
                 coordinates, grades, facecolors="none", edgecolors=color, marker=markerStyle,
                 clip_on=False, gid=f"series-{seriesIndex}-open-markers",
@@ -201,10 +204,49 @@ def _DrawPlot(
     axis.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.02), ncols=min(5, len(handles)), frameon=False)
 
 
-def _PlotValues(samples: tuple[_Sample, ...]) -> tuple[list[float], list[float]]:
+def _PlotXAxis(
+    axis: Any, window: tuple[MembershipScalar, MembershipScalar],
+) -> tuple[Fraction, Fraction] | None:
+    """Use a unit interval when the native axis would lose horizontal resolution."""
+
+    lower, upper = map(float, window)
+    limits = (lower, upper)
+    locator = axis.xaxis.get_major_locator()
+
+    # A viewport hundreds of pixels wide needs enough x steps to avoid cancellation.
+    if upper - lower > 1024 * ulp(max(abs(lower), abs(upper))) and locator.nonsingular(*limits) == limits:
+        axis.set_xlim(*limits)
+
+        return None
+
+    left, right = map(_ExactRealRatio, window)
+    labels = tuple(
+        format(value, ".17g") if exact == value else str(exact)
+        for value, exact in zip(limits, (left, right), strict=True)
+    )
+    axis.set_xlim(0, 1)
+    axis.set_xticks((0, 1), labels)
+
+    return left, right - left
+
+
+def _PlotValues(
+    samples: tuple[_Sample, ...], coordinateTransform: tuple[Fraction, Fraction] | None,
+) -> tuple[list[float], list[float]]:
     """Convert exact samples to binary64 only at the artist boundary."""
 
-    return [float(point) for point, _ in samples], [float(grade) for _, grade in samples]
+    if coordinateTransform is None:
+        coordinates = [float(point) for point, _ in samples]
+
+    else:
+        origin, span = coordinateTransform
+        exact = [_ExactRealRatio(point) for point, _ in samples]
+        coordinates = [float((position - origin) / span) for position in exact]
+
+        if len(set(coordinates)) != len(set(exact)):
+            raise InvalidDomainError("The narrow plot window cannot distinguish its sampled coordinates.")
+
+    return coordinates, [float(grade) for _, grade in samples]
 
 
 def _EncodePlot(figure: Any, outputFormat: _PlotFormat, title: str, jpegBackground: str | None) -> bytes:

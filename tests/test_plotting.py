@@ -198,6 +198,51 @@ def test_PiecewisePlotIncludesExactKnotsWhenTheBaseGridCannotFit():
     assert series.paths[0][1][0] is middle
 
 
+@pytest.mark.parametrize("rationalMiddle", (False, True))
+def test_ExportPiecewiseSvgSeparatesCloseKnotsInOriginalCoordinateUnits(tmpPath, rationalMiddle):
+    """Keep the true relative horizontal position and readable limits in the SVG."""
+
+    pytest.importorskip("matplotlib")
+    adjacent = nextafter(1, 2)
+    middle = Fraction(2**54 + 1, 2**54) if rationalMiddle else adjacent
+    right = nextafter(adjacent, 2)
+    curve = PiecewiseLinearMembership(((1, 0.25), (middle, 1), (right, 0.125)))
+    universe = ContinuousUniverse(1, right, True, True)
+    destination = ExportMembershipPlot(curve, tmpPath / "close-knots.svg", universe=universe)
+    svg = ElementTree.parse(destination).getroot()
+    path = svg.find(".//svg:g[@id='series-0-path-0']/svg:path", _SVG_NS)
+    assert path is not None
+    tokens = path.attrib["d"].split()
+    assert tokens[::3] == ["M", "L", "L"]
+    leftX, middleX, rightX = map(float, tokens[1::3])
+    leftY, middleY, rightY = map(float, tokens[2::3])
+    assert leftX < middleX < rightX
+    assert middleY < leftY < rightY
+    assert (middleX - leftX) / (rightX - leftX) == pytest.approx(float((Fraction(middle) - 1) / (Fraction(right) - 1)))
+    xAxis = svg.find(".//svg:g[@id='matplotlib.axis_1']", _SVG_NS)
+    assert xAxis is not None
+    labels = [element.text for element in xAxis.findall(".//svg:text", _SVG_NS)]
+    assert labels[:2] == ["1", "1.0000000000000004"]
+
+
+def test_ExportPiecewiseSvgRejectsKnotsThatStillCollapseAfterConditioning(tmpPath):
+    """Raise a domain error if distinct exact samples map to the same artist coordinate."""
+
+    pytest.importorskip("matplotlib")
+    middle = nextafter(1, 2)
+    nearby = Fraction(middle) + Fraction(1, 2**120)
+    right = nextafter(middle, 2)
+    knots = ((1, 0.25), (middle, 1), (nearby, 0.5), (right, 0.125))
+    universe = ContinuousUniverse(1, right, True, True)
+    curve = PiecewiseLinearMembership(knots)
+    target = tmpPath / "indistinguishable.svg"
+
+    with pytest.raises(InvalidDomainError, match="cannot distinguish"):
+        ExportMembershipPlot(curve, target, universe=universe)
+
+    assert not target.exists()
+
+
 def test_PiecewisePlotDrawsAContinuousSegmentBetweenAdjacentJumpKnots():
     """Draw the interior line even when no binary64 sample fits between its knots."""
 
