@@ -58,7 +58,10 @@ with TemporaryDirectory() as temporaryDirectory:
   continuity as unconnected markers. A finite grid gives display resolution.
 - `PiecewiseLinearMembership` keeps every visible knot and follows the model's
   boundary policy. A nonzero endpoint under zero extension splits the path
-  wherever both sides are visible.
+  wherever both sides are visible. When a narrow region cannot fit the base
+  grid, the path uses the available endpoints and exact visible knots.
+- `DiscreteMembershipTable` with its discrete universe plots one marker per
+  visible declared point, including points with zero grade.
 - Use `.png` or `.svg` with `transparent=True` for a clear background. JPEG
   needs an opaque `background` such as `"#121829"`. SVG text stays editable by
   default. Use `svgTextAsPaths=True` to export glyph outlines.

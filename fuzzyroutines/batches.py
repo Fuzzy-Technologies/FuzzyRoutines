@@ -3,13 +3,14 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-"""Explicit optional NumPy batches for built-in scalar membership and scales.
+"""Explicit optional NumPy batches for analytical and point-defined membership.
 
 Importing this module does not import NumPy. Calling a batch operation opts in
 to binary64 array evaluation; ordinary scalar APIs never dispatch here. The
 analytical snapshots and branch definitions come from ``membership``. This
 module lowers those branches to masked array operations, with scalar-reference
-parity tests guarding the translation. See ADR-0018 for the bounded contract.
+parity tests guarding the translation. The point kernels use exact table
+lookup and interpolate between declared knots. See ADR-0018 for the bounded contract.
 """
 
 from __future__ import annotations
@@ -28,10 +29,12 @@ from fuzzyroutines.exceptions import (
 from fuzzyroutines.fuzzysets import ScalarFuzzySet
 from fuzzyroutines.linguistic import FuzzificationPolicy, LinguisticScale
 from fuzzyroutines.membership import (
+    MembershipCallable,
     MembershipFunction,
     _AnalyticalSource,
     _GetAnalyticalSource,
 )
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 if TYPE_CHECKING:
     import numpy as np
@@ -39,6 +42,9 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 __all__ = ["EvaluateMembershipBatch", "FuzzifyBatch", "ScaleBatchResult"]
+
+type _PointSource = DiscreteMembershipTable | PiecewiseLinearMembership
+type _BatchSource = _AnalyticalSource | _PointSource
 
 
 def _Numpy(backend: str = "numpy") -> Any:
@@ -92,11 +98,27 @@ def _Coordinates(np: Any, values: object) -> Any:
     return coordinates
 
 
-def _Source(function: MembershipFunction) -> _AnalyticalSource:
+def _Source(function: MembershipCallable) -> _BatchSource:
     """Require trusted built-in evaluation and preserve its parameter snapshot."""
 
+    if type(function) is DiscreteMembershipTable or type(function) is PiecewiseLinearMembership:
+        points = function.points if isinstance(function, DiscreteMembershipTable) else function.knots
+
+        try:
+            eligible = all(isinstance(value, (int, float)) and float(value) == value for point in points for value in point)
+
+        except OverflowError:
+            eligible = False
+
+        if not eligible:
+            raise InvalidParameterTypeError(
+                "batch point coordinates and grades must be exactly representable binary64 int/float values"
+            )
+
+        return function
+
     if not isinstance(function, MembershipFunction):
-        raise InvalidParameterTypeError("batch evaluation requires a built-in MembershipFunction")
+        raise InvalidParameterTypeError("batch evaluation requires a built-in membership or an exact point type")
 
     source = _GetAnalyticalSource(function)
 
@@ -262,12 +284,77 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     return result
 
 
-def _Evaluate(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
+def _PointInterpolation(np: Any, coordinates: Any, left: Any, right: Any, lower: Any, upper: Any) -> Any:
+    """Interpolate active segments, preserving tiny distances and extreme widths."""
+
+    with np.errstate(over="ignore"):
+        width = right - left
+        fromLeft = coordinates - left
+        fromRight = right - coordinates
+
+    wide = np.isinf(width)
+
+    if np.any(wide):
+        # Halving only overflowing widths leaves close or subnormal knots distinct.
+        halfCoordinate = coordinates[wide] / 2
+        leftHalf, rightHalf = left[wide] / 2, right[wide] / 2
+        width[wide] = rightHalf - leftHalf
+        fromLeft[wide] = halfCoordinate - leftHalf
+        fromRight[wide] = rightHalf - halfCoordinate
+
+    # Anchor at the nearer knot to avoid cancellation in small endpoint grades.
+    useLeft = fromLeft <= fromRight
+    anchor = np.where(useLeft, lower, upper)
+    other = np.where(useLeft, upper, lower)
+    weight = np.minimum(fromLeft, fromRight) / width
+
+    # Swapping the endpoint grades at a midpoint must preserve exact ties.
+    return np.where(fromLeft == fromRight, (lower + upper) / 2, anchor + weight * (other - anchor))
+
+
+def _PointKernel(np: Any, source: _PointSource, coordinates: Any) -> Any:
+    """Look up exact table coordinates or evaluate neighboring linear knots."""
+
+    records = source.points if isinstance(source, DiscreteMembershipTable) else source.knots
+    knots, grades = np.asarray(records, dtype=np.float64).T
+    index = np.minimum(np.searchsorted(knots, coordinates), knots.size - 1)
+    exact = knots[index] == coordinates
+
+    if isinstance(source, DiscreteMembershipTable):
+        if not np.all(exact):
+            raise InvalidDomainError("every coordinate must be a declared table point")
+
+        return grades[index]
+
+    outside = (coordinates < knots[0]) | (coordinates > knots[-1])
+
+    if source.boundary == "error" and np.any(outside):
+        raise InvalidDomainError("coordinate lies outside the closed knot interval")
+
+    result = grades[index]
+
+    if source.boundary == "zero":
+        result[outside] = 0
+
+    interior = ~(exact | outside)
+    upper = index[interior]
+    lower = upper - 1
+    result[interior] = _PointInterpolation(
+        np, coordinates[interior], knots[lower], knots[upper], grades[lower], grades[upper],
+    )
+
+    return result
+
+
+def _Evaluate(np: Any, source: _BatchSource, coordinates: Any) -> Any:
     """Isolate NumPy error state and reject invalid grades atomically."""
 
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise", under="ignore"):
-            result = _Kernel(np, source, coordinates)
+            result = (
+                _Kernel(np, source, coordinates) if isinstance(source, _AnalyticalSource)
+                else _PointKernel(np, source, coordinates)
+            )
 
     except FloatingPointError as error:
         raise OverflowError("membership intermediate is not representable in binary64") from error
@@ -279,15 +366,16 @@ def _Evaluate(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
 
 
 def EvaluateMembershipBatch(
-    function: MembershipFunction,
+    function: MembershipFunction | DiscreteMembershipTable | PiecewiseLinearMembership,
     values: object,
     *,
     backend: Literal["numpy"] = "numpy",
 ) -> NDArray[np.float64]:
-    """Evaluate one built-in membership function on a fresh binary64 array.
+    """Evaluate one analytical or point-defined membership on a fresh binary64 array.
 
     Args:
-        function: Unmodified built-in family with binary64 int/float parameters.
+        function: Unmodified built-in family, discrete membership table or
+            piecewise-linear membership with exact binary64 int/float data.
         values: Numeric array or rectangular sequence of rank at least one.
             Empty and noncontiguous arrays are allowed. Coordinates are copied
             and converted to float64; booleans, complex/object/string arrays and
@@ -310,6 +398,8 @@ def EvaluateMembershipBatch(
         with absolute tolerance 1e-12 and zero relative tolerance. The operation
         fails as a whole; it does not return partial results or fall back to a
         scalar loop. Existing scalar signatures and arithmetic remain unchanged.
+        Tables accept only stored coordinates. Piecewise curves preserve knot
+        grades and their declared behavior outside the knot interval.
     """
 
     source = _Source(function)
@@ -453,6 +543,39 @@ def _ValidateUniverse(np: Any, universe: ContinuousUniverse | DiscreteUniverse, 
         raise InvalidDomainError("every coordinate must belong to every term universe")
 
 
+def _RefinePointDecisions(
+    np: Any, sources: tuple[_BatchSource, ...], coordinates: Any, grades: Any, policy: FuzzificationPolicy,
+) -> None:
+    """Resolve piecewise interpolation rounding near a selection boundary."""
+
+    curves = tuple((index, source) for index, source in enumerate(sources) if isinstance(source, PiecewiseLinearMembership))
+
+    if not curves:
+        return
+
+    confidence = np.max(grades, axis=-1)
+    difference = confidence[..., None] - grades
+    threshold = cast(float, policy.minimumConfidence)
+    tolerance = cast(float, policy.tieTolerance)
+    # Grades lie in [0, 1]. Allow several rounding steps in each grade, as
+    # well as the scalar policy's separate isclose allowance for positive ties.
+    roundoff = 8 * math.ulp(1.0)
+    nearWinner = np.count_nonzero(difference <= roundoff, axis=-1) > 1
+    nearTolerance = np.any(
+        (difference > roundoff) & (np.abs(difference - tolerance) <= roundoff + 2e-12 * tolerance),
+        axis=-1,
+    )
+    uncertain = (np.abs(confidence - threshold) <= roundoff) | ((confidence > threshold) & (nearWinner | nearTolerance))
+
+    if not np.any(uncertain):
+        return
+
+    for index, source in curves:
+        left, right = float(cast(float, source.knots[0][0])), float(cast(float, source.knots[-1][0]))
+        interior = uncertain & (coordinates > left) & (coordinates < right)
+        grades[..., index][interior] = [source(float(point)) for point in coordinates[interior]]
+
+
 def FuzzifyBatch(
     scale: LinguisticScale,
     values: object,
@@ -460,10 +583,10 @@ def FuzzifyBatch(
     *,
     backend: Literal["numpy"] = "numpy",
 ) -> ScaleBatchResult:
-    """Classify an array with built-in scale terms and explicit scalar policies.
+    """Classify an array with analytical or point-defined scale terms.
 
     Args:
-        scale: Modern scale whose term functions are eligible built-in families.
+        scale: Modern scale with functions accepted by ``EvaluateMembershipBatch``.
             Continuous and discrete universes require binary64 int/float bounds.
         values: Coordinates accepted by ``EvaluateMembershipBatch`` and belonging
             to every term universe. A violation rejects the entire batch.
@@ -488,6 +611,8 @@ def FuzzifyBatch(
         Coordinate normalization, grade normalization, probability conversion,
         inference and defuzzification are not performed. The scalar policy's
         explicit near-tie accommodation is preserved for float tolerances.
+        Piecewise interpolation near a comparison boundary uses the exact
+        scalar point evaluator before applying the requested threshold or tie policy.
     """
 
     if not isinstance(scale, LinguisticScale):
@@ -517,7 +642,7 @@ def FuzzifyBatch(
         ):
             raise InvalidParameterTypeError("overridden fuzzy-set evaluators are not batch eligible")
 
-    sources = tuple(_Source(cast(MembershipFunction, term.fuzzySet.membershipFunction)) for term in scale.terms)
+    sources = tuple(_Source(term.fuzzySet.membershipFunction) for term in scale.terms)
     np = _Numpy(backend)
     coordinates = _Coordinates(np, values)
 
@@ -525,6 +650,7 @@ def FuzzifyBatch(
         _ValidateUniverse(np, term.fuzzySet.universe, coordinates)
 
     grades = np.stack([_Evaluate(np, source, coordinates) for source in sources], axis=-1)
+    _RefinePointDecisions(np, sources, coordinates, grades, policy)
     confidence, tied, selected = _Selection(np, grades, policy)
 
     return ScaleBatchResult(tuple(term.name for term in scale.terms), grades, confidence, tied, selected, policy)

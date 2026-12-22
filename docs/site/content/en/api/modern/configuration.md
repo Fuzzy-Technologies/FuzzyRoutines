@@ -16,6 +16,22 @@ A `ConfigurationError` supplies a category and an RFC 6901 JSON Pointer.
 The exporter rejects custom evaluators and source numbers that would lose
 precision. The validator loads on demand, so scalar use needs no extra.
 
+## Point-defined memberships
+
+Use `discrete_table` with `parameters.points` or `piecewise_linear` with
+`parameters.knots` and `parameters.boundary`. Both arrays contain numeric
+`[coordinate, grade]` pairs in strictly increasing coordinate order. The curve
+requires at least two knots and an explicit `error`, `zero`, or `clamp` policy.
+A term using a table requires a discrete universe with the same coordinates.
+
+`AssembleModel` accepts the existing immutable point objects. Coordinates and
+grades must be exactly representable as finite binary64 for export. The loader
+reconstructs them as Python floats, including source integers or fractions
+whose values fit exactly. The same fields apply to inline models in JSON and
+YAML projects. See [point membership](point-membership.md).
+
+## Inference model example
+
 This example saves two models that share a triangular scale. It checks the
 Mamdani centroid and the Sugeno result after loading, then inspects an error
 for duplicate JSON keys.

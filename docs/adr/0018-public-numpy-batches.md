@@ -8,6 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 - Status: Accepted on merge
 - Date: 2026-10-14
 - Tasks: [#333](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/333), [#334](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/334), [#335](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/335)
+- Point-defined membership: [#401](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/401)
 - Extends: [ADR-0015](0015-optional-vectorized-execution-strategy.md)
 
 ## Decision
@@ -44,6 +45,16 @@ subclasses and overridden fuzzy-set/scale evaluators are rejected: batch
 execution must not bypass custom scalar semantics. Every input
 coordinate must belong to every term universe; no clipping is performed.
 
+Both operations also accept the exact point-defined types specified by
+[ADR-0024](0024-point-membership-contracts.md). Every stored coordinate and grade
+must be an int/float exactly representable in binary64. The discrete kernel
+uses exact lookup after coordinate conversion, rejecting any undeclared point
+with `InvalidDomainError`. The piecewise-linear kernel finds the neighboring
+knots, returns stored knot grades exactly, and applies the declared zero, clamp,
+or error policy outside the closed knot interval. Interpolation uses binary64
+and scales widths that would overflow. Scale terms retain their own universe
+checks in addition to the function's boundary policy.
+
 ## Array contract
 
 | Concern                 | Contract                                                                                       |
@@ -72,6 +83,11 @@ positive float tolerances retain the scalar `math.isclose` boundary allowance
 (`rel_tol=1e-12`, `abs_tol=0`). `first`, `last`, and `all` operate in declared term
 order. A maximum grade less than or equal to `minimumConfidence` is a no-match:
 both masks are entirely false. Policy thresholds must be int/float values.
+If rounding in piecewise interpolation could change a comparison against a
+confidence threshold, the maximum grade, or a tie tolerance, the scale
+operation recalculates the affected point grades with the exact scalar
+interpolator before applying the policy. The stated thresholds and tolerance
+remain in force.
 
 Parity acceptance is absolute `1e-12`, relative zero, at the documented grids and
 edge cases; selected names and tie masks must match the scalar reference there.

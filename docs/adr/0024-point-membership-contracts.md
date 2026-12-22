@@ -67,8 +67,11 @@ table lookups preserve the stored grade, including its numeric type.
   universe before applying the evaluator's boundary policy.
 - Existing analytical geometry discovery is unchanged. Piecewise functions
   participate as scalar callables without claiming exact continuous property
-  or defuzzification support. Config, plotting and batch execution remain
-  separate concerns.
+  or defuzzification support.
+- V1 JSON models and JSON/YAML projects store both memberships under the
+  explicit family tags in [ADR-0021](0021-versioned-project-configuration.md).
+  Point coordinates and grades must be exactly representable as binary64 on
+  export and reconstruct as floats.
 - There is no change to the analytical families, compatibility facade, or
   historical Universal Fuzzy Scale.
 

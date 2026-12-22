@@ -91,10 +91,15 @@ The v1 membership allowlist is explicit:
 | `gaussian`                | Finite `center`, `scale > 0`                 |
 | `logistic`                | `slope != 0`, finite `midpoint`              |
 | `harrington_desirability` | Empty `parameters` object                    |
+| `discrete_table`          | Nonempty `points` of `[coordinate, grade]`   |
+| `piecewise_linear`        | At least two `knots` and explicit `boundary` |
 
-This allowlist covers the existing analytical families. Custom point tables
-and interpolants require a separate wire representation; choosing a discrete
-universe does not implicitly change an analytical family into a table.
+Point definitions use the scalar behavior in [ADR-0024](0024-point-membership-contracts.md).
+Every coordinate must be strictly increasing in the declared order and every
+grade must lie in `[0, 1]`. A scale term bound to a discrete table requires a
+discrete universe with exactly the table's coordinates. A discrete universe
+can also be used with an analytical evaluator. The piecewise boundary policy
+applies after a containing set checks the declared universe.
 
 The Universal Fuzzy Scale is stored as ordinary definitions on closed
 `[0, 1]`, not as a version-dependent preset alias. The normative v1
@@ -207,6 +212,11 @@ cannot detect an underflowed token. Integer version/depth fields retain their
 exact integral value and depth is restricted to `[0, 2^53-1]`. A writer must
 reject source numbers whose value cannot be represented in the field without
 loss, rather than round a higher precision model silently.
+
+Point coordinates and grades follow this same policy. If decoding rounds two
+coordinates to the same binary64 value, the later coordinate fails strict
+ordering. Exactly representable source integers and fractions reload as
+Python floats, so interpolation follows the floating-point result policy.
 
 JSON exports use UTF-8 without a BOM, LF, stable ASCII key sorting, and the
 codec's deterministic round-trip decimal representation for binary64
