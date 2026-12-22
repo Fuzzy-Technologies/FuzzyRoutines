@@ -6,7 +6,7 @@
 """Private optional headless rendering of prepared scalar plot data."""
 
 import importlib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from io import BytesIO
 from threading import RLock
@@ -81,13 +81,36 @@ def RenderPlot(
         ImportError: If the optional Matplotlib backend is unavailable.
     """
 
+    if not any(item.markers or item.openMarkers or any(item.paths) for item in series):
+        raise InvalidDomainError("The display window contains no renderable samples.")
+
+    def Draw(figure: Any) -> None:
+        """Draw the prepared membership evidence on the shared canvas."""
+        _DrawPlot(figure, series, window, title, coordinateLabel, termColors or {})
+
+    return _RenderFigure(
+        Draw, outputFormat, title=title, labels=(coordinateLabel, *(item.label for item in series)),
+        background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
+    )
+
+
+def _RenderFigure(
+    draw: Callable[[Any], None],
+    outputFormat: _PlotFormat,
+    *,
+    title: str,
+    labels: tuple[str, ...],
+    figureSize: tuple[float, float] = (10.8, 5.3),
+    description: str = "Scientific membership plot from scalar samples.",
+    background: str | None = None,
+    transparent: bool = False,
+    svgTextAsPaths: bool = False,
+) -> bytes:
+    """Render one figure under the shared headless backend and style lock."""
     if outputFormat not in ("png", "jpeg", "svg"):
         raise InvalidParameterError("This renderer supports PNG, JPEG and SVG.")
 
     jpegBackground = _RequireJpegBackground(background, transparent) if outputFormat == "jpeg" else None
-
-    if not any(item.markers or item.openMarkers or any(item.paths) for item in series):
-        raise InvalidDomainError("The display window contains no renderable samples.")
 
     try:
         matplotlib = importlib.import_module("matplotlib")
@@ -121,12 +144,12 @@ def RenderPlot(
         })
 
         with matplotlib.rc_context(style):
-            _CheckPlotGlyphs((title, coordinateLabel, *(item.label for item in series)))
-            figure = importlib.import_module("matplotlib.figure").Figure(figsize=(10.8, 5.3), dpi=160)
+            _CheckPlotGlyphs((title, *labels))
+            figure = importlib.import_module("matplotlib.figure").Figure(figsize=figureSize, dpi=160)
 
             try:
-                _DrawPlot(figure, series, window, title, coordinateLabel, termColors or {})
-                return _EncodePlot(figure, outputFormat, title, jpegBackground)
+                draw(figure)
+                return _EncodePlot(figure, outputFormat, title, jpegBackground, description)
 
             finally:
                 figure.clear()
@@ -211,7 +234,9 @@ def _PlotValues(samples: tuple[_Sample, ...]) -> tuple[list[float], list[float]]
     return [float(point) for point, _ in samples], [float(grade) for _, grade in samples]
 
 
-def _EncodePlot(figure: Any, outputFormat: _PlotFormat, title: str, jpegBackground: str | None) -> bytes:
+def _EncodePlot(
+    figure: Any, outputFormat: _PlotFormat, title: str, jpegBackground: str | None, description: str,
+) -> bytes:
     """Encode with an explicit local canvas and omit volatile metadata."""
 
     with BytesIO() as output:
@@ -226,7 +251,7 @@ def _EncodePlot(figure: Any, outputFormat: _PlotFormat, title: str, jpegBackgrou
             canvas = importlib.import_module("matplotlib.backends.backend_svg").FigureCanvasSVG(figure)
             canvas.print_svg(output, metadata={
                 "Creator": "FuzzyRoutines",
-                "Description": "Scientific membership plot from scalar samples.",
+                "Description": description,
                 "Title": title,
                 "Date": None,
             })

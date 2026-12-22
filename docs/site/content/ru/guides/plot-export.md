@@ -72,3 +72,66 @@ with TemporaryDirectory() as temporaryDirectory:
   Термы без переопределений сохраняют свои позиции в палитре.
 
 Контракт ошибок скалярного вычисления описан в [справочнике API](../api/modern/plotting.md).
+
+## Графики вкладов правил {#rule-contributions}
+
+`ExportRulePlot` выполняет скалярный вывод Мамдани или Сугено для одного
+наблюдения. Функция использует то же дополнение `plot` и те же параметры PNG,
+JPEG и SVG. Указывайте точные имена входных переменных. Параметр `ruleIds`
+сохраняет идентификаторы проекта рядом с именами правил.
+
+При активации минимумом на каждой панели показаны исходный консеквент Мамдани
+и его отсечённая форма. При активации произведением исходная форма
+масштабируется. На последней панели показан результат агрегации, а при запросе
+центроида — также сам центроид и интервал интегрирования. Консеквенты с
+неизвестной непрерывностью и результаты применения разрывных операторов
+показаны отдельными точками. Для Сугено показаны силы срабатывания, их
+нормированные значения, выходы правил и знаковые взвешенные вклады в порядке
+объявления правил.
+
+При нагрузке 0,25 сила срабатывания активного правила равна 0,5, а
+отключённого — нулю. Центроид отсечённого симметричного треугольника равен 0,5.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fuzzyroutines import (
+    ContinuousUniverse, IntegrationDomain, LinguisticTerm, NegationPolicy,
+    ScalarFuzzySet, SNormPolicy, TNormPolicy, Triangle,
+)
+from fuzzyroutines.inference import FuzzyVariable, InferencePolicy, MamdaniModel, MamdaniRule, TermCondition
+from fuzzyroutines.rule_plots import ExportRulePlot
+
+universe = ContinuousUniverse(0, 1, True, True)
+middle = LinguisticTerm("Middle", ScalarFuzzySet(universe, Triangle(0, 0.5, 1)))
+conjunction, disjunction = TNormPolicy("logic"), SNormPolicy("logic")
+policy = InferencePolicy(conjunction, disjunction, NegationPolicy("standard"))
+condition = TermCondition("load", "Middle")
+model = MamdaniModel(
+    (FuzzyVariable("load", (middle,)),),
+    FuzzyVariable("response", (middle,)),
+    (MamdaniRule("Adjust", condition, "Middle"), MamdaniRule("Reserve", condition, "Middle", weight=0)),
+    policy, conjunction, disjunction,
+)
+domain = IntegrationDomain(0, 1)
+inputs = {"load": 0.25}
+result = model.Evaluate(inputs, domain)
+assert tuple(rule.firingStrength for rule in result.rules) == (0.5, 0)
+assert result.value is not None and abs(result.value - 0.5) < 1e-12
+
+with TemporaryDirectory() as temporaryDirectory:
+    figure = ExportRulePlot(
+        model, inputs, Path(temporaryDirectory) / "rules.svg",
+        integrationDomain=domain, ruleIds=("adjust", "reserve"),
+    )
+    svg = figure.read_text(encoding="utf-8")
+    assert "adjust (Adjust)" in svg and "reserve (Reserve)" in svg and 'id="centroid"' in svg
+```
+
+Без `integrationDomain` на графике Мамдани выводится результат агрегации.
+Параметр `displayWindow` задаёт видимые координаты. Когда ни одно правило не
+срабатывает, диагностическая фигура показывает нулевую силу для каждого
+правила. При численной ошибке или выходе за область определения на фигуре
+выводится сообщение об ошибке. Ошибки вычисления отсчётов или записи
+передаются вызывающему коду, а существующие файлы сохраняются.

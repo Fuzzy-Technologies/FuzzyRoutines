@@ -21,3 +21,10 @@ SPDX-License-Identifier: Apache-2.0
 в видимой точке завершилось ошибкой. В сообщении указаны ряд и координата,
 а `__cause__` хранит исходное исключение. Файл появляется после успешного
 вычисления отсчётов и построения графика.
+
+## Диаграммы вкладов правил {#rule-contributions}
+
+::: fuzzyroutines.rule_plots
+    options:
+      members:
+        - ExportRulePlot

@@ -69,3 +69,64 @@ with TemporaryDirectory() as temporaryDirectory:
   Terms without overrides retain their original palette positions.
 
 See the [API reference](../api/modern/plotting.md) for the scalar failure contract.
+
+## Plot rule contributions {#rule-contributions}
+
+`ExportRulePlot` evaluates a scalar Mamdani or Sugeno model for one observation.
+It uses the same `plot` extra and PNG, JPEG and SVG options. Supply exact runtime
+input names. Use `ruleIds` to preserve project identifiers alongside descriptive
+rule names.
+
+With minimum activation the original Mamdani consequent and its clipped shape
+share each panel. Product activation scales the original shape. The last
+panel shows the actual aggregate and, when requested, the centroid and its
+integration interval. Consequents of unknown continuity and discontinuous
+operator results use unconnected samples. Sugeno shows firing and normalized
+strengths, evaluated consequences and signed weighted contributions in rule
+order.
+
+At load 0.25 the active rule fires at 0.5 and the disabled rule at zero.
+The clipped symmetric triangle has centroid 0.5.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fuzzyroutines import (
+    ContinuousUniverse, IntegrationDomain, LinguisticTerm, NegationPolicy,
+    ScalarFuzzySet, SNormPolicy, TNormPolicy, Triangle,
+)
+from fuzzyroutines.inference import FuzzyVariable, InferencePolicy, MamdaniModel, MamdaniRule, TermCondition
+from fuzzyroutines.rule_plots import ExportRulePlot
+
+universe = ContinuousUniverse(0, 1, True, True)
+middle = LinguisticTerm("Middle", ScalarFuzzySet(universe, Triangle(0, 0.5, 1)))
+conjunction, disjunction = TNormPolicy("logic"), SNormPolicy("logic")
+policy = InferencePolicy(conjunction, disjunction, NegationPolicy("standard"))
+condition = TermCondition("load", "Middle")
+model = MamdaniModel(
+    (FuzzyVariable("load", (middle,)),),
+    FuzzyVariable("response", (middle,)),
+    (MamdaniRule("Adjust", condition, "Middle"), MamdaniRule("Reserve", condition, "Middle", weight=0)),
+    policy, conjunction, disjunction,
+)
+domain = IntegrationDomain(0, 1)
+inputs = {"load": 0.25}
+result = model.Evaluate(inputs, domain)
+assert tuple(rule.firingStrength for rule in result.rules) == (0.5, 0)
+assert result.value is not None and abs(result.value - 0.5) < 1e-12
+
+with TemporaryDirectory() as temporaryDirectory:
+    figure = ExportRulePlot(
+        model, inputs, Path(temporaryDirectory) / "rules.svg",
+        integrationDomain=domain, ruleIds=("adjust", "reserve"),
+    )
+    svg = figure.read_text(encoding="utf-8")
+    assert "adjust (Adjust)" in svg and "reserve (Reserve)" in svg and 'id="centroid"' in svg
+```
+
+Without `integrationDomain` the Mamdani diagram contains the aggregate.
+The `displayWindow` controls visible coordinates. When no rule fires, the
+diagnostic figure displays each rule with strength zero. A numerical or
+domain failure shows the evaluation error instead of an inferred output.
+Sampling and publication errors propagate and preserve existing files.

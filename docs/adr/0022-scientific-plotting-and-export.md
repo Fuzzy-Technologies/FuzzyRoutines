@@ -149,6 +149,25 @@ Across environments require numerical and structural parity (formats,
 dimensions, geometry, labels and colors); do not promise identical bytes
 across different rasterizers, fonts or encoders.
 
+### Scalar rule diagrams
+
+`fuzzyroutines.rule_plots.ExportRulePlot` publishes one observation through the
+same renderer and writer. Stable rule IDs can come from a portable project.
+Mamdani panels sample the declared consequents and the activated sets in the
+trace. The aggregate and optional centroid come from the scalar result.
+Use distinct display and integration intervals. Connect only samples whose
+continuity follows from the declared membership geometry and operators.
+Sugeno panels display the recorded firing and normalized strengths,
+consequences and signed contributions in rule order. The figure shows the
+reported weighted average directly, including any numerical fallback used
+by the scalar engine.
+
+Keep inactive rules visible. If no rule fires, show the scalar error and a
+zero firing strength for each rule ID. Other numerical and domain failures
+show the diagnostic and preserve the distinction between unidentified firing
+evidence and a recorded zero. Sampling errors propagate with their series and
+coordinate and leave an existing destination intact.
+
 ## Output and consequences
 
 This ADR specifies behavior without introducing an API, new dependency,

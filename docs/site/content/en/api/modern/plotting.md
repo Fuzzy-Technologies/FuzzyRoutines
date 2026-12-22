@@ -21,3 +21,10 @@ Catch `fuzzyroutines.plotting.PlotSamplingError` if a visible scalar sample
 fails. The message identifies its series and coordinate, and `__cause__`
 retains the original exception. The exporter publishes the file only after
 sampling and rendering succeed.
+
+## Rule contribution diagrams {#rule-contributions}
+
+::: fuzzyroutines.rule_plots
+    options:
+      members:
+        - ExportRulePlot

@@ -21,7 +21,7 @@ modules = ["fuzzyroutines.yaml_configuration", "fuzzyroutines.project_configurat
 [[optionalExamples]]
 extra = "plot"
 pages = ["guides/plot-export.md"]
-modules = ["fuzzyroutines.plotting"]
+modules = ["fuzzyroutines.plotting", "fuzzyroutines.rule_plots"]
 
 [[surfaces]]
 module = "fuzzyroutines"
@@ -278,3 +278,12 @@ reason = "Internal bounded YAML reader for the separately scoped project API."
 [[exclusions]]
 symbol = "fuzzyroutines._project_snapshot"
 reason = "Internal typed snapshot reconstruction for the separately scoped public project API."
+
+[[surfaces]]
+module = "fuzzyroutines.rule_plots"
+source = "fuzzyroutines/rule_plots.py"
+mode = "exports"
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_plot_render"
+reason = "Private figure artists for the public rule plot exporter."
