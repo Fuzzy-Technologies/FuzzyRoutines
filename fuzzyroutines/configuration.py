@@ -17,7 +17,7 @@ from typing import cast
 
 from ._config_envelope import ConfigEnvelopeError
 from ._config_export import EncodeModel, _EncodeModelBytes, _Model
-from ._config_json import ConfigurationError, DecodeConfigJson
+from ._config_json import ConfigurationError, DecodeConfigJson, JsonValue
 from ._config_mamdani_model import MamdaniCentroid, _ConfiguredMamdani, _DecodeMamdani
 from ._config_scale_model import (
     ScaleDefinition,
@@ -201,7 +201,12 @@ def LoadModel(encoded: bytes) -> ModelConfiguration:
         ImportError: The configuration validation extra is unavailable.
     """
 
-    wire = DecodeConfigJson(encoded)
+    return _DecodeModelData(DecodeConfigJson(encoded))
+
+
+def _DecodeModelData(wire: JsonValue) -> ModelConfiguration:
+    """Reconstruct a standalone model using the shared validation boundary."""
+
     CheckConfigStructure(wire, ReadConfigV1Schema())
     document = cast(_Object, wire)
 

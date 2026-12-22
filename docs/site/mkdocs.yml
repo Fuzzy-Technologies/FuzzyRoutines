@@ -48,8 +48,10 @@ nav:
       - Historical Universal Fuzzy Scale: guides/universal-fuzzy-scale.md
       - Linguistic inputs and predictions: guides/linguistic-encoding.md
       - Optional NumPy batches: guides/numpy-batches.md
+      - Scientific plot export: guides/plot-export.md
       - Scale audit: guides/scale-audit.md
       - Mamdani and Sugeno inference: guides/inference.md
+      - Sugeno rule batches: guides/sugeno-batches.md
       - Neural inputs and outputs: guides/neural-integration.md
       - Learning Sugeno rules: guides/differentiable-sugeno.md
       - Custom quality model: guides/custom.md
@@ -73,13 +75,17 @@ nav:
           - Alpha cuts: api/modern/alphacuts.md
           - Optional batches: api/modern/batches.md
           - JSON configuration: api/modern/configuration.md
-          - YAML project configuration: api/modern/yaml.md
+          - Portable project configuration: api/modern/yaml.md
+          - Plot export: api/modern/plotting.md
           - Defuzzification: api/modern/defuzzification.md
           - Domains: api/modern/domain.md
           - Exceptions: api/modern/exceptions.md
           - Fuzzy sets: api/modern/fuzzysets.md
           - Rule inference: api/modern/inference.md
+          - Sugeno rule batches: api/modern/sugeno-batches.md
+          - Rule diagnostics: api/modern/rule-diagnostics.md
           - Linguistic terms: api/modern/linguistic.md
+          - Scale builders: api/modern/scale-builders.md
           - Membership functions: api/modern/membership.md
           - Scalar operators: api/modern/operators.md
           - Derived properties: api/modern/properties.md

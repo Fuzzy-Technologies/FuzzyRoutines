@@ -11,7 +11,9 @@ only one-dimensional scalar coordinates; multidimensional universes require a
 separate architecture decision.
 """
 
+import bisect
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import pairwise
 from typing import cast
 
@@ -20,7 +22,7 @@ from fuzzyroutines.exceptions import (
     InvalidParameterTypeError,
 )
 from fuzzyroutines.membership import MembershipScalar
-from fuzzyroutines.numeric import _RequireFiniteReal
+from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,7 +65,7 @@ class ContinuousUniverse:
         else:
             object.__setattr__(self, "right", _RequireFiniteReal(self.right, "right"))
 
-        if self.left is not None and self.right is not None and cast(float, self.left) >= cast(float, self.right):
+        if self.left is not None and self.right is not None and _ExactRealRatio(self.left) >= _ExactRealRatio(self.right):
             raise InvalidDomainError("continuous universe endpoints must satisfy left < right")
 
     @property
@@ -71,6 +73,30 @@ class ContinuousUniverse:
         """Return whether both real endpoints are finite and declared."""
 
         return self.left is not None and self.right is not None
+
+    def __eq__(self, other: object) -> bool:
+        """Compare both exact endpoints and their closure flags."""
+
+        if self is other:
+            return True
+
+        if type(self) is not type(other):
+            return NotImplemented
+
+        return self._ComparisonKey() == cast(ContinuousUniverse, other)._ComparisonKey()
+
+    def __hash__(self) -> int:
+        """Hash the interval using the same representation as equality."""
+
+        return hash(self._ComparisonKey())
+
+    def _ComparisonKey(self) -> tuple[Fraction | None, Fraction | None, bool, bool]:
+        """Represent finite endpoints exactly and retain unboundedness and closure."""
+
+        left = _ExactRealRatio(self.left) if self.left is not None else None
+        right = _ExactRealRatio(self.right) if self.right is not None else None
+
+        return left, right, self.leftClosed, self.rightClosed
 
     def Contains(self, coordinate: MembershipScalar) -> bool:
         """Return whether a finite scalar coordinate belongs to the universe.
@@ -88,15 +114,24 @@ class ContinuousUniverse:
 
         coordinate = _RequireFiniteReal(coordinate, "coordinate")
 
-        if self.left is not None and (
-            coordinate < cast(float, self.left) or (coordinate == self.left and not self.leftClosed)
-        ):
-            return False
+        if self.left is None and self.right is None:
+            return True
 
-        return not (
-            self.right is not None
-            and (coordinate > cast(float, self.right) or (coordinate == self.right and not self.rightClosed))
-        )
+        position = _ExactRealRatio(coordinate)
+
+        if self.left is not None:
+            left = _ExactRealRatio(self.left)
+
+            if position < left or (position == left and not self.leftClosed):
+                return False
+
+        if self.right is not None:
+            right = _ExactRealRatio(self.right)
+
+            if position > right or (position == right and not self.rightClosed):
+                return False
+
+        return True
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,10 +158,33 @@ class DiscreteUniverse:
             for pointIndex, point in enumerate(self.points)
         )
 
-        if any(leftPoint >= rightPoint for leftPoint, rightPoint in pairwise(validatedPoints)):
+        orderedPoints = map(_ExactRealRatio, validatedPoints)
+
+        if any(leftPoint >= rightPoint for leftPoint, rightPoint in pairwise(orderedPoints)):
             raise InvalidDomainError("discrete universe points must be strictly increasing and distinct")
 
         object.__setattr__(self, "points", validatedPoints)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the exact coordinate sequence of two discrete universes."""
+
+        if self is other:
+            return True
+
+        if type(self) is not type(other):
+            return NotImplemented
+
+        return self._ComparisonKey() == cast(DiscreteUniverse, other)._ComparisonKey()
+
+    def __hash__(self) -> int:
+        """Hash the coordinates using the same representation as equality."""
+
+        return hash(self._ComparisonKey())
+
+    def _ComparisonKey(self) -> tuple[Fraction, ...]:
+        """Represent ordered coordinates independently of their scalar types."""
+
+        return tuple(map(_ExactRealRatio, self.points))
 
     def Contains(self, coordinate: MembershipScalar) -> bool:
         """Return whether a finite scalar coordinate is declared in the universe.
@@ -143,7 +201,19 @@ class DiscreteUniverse:
         """
 
         coordinate = _RequireFiniteReal(coordinate, "coordinate")
-        return coordinate in self.points
+
+        return self._PointIndex(coordinate) is not None
+
+    def _PointIndex(self, coordinate: MembershipScalar) -> int | None:
+        """Find the exact index of a validated coordinate in the ordered points."""
+
+        position = _ExactRealRatio(coordinate)
+        index = bisect.bisect_left(self.points, position, key=_ExactRealRatio)
+
+        if index < len(self.points) and _ExactRealRatio(self.points[index]) == position:
+            return index
+
+        return None
 
 
 @dataclass(frozen=True, slots=True)

@@ -115,6 +115,7 @@ def test_AllPublishedPublicExamplesAndTheirIndexAreCurrent():
     COVERAGE["ValidateIndex"](report, COVERAGE["INDEX_PATH"].read_text())
     assert report["omittedOptionalPages"] == [
         "api/modern/configuration.md", "api/modern/yaml.md", "guides/numpy-batches.md",
+        "guides/plot-export.md", "guides/sugeno-batches.md",
     ]
     assert sum(name.startswith("fuzzyroutines.configuration.") for name in report["omittedOptionalSymbols"]) == 10
 
@@ -159,6 +160,35 @@ def test_CoreIndexValidationRejectsMissingChangedAndDuplicateRows():
                          index.replace("block 1", "block 9"), index + index):
         with pytest.raises(RuntimeError):
             COVERAGE["ValidateIndex"](scopedReport, invalidIndex)
+
+
+def test_PartialIndexValidationKeepsHigherRankedOmittedExamples():
+    """A full index can show an omitted extra ahead of another extra that ran."""
+
+    name = "fuzzyroutines.Triangle"
+    core = "canonical-guides-temperature-1"
+    config = "canonical-api-modern-configuration-1"
+    numpy = "canonical-guides-numpy-batches-1"
+    fullReport = {
+        "missing": [], "symbolCount": 1, "exampleCount": 3,
+        "coverage": {name: [core, config, numpy]},
+        "omittedOptionalPages": [], "omittedOptionalSymbols": [],
+    }
+    index = COVERAGE["RenderIndex"](fullReport)
+    partialReport = dict(
+        fullReport, coverage={name: [core, numpy]}, exampleCount=2,
+        omittedOptionalPages=["api/modern/configuration.md"],
+    )
+
+    COVERAGE["ValidateIndex"](partialReport, index)
+
+    for invalidIndex in (
+        index.replace("[temperature, block 1](temperature.md); ", ""),
+        index.replace("[configuration, block 1]", "[configuration, block 0]"),
+        index.replace("[temperature, block 1]", "[temperature, block 9]"),
+    ):
+        with pytest.raises(RuntimeError, match="stale core row"):
+            COVERAGE["ValidateIndex"](partialReport, invalidIndex)
 
 
 def test_OptionalCoverageCliWritesFullEvidenceAndValidatesCoreSubset(tmpPath):

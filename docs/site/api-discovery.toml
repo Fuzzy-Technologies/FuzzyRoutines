@@ -1,0 +1,121 @@
+# SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+# Call-time extras. The modules remain importable without these backends.
+[callExtras]
+"fuzzyroutines.batches.EvaluateMembershipBatch" = ["numpy"]
+"fuzzyroutines.batches.FuzzifyBatch" = ["numpy"]
+"fuzzyroutines.batches.ScaleBatchResult" = ["numpy"]
+"fuzzyroutines.configuration.AssembleModel" = ["config"]
+"fuzzyroutines.configuration.DumpModel" = ["config"]
+"fuzzyroutines.configuration.LoadModel" = ["config"]
+"fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml" = ["config", "yaml"]
+"fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson" = ["config", "yaml"]
+
+# Migration destinations from docs/COMPATIBILITY.md and the historical guide.
+# These paths offer modern operations with their own signatures and semantics.
+[modernAlternatives]
+"fuzzyroutines.FuzzyRoutines.FuzzyAND" = ["fuzzyroutines.operators.TNormPolicy.Evaluate"]
+"fuzzyroutines.FuzzyRoutines.FuzzyNOT" = ["fuzzyroutines.operators.NegationPolicy.Evaluate"]
+"fuzzyroutines.FuzzyRoutines.FuzzyNOTParabolic" = ["fuzzyroutines.operators.NegationPolicy.Evaluate"]
+"fuzzyroutines.FuzzyRoutines.FuzzyOR" = ["fuzzyroutines.operators.SNormPolicy.Evaluate"]
+"fuzzyroutines.FuzzyRoutines.FuzzyScale" = ["fuzzyroutines.linguistic.LinguisticScale"]
+"fuzzyroutines.FuzzyRoutines.FuzzyScale.Fuzzy" = ["fuzzyroutines.linguistic.LinguisticScale.Fuzzify"]
+"fuzzyroutines.FuzzyRoutines.FuzzyScale.GetLevelByName" = ["fuzzyroutines.linguistic.LinguisticScale.GetTermByName"]
+"fuzzyroutines.FuzzyRoutines.FuzzySet" = ["fuzzyroutines.fuzzysets.ScalarFuzzySet"]
+"fuzzyroutines.FuzzyRoutines.FuzzySet.Defuz" = ["fuzzyroutines.defuzzification.Centroid"]
+"fuzzyroutines.FuzzyRoutines.FuzzySet.defuzValue" = ["fuzzyroutines.defuzzification.Centroid"]
+"fuzzyroutines.FuzzyRoutines.MFunction" = ["fuzzyroutines.membership.MembershipFunction"]
+"fuzzyroutines.FuzzyRoutines.SCoNorm" = ["fuzzyroutines.operators.SNormPolicy.Evaluate"]
+"fuzzyroutines.FuzzyRoutines.TNorm" = ["fuzzyroutines.operators.TNormPolicy.Evaluate"]
+"fuzzyroutines.FuzzyRoutines.UniversalFuzzyScale" = ["fuzzyroutines.presets.CreateUniversalFuzzyScale", "fuzzyroutines.presets.UniversalFuzzyScalePolicy"]
+
+[en]
+title = "FuzzyRoutines task guide"
+headings = ["Task", "Import and call", "Inputs", "Result", "Example"]
+example = "Run example"
+note = "Membership grades express degree of membership. For classification, check `isMatch` before reading `selectedTerms`. Inputs and policy determine the result. Each runnable example builds any model or set used in its call."
+index = "Search the versioned API index"
+
+[ru]
+title = "Типовые задачи FuzzyRoutines"
+headings = ["Задача", "Импорт и вызов", "Входные данные", "Результат", "Пример"]
+example = "Код (EN)"
+note = "Оценка принадлежности показывает, насколько объект соответствует терму. Перед обращением к `selectedTerms` проверьте `isMatch`. Примеры содержат код построения нужных моделей и множеств."
+index = "Поиск по указателю API для этой версии"
+
+[[tasks]]
+symbol = "fuzzyroutines.operators.TNormPolicy.Evaluate"
+call = 'TNormPolicy("logic").Evaluate(0.4, 0.6)'
+example = "guides/api-recipes.md#choose-scalar-operator-families-deliberately"
+en = { task = "Intersect grades", inputs = "Two grades in [0, 1]", result = "Minimum, 0.4" }
+ru = { task = "Конъюнкция оценок", inputs = "Две оценки из [0, 1]", result = "Минимум, 0.4" }
+
+[[tasks]]
+symbol = "fuzzyroutines.operators.SNormPolicy.Evaluate"
+call = 'SNormPolicy("algebraic").Evaluate(0.4, 0.6)'
+example = "guides/api-recipes.md#choose-scalar-operator-families-deliberately"
+en = { task = "Unite grades", inputs = "Two grades in [0, 1]", result = "Algebraic sum, 0.76" }
+ru = { task = "Дизъюнкция оценок", inputs = "Две оценки из [0, 1]", result = "Алгебраическая сумма, 0.76" }
+
+[[tasks]]
+symbol = "fuzzyroutines.Intersection"
+call = 'Intersection(a, b, TNormPolicy("logic"))'
+imports = ["fuzzyroutines.TNormPolicy"]
+example = "guides/alarm.md"
+en = { task = "Intersect sets", inputs = "Two sets on the same universe", result = "Set with pointwise minimum" }
+ru = { task = "Пересечение множеств", inputs = "Общий универсум", result = "Множество с поточечным минимумом" }
+
+[[tasks]]
+symbol = "fuzzyroutines.Union"
+call = 'Union(a, b, SNormPolicy("logic"))'
+imports = ["fuzzyroutines.SNormPolicy"]
+example = "guides/alarm.md"
+en = { task = "Unite sets", inputs = "Two sets on the same universe", result = "Set with pointwise maximum" }
+ru = { task = "Объединение множеств", inputs = "Общий универсум", result = "Множество с поточечным максимумом" }
+
+[[tasks]]
+symbol = "fuzzyroutines.linguistic.LinguisticScale.Fuzzify"
+call = 'scale.Fuzzify(1, FuzzificationPolicy(tiePolicy="all"))'
+imports = ["fuzzyroutines.FuzzificationPolicy"]
+block = 4
+example = "guides/results.md#a-classification-keeps-all-grades-and-its-selection-policy"
+en = { task = "Classify a number", inputs = "Coordinate in every term universe", result = "Ordered grades and policy evidence" }
+ru = { task = "Классификация числа", inputs = "Координата в универсуме каждого терма", result = "Оценки, максимум и сведения о ничьей" }
+
+[[tasks]]
+symbol = "fuzzyroutines.inference.MamdaniModel.Evaluate"
+call = 'model.Evaluate({"risk": 0.25}, IntegrationDomain(0, 1))'
+imports = ["fuzzyroutines.IntegrationDomain"]
+example = "guides/inference.md#mamdani-combine-shapes-then-find-their-centroid"
+en = { task = "Mamdani inference", inputs = "Named coordinates, optional centroid interval", result = "Output set, trace and optional centroid" }
+ru = { task = "Вывод Мамдани", inputs = "Именованные координаты, интервал для центроида", result = "Множество, трассировка и центроид при наличии интервала" }
+
+[[tasks]]
+symbol = "fuzzyroutines.inference.SugenoModel.Evaluate"
+call = 'model.Evaluate({"risk": 0.25})'
+example = "guides/inference.md#sugeno-combine-weighted-numbers"
+en = { task = "Sugeno inference", inputs = "Declared input names and finite coordinates", result = "Weighted average and rule trace" }
+ru = { task = "Вывод Сугено", inputs = "Именованные конечные координаты", result = "Взвешенное среднее и трассировка правил" }
+
+[[tasks]]
+symbol = "fuzzyroutines.linguistic.LinguisticScale.Diagnose"
+call = "scale.Diagnose(IntegrationDomain(0, 1))"
+imports = ["fuzzyroutines.IntegrationDomain"]
+example = "guides/scale-audit.md"
+en = { task = "Audit coverage", inputs = "Closed interval inside all term universes", result = "Sampled overlaps, gaps and coverage" }
+ru = { task = "Проверка покрытия", inputs = "Замкнутый интервал внутри универсумов всех термов", result = "Перекрытия, пробелы и покрытие на сетке" }
+
+[[tasks]]
+symbol = "fuzzyroutines.batches.FuzzifyBatch"
+call = 'FuzzifyBatch(scale, values, backend="numpy")'
+example = "guides/numpy-batches.md"
+en = { task = "Classify in batches", inputs = "Finite array of coordinates, `[numpy]` extra", result = "Read-only grades, maxima and masks" }
+ru = { task = "Пакетная классификация", inputs = "Массив конечных координат, `[numpy]`", result = "Оценки, максимумы и маски только для чтения" }
+
+[[tasks]]
+symbol = "fuzzyroutines.configuration.LoadModel"
+call = "LoadModel(encoded)"
+example = "api/modern/configuration.md"
+en = { task = "Load configuration", inputs = "Bounded UTF-8 v1 JSON bytes, `[config]` extra", result = "Validated immutable definitions and optional inference binding" }
+ru = { task = "Загрузка конфигурации", inputs = "JSON v1 в UTF-8 с ограничением размера, `[config]`", result = "Проверенные неизменяемые определения и привязка модели при наличии" }
