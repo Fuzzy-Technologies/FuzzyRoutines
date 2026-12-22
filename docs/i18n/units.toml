@@ -5763,13 +5763,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:a39a47dc79f5b118e57ff801937b98769e1eea6ba4dfa1b8adcaf99e1f71c059"
+sourceHash = "sha256:3333254f532e12c8c4125959cbabe793b0e893d2d2a58fcb457cd163392e334c"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:a39a47dc79f5b118e57ff801937b98769e1eea6ba4dfa1b8adcaf99e1f71c059"
+sourceHash = "sha256:3333254f532e12c8c4125959cbabe793b0e893d2d2a58fcb457cd163392e334c"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -8263,25 +8263,25 @@ sourceHash = "sha256:1fbb7a0c2c125359577149aa470d7a97b53ca5106f8afc37fd93c0cd087
 id = "page:api.modern.plotting"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/plotting.md"
-sourceHash = "sha256:0aa14850d60c66c1327e2d7e21424a50e67d17ca3ad06f313c852df1bc4f08b3"
+sourceHash = "sha256:317ce7252cdbe62a679c4cd033098093010407f3ba385f14684c4faec6755438"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/plotting.md"
-sourceHash = "sha256:0aa14850d60c66c1327e2d7e21424a50e67d17ca3ad06f313c852df1bc4f08b3"
+sourceHash = "sha256:317ce7252cdbe62a679c4cd033098093010407f3ba385f14684c4faec6755438"
 
 [[units]]
 id = "page:guides.plot-export"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/plot-export.md"
-sourceHash = "sha256:13f27b7417f26b17e54425c7b6cf4da9966c3e1c00d01d27417312adeaa3d2f9"
+sourceHash = "sha256:1d5f47fa510a85899d6e39e339b0e726ea9554c8431472af872634d7dac40f35"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/plot-export.md"
-sourceHash = "sha256:13f27b7417f26b17e54425c7b6cf4da9966c3e1c00d01d27417312adeaa3d2f9"
+sourceHash = "sha256:1d5f47fa510a85899d6e39e339b0e726ea9554c8431472af872634d7dac40f35"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"
@@ -8556,3 +8556,27 @@ reviewClass = "technical"
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_plots.ExportRulePlot.md"
 sourceHash = "sha256:03947c72141c77be6d303cb81d01cd3d2083f16fe6940599e5edadafa1fef8c9"
+
+[[units]]
+id = "module:fuzzyroutines.response_plots"
+kind = "module"
+sourcePath = "fuzzyroutines/response_plots.py"
+sourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4bb0e2d"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.response_plots.md"
+sourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4bb0e2d"
+
+[[units]]
+id = "symbol:fuzzyroutines.response_plots.ExportResponsePlot"
+kind = "symbol"
+sourcePath = "fuzzyroutines/response_plots.py"
+sourceHash = "sha256:69ae49dbdd8908239f82d5f52e3aeb78ff83631d58341718e2436a2bcc79d7c0"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.response_plots.ExportResponsePlot.md"
+sourceHash = "sha256:69ae49dbdd8908239f82d5f52e3aeb78ff83631d58341718e2436a2bcc79d7c0"

@@ -81,6 +81,24 @@ resolution; use `SampleAlphaCut` when its domain is valid. Draw exact regions
 only when the model supplies exact geometry. A line crossing the threshold
 between plotted samples is not proof of an exact cut endpoint.
 
+### Inference response grids
+
+[#397](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/397) exports
+one-input response curves and two-input heatmaps. The caller declares the
+inclusive bounds and sample count for each varied input, in horizontal then
+vertical order, and supplies a fixed coordinate for every remaining input.
+Require distinct display samples and check the grid product before sampling.
+The limit is 10,000 model calls and can be lowered per export. Mamdani
+quadrature work within each call follows the supplied centroid settings.
+
+Use the scalar inference result at each grid point and retain its output
+units. A failed point has a categorical mask for an invalid coordinate or
+output, an undefined result such as no firing or zero area, or a numerical
+failure. Draw no path through a failed sample. Heatmap cells show sample
+values with nearest-cell coloring, and there is no output color scale when
+the whole grid fails. Report grid geometry, fixed inputs and mask counts on
+the figure. The grid provides evidence at sampled coordinates only.
+
 ### Shared visual styles
 
 Use the versioned corporate dark profile by default. It inherits the
