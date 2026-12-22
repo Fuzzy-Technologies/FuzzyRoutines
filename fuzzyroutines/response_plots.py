@@ -82,6 +82,7 @@ def ExportResponsePlot(
     transparent: bool = False,
     overwrite: bool = False,
     svgTextAsPaths: bool = False,
+    mobile: bool = False,
 ) -> Path:
     """Export a sampled one-input response curve or two-input heatmap.
 
@@ -110,6 +111,7 @@ def ExportResponsePlot(
         transparent: Request transparent PNG or SVG canvas and axes.
         overwrite: Allow atomic replacement of the destination.
         svgTextAsPaths: Export SVG labels as glyph outlines.
+        mobile: Use a narrow layout with readable labels at phone widths.
 
     Returns:
         The absolute path of the published figure.
@@ -123,6 +125,10 @@ def ExportResponsePlot(
     """
 
     _ValidateModel(model, integrationDomain, centroidPolicy)
+
+    if not isinstance(mobile, bool):
+        raise InvalidParameterTypeError("mobile must be a boolean")
+
     axisSpecs, fixed, units = _BindInputs(model, axes, fixedInputs, inputUnits, maxEvaluations)
     names = tuple(axis.name for axis in axisSpecs)
     title = _ValidateLabel(title, "title")
@@ -141,18 +147,18 @@ def ExportResponsePlot(
             )
             for coordinates in product(*reversed(grids))
         )
-        notes = _PlotNotes(axisSpecs, fixed, units, samples)
-        height = 5.3 + 0.24 * len(notes)
+        notes = _PlotNotes(axisSpecs, fixed, units, samples, lineWidth=46 if mobile else 108)
+        height = 5.9 + 0.25 * len(notes) if mobile else 5.3 + 0.24 * len(notes)
 
         def Draw(figure: Any) -> None:
             """Draw valid responses and the status of every masked point."""
 
-            _DrawResponse(figure, axisSpecs, grids, samples, responseLabel, title, notes, height)
+            _DrawResponse(figure, axisSpecs, grids, samples, responseLabel, title, notes, height, mobile)
 
         labels = (title, responseLabel, *(axis.label for axis in axisSpecs), *notes)
 
         return _RenderFigure(
-            Draw, outputFormat, title=title, labels=labels, figureSize=(10.8, height),
+            Draw, outputFormat, title=title, labels=labels, figureSize=(5.0 if mobile else 10.8, height),
             description="Scalar inference response samples. " + " ".join(notes),
             background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
         )
@@ -291,6 +297,7 @@ def _EvaluateSample(
 
 def _PlotNotes(
     axes: tuple[_Axis, ...], fixed: Mapping[str, float], units: Mapping[str, str], samples: tuple[_Sample, ...],
+    *, lineWidth: int,
 ) -> tuple[str, ...]:
     """Expose grid geometry, units, failure counts and interpretation on the image."""
 
@@ -301,10 +308,10 @@ def _PlotNotes(
                    for status, (label, _, _) in _STATUS_STYLE.items())
 
     return (
-        *wrap(f"Grid: {shape} ({len(samples)} samples), inclusive. {locations}", 108),
-        *wrap(f"Fixed inputs: {fixedText}", 108),
-        *wrap("Masked samples: " + "; ".join(masked), 108),
-        "Samples only. Monotonicity and global coverage are unverified.",
+        *wrap(f"Grid: {shape} ({len(samples)} samples), inclusive. {locations}", lineWidth),
+        *wrap(f"Fixed inputs: {fixedText}", lineWidth),
+        *wrap("Masked samples: " + "; ".join(masked), lineWidth),
+        *wrap("Samples only. Monotonicity and global coverage are unverified.", lineWidth),
     )
 
 
@@ -323,17 +330,23 @@ def _CellEdges(positions: tuple[float, ...]) -> tuple[float, ...]:
     return (positions[0], *((a + b) / 2 for a, b in pairwise(positions)), positions[-1])
 
 
-def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, grid: tuple[float, ...]) -> None:
+def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, grid: tuple[float, ...], mobile: bool) -> None:
     """Use the same input geometry for tick marks and plotted values."""
 
     last = len(grid) - 1
-    intervals = min(last, 4)
+    intervals = min(last, 3 if mobile else 4)
     positions = tuple(round(index * last / intervals) for index in range(intervals + 1))
     labels = tuple(format(float(grid[index]), ".6g") for index in positions)
 
     if len(set(labels)) != len(labels):
         positions = (0, last)
         labels = tuple(str(float(grid[index])) for index in positions)
+
+    if mobile and len(positions) > 2 and max(map(len, labels)) > 6:
+        positions = (0, last)
+        labels = (labels[0], labels[-1])
+
+    axisLabel = "\n".join(wrap(specification.label, 32)) if mobile else specification.label
 
     coordinates = _GridPositions(grid)
     ticksAt = tuple(coordinates[index] for index in positions)
@@ -350,7 +363,7 @@ def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, gr
             if max(map(len, labels)) > 18:
                 axis.tick_params(axis="x", labelsize=8)
 
-        axis.set_xlabel(specification.label)
+        axis.set_xlabel(axisLabel)
 
     else:
         axis.set_ylim(0, last)
@@ -365,19 +378,26 @@ def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, gr
                 axis.get_yticklabels()[0].set_verticalalignment("bottom")
                 axis.get_yticklabels()[-1].set_verticalalignment("top")
 
-        axis.set_ylabel(specification.label)
+        axis.set_ylabel(axisLabel)
 
 
 def _DrawResponse(
     figure: Any, axes: tuple[_Axis, ...], grids: tuple[tuple[float, ...], ...], samples: tuple[_Sample, ...],
-    outputLabel: str, title: str, notes: tuple[str, ...], height: float,
+    outputLabel: str, title: str, notes: tuple[str, ...], height: float, mobile: bool,
 ) -> None:
     """Keep masks visible, without drawing a response through unsuccessful samples."""
 
     panel = figure.add_subplot()
-    figure.subplots_adjust(left=0.10, right=0.96, bottom=(0.7 + 0.24 * len(notes)) / height, top=1 - 0.9 / height)
+    left = 0.16 if mobile else 0.10
+    margin = 0.25 if mobile else 0.24
+    bottom = ((0.95 if mobile else 0.7) + margin * len(notes)) / height
+    top = 1 - (1.42 if mobile else 0.9) / height
+    figure.subplots_adjust(left=left, right=0.96, bottom=bottom, top=top)
     figure.suptitle(title, fontsize=17, fontweight="bold", y=1 - 0.18 / height)
     valid = any(sample.status is None for sample in samples)
+    if mobile:
+        outputLabel = "\n".join(wrap(outputLabel, 32))
+
     values, formatter = _DisplayValues(samples)
 
     if len(axes) == 1:
@@ -391,10 +411,10 @@ def _DrawResponse(
 
     else:
         figure.suppressComposite = True
-        _DrawHeatmap(figure, panel, grids, samples, values, outputLabel, valid, formatter)
-        _LabelAxis(panel, "y", axes[1], grids[1])
+        _DrawHeatmap(figure, panel, grids, samples, values, outputLabel, valid, formatter, mobile)
+        _LabelAxis(panel, "y", axes[1], grids[1], mobile)
 
-    _LabelAxis(panel, "x", axes[0], grids[0])
+    _LabelAxis(panel, "x", axes[0], grids[0], mobile)
     statuses = {sample.status for sample in samples}
     lineClass = importlib.import_module("matplotlib.lines").Line2D
     handles = [
@@ -404,14 +424,14 @@ def _DrawResponse(
 
     if handles:
         figure.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1 - 0.48 / height),
-                      ncols=len(handles), frameon=False, fontsize=9)
+                      ncols=1 if mobile else len(handles), frameon=False, fontsize=11 if mobile else 9)
 
     if not valid:
         panel.text(0.5, 0.5, "No valid responses", transform=panel.transAxes, ha="center", va="center",
                    fontsize=13, fontweight="bold", bbox={"facecolor": "#121829", "edgecolor": "none"})
 
     for index, note in enumerate(reversed(notes)):
-        figure.text(0.10, (0.18 + 0.24 * index) / height, note, fontsize=9, va="bottom")
+        figure.text(0.10, (0.18 + margin * index) / height, note, fontsize=11 if mobile else 9, va="bottom")
 
 
 def _DisplayValues(samples: tuple[_Sample, ...]) -> tuple[tuple[float, ...], Any]:
@@ -459,7 +479,7 @@ def _DrawCurve(
 
 def _DrawHeatmap(
     figure: Any, panel: Any, grids: tuple[tuple[float, ...], ...], samples: tuple[_Sample, ...], values: tuple[float, ...],
-    outputLabel: str, valid: bool, formatter: Any,
+    outputLabel: str, valid: bool, formatter: Any, mobile: bool,
 ) -> None:
     """Color successful sample cells and show failed cells in categorical colors."""
 
@@ -493,4 +513,9 @@ def _DrawHeatmap(
         else:
             image = panel.imshow(matrix, origin="lower", extent=extent, aspect="auto", interpolation="nearest",
                                  cmap="viridis", gid="response-heatmap")
-        figure.colorbar(image, ax=panel, label=outputLabel, format=formatter)
+
+        if mobile:
+            figure.colorbar(image, ax=panel, label=outputLabel, format=formatter, orientation="horizontal", pad=0.18)
+
+        else:
+            figure.colorbar(image, ax=panel, label=outputLabel, format=formatter)

@@ -223,3 +223,36 @@ The [API reference](../api/modern/inference.md) documents the complete contracts
 
 The small monitoring model and worked numbers above are independently authored
 teaching examples; they do not reproduce either paper's experimental plant.
+
+## Export rule traces and response plots
+
+Install `fuzzyroutines[config,plot]`. Run these commands from the repository root
+with the checked-in project fixture.
+
+```bash
+project=docs/schemas/config-v1/fixtures/valid-project.json
+fuzzyroutines plot --project "$project" --rules --evaluation quarter --mobile \
+  --output sugeno-rules.svg
+fuzzyroutines plot --project "$project" --model centroid --rules --input risk=0.25 \
+  --output mamdani-rules.png
+fuzzyroutines plot --project "$project" --model centroid --response --axis risk=-0.25:1:6 --mobile \
+  --output mamdani-response.jpeg --background '#151722'
+fuzzyroutines plot --project "$project" --model weighted --response --axis risk=0:1:5 \
+  --output sugeno-response.svg
+```
+
+| Plot             | Expected evidence                                                                                                                                                                              |
+|------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Sugeno rules     | At the stored `quarter` input, `risk=0.25`, rules `base` and `increase` fire at `0.875` and `0.125`. Their consequents `0.25` and `0.625` contribute `0.21875` and `0.078125`, for `0.296875`. |
+| Mamdani rules    | At the explicit fixed input `risk=0.25`, `respond` fires at `0.875`. Minimum activation clips the symmetric consequent and its centroid is `0.5`.                                              |
+| Mamdani response | Six samples include both limits and four valid responses of `0.5`. `-0.25` is outside the universe and `1` fires no rule. Both points are masked separately.                                   |
+| Sugeno response  | Five samples use the project's `normalized ratio` unit on both axes. The response at `0.25` is `0.296875`.                                                                                     |
+
+Choose Mamdani when the output membership shapes and their aggregation are
+part of the explanation. Choose Sugeno when the model specifies a direct
+weighted result with constant or affine consequents. For a two-input heatmap,
+repeat `--axis` and bind every remaining input with `--input ID=NUMBER`.
+The figure records the grid, fixed inputs and masked failures. Sampled
+responses describe the evaluated coordinates. `--mobile` selects a narrow
+layout with larger labels for rule and response plots. SVG retains selectable
+text and can be enlarged for detail.

@@ -36,6 +36,7 @@ def RenderMamdani(
     background: str | None,
     transparent: bool,
     svgTextAsPaths: bool,
+    mobile: bool,
 ) -> bytes:
     """Draw actual consequents, activated traces and the aggregate together."""
     activation = {"logic": "Minimum clipping", "algebraic": "Product scaling"}.get(
@@ -49,21 +50,33 @@ def RenderMamdani(
     if result.value is not None:
         centroidTitle = f"Centroid: {_Number(result.value)} • {result.method}"
 
+    if mobile:
+        headers = tuple(_MobileText(header) for header in headers)
+
+    headerSize = 11 if mobile else 10
+    legendSize = 10 if mobile else 8
+    aggregateHeading = f"{aggregateTitle}\n{centroidTitle}" if mobile else f"{aggregateTitle}  |  {centroidTitle}"
+    inputHeading = _MobileText(inputs) if mobile else fill(inputs, width=82)
+    height = 2.2 + 1.75 * (len(panels) + 1)
+
+    if mobile:
+        height += 0.21 * (inputHeading.count("\n") + sum(header.count("\n") for header in headers) + 1)
+
     def Draw(figure: Any) -> None:
         """Make each implication visible even when other rules overlap it."""
         figure.set_layout_engine("constrained")
-        figure.suptitle(f"{title}\nMamdani • {activation}\n{fill(inputs, width=82)}", fontsize=13, fontweight="bold")
+        figure.suptitle(f"{title}\nMamdani • {activation}\n{inputHeading}", fontsize=13, fontweight="bold")
         axes = figure.subplots(len(panels) + 1, 1, sharex=True, squeeze=False)[:, 0]
 
         for index, (axis, panel, header) in enumerate(zip(axes[:-1], panels, headers, strict=True)):
-            axis.set_title(header, loc="left", fontsize=10)
+            axis.set_title(header, loc="left", fontsize=headerSize)
             _DrawCurve(axis, panel.original, coordinates, _PALETTE[0], f"rule-{index}-consequent", "--", "Consequent")
             _DrawCurve(axis, panel.activated, coordinates, _PALETTE[1], f"rule-{index}-activated", "-", "Activated")
             if index == 0:
-                axis.legend(loc="upper right", fontsize=8, frameon=False)
+                axis.legend(loc="upper right", fontsize=legendSize, frameon=False)
 
         summary = axes[-1]
-        summary.set_title(f"{aggregateTitle}  |  {centroidTitle}", loc="left", fontsize=10)
+        summary.set_title(aggregateHeading, loc="left", fontsize=headerSize)
         _DrawCurve(summary, aggregate, coordinates, _PALETTE[1], "aggregate", "-", "Aggregate")
 
         if result.integrationDomain is not None and result.value is not None:
@@ -77,10 +90,10 @@ def RenderMamdani(
                 summary.axvline(centroid, color=_PALETTE[2], linestyle=":", label="Centroid", gid="centroid")
 
             else:
-                summary.text(0.02, 0.88, "Centroid outside display window", transform=summary.transAxes, fontsize=8)
+                summary.text(0.02, 0.88, "Centroid outside display window", transform=summary.transAxes, fontsize=legendSize)
 
             if left < right or 0 <= centroid <= 1:
-                summary.legend(loc="upper right", fontsize=8, frameon=False)
+                summary.legend(loc="upper right", fontsize=legendSize, frameon=False)
 
         for axis in axes:
             axis.set(xlim=(0, 1), ylim=(-0.035, 1.05), ylabel="Grade", yticks=(0, 0.5, 1))
@@ -88,12 +101,12 @@ def RenderMamdani(
 
         tickPositions, tickLabels = _OutputTicks(coordinates)
         summary.set_xticks(tickPositions, tickLabels)
-        summary.set_xlabel(model.output.name)
+        summary.set_xlabel(_MobileText(model.output.name) if mobile else model.output.name)
 
     return _RenderFigure(
         Draw, outputFormat, title=title,
         labels=(inputs, model.output.name, *headers, aggregateTitle, centroidTitle),
-        figureSize=(8.8, 2.2 + 1.75 * (len(panels) + 1)),
+        figureSize=(5.0 if mobile else 8.8, height),
         description="Mamdani rule activations, aggregate and centroid from scalar inference.",
         background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
     )
@@ -109,6 +122,7 @@ def RenderSugeno(
     background: str | None,
     transparent: bool,
     svgTextAsPaths: bool,
+    mobile: bool,
 ) -> bytes:
     """Draw signed consequences and contributions using the recorded values."""
     labels = tuple(
@@ -120,19 +134,36 @@ def RenderSugeno(
     consequences = tuple(trace.consequentValue for trace in result.rules)
     contributions = tuple(trace.contribution for trace in result.rules)
     summary = f"Weighted average: {_Number(result.value)}"
+    barLabels = tuple(str(index) for index in range(1, len(labels) + 1)) if mobile else labels
+    inputHeading = _MobileText(inputs) if mobile else fill(inputs, width=82)
+    detail = "\n\n".join(_MobileText(f"{index}. {label}") for index, label in enumerate(labels, 1)) if mobile else ""
+    detailHeight = 0.20 * len(detail.splitlines())
+    height = 3.8 + 1.1 * len(labels)
+
+    if mobile:
+        height += detailHeight + 0.25 * inputHeading.count("\n")
 
     def Draw(figure: Any) -> None:
         """Keep strengths, consequences and contributions on separate axes."""
         figure.set_layout_engine("constrained")
-        figure.suptitle(f"{title}\nSugeno • {summary}\n{fill(inputs, width=82)}", fontsize=13, fontweight="bold")
-        axes = figure.subplots(3, 1)
-        _DrawBars(axes[0], labels, "Firing and normalized strength", "firing", strengths, normalized)
-        _DrawBars(axes[1], labels, "Evaluated consequences", "consequent", consequences)
-        _DrawBars(axes[2], labels, "Weighted contributions", "contribution", contributions)
+        figure.suptitle(f"{title}\nSugeno • {summary}\n{inputHeading}", fontsize=13, fontweight="bold")
+
+        if mobile:
+            panelHeight = (height - detailHeight - 0.95) / 3
+            axes = figure.subplots(4, 1, height_ratios=(panelHeight, panelHeight, panelHeight, detailHeight))
+            axes[3].set_axis_off()
+            axes[3].text(0, 1, detail, transform=axes[3].transAxes, va="top", fontsize=11)
+
+        else:
+            axes = figure.subplots(3, 1)
+
+        _DrawBars(axes[0], barLabels, "Firing and normalized strength", "firing", strengths, normalized, mobile=mobile)
+        _DrawBars(axes[1], barLabels, "Evaluated consequences", "consequent", consequences, mobile=mobile)
+        _DrawBars(axes[2], barLabels, "Weighted contributions", "contribution", contributions, mobile=mobile)
 
     return _RenderFigure(
         Draw, outputFormat, title=title, labels=(inputs, *labels, summary),
-        figureSize=(8.8, 3.8 + 1.1 * len(labels)),
+        figureSize=(5.0 if mobile else 8.8, height),
         description="Sugeno rule strengths, evaluated consequences and weighted contributions from scalar inference.",
         background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
     )
@@ -149,6 +180,7 @@ def RenderFailure(
     background: str | None,
     transparent: bool,
     svgTextAsPaths: bool,
+    mobile: bool,
 ) -> bytes:
     """Show the scalar failure and stable rule IDs without fabricating outputs."""
     delimitedInputs = ", ".join(f"{name}={_Number(value)}" for name, value in inputs.items())
@@ -159,11 +191,16 @@ def RenderFailure(
         state = "Firing evidence unavailable"
 
     rows = tuple(
-        fill(f"{_RuleName(ruleId, ruleName)} • {state}", width=81, subsequent_indent="    ")
+        fill(f"{_RuleName(ruleId, ruleName)} • {state}", width=42 if mobile else 81, subsequent_indent="    ")
         for ruleId, ruleName in zip(ruleIds, ruleNames, strict=True)
     )
     diagnosis = f"{type(error).__name__}: {error}"
-    observation = fill(f"Inputs: {delimitedInputs}", width=82)
+    observation = fill(f"Inputs: {delimitedInputs}", width=42 if mobile else 82)
+    body = "\n\n".join((fill(diagnosis, width=42 if mobile else 82), observation, "\n".join(rows)))
+    height = 3.1 + 0.35 * sum(len(row.splitlines()) for row in rows)
+
+    if mobile:
+        height = 2.0 + 0.26 * len(body.splitlines())
 
     def Draw(figure: Any) -> None:
         """Publish a readable diagnostic with no fabricated plot artists."""
@@ -172,15 +209,20 @@ def RenderFailure(
         axis = figure.add_subplot()
         axis.set_axis_off()
         axis.text(0, 1, "Evaluation failed", transform=axis.transAxes, va="top", fontsize=14, color=_PALETTE[3])
-        body = "\n\n".join((fill(diagnosis, width=82), observation, "\n".join(rows)))
-        axis.text(0, 0.85, body, transform=axis.transAxes, va="top", linespacing=1.45, fontsize=10)
+        axis.text(0, 0.85, body, transform=axis.transAxes, va="top", linespacing=1.45, fontsize=11 if mobile else 10)
 
     return _RenderFigure(
         Draw, outputFormat, title=title, labels=(diagnosis, observation, *rows),
-        figureSize=(8.8, 3.1 + 0.35 * sum(len(row.splitlines()) for row in rows)),
+        figureSize=(5.0 if mobile else 8.8, height),
         description="Scalar inference failure diagnostic.",
         background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
     )
+
+
+def _MobileText(value: str) -> str:
+    """Wrap captions without discarding their existing section breaks."""
+
+    return "\n".join(fill(" ".join(line.split()), width=42) for line in value.splitlines())
 
 
 def _RuleName(ruleId: str, traceName: str) -> str:
@@ -280,6 +322,8 @@ def _DrawBars(
     gid: str,
     values: tuple[MembershipScalar, ...],
     paired: tuple[MembershipScalar, ...] = (),
+    *,
+    mobile: bool = False,
 ) -> None:
     """Draw outcomes with a common zero line and a number for every rule."""
     unit = max(abs(float(value)) for value in (*values, *paired)) or 1
@@ -297,20 +341,21 @@ def _DrawBars(
             bar.set_gid(f"rule-{index}-{prefix}")
             axis.annotate(
                 _Number(value), (width, position), xytext=(-3 if width < 0 else 3, 0), textcoords="offset points",
-                va="center", ha="right" if width < 0 else "left", fontsize=8,
+                va="center", ha="right" if width < 0 else "left", fontsize=11 if mobile else 8,
             )
 
     AddBars(values, -0.16 if paired else 0, _PALETTE[0], "Firing", gid)
     if paired:
         AddBars(paired, 0.16, _PALETTE[1], "Normalized", "normalized")
-        axis.legend(loc="upper right", fontsize=8, frameon=False)
+        legendOptions = {"loc": "lower right", "bbox_to_anchor": (1, 1.0), "ncols": 2} if mobile else {"loc": "upper right"}
+        axis.legend(**legendOptions, fontsize=10 if mobile else 8, frameon=False)
 
     negative = any(value < 0 for value in values)
     positions = (-1, -0.5, 0, 0.5, 1) if negative else (0, 0.5, 1)
     axis.set_xticks(positions, tuple(_Number(position * unit) for position in positions))
     axis.set_xlim(-1.28 if negative else -0.05, 1.28)
-    axis.set_yticks(range(len(labels)), labels, fontsize=8)
+    axis.set_yticks(range(len(labels)), labels, fontsize=11 if mobile else 8)
     axis.invert_yaxis()
-    axis.set_title(title, loc="left", fontsize=10)
+    axis.set_title(title, loc="left", fontsize=11 if mobile else 10)
     axis.axvline(0, color=_PALETTE[4], linewidth=0.7)
     axis.grid(axis="x", alpha=0.18)

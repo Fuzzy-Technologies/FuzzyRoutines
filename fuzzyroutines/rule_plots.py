@@ -57,6 +57,7 @@ def ExportRulePlot(
     transparent: bool = False,
     overwrite: bool = False,
     svgTextAsPaths: bool = False,
+    mobile: bool = False,
 ) -> Path:
     """Evaluate one scalar observation and export its rule diagram.
 
@@ -77,6 +78,7 @@ def ExportRulePlot(
         transparent: Clear PNG or SVG background.
         overwrite: Permit atomic replacement of an existing output.
         svgTextAsPaths: Export SVG text as glyph outlines.
+        mobile: Use a narrow layout with readable labels at phone widths.
 
     Returns:
         Absolute path to the published diagram. Domain and numerical evaluation
@@ -93,6 +95,9 @@ def ExportRulePlot(
     """
     if not isinstance(model, (MamdaniModel, SugenoModel)):
         raise InvalidParameterTypeError("model must be a scalar MamdaniModel or SugenoModel")
+
+    if not isinstance(mobile, bool):
+        raise InvalidParameterTypeError("mobile must be a boolean")
 
     ids = _RuleIds(model, ruleIds)
     _CheckPlotSampleCount(sampleCount)
@@ -128,7 +133,7 @@ def ExportRulePlot(
             zeroFiring = isinstance(error, UndefinedResultError) and str(error) == _NO_RULE_FIRES
             return RenderFailure(
                 inputs, ids, tuple(rule.name for rule in model.rules), error, zeroFiring, outputFormat,
-                title, background, transparent, svgTextAsPaths,
+                title, background, transparent, svgTextAsPaths, mobile,
             )
 
         coordinates = _InputCaption(result.inputGrades)
@@ -137,12 +142,12 @@ def ExportRulePlot(
             panels, aggregate = _MamdaniEvidence(model, result, ids, window, sampleCount)
             return RenderMamdani(
                 panels, aggregate, result, model, window, coordinates, outputFormat,
-                title, background, transparent, svgTextAsPaths,
+                title, background, transparent, svgTextAsPaths, mobile,
             )
 
         assert isinstance(model, SugenoModel) and isinstance(result, SugenoResult)
         return RenderSugeno(
-            result, ids, model, coordinates, outputFormat, title, background, transparent, svgTextAsPaths,
+            result, ids, model, coordinates, outputFormat, title, background, transparent, svgTextAsPaths, mobile,
         )
 
     return WritePlotExport(

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections.abc import Sequence
 from contextlib import AbstractContextManager, nullcontext
@@ -143,6 +144,35 @@ def _InputOptions(
     return values
 
 
+def _PlotAxes(options: Sequence[str]) -> dict[str, tuple[float, float, int]]:
+    """Parse one or two ordered, inclusive response axes before allocating a grid."""
+
+    axes: dict[str, tuple[float, float, int]] = {}
+    size = 1
+
+    for option in options:
+        name, separator, window = option.partition("=")
+        fields = window.split(":")
+
+        if not name or not separator or name in axes or len(fields) != 3 or len(axes) == 2:
+            raise _CommandError("usage", "Use one or two unique --axis ID=LEFT:RIGHT:COUNT arguments.")
+
+        left, right = map(_ParseNumber, fields[:2])
+        count = fields[2]
+
+        if not left < right or not re.fullmatch(r"[1-9][0-9]{0,4}", count) or int(count) < 2:
+            raise _CommandError("usage", "An axis needs increasing bounds and an integer count of at least two.")
+
+        size *= int(count)
+
+        if size > 10_000:
+            raise _CommandError("usage", "Response plots allow at most 10000 evaluations.")
+
+        axes[name] = (left, right, int(count))
+
+    return axes
+
+
 def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     """Parse supported calculator commands and their syntax-level values."""
 
@@ -181,6 +211,12 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             target = command.add_mutually_exclusive_group()
             target.add_argument("--plot", metavar="ID")
             target.add_argument("--scale", metavar="ID")
+            target.add_argument("--rules", action="store_true", help="plot one inference trace")
+            target.add_argument("--response", action="store_true", help="plot a response curve or heatmap")
+            command.add_argument("--input", action="append", default=[], metavar="ID=NUMBER")
+            command.add_argument("--evaluation", metavar="ID", help="stored inputs for --rules")
+            command.add_argument("--axis", action="append", default=[], metavar="ID=LEFT:RIGHT:COUNT")
+            command.add_argument("--mobile", action="store_true", help="use a narrow rule or response figure")
             command.add_argument("--output", required=True, metavar="PATH")
             command.add_argument("--background", metavar="COLOR")
             command.add_argument("--overwrite", action="store_true")
@@ -211,6 +247,20 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
         parsed.input = _InputOptions(parsed.input, parsed.termInput)
 
     if parsed.command == "plot":
+        if parsed.evaluation is not None and not parsed.rules:
+            raise _CommandError("usage", "--evaluation requires --rules.")
+
+        if parsed.response != bool(parsed.axis):
+            raise _CommandError("usage", "--response requires one or two --axis arguments and vice versa.")
+
+        if parsed.input and not (parsed.rules or parsed.response):
+            raise _CommandError("usage", "Plot inputs require --rules or --response.")
+
+        if parsed.mobile and not (parsed.rules or parsed.response):
+            raise _CommandError("usage", "--mobile requires --rules or --response.")
+
+        parsed.axis = _PlotAxes(parsed.axis)
+        parsed.input = _InputOptions(parsed.input, ())
         parsed.plotFormat = _PlotOutputFormat(parsed.output, parsed.background)
 
     return parsed

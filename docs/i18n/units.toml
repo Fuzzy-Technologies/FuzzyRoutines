@@ -7207,29 +7207,13 @@ evidence = "ci21 independently reviewed inference source 3b416cb and EN/RU/zh-CN
 id = "page:guides.inference"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/inference.md"
-sourceHash = "sha256:eed830c6558be28ed98c654d8b7c85e4090ace7f68e2fd5f4ac232b5e4663620"
+sourceHash = "sha256:27efedaf04e8555a790f9a997590064b184b75d8c6111ad52ecce97987ab4ca8"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/site/content/ru/guides/inference.md"
-sourceHash = "sha256:eed830c6558be28ed98c654d8b7c85e4090ace7f68e2fd5f4ac232b5e4663620"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:eed830c6558be28ed98c654d8b7c85e4090ace7f68e2fd5f4ac232b5e4663620"
-reviewedTranslationHash = "sha256:a7b6494bae76c52f6f770d9d8be8f65c57e5e3342ac266aca0beda1150401fe6"
-reviewer = "AIna-Dev (AI; maintainer-delegated 2.1 release acceptance; independent release_process_review)"
-reviewedAt = "2026-10-18T21:25:33Z"
-evidence = "Reviewed the current Russian text against its canonical English source and the recorded academic sources. Restored the maintainer-requested affine terminology in the Sugeno guides and API fragments. Formulas, executable fences, public API names, intercept semantics and numerical limits are unchanged; preceding numerical acceptance remains separately source-bound."
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:eed830c6558be28ed98c654d8b7c85e4090ace7f68e2fd5f4ac232b5e4663620"
-reviewedTranslationHash = "sha256:a7b6494bae76c52f6f770d9d8be8f65c57e5e3342ac266aca0beda1150401fe6"
-reviewer = "AIna-Dev (AI; maintainer-delegated 2.1 release acceptance; independent release_process_review)"
-reviewedAt = "2026-10-18T21:25:33Z"
-evidence = "Reviewed the current Russian text against its canonical English source and the recorded academic sources. Restored the maintainer-requested affine terminology in the Sugeno guides and API fragments. Formulas, executable fences, public API names, intercept semantics and numerical limits are unchanged; preceding numerical acceptance remains separately source-bound."
+sourceHash = "sha256:27efedaf04e8555a790f9a997590064b184b75d8c6111ad52ecce97987ab4ca8"
 
 [[units]]
 id = "symbol:fuzzyroutines.inference.AffineConsequent"
@@ -8549,13 +8533,13 @@ sourceHash = "sha256:6f33319421995a3ff689a423ad4c24feea4ddfd72dc5d7ddba7bbadd136
 id = "symbol:fuzzyroutines.rule_plots.ExportRulePlot"
 kind = "symbol"
 sourcePath = "fuzzyroutines/rule_plots.py"
-sourceHash = "sha256:03947c72141c77be6d303cb81d01cd3d2083f16fe6940599e5edadafa1fef8c9"
+sourceHash = "sha256:ec046834a7d5b0db13f601ee7aa51e7306fa235a5255d9405b09ba6fc686f146"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_plots.ExportRulePlot.md"
-sourceHash = "sha256:03947c72141c77be6d303cb81d01cd3d2083f16fe6940599e5edadafa1fef8c9"
+sourceHash = "sha256:ec046834a7d5b0db13f601ee7aa51e7306fa235a5255d9405b09ba6fc686f146"
 
 [[units]]
 id = "module:fuzzyroutines.response_plots"
@@ -8573,10 +8557,10 @@ sourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4b
 id = "symbol:fuzzyroutines.response_plots.ExportResponsePlot"
 kind = "symbol"
 sourcePath = "fuzzyroutines/response_plots.py"
-sourceHash = "sha256:69ae49dbdd8908239f82d5f52e3aeb78ff83631d58341718e2436a2bcc79d7c0"
+sourceHash = "sha256:54c12e010cef4e3915bef90a6b408c18d2d65779a43cb44420ed10bcf01dd581"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.response_plots.ExportResponsePlot.md"
-sourceHash = "sha256:69ae49dbdd8908239f82d5f52e3aeb78ff83631d58341718e2436a2bcc79d7c0"
+sourceHash = "sha256:54c12e010cef4e3915bef90a6b408c18d2d65779a43cb44420ed10bcf01dd581"
