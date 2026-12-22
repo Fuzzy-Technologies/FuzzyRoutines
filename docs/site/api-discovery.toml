@@ -33,14 +33,14 @@
 [en]
 title = "FuzzyRoutines task guide"
 headings = ["Task", "Import and call", "Inputs", "Result", "Example"]
-example = "Run example"
+example = "Online example (moving)"
 note = "Membership grades express degree of membership. For classification, check `isMatch` before reading `selectedTerms`. Inputs and policy determine the result. Each runnable example builds any model or set used in its call."
 index = "Search the versioned API index"
 
 [ru]
 title = "Типовые задачи FuzzyRoutines"
 headings = ["Задача", "Импорт и вызов", "Входные данные", "Результат", "Пример"]
-example = "Код (EN)"
+example = "Сайт (EN)"
 note = "Оценка принадлежности показывает, насколько объект соответствует терму. Перед обращением к `selectedTerms` проверьте `isMatch`. Примеры содержат код построения нужных моделей и множеств."
 index = "Поиск по указателю API для этой версии"
 

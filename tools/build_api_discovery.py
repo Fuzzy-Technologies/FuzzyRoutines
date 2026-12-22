@@ -438,7 +438,7 @@ def CheckTaskExamples(tasks, report):
             raise ValueError(f"guide example does not execute {name}: {page}")
 
 
-def BuildDiscovery(projectRoot=PROJECT_ROOT):
+def BuildDiscovery(projectRoot=PROJECT_ROOT, packageVersion=None):
     """Build exact-version discovery resources without importing the package."""
 
     manifest = ReadToml(projectRoot / "docs/i18n/project.toml")
@@ -479,9 +479,10 @@ def BuildDiscovery(projectRoot=PROJECT_ROOT):
         offsets[name] = [len(payload), len(encoded)]
         payload.extend(encoded)
 
-    version = metadata["version"]
+    version = metadata["version"] if packageVersion is None else packageVersion
     siteUrl = next(
-        line.split(" ", 1)[1] for line in (projectRoot / "docs/site/mkdocs.yml").read_text().splitlines()
+        line.split(" ", 1)[1]
+        for line in (projectRoot / "docs/site/mkdocs.yml").read_text(encoding="utf-8").splitlines()
         if line.startswith("site_url: ")
     )
     index = {

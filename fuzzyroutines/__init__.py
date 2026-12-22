@@ -9,6 +9,18 @@ The literal `__all__` list defines the curated modern API, including immutable
 membership factories, typing contracts, universes, sets, and policies. Historical
 mutable names remain available only from `fuzzyroutines.FuzzyRoutines`; package
 import performs no evaluation, I/O, or configuration changes.
+
+The installed quick start covers scalar classification, abstention and API
+lookup. To find the version and read its offline guide::
+
+    from importlib.metadata import version
+    from importlib.resources import files
+
+    print(version("fuzzyroutines"))
+    guide = files("fuzzyroutines").joinpath("offline", "quick-start.en.md")
+    print(guide.read_text(encoding="utf-8"))
+
+Use quick-start.ru.md for the Russian guide.
 """
 
 from fuzzyroutines.alphacuts import AlphaCut, SampleAlphaCut, SampledAlphaCut

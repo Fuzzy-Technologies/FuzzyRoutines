@@ -15,8 +15,17 @@ Classify measurements, combine fuzzy criteria, inspect sets and explain results.
 **CPython 3.13–3.14 · no mandatory runtime dependencies · Apache-2.0**
 
 [Project website](https://fuzzy-technologies.github.io/FuzzyRoutines/) ·
-[English documentation](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/) ·
-[Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/)
+[Latest English documentation](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/) ·
+[Актуальная документация](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/)
+
+## Find the guide for your installation
+
+For artifacts with bundled documentation, `help(fuzzyroutines)` shows how to
+open `fuzzyroutines/offline/quick-start.en.md` or `quick-start.ru.md` with
+`importlib.resources`. These guides, API lookup and runnable scalar examples
+match the installed version, including candidates. The hosted `/latest/`
+documentation can change. The PyPI instructions below reproduce the published
+2.1.0 release.
 
 ## Try it: is 24 °C comfortable or warm?
 

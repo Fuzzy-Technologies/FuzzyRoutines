@@ -6297,13 +6297,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "module:fuzzyroutines"
 kind = "module"
 sourcePath = "fuzzyroutines/__init__.py"
-sourceHash = "sha256:7498f92d4ee713f0c6203cea02c65661d8d6e54a09a2c1b22544c527e8751ac8"
+sourceHash = "sha256:489d238090a135d1c75707905517eec0f38689cade19ad7bbc54101e874831f4"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.md"
-sourceHash = "sha256:7498f92d4ee713f0c6203cea02c65661d8d6e54a09a2c1b22544c527e8751ac8"
+sourceHash = "sha256:489d238090a135d1c75707905517eec0f38689cade19ad7bbc54101e874831f4"
 
 [[units.translations.ru.reviews]]
 role = "editorial"

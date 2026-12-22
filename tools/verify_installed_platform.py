@@ -234,7 +234,16 @@ def InstallAndProbe(directory, artifact, release, extra=""):
         cwd=directory, encoding="utf-8",
     )
 
-    return json.loads(report)
+    evidence = json.loads(report)
+
+    if not extra:
+        offlineProbe = Path(__file__).resolve().with_name("verify_offline_discovery.py")
+        observed = subprocess.check_output(
+            [str(interpreter), "-I", str(offlineProbe)], cwd=directory, encoding="utf-8",
+        )
+        evidence["offline_discovery"] = json.loads(observed)
+
+    return evidence
 
 
 def Main():
