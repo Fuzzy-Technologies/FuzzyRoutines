@@ -11,10 +11,13 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from contextlib import AbstractContextManager, nullcontext
 from importlib.metadata import PackageNotFoundError, version
+from io import UnsupportedOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NoReturn, TextIO
 
+from ._cli_batch import EvaluateBatch, _BatchError
 from ._config_json import _MAX_BYTES, _NUMBER, DecodeConfigJson, JsonNumber
 from .configuration import ConfigurationError, MamdaniBinding, ModelConfiguration, ScaleDefinition, _DecodeModelData
 from .encoding import LinguisticCodec
@@ -68,6 +71,34 @@ def _Write(stream: TextIO, record: dict[str, object]) -> None:
         buffer.write(payload.encode("utf-8"))
 
 
+def _WriteBatch(stream: TextIO, command: str, records: list[dict[str, object]]) -> None:
+    """Write bounded records without leaving failed bytes in the interpreter's stdout buffer."""
+
+    if not records:
+        return
+
+    destination: AbstractContextManager[TextIO]
+
+    try:
+        try:
+            target = open(stream.fileno(), "w", encoding="utf-8", newline="\n", closefd=False)
+
+        except UnsupportedOperation:
+            destination = nullcontext(stream)
+
+        else:
+            destination = target
+
+        with destination as output:
+            for record in records:
+                _Write(output, {"resultVersion": 1, "command": command, **record})
+
+            output.flush()
+
+    except OSError as error:
+        raise _BatchError("io", "output-write", str(error)) from error
+
+
 def _ParseNumber(token: str) -> float:
     """Decode one JSON number using the wire codec's binary64 checks."""
 
@@ -109,7 +140,7 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--version", action="store_true", help="show the installed package version")
     commands = parser.add_subparsers(dest="command")
 
-    for name in ("validate", "membership", "fuzzify", "infer"):
+    for name in ("validate", "membership", "fuzzify", "infer", "infer-batch"):
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--project", required=True, type=Path)
 
@@ -129,6 +160,12 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             command.add_argument("--term-input", dest="termInput", action="append", default=[])
             command.add_argument("--encoding", choices=("representative-centroid",))
             command.add_argument("--explain", action="store_true")
+
+        if name == "infer-batch":
+            command.add_argument("--input", required=True, metavar="PATH", help="batch file or - for stdin")
+            command.add_argument("--format", required=True, choices=("json", "csv"))
+            command.add_argument("--on-error", dest="onError", choices=("fail-fast", "row"), default="fail-fast")
+            command.add_argument("--backend", choices=("scalar", "numpy"), default="scalar")
 
     # argparse treats a negative exponent token as an option. Bind any valid
     # negative JSON number to --x before dispatching to the shared decoder.
@@ -386,7 +423,7 @@ def _ProjectSelection(
     return model, evaluation
 
 
-def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
+def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str, object]]:
     """Validate the entire envelope before resolving targets and running evaluation."""
 
     document = _Load(command.project)
@@ -415,6 +452,12 @@ def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
 
         return _Infer(model, values, explain)
 
+    if command.command == "infer-batch":
+        return EvaluateBatch(
+            model, command.input, command.format, command.onError, command.backend, sys.stdin,
+            lambda values: _Infer(model, values, False),
+        )
+
     return _ScaleResult(command, model)
 
 
@@ -436,10 +479,25 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             return 0
 
         result = _Dispatch(command)
-        _Write(sys.stdout, {"resultVersion": 1, "command": command.command, "result": result})
+
+        if isinstance(result, list):
+            _WriteBatch(sys.stdout, command.command, result)
+
+        else:
+            _Write(sys.stdout, {"resultVersion": 1, "command": command.command, "result": result})
 
     except SystemExit as error:
         return int(error.code or 0)
+
+    except _BatchError as error:
+        diagnostic: dict[str, object] = {"resultVersion": 1, "error": error.Diagnostic()}
+
+        if error.row is not None:
+            diagnostic["row"] = error.row
+
+        _Write(sys.stderr, diagnostic)
+
+        return _EXIT_CODES[error.category]
 
     except _CommandError as error:
         _Write(sys.stderr, {"resultVersion": 1, "error": {"category": error.category, "message": str(error)}})
