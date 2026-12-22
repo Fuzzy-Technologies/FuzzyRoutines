@@ -22,8 +22,26 @@ Peaks and boundaries must be finite and strictly increasing. Labels must be
 nonblank and unique under Unicode case folding. Coordinates outside the
 closed universe raise the usual domain error during fuzzification.
 
-For linear peaks at 0, 2, and 7, the ordered grades at 3 are
-`(0, 4/5, 1/5)`. For bins with edges -2, 0, 2, and 9, the ordered grades at
-3 are `(0, 0, 1)`. Within the universe, grades sum to one. Linear
-interpolation uses exact ratios of integer, rational, and binary64 values.
-Other real scalar types use their binary64 representation for interpolation.
+Within the universe, grades sum to one. Coordinate comparisons and linear
+interpolation use exact ratios of integers, rational and floating-point
+values, including NumPy scalars. Custom real types without an integer ratio
+use their Python float value.
+
+```python
+from fractions import Fraction
+
+from fuzzyroutines.scale_builders import BuildIntervalScale, BuildLinearScale
+
+labels = ("low", "mid", "high")
+linear = BuildLinearScale(tuple(zip(labels, (0, 2, 7), strict=True)), -2, 9)
+interval = BuildIntervalScale(labels, (-2, 0, 2, 9))
+
+assert tuple(item.grade for item in linear.Fuzzify(3).memberships) == (0, Fraction(4, 5), Fraction(1, 5))
+assert tuple(item.grade for item in interval.Fuzzify(2).memberships) == (0, 0, 1)
+```
+
+::: fuzzyroutines.scale_builders
+    options:
+      members:
+        - BuildIntervalScale
+        - BuildLinearScale

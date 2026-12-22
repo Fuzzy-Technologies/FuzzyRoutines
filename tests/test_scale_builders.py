@@ -93,6 +93,42 @@ def test_EndpointPeaksAndAdjacentRationalKnots() -> None:
     assert _Grades(scale, Fraction(2 * edge + 1, 2)) == (Fraction(1, 2), Fraction(1, 2))
 
 
+def test_IntervalScalePreservesMixedScalarBoundaryOwnership() -> None:
+    """Keep adjacent integer and floating coordinates distinct at inner edges."""
+
+    np = pytest.importorskip("numpy")
+    edge = 2**53
+    scale = BuildIntervalScale(("left", "right"), (edge - 2, np.int64(edge + 1), edge + 4))
+
+    assert _Grades(scale, edge) == _Grades(scale, float(edge)) == (1, 0)
+    assert _Grades(scale, edge + 1) == (0, 1)
+
+    tightScale = BuildIntervalScale(("left", "right"), (float(edge), np.int64(edge + 1), edge + 4))
+    assert _Grades(tightScale, float(edge)) == (1, 0)
+    assert _Grades(tightScale, np.int64(edge + 1)) == (0, 1)
+
+
+def test_BuildersUseExactMixedScalarUniverseEndpoints() -> None:
+    """Admit valid narrow domains and reject coordinates beyond their edges."""
+
+    np = pytest.importorskip("numpy")
+    edge = 2**53
+    left, right = float(edge), np.int64(edge + 1)
+    interval = BuildIntervalScale(("all",), (left, right))
+    linear = BuildLinearScale((("left", left), ("right", right)), left, right)
+
+    assert _Grades(interval, left) == _Grades(interval, edge + 1) == (1,)
+    assert _Grades(linear, left) == (1, 0)
+    assert _Grades(linear, edge + 1) == (0, 1)
+
+    for scale in (interval, linear):
+        with pytest.raises(InvalidDomainError, match="every term universe"):
+            scale.Fuzzify(edge + 2)
+
+    with pytest.raises(InvalidDomainError, match="closed scale universe"):
+        BuildLinearScale((("outside", float(edge)),), right, edge + 4)
+
+
 def test_BuildersRejectAmbiguousNamesAndCoordinates() -> None:
     """Reject empty declarations, bad labels, and equal or crossed positions."""
 

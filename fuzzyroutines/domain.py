@@ -20,7 +20,7 @@ from fuzzyroutines.exceptions import (
     InvalidParameterTypeError,
 )
 from fuzzyroutines.membership import MembershipScalar
-from fuzzyroutines.numeric import _RequireFiniteReal
+from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,7 +63,7 @@ class ContinuousUniverse:
         else:
             object.__setattr__(self, "right", _RequireFiniteReal(self.right, "right"))
 
-        if self.left is not None and self.right is not None and cast(float, self.left) >= cast(float, self.right):
+        if self.left is not None and self.right is not None and _ExactRealRatio(self.left) >= _ExactRealRatio(self.right):
             raise InvalidDomainError("continuous universe endpoints must satisfy left < right")
 
     @property
@@ -88,15 +88,24 @@ class ContinuousUniverse:
 
         coordinate = _RequireFiniteReal(coordinate, "coordinate")
 
-        if self.left is not None and (
-            coordinate < cast(float, self.left) or (coordinate == self.left and not self.leftClosed)
-        ):
-            return False
+        if self.left is None and self.right is None:
+            return True
 
-        return not (
-            self.right is not None
-            and (coordinate > cast(float, self.right) or (coordinate == self.right and not self.rightClosed))
-        )
+        position = _ExactRealRatio(coordinate)
+
+        if self.left is not None:
+            left = _ExactRealRatio(self.left)
+
+            if position < left or (position == left and not self.leftClosed):
+                return False
+
+        if self.right is not None:
+            right = _ExactRealRatio(self.right)
+
+            if position > right or (position == right and not self.rightClosed):
+                return False
+
+        return True
 
 
 @dataclass(frozen=True, slots=True)

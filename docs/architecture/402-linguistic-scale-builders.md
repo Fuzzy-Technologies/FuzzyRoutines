@@ -28,11 +28,10 @@ incorrect tuple shapes fail at construction. A shoulder peak may coincide
 with the corresponding universe endpoint because its plateau then has
 zero width. Out-of-domain evaluation keeps the existing scalar error.
 
-The interval grades sum to one exactly. Linear grades use exact rational
-interpolation of integer, rational, and binary64 coordinates. Other real
-scalar types use their binary64 representation for interpolation. Coverage and partition claims apply inside the
-declared universe and do not modify the historical Universal Fuzzy Scale.
-No sampled point is used as a substitute for these constructions.
+The interval and linear grades sum to one over the declared universe.
+Coordinate comparisons and interpolation use exact ratios of integer,
+rational and floating-point coordinates, including NumPy scalars. Custom
+real types without an integer ratio use their Python float representation.
 
 Independent hand witnesses use peaks 0, 2 and 7 on the domain [-2, 9].
 The ordered linear grades at -2, 1, 3, 7 and 9 are (1, 0, 0), (1/2, 1/2, 0),

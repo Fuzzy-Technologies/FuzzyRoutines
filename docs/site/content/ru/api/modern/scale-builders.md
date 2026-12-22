@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Построение ограниченной лингвистической шкалы
+# Построение ограниченной лингвистической шкалы {#build-a-bounded-linguistic-scale}
 
 Когда соседние термы должны перекрываться, используйте
 `fuzzyroutines.scale_builders.BuildLinearScale(terms, lower, upper)`.
@@ -27,9 +27,27 @@ SPDX-License-Identifier: Apache-2.0
 При фаззификации координаты вне универсального множества возникает
 обычная ошибка области определения.
 
-При вершинах 0, 2 и 7 степени для координаты 3 в порядке термов составляют
-`(0, 4/5, 1/5)`. Для интервалов с границами −2, 0, 2 и 9 получаем
-`(0, 0, 1)`. В универсальном множестве сумма степеней равна единице.
-Линейная интерполяция использует точные отношения для целых, рациональных
-и двоичных 64-битных значений. Для других вещественных скалярных типов
-используется их представление в binary64.
+В универсальном множестве сумма степеней равна единице. Сравнение координат
+и линейная интерполяция используют точные отношения для целых и рациональных
+чисел, а также для чисел с плавающей точкой, включая скаляры NumPy.
+Для пользовательского вещественного типа без представления в виде отношения
+целых используется его значение, приведённое к Python float.
+
+```python
+from fractions import Fraction
+
+from fuzzyroutines.scale_builders import BuildIntervalScale, BuildLinearScale
+
+labels = ("low", "mid", "high")
+linear = BuildLinearScale(tuple(zip(labels, (0, 2, 7), strict=True)), -2, 9)
+interval = BuildIntervalScale(labels, (-2, 0, 2, 9))
+
+assert tuple(item.grade for item in linear.Fuzzify(3).memberships) == (0, Fraction(4, 5), Fraction(1, 5))
+assert tuple(item.grade for item in interval.Fuzzify(2).memberships) == (0, 0, 1)
+```
+
+::: fuzzyroutines.scale_builders
+    options:
+      members:
+        - BuildIntervalScale
+        - BuildLinearScale
