@@ -140,6 +140,10 @@ Current completed publication evidence is recorded above.
 
 ## External publication controls
 
+From 2.2 onward, English is canonical and default. Stable release qualification
+requires current approval for the Russian adaptation under
+[ADR-0011](adr/0011-multilingual-documentation-pipeline.md).
+
 After approval, follow the existing
 [Trusted Publishing runbook](trusted-publishing-runbook.md) and
 [ADR-0006](adr/0006-packaging-versioning-release-policy.md). Platform controls

@@ -5,10 +5,11 @@
 
 """Optional headless export of scalar membership sets, callables and scales."""
 
+import sys
 from math import isfinite
 from os import PathLike
 from pathlib import Path
-from typing import cast
+from typing import Protocol, cast
 
 from fuzzyroutines._plot_export import WritePlotExport, _PlotFormat
 from fuzzyroutines._plot_render import PlotSeries, RenderPlot
@@ -17,6 +18,7 @@ from fuzzyroutines._plot_sampling import (
     SampleDiscretePlot,
     SampleSegmentedPlot,
     _CheckPlotSampleCount,
+    _ClipPlotWindow,
 )
 from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse
 from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterTypeError
@@ -45,6 +47,13 @@ _KNOT_KEYS = {
 }
 
 
+class _PiecewiseGeometry(Protocol):
+    """Read the immutable geometry exposed by the point-membership model."""
+
+    knots: tuple[_Sample, ...]
+    boundary: str
+
+
 def ExportMembershipPlot(
     source: ScalarFuzzySet | LinguisticScale | MembershipCallable,
     destination: str | PathLike[str],
@@ -63,7 +72,8 @@ def ExportMembershipPlot(
     """Export the scalar membership data as a headless scientific figure.
 
     Discrete universes and unrecognized callables use unconnected markers.
-    Supported built-in formulas use paths split at known discontinuities.
+    Built-in formulas and piecewise-linear memberships use paths split at
+    known discontinuities. Visible piecewise-linear knots are included exactly.
     All grades come from the scalar set evaluator, and overlays retain the
     term order and common coordinate units declared by the caller.
 
@@ -181,7 +191,17 @@ def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) 
     if isinstance(universe, DiscreteUniverse):
         return PlotSeries(term.name, markers=SampleDiscretePlot(fuzzySet, term.name, window=window))
 
-    source = _GetAnalyticalSource(fuzzySet.membershipFunction) if type(fuzzySet).Membership is ScalarFuzzySet.Membership else None
+    function = fuzzySet.membershipFunction
+    source = None
+
+    if type(fuzzySet).Membership is ScalarFuzzySet.Membership:
+        pointModule = sys.modules.get("fuzzyroutines.point_membership")
+
+        if type(function) is getattr(pointModule, "PiecewiseLinearMembership", None):
+            return _PreparePiecewiseSeries(term, universe, cast(_PiecewiseGeometry, function), window, sampleCount)
+
+        source = _GetAnalyticalSource(function)
+
     parameters = source.parameters if source is not None else {}
     knots = tuple(parameters[key] for key in _KNOT_KEYS.get(source.name, ())) if source is not None else ()
     triangle = (parameters["a"], parameters["c"], parameters["b"]) if source is not None and source.name == "Triangle" else None
@@ -198,6 +218,45 @@ def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) 
     limits = _TriangleLimits(universe, window, triangle) if triangle is not None else ()
 
     return PlotSeries(term.name, paths, sampled.breakMarkers, limits)
+
+
+def _PreparePiecewiseSeries(
+    term: LinguisticTerm, universe: ContinuousUniverse, geometry: _PiecewiseGeometry,
+    window: _Window, sampleCount: int,
+) -> PlotSeries:
+    """Include exact knots and split paths at visible jumps under zero extension."""
+
+    interval = _ClipPlotWindow(universe, window)
+
+    if interval is None:
+        return PlotSeries(term.name)
+
+    breaks: list[MembershipScalar] = []
+    limits: list[_Sample] = []
+    first, last = geometry.knots[0], geometry.knots[-1]
+    boundaries = ((first, interval.left < cast(float, first[0])), (last, cast(float, last[0]) < interval.right))
+
+    for (coordinate, grade), exteriorVisible in boundaries:
+        if not interval.left <= cast(float, coordinate) <= interval.right:
+            continue
+
+        included = interval.Includes(cast(float, coordinate))
+
+        if geometry.boundary == "zero" and exteriorVisible and grade != 0:
+            limits.append((coordinate, 0))
+
+            if included:
+                breaks.append(coordinate)
+
+        elif not included:
+            limits.append((coordinate, grade))
+
+    sampled = SampleSegmentedPlot(
+        term.fuzzySet, term.name, window, breakCoordinates=tuple(breaks),
+        samplesPerSegment=sampleCount, extraCoordinates=tuple(coordinate for coordinate, _ in geometry.knots),
+    )
+
+    return PlotSeries(term.name, tuple(segment.samples for segment in sampled.segments), sampled.breakMarkers, tuple(limits))
 
 
 def _TriangleLimits(

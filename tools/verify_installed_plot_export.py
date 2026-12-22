@@ -19,6 +19,7 @@ import json
 import os
 import sys
 from collections.abc import Sequence
+from fractions import Fraction
 from hashlib import sha256
 from importlib.metadata import distribution, version
 from pathlib import Path
@@ -117,6 +118,7 @@ def _CheckArtifacts(artifactDirectory: Path) -> dict[str, object]:
 
     _CheckRasterArtifacts(exports)
     _CheckSvgArtifact(exports / "membership.svg", label)
+    pointEvidence = _CheckPointDefinedArtifact(exports)
     fontManager = importlib.import_module("matplotlib.font_manager")
     freetype = importlib.import_module("matplotlib.ft2font")
     pillowFeatures = importlib.import_module("PIL.features")
@@ -125,6 +127,7 @@ def _CheckArtifacts(artifactDirectory: Path) -> dict[str, object]:
     return {
         "artifactSha256": digests,
         "minTailGrade": minTailGrade,
+        "pointMembership": pointEvidence,
         "matplotlib": version("matplotlib"),
         "pillow": version("pillow"),
         "numpy": version("numpy"),
@@ -133,6 +136,32 @@ def _CheckArtifacts(artifactDirectory: Path) -> dict[str, object]:
         "font": font.name,
         "fontSha256": sha256(font.read_bytes()).hexdigest(),
     }
+
+
+def _CheckPointDefinedArtifact(exports: Path) -> dict[str, object]:
+    """Check the installed point geometry when the wheel contains that scalar API."""
+
+    moduleName = "fuzzyroutines.point_membership"
+
+    if importlib.util.find_spec(moduleName) is None:
+        return {"available": False}
+
+    scalar = importlib.import_module("fuzzyroutines")
+    pointModule = importlib.import_module(moduleName)
+    exporter = importlib.import_module("fuzzyroutines.plotting")
+    apex = Fraction(1, 3)
+    membership = pointModule.PiecewiseLinearMembership(((0, Fraction(1, 4)), (apex, 1), (1, Fraction(3, 4))), boundary="zero")
+    source = scalar.ScalarFuzzySet(scalar.ContinuousUniverse(-1, 2, True, True), membership)
+    series = exporter._PreparePlotSeries(scalar.LinguisticTerm("Piecewise membership", source), (-1, 2), 2)
+    _Require(len(series.paths) == 3, "Zero extension must not connect paths across jumps.")
+    _Require((apex, 1) in series.paths[1], "The off-grid piecewise apex must retain its exact knot and grade.")
+    path = exporter.ExportMembershipPlot(source, exports / "piecewise.svg", sampleCount=2)
+    root = ElementTree.parse(path).getroot()
+    groups = {element.get("id") for element in root.findall(".//svg:g[@id]", _SVG_NS)}
+    expected = {"series-0-path-0", "series-0-path-1", "series-0-path-2", "series-0-open-markers"}
+    _Require(expected <= groups, "The installed SVG must retain three paths and the open limits.")
+
+    return {"available": True, "apexGrade": 1, "artifactSha256": sha256(path.read_bytes()).hexdigest()}
 
 
 def _CheckRasterArtifacts(exports: Path) -> None:

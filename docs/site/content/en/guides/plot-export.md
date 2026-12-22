@@ -56,6 +56,9 @@ with TemporaryDirectory() as temporaryDirectory:
 - `sampleCount` sets the base grid per visible continuous segment. The exporter
   includes known knots and draws discrete values and custom functions of unknown
   continuity as unconnected markers. A finite grid gives display resolution.
+- `PiecewiseLinearMembership` keeps every visible knot and follows the model's
+  boundary policy. A nonzero endpoint under zero extension splits the path
+  wherever both sides are visible.
 - Use `.png` or `.svg` with `transparent=True` for a clear background. JPEG
   needs an opaque `background` such as `"#121829"`. SVG text stays editable by
   default. Use `svgTextAsPaths=True` to export glyph outlines.

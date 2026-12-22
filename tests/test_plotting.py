@@ -112,6 +112,51 @@ def test_PreparePlotSeriesRetainsHistoricalTailAndExactAnalyticKnot():
     assert exactPoint is apex and exactGrade == 1
 
 
+def test_ExportPiecewiseMembershipRetainsKnotsAndZeroBoundaryJumps(tmpPath):
+    """Preserve the off-grid apex and draw separate paths with one-sided zero limits."""
+
+    pointModule = pytest.importorskip("fuzzyroutines.point_membership")
+    apex = Fraction(1, 3)
+    knots = ((0, Fraction(1, 4)), (apex, 1), (1, Fraction(3, 4)))
+    universe = ContinuousUniverse(-1, 2, True, True)
+    fuzzySet = ScalarFuzzySet(universe, pointModule.PiecewiseLinearMembership(knots, boundary="zero"))
+    term = LinguisticTerm("Piecewise membership", fuzzySet)
+    series = _PreparePlotSeries(term, (-1, 2), 2)
+    assert len(series.paths) == 3
+    assert all(grade == 0 for index in (0, 2) for _, grade in series.paths[index])
+    assert any(point is apex and grade == 1 for point, grade in series.paths[1])
+    assert series.markers == (knots[0], knots[-1]) and series.openMarkers == ((0, 0), (1, 0))
+
+    clipped = _PreparePlotSeries(term, (0, 1), 2)
+    assert clipped.paths == (knots,) and not clipped.markers and not clipped.openMarkers
+
+    pytest.importorskip("matplotlib")
+    destination = ExportMembershipPlot(fuzzySet, tmpPath / "piecewise.svg", sampleCount=2)
+    root = ElementTree.parse(destination).getroot()
+    groups = {item.get("id") for item in root.findall(".//svg:g[@id]", _SVG_NS)}
+    assert {"series-0-path-0", "series-0-path-1", "series-0-path-2", "series-0-open-markers"} <= groups
+
+
+def test_PreparePiecewiseMembershipRespectsDeclaredExtensionAndOpenBounds():
+    """Keep declared end limits and report evaluation errors under error extension."""
+
+    pointModule = pytest.importorskip("fuzzyroutines.point_membership")
+    knots = ((0, Fraction(1, 4)), (Fraction(1, 3), 1), (1, Fraction(3, 4)))
+    universe = ContinuousUniverse(0, 2, False, True)
+    clamped = ScalarFuzzySet(universe, pointModule.PiecewiseLinearMembership(knots, boundary="clamp"))
+    series = _PreparePlotSeries(LinguisticTerm("Clamped", clamped), (0, 2), 2)
+    assert series.openMarkers == (knots[0],)
+    assert len(series.paths) == 1 and series.paths[0][-1] == (2, Fraction(3, 4))
+    assert all(coordinate > 0 for coordinate, _ in series.paths[0])
+
+    error = ScalarFuzzySet(universe, pointModule.PiecewiseLinearMembership(knots, boundary="error"))
+
+    with pytest.raises(PlotSamplingError, match="at 2") as failure:
+        _PreparePlotSeries(LinguisticTerm("Error extension", error), (0, 2), 2)
+
+    assert isinstance(failure.value.__cause__, InvalidDomainError)
+
+
 def test_ExportDiscreteSingletonAndUnknownContinuityWithoutJoining(tmpPath):
     """Keep exact singleton samples and render custom continuous samples as markers."""
 

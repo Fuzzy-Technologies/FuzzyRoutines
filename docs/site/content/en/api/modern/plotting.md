@@ -13,8 +13,9 @@ installation, display windows and format options.
     options:
       members:
         - ExportMembershipPlot
+        - PlotSamplingError
 
-## `PlotSamplingError` {#plot-sampling-error}
+## Sampling errors {#plot-sampling-error}
 
 Catch `fuzzyroutines.plotting.PlotSamplingError` if a visible scalar sample
 fails. The message identifies its series and coordinate, and `__cause__`

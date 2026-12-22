@@ -13,8 +13,9 @@ SPDX-License-Identifier: Apache-2.0
     options:
       members:
         - ExportMembershipPlot
+        - PlotSamplingError
 
-## `PlotSamplingError` {#plot-sampling-error}
+## Ошибки вычисления отсчётов {#plot-sampling-error}
 
 Обрабатывайте `fuzzyroutines.plotting.PlotSamplingError`, если вычисление
 в видимой точке завершилось ошибкой. В сообщении указаны ряд и координата,
