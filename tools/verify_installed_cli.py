@@ -82,6 +82,15 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             0, [f"fuzzyroutines {installed.version}".encode("ascii")], b"",
         ), "The console version must match the installed distribution."
 
+        for flag, reference in (("--help", helpResult), ("--version", versionResult)):
+            module = subprocess.run(
+                (sys.executable, "-I", "-m", "fuzzyroutines", flag),
+                cwd=work, env=environment, capture_output=True, timeout=15, check=False,
+            )
+            assert (module.returncode, module.stdout, module.stderr) == (0, reference.stdout, b""), (
+                "The installed module and console entry points must agree."
+            )
+
         scalePath = work / "историческая шкала α.json"
         scalePath.write_bytes((fixtureRoot / "valid-historical-scale.json").read_bytes())
 

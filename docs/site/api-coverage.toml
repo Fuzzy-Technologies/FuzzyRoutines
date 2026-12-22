@@ -146,6 +146,10 @@ source = "fuzzyroutines/project_configuration.py"
 mode = "exports"
 
 [[exclusions]]
+symbol = "fuzzyroutines.__main__"
+reason = "Interpreter entry point forwarding to the installed calculator."
+
+[[exclusions]]
 symbol = "fuzzyroutines._cli"
 reason = "Private Python dispatcher behind the installed fuzzyroutines command; the supported interface is the command contract in ADR-0025."
 

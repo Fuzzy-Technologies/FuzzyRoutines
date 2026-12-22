@@ -9,6 +9,9 @@ Use the installed `fuzzyroutines` command to validate v1 models and projects,
 evaluate one membership grade, classify a coordinate, or run scalar Mamdani
 or Sugeno inference. Use `.json`, `.yaml`, or `.yml` files.
 
+Run `python -m fuzzyroutines` with the same arguments to use the current
+interpreter when several Python environments are installed.
+
 ## Install the command {#install}
 
 In a fresh CPython 3.13 or 3.14 environment, point `FUZZYROUTINES_WHEEL`
