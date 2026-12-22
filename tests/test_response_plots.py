@@ -253,3 +253,28 @@ def test_NearAdjacentBoundsKeepExactEndpointsInsideTheFigure(tmpPath):
     first, last = (labels[str(value)] for value in (left, right))
     assert "text-anchor: start" in first.attrib["style"] and "text-anchor: end" in last.attrib["style"]
     assert 0 <= float(first.attrib["x"]) < float(last.attrib["x"]) <= width
+
+
+@pytest.mark.parametrize("heatmap", (False, True))
+def test_AdjacentFloatGridKeepsActualSampleSpacing(tmpPath, heatmap):
+    """The representable number 1 lies a third of the way between its two neighbors."""
+
+    pytest.importorskip("matplotlib")
+    left, right = nextafter(1.0, 0.0), nextafter(1.0, 2.0)
+    grid = (left, 1.0, right)
+    positions = responsePlots._GridPositions(grid)
+    assert positions == (0.0, 2 / 3, 2.0)
+    assert responsePlots._CellEdges(positions) == (0.0, 1 / 3, 4 / 3, 2.0)
+    axes = {"Signal": (left, right, 3)}
+    fixed = {"Bias": 0.0}
+
+    if heatmap:
+        axes["Load"] = (0.0, 0.25, 2)
+
+    else:
+        fixed["Load"] = 0.0
+
+    destination = ExportResponsePlot(_Sugeno(), tmpPath / "uneven.svg", axes=axes, fixedInputs=fixed)
+    root = ElementTree.parse(destination).getroot()
+    layer = "response-heatmap" if heatmap else "response-curve"
+    assert root.find(f".//*[@id='{layer}']") is not None

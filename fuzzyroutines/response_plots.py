@@ -8,7 +8,7 @@
 import importlib
 from collections.abc import Mapping
 from dataclasses import dataclass
-from itertools import product
+from itertools import pairwise, product
 from math import isfinite, nan, prod
 from os import PathLike
 from pathlib import Path
@@ -308,8 +308,23 @@ def _PlotNotes(
     )
 
 
+def _GridPositions(grid: tuple[float, ...]) -> tuple[float, ...]:
+    """Keep evaluated spacing even between the neighbors of a power of two."""
+
+    left, right = _ExactRealRatio(grid[0]), _ExactRealRatio(grid[-1])
+    scale = (len(grid) - 1) / (right - left)
+
+    return tuple(float((_ExactRealRatio(value) - left) * scale) for value in grid)
+
+
+def _CellEdges(positions: tuple[float, ...]) -> tuple[float, ...]:
+    """Split adjacent sample cells at their physical midpoints."""
+
+    return (positions[0], *((a + b) / 2 for a, b in pairwise(positions)), positions[-1])
+
+
 def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, grid: tuple[float, ...]) -> None:
-    """Use grid indices for stable geometry and label them with actual input coordinates."""
+    """Use the same input geometry for tick marks and plotted values."""
 
     last = len(grid) - 1
     intervals = min(last, 4)
@@ -320,9 +335,12 @@ def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, gr
         positions = (0, last)
         labels = tuple(str(float(grid[index])) for index in positions)
 
+    coordinates = _GridPositions(grid)
+    ticksAt = tuple(coordinates[index] for index in positions)
+
     if dimension == "x":
         axis.set_xlim(0, last)
-        axis.set_xticks(positions, labels)
+        axis.set_xticks(ticksAt, labels)
 
         if max(map(len, labels)) > 4:
             ticks = axis.get_xticklabels()
@@ -336,7 +354,7 @@ def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, gr
 
     else:
         axis.set_ylim(0, last)
-        axis.set_yticks(positions, labels)
+        axis.set_yticks(ticksAt, labels)
 
         if max(map(len, labels)) > 5:
             for tick in axis.get_yticklabels():
@@ -363,7 +381,7 @@ def _DrawResponse(
     values, formatter = _DisplayValues(samples)
 
     if len(axes) == 1:
-        _DrawCurve(panel, samples, values, axes[0].discrete, outputLabel)
+        _DrawCurve(panel, _GridPositions(grids[0]), samples, values, axes[0].discrete, outputLabel)
 
         if formatter is not None:
             panel.yaxis.set_major_formatter(formatter)
@@ -373,7 +391,7 @@ def _DrawResponse(
 
     else:
         figure.suppressComposite = True
-        _DrawHeatmap(figure, panel, axes, samples, values, outputLabel, valid, formatter)
+        _DrawHeatmap(figure, panel, grids, samples, values, outputLabel, valid, formatter)
         _LabelAxis(panel, "y", axes[1], grids[1])
 
     _LabelAxis(panel, "x", axes[0], grids[0])
@@ -418,18 +436,21 @@ def _DisplayValues(samples: tuple[_Sample, ...]) -> tuple[tuple[float, ...], Any
     return values, formatter
 
 
-def _DrawCurve(panel: Any, samples: tuple[_Sample, ...], values: tuple[float, ...], discrete: bool, outputLabel: str) -> None:
+def _DrawCurve(
+    panel: Any, coordinates: tuple[float, ...], samples: tuple[_Sample, ...], values: tuple[float, ...],
+    discrete: bool, outputLabel: str,
+) -> None:
     """Represent gaps and discrete values without connecting across invalid coordinates."""
 
     panel.set_ylabel(outputLabel)
     panel.grid(True)
     panel.plot(
-        range(len(samples)), values,
+        coordinates, values,
         color="#a99aff", linestyle="none" if discrete else "solid", marker="o", markersize=3, gid="response-curve",
     )
 
     for status, (_, color, marker) in _STATUS_STYLE.items():
-        positions = [index for index, sample in enumerate(samples) if sample.status == status]
+        positions = [coordinates[index] for index, sample in enumerate(samples) if sample.status == status]
 
         if positions:
             panel.scatter(positions, [0.025] * len(positions), transform=panel.get_xaxis_transform(),
@@ -437,12 +458,16 @@ def _DrawCurve(panel: Any, samples: tuple[_Sample, ...], values: tuple[float, ..
 
 
 def _DrawHeatmap(
-    figure: Any, panel: Any, axes: tuple[_Axis, ...], samples: tuple[_Sample, ...], values: tuple[float, ...],
+    figure: Any, panel: Any, grids: tuple[tuple[float, ...], ...], samples: tuple[_Sample, ...], values: tuple[float, ...],
     outputLabel: str, valid: bool, formatter: Any,
 ) -> None:
     """Color successful sample cells and show failed cells in categorical colors."""
 
-    columns, rows = (axis.count for axis in axes)
+    columns, rows = map(len, grids)
+    horizontal, vertical = map(_GridPositions, grids)
+    irregular = any(
+        abs(value - index) > 1e-9 for axis in (horizontal, vertical) for index, value in enumerate(axis)
+    )
     extent = (-0.5, columns - 0.5, -0.5, rows - 0.5)
     colors = importlib.import_module("matplotlib.colors")
     rgba = {status: colors.to_rgba(color) for status, (_, color, _) in _STATUS_STYLE.items()}
@@ -451,10 +476,21 @@ def _DrawHeatmap(
          for sample in samples[start:start + columns]]
         for start in range(0, len(samples), columns)
     )
-    panel.imshow(masks, origin="lower", extent=extent, aspect="auto", interpolation="nearest", gid="response-masks")
+
+    if irregular:
+        edges = (_CellEdges(horizontal), _CellEdges(vertical))
+        panel.pcolormesh(*edges, masks, shading="flat", gid="response-masks")
+
+    else:
+        panel.imshow(masks, origin="lower", extent=extent, aspect="auto", interpolation="nearest", gid="response-masks")
 
     if valid:
         matrix = tuple(values[start:start + columns] for start in range(0, len(values), columns))
-        image = panel.imshow(matrix, origin="lower", extent=extent, aspect="auto", interpolation="nearest",
-                             cmap="viridis", gid="response-heatmap")
+
+        if irregular:
+            image = panel.pcolormesh(*edges, matrix, shading="flat", cmap="viridis", gid="response-heatmap")
+
+        else:
+            image = panel.imshow(matrix, origin="lower", extent=extent, aspect="auto", interpolation="nearest",
+                                 cmap="viridis", gid="response-heatmap")
         figure.colorbar(image, ax=panel, label=outputLabel, format=formatter)
