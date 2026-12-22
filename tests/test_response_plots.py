@@ -236,3 +236,20 @@ def test_MamdaniResponseRequiresAnExplicitValidCentroidWindow(tmpPath):
         ExportResponsePlot(model, target, axes={"Signal": (0, 1, 3)}, integrationDomain=IntegrationDomain(-1, 1))
 
     assert not target.exists()
+
+
+def test_NearAdjacentBoundsKeepExactEndpointsInsideTheFigure(tmpPath):
+    """Anchor endpoint strings toward the plot even when short labels would collide."""
+
+    pytest.importorskip("matplotlib")
+    left, right = 0.5, nextafter(0.5, 1.0)
+    destination = ExportResponsePlot(
+        _Mamdani(), tmpPath / "narrow.svg", axes={"Signal": (left, right, 2)},
+        integrationDomain=IntegrationDomain(0, 1),
+    )
+    svg = ElementTree.parse(destination).getroot()
+    width = float(svg.attrib["viewBox"].split()[2])
+    labels = {element.text: element for element in svg.iter("{http://www.w3.org/2000/svg}text")}
+    first, last = (labels[str(value)] for value in (left, right))
+    assert "text-anchor: start" in first.attrib["style"] and "text-anchor: end" in last.attrib["style"]
+    assert 0 <= float(first.attrib["x"]) < float(last.attrib["x"]) <= width

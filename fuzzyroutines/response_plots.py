@@ -323,11 +323,30 @@ def _LabelAxis(axis: Any, dimension: Literal["x", "y"], specification: _Axis, gr
     if dimension == "x":
         axis.set_xlim(0, last)
         axis.set_xticks(positions, labels)
+
+        if max(map(len, labels)) > 4:
+            ticks = axis.get_xticklabels()
+            ticks[0].set_horizontalalignment("left")
+            ticks[-1].set_horizontalalignment("right")
+
+            if max(map(len, labels)) > 18:
+                axis.tick_params(axis="x", labelsize=8)
+
         axis.set_xlabel(specification.label)
 
     else:
         axis.set_ylim(0, last)
         axis.set_yticks(positions, labels)
+
+        if max(map(len, labels)) > 5:
+            for tick in axis.get_yticklabels():
+                tick.set_rotation(90)
+                tick.set_fontsize(9)
+
+            if len(positions) == 2:
+                axis.get_yticklabels()[0].set_verticalalignment("bottom")
+                axis.get_yticklabels()[-1].set_verticalalignment("top")
+
         axis.set_ylabel(specification.label)
 
 
