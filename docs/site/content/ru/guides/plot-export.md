@@ -135,3 +135,48 @@ with TemporaryDirectory() as temporaryDirectory:
 правила. При численной ошибке или выходе за область определения на фигуре
 выводится сообщение об ошибке. Ошибки вычисления отсчётов или записи
 передаются вызывающему коду, а существующие файлы сохраняются.
+
+## Графики отклика нечёткого вывода {#inference-response-plots}
+
+Одна ось задаёт кривую при фиксированных остальных входах, две оси —
+тепловую карту. Кортеж оси содержит включённые границы и число отсчётов.
+Порядок осей задаёт горизонтальное и вертикальное направления. Для обоих
+графиков используется то же дополнение plot.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fuzzyroutines import ContinuousUniverse, LinguisticTerm, NegationPolicy, ScalarFuzzySet, SNormPolicy, SShoulder, TNormPolicy
+from fuzzyroutines.inference import AffineConsequent, FuzzyVariable, InferencePolicy, SugenoModel, SugenoRule, TermCondition
+from fuzzyroutines.response_plots import ExportResponsePlot
+
+unit = ContinuousUniverse(0, 1, True, True)
+active = LinguisticTerm("Active", ScalarFuzzySet(unit, SShoulder(0, 1)))
+inputs = (FuzzyVariable("Signal", (active,)), FuzzyVariable("Load", (active,)))
+policy = InferencePolicy(TNormPolicy("logic"), SNormPolicy("logic"), NegationPolicy("standard"))
+consequent = AffineConsequent(0, (("Signal", 0.75), ("Load", 0.25)))
+rule = SugenoRule("Respond", TermCondition("Signal", "Active"), consequent)
+model = SugenoModel(inputs, (rule,), policy, unit)
+
+with TemporaryDirectory() as temporaryDirectory:
+    folder = Path(temporaryDirectory)
+    curve = ExportResponsePlot(
+        model, folder / "curve.svg", axes={"Signal": (0, 1, 21)}, fixedInputs={"Load": 0.25},
+        inputUnits={"Signal": "mV", "Load": "N"}, outputUnit="mA",
+    )
+    heatmap = ExportResponsePlot(
+        model, folder / "heatmap.png", axes={"Signal": (0, 1, 21), "Load": (0, 1, 11)},
+        inputUnits={"Signal": "mV", "Load": "N"}, outputUnit="mA", maxEvaluations=250,
+    )
+    assert curve.read_bytes().startswith(b"<?xml")
+    assert heatmap.read_bytes().startswith(b"\x89PNG")
+```
+
+Для графика Мамдани задайте явный `integrationDomain` для вычисления
+центроида. На графике указаны сетка, фиксированные входы и число пропусков.
+Разрывы и цветовые обозначения показывают недопустимые точки, неопределённый
+результат или численную ошибку. Если все точки недоступны, график показывает
+только состояния отсчётов. Лимит составляет 10 000 вызовов модели. Его можно
+уменьшить через `maxEvaluations`. Отсчёты не доказывают монотонность или
+глобальное покрытие.

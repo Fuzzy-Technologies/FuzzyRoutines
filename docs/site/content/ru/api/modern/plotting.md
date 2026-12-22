@@ -28,3 +28,8 @@ SPDX-License-Identifier: Apache-2.0
     options:
       members:
         - ExportRulePlot
+
+::: fuzzyroutines.response_plots
+    options:
+      members:
+        - ExportResponsePlot

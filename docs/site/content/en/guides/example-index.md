@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 260 inventoried public symbols are linked to executed examples (47 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 261 inventoried public symbols are linked to executed examples (48 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -156,7 +156,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                               |
-| `fuzzyroutines.inference.AffineConsequent`                                   | [inference, block 2](inference.md); [sugeno-batches, block 1](sugeno-batches.md)                                           |
+| `fuzzyroutines.inference.AffineConsequent`                                   | [inference, block 2](inference.md); [plot-export, block 3](plot-export.md)                                                 |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, block 2](inference.md)                                                                                         |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, block 2](inference.md)                                                                                         |
 | `fuzzyroutines.inference.AnyOf`                                              | [inference, block 2](inference.md)                                                                                         |
@@ -262,6 +262,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.relations.ComparisonPolicy.Included`                          | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                       |
 | `fuzzyroutines.relations.EqualOnDomain`                                      | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                       |
 | `fuzzyroutines.relations.IncludedOnDomain`                                   | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                       |
+| `fuzzyroutines.response_plots.ExportResponsePlot`                            | [plot-export, block 3](plot-export.md)                                                                                     |
 | `fuzzyroutines.rule_diagnostics.InspectRules`                                | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)                                                             |
 | `fuzzyroutines.rule_diagnostics.RuleDiagnostic`                              | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)                                                             |
 | `fuzzyroutines.rule_plots.ExportRulePlot`                                    | [plot-export, block 2](plot-export.md)                                                                                     |

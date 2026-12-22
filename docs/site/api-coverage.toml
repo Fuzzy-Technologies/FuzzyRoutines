@@ -21,7 +21,7 @@ modules = ["fuzzyroutines.yaml_configuration", "fuzzyroutines.project_configurat
 [[optionalExamples]]
 extra = "plot"
 pages = ["guides/plot-export.md"]
-modules = ["fuzzyroutines.plotting", "fuzzyroutines.rule_plots"]
+modules = ["fuzzyroutines.plotting", "fuzzyroutines.response_plots", "fuzzyroutines.rule_plots"]
 
 [[surfaces]]
 module = "fuzzyroutines"
@@ -287,3 +287,8 @@ mode = "exports"
 [[exclusions]]
 symbol = "fuzzyroutines._rule_plot_render"
 reason = "Private figure artists for the public rule plot exporter."
+
+[[surfaces]]
+module = "fuzzyroutines.response_plots"
+source = "fuzzyroutines/response_plots.py"
+mode = "exports"

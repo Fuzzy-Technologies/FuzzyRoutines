@@ -28,3 +28,8 @@ sampling and rendering succeed.
     options:
       members:
         - ExportRulePlot
+
+::: fuzzyroutines.response_plots
+    options:
+      members:
+        - ExportResponsePlot
