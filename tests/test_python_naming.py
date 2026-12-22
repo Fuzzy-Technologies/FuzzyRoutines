@@ -26,6 +26,7 @@ EXTERNAL_METHODS = {
     "tools/locale_site_hook.py": {"on_page_context", "on_page_markdown"},
     "tools/reproducible_artifacts.py": {"make_archive"},
     "tools/documentation_gates.py": {"handle_starttag"},
+    "tools/verify_api_discovery.py": {"find_spec"},
     "tests/test_pages_site.py": {"handle_starttag"},
 }
 SETUPTOOLS_PARAMETERS = frozenset({"base_name", "root_dir", "base_dir"})

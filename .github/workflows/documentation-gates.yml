@@ -46,6 +46,7 @@ jobs:
       - name: Test documentation validators without network access
         run: |
           python -m pytest -q \
+            tests/test_api_discovery.py \
             tests/test_documentation_gates.py \
             tests/test_external_link_report.py \
             tests/test_locale_documentation.py \
@@ -58,6 +59,8 @@ jobs:
         run: |
           set -euo pipefail
 
+          python -m tools.build_api_discovery
+          python -m tools.build_api_discovery --check
           python tools/build_api_reference.py
           python tools/compose_pages_site.py --locale-root _build/api-reference/locales --include-drafts --output _build/pages/review
           python tools/compose_pages_site.py --locale-root _build/api-reference/locales
@@ -89,6 +92,9 @@ jobs:
           wheelPaths=("$GITHUB_WORKSPACE"/_build/api-reference/artifacts/*.whl)
           test "${#wheelPaths[@]}" -eq 1
           test -f "${wheelPaths[0]}"
+          (cd "$RUNNER_TEMP"
+           "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/verify_api_discovery.py" \
+            "$GITHUB_WORKSPACE/_build/api-discovery")
           "$environmentPython" -m pip install --disable-pip-version-check pytest "${wheelPaths[0]}[numpy]"
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/$environmentPython" -m pytest -q \
