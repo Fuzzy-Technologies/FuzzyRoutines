@@ -13,23 +13,23 @@ This index establishes example availability, not independent proof of every math
 
 | Public symbol                                                                | Executable examples                                                                                                        |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `fuzzyroutines.AlphaCut`                                                     | [alpha-cuts, block 1](alpha-cuts.md)                                                                                       |
+| `fuzzyroutines.AlphaCut`                                                     | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.Bell`                                                         | [linguistic-encoding, block 1](linguistic-encoding.md); [membership-families, block 1](membership-families.md)             |
-| `fuzzyroutines.Centroid`                                                     | [membership, block 1](../api/modern/membership.md); [api-recipes, block 5](api-recipes.md)                                 |
+| `fuzzyroutines.Centroid`                                                     | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.CentroidConvergenceError`                                     | [errors, block 1](errors.md)                                                                                               |
-| `fuzzyroutines.CentroidPolicy`                                               | [membership, block 1](../api/modern/membership.md); [api-recipes, block 5](api-recipes.md)                                 |
+| `fuzzyroutines.CentroidPolicy`                                               | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.ComparisonDomain`                                             | [api-recipes, block 4](api-recipes.md)                                                                                     |
 | `fuzzyroutines.ComparisonPolicy`                                             | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                       |
 | `fuzzyroutines.Complement`                                                   | [alarm, block 1](alarm.md)                                                                                                 |
 | `fuzzyroutines.ContinuousFuzzyProperties`                                    | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
-| `fuzzyroutines.ContinuousInterval`                                           | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
-| `fuzzyroutines.ContinuousRegion`                                             | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
+| `fuzzyroutines.ContinuousInterval`                                           | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
+| `fuzzyroutines.ContinuousRegion`                                             | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.ContinuousUniverse`                                           | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.CreateUniversalFuzzyScale`                                    | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)         |
 | `fuzzyroutines.DeriveProperties`                                             | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
 | `fuzzyroutines.Difference`                                                   | [alarm, block 1](alarm.md)                                                                                                 |
 | `fuzzyroutines.DiscreteFuzzyProperties`                                      | [results, block 1](results.md)                                                                                             |
-| `fuzzyroutines.DiscreteRegion`                                               | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
+| `fuzzyroutines.DiscreteRegion`                                               | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.DiscreteUniverse`                                             | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.EqualOnDomain`                                                | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                       |
 | `fuzzyroutines.FuzzificationPolicy`                                          | [scale-builders, block 1](../api/modern/scale-builders.md); [linguistic-encoding, block 1](linguistic-encoding.md)         |
@@ -85,7 +85,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.Logistic`                                                     | [membership-families, block 1](membership-families.md)                                                                     |
 | `fuzzyroutines.MembershipCallable`                                           | [membership, block 1](../api/modern/membership.md); [custom, block 1](custom.md)                                           |
 | `fuzzyroutines.MembershipFunction`                                           | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md); [alarm, block 1](alarm.md)                                 |
-| `fuzzyroutines.MembershipScalar`                                             | [membership, block 1](../api/modern/membership.md); [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)         |
+| `fuzzyroutines.MembershipScalar`                                             | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.NegationPolicy`                                               | [alarm, block 1](alarm.md); [api-recipes, block 3](api-recipes.md)                                                         |
 | `fuzzyroutines.Normalize`                                                    | [custom, block 1](custom.md)                                                                                               |
 | `fuzzyroutines.SNormPolicy`                                                  | [alarm, block 1](alarm.md); [api-recipes, block 3](api-recipes.md)                                                         |
@@ -105,7 +105,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.Union`                                                        | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                               |
 | `fuzzyroutines.UniversalFuzzyScaleDomains`                                   | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)         |
 | `fuzzyroutines.UniversalFuzzyScalePolicy`                                    | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)         |
-| `fuzzyroutines.alphacuts.AlphaCut`                                           | [alpha-cuts, block 1](alpha-cuts.md)                                                                                       |
+| `fuzzyroutines.alphacuts.AlphaCut`                                           | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.alphacuts.SampleAlphaCut`                                     | [alpha-cuts, block 1](alpha-cuts.md); [results, block 3](results.md)                                                       |
 | `fuzzyroutines.alphacuts.SampledAlphaCut`                                    | [alpha-cuts, block 1](alpha-cuts.md); [results, block 3](results.md)                                                       |
 | `fuzzyroutines.alphacuts.SampledAlphaCut.isExact`                            | [alpha-cuts, block 1](alpha-cuts.md); [results, block 3](results.md)                                                       |
@@ -122,9 +122,9 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.configuration.ScaleDefinition`                                | [configuration, block 1](../api/modern/configuration.md); [yaml, block 1](../api/modern/yaml.md)                           |
 | `fuzzyroutines.configuration.ScaleRepresentatives`                           | [configuration, block 1](../api/modern/configuration.md)                                                                   |
 | `fuzzyroutines.configuration.SugenoBinding`                                  | [configuration, block 1](../api/modern/configuration.md); [yaml, block 2](../api/modern/yaml.md)                           |
-| `fuzzyroutines.defuzzification.Centroid`                                     | [membership, block 1](../api/modern/membership.md); [api-recipes, block 5](api-recipes.md)                                 |
+| `fuzzyroutines.defuzzification.Centroid`                                     | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.defuzzification.CentroidConvergenceError`                     | [errors, block 1](errors.md)                                                                                               |
-| `fuzzyroutines.defuzzification.CentroidPolicy`                               | [membership, block 1](../api/modern/membership.md); [api-recipes, block 5](api-recipes.md)                                 |
+| `fuzzyroutines.defuzzification.CentroidPolicy`                               | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.domain.ContinuousUniverse`                                    | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.domain.ContinuousUniverse.Contains`                           | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.domain.ContinuousUniverse.isBounded`                          | [api-recipes, block 1](api-recipes.md)                                                                                     |
@@ -134,7 +134,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.domain.IntegrationDomain.Contains`                            | [membership, block 1](../api/modern/membership.md); [api-recipes, block 1](api-recipes.md)                                 |
 | `fuzzyroutines.domain.IntegrationDomain.FromLegacyInterval`                  | [api-recipes, block 1](api-recipes.md); [historical-recipes, block 4](historical-recipes.md)                               |
 | `fuzzyroutines.domain.IntegrationDomain.ToLegacyInterval`                    | [api-recipes, block 1](api-recipes.md); [historical-recipes, block 4](historical-recipes.md)                               |
-| `fuzzyroutines.domain.IntegrationDomain.ValidateWithin`                      | [membership, block 1](../api/modern/membership.md); [alpha-cuts, block 1](alpha-cuts.md)                                   |
+| `fuzzyroutines.domain.IntegrationDomain.ValidateWithin`                      | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.encoding.LinguisticCodec`                                     | [linguistic-encoding, block 1](linguistic-encoding.md); [linguistic-encoding, block 2](linguistic-encoding.md)             |
 | `fuzzyroutines.encoding.LinguisticCodec.AverageRepresentatives`              | [linguistic-encoding, block 2](linguistic-encoding.md)                                                                     |
 | `fuzzyroutines.encoding.LinguisticCodec.DecodePrediction`                    | [linguistic-encoding, block 1](linguistic-encoding.md)                                                                     |
@@ -215,7 +215,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.membership.MembershipFunction`                                | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md); [alarm, block 1](alarm.md)                                 |
 | `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [alarm, block 1](alarm.md); [alpha-cuts, block 1](alpha-cuts.md)                                                           |
 | `fuzzyroutines.membership.MembershipFunction.parameters`                     | [membership-families, block 1](membership-families.md); [configuration, block 1](../api/modern/configuration.md)           |
-| `fuzzyroutines.membership.MembershipScalar`                                  | [membership, block 1](../api/modern/membership.md); [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)         |
+| `fuzzyroutines.membership.MembershipScalar`                                  | [membership, block 1](../api/modern/membership.md); [point-membership, block 1](../api/modern/point-membership.md)         |
 | `fuzzyroutines.membership.SShoulder`                                         | [alarm, block 1](alarm.md); [linguistic-encoding, block 1](linguistic-encoding.md)                                         |
 | `fuzzyroutines.membership.Trapezoid`                                         | [membership-families, block 1](membership-families.md)                                                                     |
 | `fuzzyroutines.membership.Triangle`                                          | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
@@ -240,16 +240,16 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.project_configuration.ProjectSnapshot`                        | [yaml, block 2](../api/modern/yaml.md)                                                                                     |
 | `fuzzyroutines.properties.ContinuousFuzzyProperties`                         | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
 | `fuzzyroutines.properties.ContinuousFuzzyProperties.isExact`                 | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
-| `fuzzyroutines.properties.ContinuousInterval`                                | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
+| `fuzzyroutines.properties.ContinuousInterval`                                | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.properties.ContinuousInterval.Contains`                       | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
 | `fuzzyroutines.properties.ContinuousInterval.isSingleton`                    | [api-recipes, block 2](api-recipes.md)                                                                                     |
-| `fuzzyroutines.properties.ContinuousRegion`                                  | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
+| `fuzzyroutines.properties.ContinuousRegion`                                  | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.properties.ContinuousRegion.Contains`                         | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
 | `fuzzyroutines.properties.ContinuousRegion.isEmpty`                          | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
 | `fuzzyroutines.properties.DeriveProperties`                                  | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
 | `fuzzyroutines.properties.DiscreteFuzzyProperties`                           | [results, block 1](results.md)                                                                                             |
 | `fuzzyroutines.properties.DiscreteFuzzyProperties.isExact`                   | [results, block 1](results.md)                                                                                             |
-| `fuzzyroutines.properties.DiscreteRegion`                                    | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                               |
+| `fuzzyroutines.properties.DiscreteRegion`                                    | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                       |
 | `fuzzyroutines.properties.DiscreteRegion.Contains`                           | [results, block 1](results.md)                                                                                             |
 | `fuzzyroutines.properties.DiscreteRegion.isEmpty`                            | [api-recipes, block 2](api-recipes.md)                                                                                     |
 | `fuzzyroutines.properties.SampleProperties`                                  | [api-recipes, block 2](api-recipes.md); [results, block 2](results.md)                                                     |

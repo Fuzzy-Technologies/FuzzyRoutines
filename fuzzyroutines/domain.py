@@ -234,7 +234,7 @@ class IntegrationDomain:
         object.__setattr__(self, "left", _RequireFiniteReal(self.left, "left"))
         object.__setattr__(self, "right", _RequireFiniteReal(self.right, "right"))
 
-        if cast(float, self.left) >= cast(float, self.right):
+        if _ExactRealRatio(self.left) >= _ExactRealRatio(self.right):
             raise InvalidDomainError("integration-domain endpoints must satisfy left < right")
 
     @classmethod
@@ -282,7 +282,9 @@ class IntegrationDomain:
         """
 
         coordinate = _RequireFiniteReal(coordinate, "coordinate")
-        return cast(float, self.left) <= coordinate <= cast(float, self.right)
+        position = _ExactRealRatio(coordinate)
+
+        return _ExactRealRatio(self.left) <= position <= _ExactRealRatio(self.right)
 
     def ValidateWithin(self, universe: ContinuousUniverse) -> "IntegrationDomain":
         """Return this domain after proving it is contained in a continuous universe.

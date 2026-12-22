@@ -5,8 +5,8 @@
 
 """Deterministic centroid defuzzification for continuous scalar fuzzy sets.
 
-Analytical moments are used for the supported polynomial and Gaussian
-membership families. Other continuous callables use explicitly configured
+Analytical moments are used for point-defined curves and supported polynomial
+and Gaussian families. Other continuous callables use explicitly configured
 adaptive Simpson quadrature. Importing this module performs no evaluation or
 I/O.
 """
@@ -20,6 +20,7 @@ from itertools import pairwise
 from numbers import Integral, Rational
 from typing import cast
 
+from fuzzyroutines._point_geometry import _PieceMoments, _PointPieces
 from fuzzyroutines.domain import (
     ContinuousUniverse,
     IntegrationDomain,
@@ -30,7 +31,7 @@ from fuzzyroutines.exceptions import (
     NumericalError,
     UndefinedResultError,
 )
-from fuzzyroutines.fuzzysets import ScalarFuzzySet, _ContinuousAnalyticalSource
+from fuzzyroutines.fuzzysets import ScalarFuzzySet, _ContinuousAnalyticalSource, _ContinuousPointSource
 from fuzzyroutines.membership import (
     MembershipCallable,
     MembershipScalar,
@@ -555,8 +556,9 @@ def Centroid(
 
     The result is
     $\int x\mu(x)\;\mathrm{d}x / \int \mu(x)\;\mathrm{d}x$. Piecewise-polynomial and Gaussian
-    `MFunction` sources use analytical moments when the closed form is stable;
-    all other callables use adaptive Simpson quadrature.
+    `MFunction` sources use analytical moments when the closed form is stable.
+    Built-in piecewise-linear memberships use exact rational segment moments
+    and return their rational ratio. Other callables use adaptive Simpson quadrature.
 
     Args:
         fuzzySet: Continuous scalar fuzzy set evaluated without retained state.
@@ -569,7 +571,8 @@ def Centroid(
 
     Raises:
         InvalidParameterTypeError: The set, universe, domain, or policy has the wrong type.
-        InvalidDomainError: The domain lies outside the universe.
+        InvalidDomainError: The domain lies outside the universe or extends
+            beyond an error-boundary piecewise-linear membership's knots.
         UndefinedResultError: Membership area is zero or a computed moment or
             centroid is non-finite.
         NumericalError: A nonzero adaptive area or moment estimate/sample
@@ -620,6 +623,22 @@ def _Centroid(
         raise InvalidParameterTypeError("policy must be a CentroidPolicy")
 
     integrationDomain.ValidateWithin(fuzzySet.universe)
+    pointSource = _ContinuousPointSource(fuzzySet)
+
+    if pointSource is not None:
+        window = ContinuousUniverse(integrationDomain.left, integrationDomain.right, True, True)
+        pointArea, pointMoment = Fraction(0), Fraction(0)
+
+        for piece in _PointPieces(pointSource, window):
+            pieceArea, pieceMoment = _PieceMoments(piece)
+            pointArea += pieceArea
+            pointMoment += pieceMoment
+
+        if pointArea == 0:
+            raise undefinedError("centroid is undefined for zero membership area")
+
+        return pointMoment / pointArea
+
     analyticalSource = _ContinuousAnalyticalSource(fuzzySet)
     moments = None
 

@@ -278,3 +278,7 @@ reason = "Internal bounded YAML reader for the separately scoped project API."
 [[exclusions]]
 symbol = "fuzzyroutines._project_snapshot"
 reason = "Internal typed snapshot reconstruction for the separately scoped public project API."
+
+[[exclusions]]
+symbol = "fuzzyroutines._point_geometry"
+reason = "Shared private affine partition for point-based analysis."

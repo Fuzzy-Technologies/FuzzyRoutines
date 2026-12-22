@@ -11,7 +11,9 @@ piecewise-linear membership if the application assigns grades between the
 measurements along straight segments.
 
 ```python
-from fuzzyroutines import ContinuousUniverse, ScalarFuzzySet
+from fractions import Fraction
+
+from fuzzyroutines import AlphaCut, Centroid, ContinuousInterval, ContinuousUniverse, IntegrationDomain, ScalarFuzzySet
 from fuzzyroutines.point_membership import (
     DiscreteMembershipTable,
     PiecewiseLinearMembership,
@@ -27,6 +29,11 @@ assert discrete.Membership(13) == continuous.Membership(13) == 0.75
 assert continuous.Membership(11.5) == 0.5
 assert continuous.Membership(17) == 0.625
 assert continuous.Membership(22) == 0
+assert AlphaCut(discrete, 0.625).points == (13,)
+assert AlphaCut(continuous, 0.625, continuous=True).intervals == (
+    ContinuousInterval(Fraction(49, 4), 17, True, True),
+)
+assert Centroid(continuous, IntegrationDomain(10, 21)) == Fraction(187, 12)
 ```
 
 At 17 the table has no grade: 17 is absent from its universe. The curve has
@@ -72,8 +79,14 @@ numbers and floating-point values, including NumPy scalars. A custom real
 type without an integer-ratio representation uses its Python float value.
 
 The piecewise callable's boundary policy does not override the universe of
-a containing `ScalarFuzzySet`. The scalar callable contract does not register
-the curve for exact continuous properties or analytical centroid calculation.
+a containing `ScalarFuzzySet`. `DeriveProperties` gives exact support, core,
+boundary and height. With `continuous=True`, `AlphaCut` inverts the declared
+affine segments and returns intervals with explicit endpoint inclusion.
+`Centroid` integrates their exact area and first moment over a finite closed
+window and returns a `Fraction`. With `error` boundaries, the analysis must stay
+inside the knot interval. A positive isolated point can belong to a cut while
+contributing zero continuous area. Discrete grades are masses at individual
+coordinates, so they do not enter the continuous centroid operation.
 See [ADR-0024](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/adr/0024-point-membership-contracts.md)
 and the [analytical membership reference](membership.md).
 
