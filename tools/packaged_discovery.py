@@ -78,7 +78,7 @@ def BuildPackagedDiscovery(projectRoot, version):
     recipe = GuideRecipe(version)
 
     for locale in LOCALES:
-        template = (templates / f"offline-quick-start.{locale}.md").read_text(encoding="utf-8")
+        template = (templates / f"offline-quick-start.{locale}.md.in").read_text(encoding="utf-8")
         resources[f"quick-start.{locale}.md"] = (
             template.replace("@VERSION@", version).replace("@RECIPE@", recipe).encode("utf-8")
         )
