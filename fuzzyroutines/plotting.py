@@ -6,12 +6,11 @@
 """Optional headless export of scalar membership sets, callables and scales."""
 
 import re
-import sys
 from collections.abc import Mapping
 from math import isfinite
 from os import PathLike
 from pathlib import Path
-from typing import Protocol, cast
+from typing import cast
 
 from fuzzyroutines._plot_export import WritePlotExport, _PlotFormat
 from fuzzyroutines._plot_render import PlotSeries, RenderPlot
@@ -36,6 +35,7 @@ from fuzzyroutines.membership import (
     _GetAnalyticalSource,
 )
 from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
+from fuzzyroutines.point_membership import PiecewiseLinearMembership
 
 __all__ = ["ExportMembershipPlot", "PlotSamplingError"]
 
@@ -51,13 +51,6 @@ _KNOT_KEYS = {
     "Exponential": ("a",),
     "Sigmoidal": ("b",),
 }
-
-
-class _PiecewiseGeometry(Protocol):
-    """Read the immutable geometry exposed by the point-membership model."""
-
-    knots: tuple[_Sample, ...]
-    boundary: str
 
 
 def ExportMembershipPlot(
@@ -91,6 +84,7 @@ def ExportMembershipPlot(
         displayWindow: Inclusive finite increasing limits. The default spans
             the bounded term universes, with axis padding for a singleton.
         sampleCount: Base sample count per visible continuous segment, at least two.
+            A narrow piecewise-linear path may use fewer samples and keeps its visible knots.
         title: Literal figure title and SVG metadata title.
         coordinateLabel: Literal coordinate label, including any known units.
         formatName: Optional format, which must agree with the filename suffix.
@@ -221,10 +215,8 @@ def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) 
     source = None
 
     if type(fuzzySet).Membership is ScalarFuzzySet.Membership:
-        pointModule = sys.modules.get("fuzzyroutines.point_membership")
-
-        if type(function) is getattr(pointModule, "PiecewiseLinearMembership", None):
-            return _PreparePiecewiseSeries(term, universe, cast(_PiecewiseGeometry, function), window, sampleCount)
+        if type(function) is PiecewiseLinearMembership:
+            return _PreparePiecewiseSeries(term, universe, function, window, sampleCount)
 
         source = _GetAnalyticalSource(function)
 
@@ -247,7 +239,7 @@ def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) 
 
 
 def _PreparePiecewiseSeries(
-    term: LinguisticTerm, universe: ContinuousUniverse, geometry: _PiecewiseGeometry,
+    term: LinguisticTerm, universe: ContinuousUniverse, geometry: PiecewiseLinearMembership,
     window: _Window, sampleCount: int,
 ) -> PlotSeries:
     """Include exact knots and split paths at visible jumps under zero extension."""
@@ -281,9 +273,20 @@ def _PreparePiecewiseSeries(
     sampled = SampleSegmentedPlot(
         term.fuzzySet, term.name, window, breakCoordinates=tuple(breaks),
         samplesPerSegment=sampleCount, extraCoordinates=tuple(coordinate for coordinate, _ in geometry.knots),
+        allowSparseGrid=True,
     )
+    breakPositions = {_ExactRealRatio(coordinate) for coordinate in breaks}
+    firstPosition, lastPosition = _ExactRealRatio(first[0]), _ExactRealRatio(last[0])
+    paths = []
 
-    return PlotSeries(term.name, tuple(segment.samples for segment in sampled.segments), sampled.breakMarkers, tuple(limits))
+    for segment in sampled.segments:
+        # A jump's actual grade is also its limit from inside the knot interval.
+        start, end = map(_ExactRealRatio, segment.window)
+        prefix = (first,) if start == firstPosition and start in breakPositions else ()
+        suffix = (last,) if end == lastPosition and end in breakPositions else ()
+        paths.append((*prefix, *segment.samples, *suffix))
+
+    return PlotSeries(term.name, tuple(paths), sampled.breakMarkers, tuple(limits))
 
 
 def _TriangleLimits(

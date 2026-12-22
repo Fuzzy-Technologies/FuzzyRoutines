@@ -28,6 +28,7 @@ _FIXTURES = _SCHEMA_DIRECTORY / "config-v1" / "fixtures"
     [
         "valid-historical-scale.json",
         "valid-discrete-scale.json",
+        "valid-point-memberships.json",
         "valid-project.json",
         "invalid-semantic-reference.json",
     ],

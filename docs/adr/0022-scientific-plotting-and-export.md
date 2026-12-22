@@ -63,10 +63,15 @@ the scalar API.
 | Custom callable with unknown continuity   | Show sampled markers by default. A caller may declare continuous segments and breakpoints for lines, with that assumption recorded in the figure or accompanying evidence. The renderer does not infer continuity from apparent smoothness.                                                                                                                                                                                                                                                                                             |
 | Discrete universe                         | Plot one marker per declared coordinate inside the window, including zero grades. Optional stems are vertical guides only. No joins, area fills, synthesized coordinates, interpolation or resampling. A continuous function evaluated on a discrete universe follows this rule.                                                                                                                                                                                                                                                        |
 
-A finite grid is display resolution, not an error bound. Validate it before
-evaluation and reject requests that cannot yield the required distinct display
-coordinates for a visible continuous segment; do not shift a knot or input
-coordinate to make a grid fit. Record the effective display window, base
+A finite grid sets display resolution. Validate it before evaluation and reject
+requests that cannot yield the required distinct display coordinates for a
+visible continuous segment. Explicit piecewise-linear models can use the
+available endpoints and exact knots when their base grid cannot fit
+([#401](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/401)).
+For very narrow windows, project exact coordinates onto a unit interval
+before conversion to binary64. Label both ends in the original units.
+Reject collisions within a projected series before writing output.
+Preserve each knot and input coordinate as declared. Record the effective display window, base
 sample count, added coordinates and any declared segmentation. Never round
 grades before drawing or testing an annotation.
 

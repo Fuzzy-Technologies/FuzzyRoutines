@@ -22,6 +22,7 @@ from ._config_mamdani_model import MamdaniCentroid, _ConfiguredMamdani, _DecodeM
 from ._config_scale_model import (
     ScaleDefinition,
     ScaleRepresentatives,
+    _ConfiguredMembership,
     _DecodeDefinitions,
     _Object,
     _ScaleModel,
@@ -31,7 +32,6 @@ from ._config_structure import CheckConfigStructure
 from ._config_sugeno_model import _ConfiguredSugeno, _DecodeSugeno
 from .domain import ContinuousUniverse, DiscreteUniverse
 from .inference import MamdaniModel, SugenoModel
-from .membership import MembershipFunction
 
 __all__ = [
     "AssembleModel",
@@ -103,7 +103,7 @@ class ModelConfiguration:
         return self._Definitions().universes
 
     @property
-    def memberships(self) -> Mapping[str, MembershipFunction]:
+    def memberships(self) -> Mapping[str, _ConfiguredMembership]:
         """Read-only built-in membership definitions keyed by wire ID."""
 
         return self._Definitions().memberships
@@ -142,7 +142,7 @@ class ModelConfiguration:
 
 def AssembleModel(
     universes: Mapping[str, ContinuousUniverse | DiscreteUniverse],
-    memberships: Mapping[str, MembershipFunction],
+    memberships: Mapping[str, _ConfiguredMembership],
     scales: Mapping[str, ScaleDefinition],
     *,
     inference: MamdaniBinding | SugenoBinding | None = None,
@@ -151,7 +151,7 @@ def AssembleModel(
 
     Args:
         universes: Local universe definitions under exact v1 IDs.
-        memberships: Allowlisted built-in families under exact v1 IDs.
+        memberships: Allowlisted analytical and point-defined memberships under exact v1 IDs.
         scales: Scale definitions with explicit universe, term and membership IDs.
         inference: Optional rule base bound to the definitions by exact ordered IDs.
 

@@ -22,6 +22,10 @@ The project fixture illustrates inline models, presentation, and scenarios.
 - [Discrete scale](fixtures/valid-discrete-scale.json) evaluates an analytical
   Harrington function only at the three declared coordinates. It does not
   interpolate between coordinates in the discrete universe.
+- [Point memberships](fixtures/valid-point-memberships.json) store a discrete
+  table and a piecewise-linear curve on irregular knots. At `1` the curve
+  returns `0.625`, while the table has no grade at that coordinate. Beyond
+  the knots the curve uses the explicit `zero` policy.
 - [Project](fixtures/valid-project.json) contains a Mamdani model called
   `centroid` and a Sugeno model called `weighted`. The `quarter` scenario
   selects `weighted` at `risk = 0.25`. Its rules fire at `0.875` and `0.125`

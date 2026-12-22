@@ -9,6 +9,7 @@ import subprocess
 import sys
 from fractions import Fraction
 from unittest.mock import patch
+from math import nextafter
 from xml.etree import ElementTree
 
 import pytest
@@ -28,6 +29,7 @@ from fuzzyroutines.plotting import (
     PlotSamplingError,
     _PreparePlotSeries,
 )
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 _SVG_NS = {"svg": "http://www.w3.org/2000/svg"}
 
@@ -182,6 +184,110 @@ def test_ExportDiscreteSingletonAndUnknownContinuityWithoutJoining(tmpPath):
     )
     assert b'id="series-0-markers"' in continuous.read_bytes()
     assert b'id="series-0-path-0"' not in continuous.read_bytes()
+
+
+def test_PiecewisePlotIncludesExactKnotsWhenTheBaseGridCannotFit():
+    """Retain nearby rational knots even when binary64 rounds two together."""
+
+    middle = Fraction(2**54 + 1, 2**54)
+    right = nextafter(1, 2)
+    knots = ((1, 0.25), (middle, 1), (right, 0.125))
+    universe = ContinuousUniverse(1, right, True, True)
+    fuzzySet = ScalarFuzzySet(universe, PiecewiseLinearMembership(knots))
+    series = _PreparePlotSeries(LinguisticTerm("Narrow curve", fuzzySet), (1, right), 401)
+    assert series.paths == (knots,)
+    assert series.paths[0][1][0] is middle
+
+
+@pytest.mark.parametrize("rationalMiddle", (False, True))
+def test_ExportPiecewiseSvgSeparatesCloseKnotsInOriginalCoordinateUnits(tmpPath, rationalMiddle):
+    """Keep the true relative horizontal position and readable limits in the SVG."""
+
+    pytest.importorskip("matplotlib")
+    adjacent = nextafter(1, 2)
+    middle = Fraction(2**54 + 1, 2**54) if rationalMiddle else adjacent
+    right = nextafter(adjacent, 2)
+    curve = PiecewiseLinearMembership(((1, 0.25), (middle, 1), (right, 0.125)))
+    universe = ContinuousUniverse(1, right, True, True)
+    destination = ExportMembershipPlot(curve, tmpPath / "close-knots.svg", universe=universe)
+    svg = ElementTree.parse(destination).getroot()
+    path = svg.find(".//svg:g[@id='series-0-path-0']/svg:path", _SVG_NS)
+    assert path is not None
+    tokens = path.attrib["d"].split()
+    assert tokens[::3] == ["M", "L", "L"]
+    leftX, middleX, rightX = map(float, tokens[1::3])
+    leftY, middleY, rightY = map(float, tokens[2::3])
+    assert leftX < middleX < rightX
+    assert middleY < leftY < rightY
+    assert (middleX - leftX) / (rightX - leftX) == pytest.approx(float((Fraction(middle) - 1) / (Fraction(right) - 1)))
+    xAxis = svg.find(".//svg:g[@id='matplotlib.axis_1']", _SVG_NS)
+    assert xAxis is not None
+    labels = [element.text for element in xAxis.findall(".//svg:text", _SVG_NS)]
+    assert labels[:2] == ["1", "1.0000000000000004"]
+
+
+def test_ExportPiecewiseSvgRejectsKnotsThatStillCollapseAfterConditioning(tmpPath):
+    """Raise a domain error if distinct exact samples map to the same artist coordinate."""
+
+    pytest.importorskip("matplotlib")
+    middle = nextafter(1, 2)
+    nearby = Fraction(middle) + Fraction(1, 2**120)
+    right = nextafter(middle, 2)
+    knots = ((1, 0.25), (middle, 1), (nearby, 0.5), (right, 0.125))
+    universe = ContinuousUniverse(1, right, True, True)
+    curve = PiecewiseLinearMembership(knots)
+    target = tmpPath / "indistinguishable.svg"
+
+    with pytest.raises(InvalidDomainError, match="cannot distinguish"):
+        ExportMembershipPlot(curve, target, universe=universe)
+
+    assert not target.exists()
+
+
+def test_PiecewisePlotDrawsAContinuousSegmentBetweenAdjacentJumpKnots():
+    """Draw the interior line even when no binary64 sample fits between its knots."""
+
+    right = nextafter(1, 2)
+    outer = (nextafter(1, 0), nextafter(right, 2))
+    knots = ((1, 0.5), (right, 0.75))
+    universe = ContinuousUniverse(*outer, True, True)
+    fuzzySet = ScalarFuzzySet(universe, PiecewiseLinearMembership(knots, boundary="zero"))
+    series = _PreparePlotSeries(LinguisticTerm("Adjacent jumps", fuzzySet), outer, 401)
+    assert series.paths == (((outer[0], 0),), knots, ((outer[1], 0),))
+    assert series.markers == knots
+    assert series.openMarkers == ((1, 0), (right, 0))
+
+
+def test_PiecewisePlotKeepsAnExactExteriorSampleBeyondTheLargestFloat():
+    """Use a finite exact endpoint when stepping inward in binary64 would overflow."""
+
+    maximum = sys.float_info.max
+    right = Fraction(maximum) + 1
+    knots = ((maximum / 2, 0.5), (maximum, 0.75))
+    window = (knots[0][0], right)
+    universe = ContinuousUniverse(*window, True, True)
+    fuzzySet = ScalarFuzzySet(universe, PiecewiseLinearMembership(knots, boundary="zero"))
+    series = _PreparePlotSeries(LinguisticTerm("Extreme jump", fuzzySet), window, 2)
+    assert series.paths[0][0] == knots[0] and series.paths[0][-1] == knots[-1]
+    assert series.paths[1] == ((right, 0),)
+    assert series.paths[1][0][0] is right
+    assert series.markers == (knots[-1],) and series.openMarkers == ((maximum, 0),)
+
+
+def test_DiscreteTablePlotOnlySamplesVisibleDeclaredPoints(tmpPath):
+    """Preserve zero grades and exact point coordinates as unconnected markers."""
+
+    point = Fraction(1, 3)
+    table = DiscreteMembershipTable(((-1, 0.25), (point, 0), (1, 0.75)))
+    fuzzySet = ScalarFuzzySet(table.universe, table)
+    series = _PreparePlotSeries(LinguisticTerm("Table", fuzzySet), (0, 1), 401)
+    assert series.markers == table.points[1:] and not series.paths
+    assert series.markers[0][0] is point
+
+    pytest.importorskip("matplotlib")
+    destination = ExportMembershipPlot(table, tmpPath / "table.svg", universe=table.universe, displayWindow=(0, 1))
+    svg = destination.read_bytes()
+    assert b'id="series-0-markers"' in svg and b'id="series-0-path-0"' not in svg
 
 
 def test_ExportPlotGuardsExistingBytesAndReportsScalarFailure(tmpPath):

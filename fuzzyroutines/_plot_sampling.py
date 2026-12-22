@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import groupby, pairwise
-from math import inf, nextafter
+from math import inf, isfinite, nextafter
 from typing import cast
 
 from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse
@@ -233,6 +233,7 @@ def SampleSegmentedPlot(
     breakCoordinates: tuple[MembershipScalar, ...],
     samplesPerSegment: int,
     extraCoordinates: tuple[MembershipScalar, ...] = (),
+    allowSparseGrid: bool = False,
 ) -> SegmentedPlotSamples:
     """Split a visible scalar series into independent paths at declared breaks.
 
@@ -244,6 +245,8 @@ def SampleSegmentedPlot(
             Breaks outside the visible set are ignored.
         samplesPerSegment: Base grid count for each nondegenerate path.
         extraCoordinates: Declared knots or inputs to merge into the paths.
+        allowSparseGrid: Keep the available endpoints and exact coordinates
+            when a declared linear path cannot fit the requested binary64 grid.
 
     Returns:
         Independent paths that exclude every declared break and one
@@ -276,7 +279,10 @@ def SampleSegmentedPlot(
     visibleBreaks = tuple(point for point in breaks if interval.Includes(point))
 
     if not visibleBreaks:
-        segment = _SamplePlotInterval(fuzzySet, seriesName, interval, samplesPerSegment, extraCoordinates)
+        segment = _SamplePlotInterval(
+            fuzzySet, seriesName, interval, samplesPerSegment, extraCoordinates,
+            allowSparseGrid=allowSparseGrid,
+        )
         return SegmentedPlotSamples((segment,), ())
 
     leftLimit, rightLimit = map(_ExactRealRatio, (interval.left, interval.right))
@@ -292,6 +298,7 @@ def SampleSegmentedPlot(
             fuzzySet, seriesName,
             _PlotInterval(left, right, edgeIndex == 0 and leftClosed, edgeIndex == len(edges) - 2 and rightClosed),
             samplesPerSegment, extraCoordinates,
+            allowSparseGrid=allowSparseGrid,
         )
         for edgeIndex, (left, right) in enumerate(pairwise(edges))
     )
@@ -329,6 +336,8 @@ def _SamplePlotInterval(
     interval: _PlotInterval,
     sampleCount: int,
     extraCoordinates: tuple[MembershipScalar, ...],
+    *,
+    allowSparseGrid: bool = False,
 ) -> ContinuousPlotSamples:
     """Sample a clipped interval with its own endpoint inclusion rules."""
 
@@ -340,10 +349,31 @@ def _SamplePlotInterval(
     first = left if interval.leftClosed else _InteriorFloat(left, inf)
     last = right if interval.rightClosed else _InteriorFloat(right, -inf)
 
-    if _ExactRealRatio(first) >= _ExactRealRatio(last):
-        raise InvalidDomainError("Plot segment cannot supply the requested distinct grid coordinates.")
+    if allowSparseGrid and (not isfinite(first) or not isfinite(last)):
+        # An open edge at a binary64 extreme can still have an exact real closed neighbor.
+        available = tuple(point for point in (first, last) if isfinite(point) and interval.Includes(point))
 
-    grid = _ClosedPlotGrid(first, last, sampleCount)
+        return _SampleContinuousGrid(fuzzySet, seriesName, interval, available, extraCoordinates)
+
+    firstPosition, lastPosition = map(_ExactRealRatio, (first, last))
+    grid: tuple[float, ...]
+
+    if firstPosition >= lastPosition:
+        if not allowSparseGrid:
+            raise InvalidDomainError("Plot segment cannot supply the requested distinct grid coordinates.")
+
+        grid = (first,) if firstPosition == lastPosition else ()
+
+    else:
+        try:
+            grid = _ClosedPlotGrid(first, last, sampleCount)
+
+        except InvalidDomainError:
+            if not allowSparseGrid:
+                raise
+
+            grid = (first, last)
+
     return _SampleContinuousGrid(fuzzySet, seriesName, interval, grid, extraCoordinates)
 
 
@@ -377,7 +407,7 @@ def _SampleContinuousGrid(
 
     left, right = interval.left, interval.right
     limits = {_ExactRealRatio(left), _ExactRealRatio(right)}
-    tagged = [(point, True) for point in (grid[0], grid[-1]) if _ExactRealRatio(point) in limits]
+    tagged = [(point, True) for point in grid[:1] + grid[-1:] if _ExactRealRatio(point) in limits]
 
     for value in extraCoordinates:
         point = _RequireFiniteReal(value, "extra plot coordinate")

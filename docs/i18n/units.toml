@@ -7851,29 +7851,13 @@ evidence = "Independent EN/RU/zh-CN editorial and mathematical review against un
 id = "module:fuzzyroutines.batches"
 kind = "module"
 sourcePath = "fuzzyroutines/batches.py"
-sourceHash = "sha256:dc6f1cf4f67770911b93dc1c8dbf7ffb5972b502add5d6c5c9d491168d26964b"
+sourceHash = "sha256:8add49a8ec3dc71ee31d39600ad75c27a4425da54d43b78c259591fbce667d28"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.batches.md"
-sourceHash = "sha256:dc6f1cf4f67770911b93dc1c8dbf7ffb5972b502add5d6c5c9d491168d26964b"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:dc6f1cf4f67770911b93dc1c8dbf7ffb5972b502add5d6c5c9d491168d26964b"
-reviewedTranslationHash = "sha256:c24fa89d3218ed8ec1e0bf2d443fea823d0c216a9b28a59528861735da0664ec"
-reviewer = "review21 (AI; maintainer-delegated source and localization verification)"
-reviewedAt = "2026-10-14T19:15:12Z"
-evidence = "review21 independently reviewed NumPy source through 10b505d; current batches.py Git blob equals that revision. ci21 independently reviewed integration e6d0d09 and 4ea6241. review21 read current English/Russian/Chinese prose and verified code, math, API identities, array ownership, scalar parity limits, selection and error contracts. The NumPy guide assertions executed successfully; installed-wheel and full CI evidence remain pending."
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:dc6f1cf4f67770911b93dc1c8dbf7ffb5972b502add5d6c5c9d491168d26964b"
-reviewedTranslationHash = "sha256:c24fa89d3218ed8ec1e0bf2d443fea823d0c216a9b28a59528861735da0664ec"
-reviewer = "review21 (AI; maintainer-delegated source and localization verification)"
-reviewedAt = "2026-10-14T19:15:12Z"
-evidence = "review21 independently reviewed NumPy source through 10b505d; current batches.py Git blob equals that revision. ci21 independently reviewed integration e6d0d09 and 4ea6241. review21 read current English/Russian/Chinese prose and verified code, math, API identities, array ownership, scalar parity limits, selection and error contracts. The NumPy guide assertions executed successfully; installed-wheel and full CI evidence remain pending."
+sourceHash = "sha256:8add49a8ec3dc71ee31d39600ad75c27a4425da54d43b78c259591fbce667d28"
 
 [[units]]
 id = "page:api.modern.batches"
@@ -7907,69 +7891,37 @@ evidence = "review21 independently reviewed NumPy source through 10b505d; curren
 id = "page:guides.numpy-batches"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/numpy-batches.md"
-sourceHash = "sha256:550cdb605ac71f0a73e700d5753d2305f5e19cbf4e47647f03caac5346668f31"
+sourceHash = "sha256:8a7dc1da33bd4e18316f15a8fb551eab889c90710975f278b11b97beca53f594"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/numpy-batches.md"
-sourceHash = "sha256:550cdb605ac71f0a73e700d5753d2305f5e19cbf4e47647f03caac5346668f31"
+sourceHash = "sha256:8a7dc1da33bd4e18316f15a8fb551eab889c90710975f278b11b97beca53f594"
 
 [[units]]
 id = "symbol:fuzzyroutines.batches.EvaluateMembershipBatch"
 kind = "symbol"
 sourcePath = "fuzzyroutines/batches.py"
-sourceHash = "sha256:591c7eb5e2bf541eab79c900530607113451aaa979f4e86c81d976b27c2d9d13"
+sourceHash = "sha256:7f9e009d303f50fe6f0f65203c51cdd3a361c33e7c38011a8eee73fb5aa0954e"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.batches.EvaluateMembershipBatch.md"
-sourceHash = "sha256:591c7eb5e2bf541eab79c900530607113451aaa979f4e86c81d976b27c2d9d13"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:591c7eb5e2bf541eab79c900530607113451aaa979f4e86c81d976b27c2d9d13"
-reviewedTranslationHash = "sha256:af69daf38918361d079bd9a56a16ae34c630544e8fc8415c85afd2c75a8a7ad3"
-reviewer = "AIna-Dev (AI; maintainer-delegated scientific/editorial review; 2026-10-16 audit)"
-reviewedAt = "2026-10-16T12:16:13Z"
-evidence = "review21 independently reviewed NumPy source through 10b505d; current batches.py Git blob equals that revision. ci21 independently reviewed integration e6d0d09 and 4ea6241. review21 read current English/Russian/Chinese prose and verified code, math, API identities, array ownership, scalar parity limits, selection and error contracts. The NumPy guide assertions executed successfully; installed-wheel and full CI evidence remain pending."
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:591c7eb5e2bf541eab79c900530607113451aaa979f4e86c81d976b27c2d9d13"
-reviewedTranslationHash = "sha256:af69daf38918361d079bd9a56a16ae34c630544e8fc8415c85afd2c75a8a7ad3"
-reviewer = "AIna-Dev (AI; maintainer-delegated scientific/editorial review; 2026-10-16 audit)"
-reviewedAt = "2026-10-16T12:16:13Z"
-evidence = "review21 independently reviewed NumPy source through 10b505d; current batches.py Git blob equals that revision. ci21 independently reviewed integration e6d0d09 and 4ea6241. review21 read current English/Russian/Chinese prose and verified code, math, API identities, array ownership, scalar parity limits, selection and error contracts. The NumPy guide assertions executed successfully; installed-wheel and full CI evidence remain pending."
+sourceHash = "sha256:7f9e009d303f50fe6f0f65203c51cdd3a361c33e7c38011a8eee73fb5aa0954e"
 
 [[units]]
 id = "symbol:fuzzyroutines.batches.FuzzifyBatch"
 kind = "symbol"
 sourcePath = "fuzzyroutines/batches.py"
-sourceHash = "sha256:15d176c1a105b4250ac30d04ebe3c43ad61335993cbccb9b60e179279dd12607"
+sourceHash = "sha256:4c9b6f2233f3bfc82c6a566f4d39aa1278c1bdb13648703d6307becdfac63f40"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.batches.FuzzifyBatch.md"
-sourceHash = "sha256:15d176c1a105b4250ac30d04ebe3c43ad61335993cbccb9b60e179279dd12607"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:15d176c1a105b4250ac30d04ebe3c43ad61335993cbccb9b60e179279dd12607"
-reviewedTranslationHash = "sha256:90738f6b4a7679c36a819546a9561b927bdd2d9cf02824920e1909074826ed23"
-reviewer = "AIna-Dev (AI; maintainer-delegated scientific/editorial review; 2026-10-16 audit)"
-reviewedAt = "2026-10-16T12:16:13Z"
-evidence = "review21 independently reviewed NumPy source through 10b505d; current batches.py Git blob equals that revision. ci21 independently reviewed integration e6d0d09 and 4ea6241. review21 read current English/Russian/Chinese prose and verified code, math, API identities, array ownership, scalar parity limits, selection and error contracts. The NumPy guide assertions executed successfully; installed-wheel and full CI evidence remain pending."
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:15d176c1a105b4250ac30d04ebe3c43ad61335993cbccb9b60e179279dd12607"
-reviewedTranslationHash = "sha256:90738f6b4a7679c36a819546a9561b927bdd2d9cf02824920e1909074826ed23"
-reviewer = "AIna-Dev (AI; maintainer-delegated scientific/editorial review; 2026-10-16 audit)"
-reviewedAt = "2026-10-16T12:16:13Z"
-evidence = "review21 independently reviewed NumPy source through 10b505d; current batches.py Git blob equals that revision. ci21 independently reviewed integration e6d0d09 and 4ea6241. review21 read current English/Russian/Chinese prose and verified code, math, API identities, array ownership, scalar parity limits, selection and error contracts. The NumPy guide assertions executed successfully; installed-wheel and full CI evidence remain pending."
+sourceHash = "sha256:4c9b6f2233f3bfc82c6a566f4d39aa1278c1bdb13648703d6307becdfac63f40"
 
 [[units]]
 id = "symbol:fuzzyroutines.batches.ScaleBatchResult"
@@ -8013,19 +7965,19 @@ state = "missing"
 id = "page:api.modern.configuration"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/configuration.md"
-sourceHash = "sha256:622a1c79548fa9fcde4d37fc76a21c3848a5a906130a768fd9787eff7345b72a"
+sourceHash = "sha256:ec6f55713657fc0f379d10f9346e67594fdca475c750cc1e012d88f2c27a9aef"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/configuration.md"
-sourceHash = "sha256:622a1c79548fa9fcde4d37fc76a21c3848a5a906130a768fd9787eff7345b72a"
+sourceHash = "sha256:ec6f55713657fc0f379d10f9346e67594fdca475c750cc1e012d88f2c27a9aef"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.AssembleModel"
 kind = "symbol"
 sourcePath = "fuzzyroutines/configuration.py"
-sourceHash = "sha256:a1ea1c448abc053c2572610d409bd7324e46a9bec7cc2a309d5ebbf26a8377e8"
+sourceHash = "sha256:44736343f9317023091f23550c13f7437ac314fa17eac6c320db9de8cad853ad"
 reviewClass = "technical"
 
 [units.translations.ru]
@@ -8095,7 +8047,7 @@ state = "missing"
 id = "symbol:fuzzyroutines.configuration.ScaleDefinition"
 kind = "symbol"
 sourcePath = "fuzzyroutines/_config_scale_model.py"
-sourceHash = "sha256:4f5551b4474d24ae3064ab119b8165971daf42691bc19de694ae6e4332e4d067"
+sourceHash = "sha256:6bec4810e4dfd72f88981ff41cc9ffaf955347434451ac20467b7604bc2f4df4"
 reviewClass = "technical"
 
 [units.translations.ru]
@@ -8275,25 +8227,25 @@ sourceHash = "sha256:2459e03ac25687992d4c0a28e9f741e5eb3727fe88e3a769c4adfa20a29
 id = "page:guides.plot-export"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/plot-export.md"
-sourceHash = "sha256:7d0e36d9001b72d5a57d2d3f72b4561514d3d98e2e27ac6ef5057082c62dad97"
+sourceHash = "sha256:50b99e218bb5de8d0baae7cb6ff94e58a51f3720a22fc794415dcc3f25125ce6"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/plot-export.md"
-sourceHash = "sha256:7d0e36d9001b72d5a57d2d3f72b4561514d3d98e2e27ac6ef5057082c62dad97"
+sourceHash = "sha256:50b99e218bb5de8d0baae7cb6ff94e58a51f3720a22fc794415dcc3f25125ce6"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"
 kind = "symbol"
 sourcePath = "fuzzyroutines/plotting.py"
-sourceHash = "sha256:57521ed9682774cee93a17cd8ec2ee86ba0e3cfcae5edbb4e4e9e39b6125cacb"
+sourceHash = "sha256:50576b36be319f45413efce559f771990937d378573bd284ee33f7dec472257e"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.plotting.ExportMembershipPlot.md"
-sourceHash = "sha256:57521ed9682774cee93a17cd8ec2ee86ba0e3cfcae5edbb4e4e9e39b6125cacb"
+sourceHash = "sha256:50576b36be319f45413efce559f771990937d378573bd284ee33f7dec472257e"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.PlotSamplingError"
