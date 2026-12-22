@@ -130,9 +130,12 @@ on stdout and return zero.
 - `fuzzify` returns `scale`, `coordinate`, `memberships` (ordered
   `{term, grade}` records), `confidence`, `tiedTerms`, `selectedTerms`,
   and `match`.
-- `infer` returns `kind`, `method` and `value`. For Mamdani without a
-  centroid request, `value` is null and `method` is `fuzzy-set`. The
-  aggregate evaluator remains in memory and is not serialized. If enabled,
+- `infer` returns `kind`, `method` and `value`. For Mamdani with no scalar
+  selection, `value` is null and `method` is `fuzzy-set`. The `centroid`
+  block retains its `adaptive-simpson` method and numerical policy. With an
+  explicit `defuzzification` block, apply `bisector`, `som`, `mom` or `lom`
+  to the aggregate on the declared window and report that method ID and its
+  scalar result. The aggregate evaluator stays in memory. If enabled,
   `trace` has `inputGrades` (ordered `{input, term, grade}` records) and
   `rules` (ordered records with `rule` ID, `antecedentGrade`, `weight` and
   `firingStrength`). A Sugeno rule record also carries `consequentValue`,
@@ -155,8 +158,8 @@ Exit codes and error categories are stable:
 - `3`, `configuration`, for malformed, unsupported or semantically
   invalid envelopes, preserving the codec diagnostic.
 - `4`, `evaluation`, for domain violations, no firing, undefined
-  representative or centroid results, numerical failures, and renderer errors
-  on otherwise valid requests.
+  representative or defuzzification results, numerical failures, and
+  renderer errors on otherwise valid requests.
 - `5`, `io`, for file access, output conflicts and write failures.
 - `6`, `capability`, for missing optional codec or renderer support.
 
@@ -242,6 +245,14 @@ With the renderer installed and a fresh output path, the JPEG command with
 on stdout followed by LF. The missing-background command exits `2`, leaves
 stdout empty, emits a JSON error on stderr with `error.category` equal to
 `usage`, and does not create `missing-background.jpeg`.
+
+The [defuzzification example](../../examples/defuzzification_project.json)
+stores the same Mamdani output with each selection method. At `load = 0.5`
+the `bisector` model emits `method: "bisector"` and `value: 0.40625`.
+The `tied-mom` model emits `method: "mom"` and `value: 0.5`. Its mean
+lies in the gap between the equal peaks. An explain request retains the
+ordinary firing trace for either model. The same model declarations work
+in YAML projects and scalar batches.
 
 ## Consequences
 

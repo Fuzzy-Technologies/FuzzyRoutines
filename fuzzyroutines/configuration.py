@@ -18,7 +18,7 @@ from typing import cast
 from ._config_envelope import ConfigEnvelopeError
 from ._config_export import EncodeModel, _EncodeModelBytes, _Model
 from ._config_json import ConfigurationError, DecodeConfigJson, JsonValue
-from ._config_mamdani_model import MamdaniCentroid, _ConfiguredMamdani, _DecodeMamdani
+from ._config_mamdani_model import MamdaniCentroid, MamdaniDefuzzification, _ConfiguredMamdani, _DecodeMamdani
 from ._config_scale_model import (
     ScaleDefinition,
     ScaleRepresentatives,
@@ -40,6 +40,7 @@ __all__ = [
     "LoadModel",
     "MamdaniBinding",
     "MamdaniCentroid",
+    "MamdaniDefuzzification",
     "ModelConfiguration",
     "ScaleDefinition",
     "ScaleRepresentatives",
@@ -58,6 +59,7 @@ class MamdaniBinding:
         outputId: Output variable ID, distinct from every input ID.
         outputScaleId: ID of the continuous scale bound to the output.
         centroid: Closed window and numerical policy when explicitly declared.
+        defuzzification: Alternative geometric selection, mutually exclusive with centroid.
     """
 
     model: MamdaniModel
@@ -66,6 +68,7 @@ class MamdaniBinding:
     outputId: str
     outputScaleId: str
     centroid: MamdaniCentroid | None = None
+    defuzzification: MamdaniDefuzzification | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +131,7 @@ class ModelConfiguration:
         if isinstance(snapshot, _ConfiguredMamdani):
             return MamdaniBinding(
                 snapshot.model, inputs, snapshot.ruleIds, snapshot.outputId, snapshot.outputScaleId, snapshot.centroid,
+                snapshot.defuzzification,
             )
 
         return SugenoBinding(snapshot.model, inputs, snapshot.ruleIds, snapshot.outputUniverseId)
@@ -176,7 +180,7 @@ def AssembleModel(
         if isinstance(inference, MamdaniBinding):
             snapshot = _ConfiguredMamdani(
                 inference.model, definitions, inputIds, scaleIds, ruleIds,
-                inference.outputId, inference.outputScaleId, inference.centroid,
+                inference.outputId, inference.outputScaleId, inference.centroid, inference.defuzzification,
             )
 
         else:

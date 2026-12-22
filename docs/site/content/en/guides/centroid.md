@@ -82,4 +82,72 @@ decision. Truncating a curve changes the centroid being requested.
 python -I examples/guide.py --scenario centroid
 ```
 
+## Choose a defuzzification method {#defuzzification-choices}
+
+Call `Defuzzify` with an explicit method. For a continuous set, supply a finite
+closed integration window within the universe. The continuous alternatives
+require supported piecewise-linear geometry. A dense sampling grid alone
+cannot establish a maximum tie for an arbitrary membership callback.
+
+| Method     | Use it when                                                                                                                   |
+|------------|-------------------------------------------------------------------------------------------------------------------------------|
+| `centroid` | Every part of the membership area should contribute in proportion to its moment.                                              |
+| `bisector` | You want the first coordinate that splits the area in half. Use this leftmost choice when half the area ends at a gap.        |
+| `som`      | You need the smallest coordinate that attains the maximum grade.                                                              |
+| `mom`      | You want to average isolated maxima or use the length-weighted center of maximal plateaus. The result can lie between maxima. |
+| `lom`      | You need the largest coordinate that attains the maximum grade.                                                               |
+
+The asymmetric profile is a trapezoid with knots `(0, 0.125, 0.5, 1)` at full
+strength. Its rising triangle, plateau and falling triangle have areas
+$1/16$, $3/8$ and $1/4$. The total area is $11/16$ and the first moment is
+$37/128$, so the centroid is $37/88$. Half the area is reached on the plateau
+at $1/8+(11/32-1/16)=13/32$. The maximal plateau runs from $1/8$ to $1/2$,
+and its midpoint is $5/16$.
+
+The second profile has two equal peaks at $1/8$ and $7/8$. Each triangle
+has area $3/16$, with a zero-membership gap from $3/8$ to $5/8$. The
+bisector selects $3/8$ because the cumulative area reaches half there first.
+The mean of maxima is $1/2$, where the membership grade is zero.
+
+| Continuous profile    | `centroid` | `bisector` | `som` | `mom` | `lom` |
+|-----------------------|------------|------------|-------|-------|-------|
+| Asymmetric trapezoid  | 37/88      | 13/32      | 1/8   | 5/16  | 1/2   |
+| Separated equal peaks | 1/2        | 3/8        | 1/8   | 1/2   | 7/8   |
+
+[![Five defuzzification coordinates on the asymmetric profile](../assets/figures/defuzzification-asymmetric.svg)](../assets/figures/defuzzification-asymmetric.svg)
+
+[![Defuzzification coordinates on a profile with two separated equal peaks](../assets/figures/defuzzification-tied.svg)](../assets/figures/defuzzification-tied.svg)
+
+For a discrete universe, grades are masses at the declared coordinates. The
+spacing supplies no interval widths. The atoms at `(0, 2, 10)` with grades
+`(0.25, 1, 1)` have centroid `16/3`, bisector `2` and mean of maxima `6`.
+Zero total mass or area leaves the corresponding result undefined. The
+maximum methods require an attained positive maximum.
+
+Run the [public API comparison](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/defuzzification.py)
+with the matching development package installed. The optional `plot` extra
+regenerates the SVGs in an existing directory.
+
+```bash
+python -I examples/defuzzification.py
+python -I examples/defuzzification.py --figures docs/site/content/en/assets/figures \
+  --project examples/defuzzification_project.json --overwrite
+```
+
+The [portable project](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/defuzzification_project.json)
+holds the same asymmetric output behind a rule that fires at strength one
+when `load = 0.5`. Use the development calculator with the `config` extra.
+Select `centroid`, `bisector`, `som`, `mom` or `lom` for the first profile,
+or `tied-mom` to reproduce the zero-membership midpoint. The centroid
+model stores its integration window and numerical policy under `centroid`.
+Alternative models store the explicit method and window under `defuzzification`.
+
+```bash
+fuzzyroutines infer --project examples/defuzzification_project.json --model bisector --input load=0.5 --explain
+fuzzyroutines infer --project examples/defuzzification_project.json --model tied-mom --input load=0.5 --explain
+```
+
+These commands return `0.40625` and `0.5`, respectively. The trace reports
+the firing strengths alongside the selected method and result.
+
 Continue with [scale auditing](scale-audit.md).

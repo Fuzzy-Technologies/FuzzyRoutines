@@ -17,9 +17,14 @@ SPDX-License-Identifier: Apache-2.0
 бы к потере точности. Валидатор загружается по требованию, поэтому скалярные
 вычисления не требуют установки дополнения.
 
-Пример сохраняет две модели с общей треугольной шкалой. После загрузки
-он проверяет центроид Мамдани и результат Сугено, а затем разбирает ошибку
-дублирования ключей JSON.
+В примере модель Мамдани и модель Сугено используют общую шкалу. Правило
+Мамдани срабатывает со степенью 0,5. Центроид равен 0,5, а левая
+граница множества максимумов равна 0,25. Для модели Мамдани
+задайте один из блоков `centroid` или `defuzzification`. Альтернативный
+метод требует поддерживаемой кусочно-линейной геометрии, активации
+минимумом или произведением и агрегации максимумом. Калькулятор
+применяет сохранённый метод. В Python выполните скалярный вывод и
+передайте агрегированное множество в `Defuzzify` для этих методов.
 
 ```python
 from fuzzyroutines import (
@@ -28,8 +33,9 @@ from fuzzyroutines import (
 )
 from fuzzyroutines.configuration import (
     AssembleModel, ConfigurationError, DumpModel, LoadModel, MamdaniBinding,
-    MamdaniCentroid, ScaleDefinition, ScaleRepresentatives, SugenoBinding,
+    MamdaniCentroid, MamdaniDefuzzification, ScaleDefinition, ScaleRepresentatives, SugenoBinding,
 )
+from fuzzyroutines.defuzzification import Defuzzify
 from fuzzyroutines.inference import (
     ConstantConsequent, FuzzyVariable, InferencePolicy, MamdaniModel,
     MamdaniRule, SugenoModel, SugenoRule, TermCondition,
@@ -59,6 +65,10 @@ inputs = (("risk", "scale"),)
 rules = ("respond",)
 bindings = (
     MamdaniBinding(mamdani, inputs, rules, "response", "scale", MamdaniCentroid(window, centroidPolicy)),
+    MamdaniBinding(
+        mamdani, inputs, rules, "response", "scale",
+        defuzzification=MamdaniDefuzzification(domain=window, method="som"),
+    ),
     SugenoBinding(sugeno, inputs, rules, "unit"),
 )
 
@@ -69,10 +79,16 @@ for binding in bindings:
     assert DumpModel(loaded) == encoded
     inference = loaded.inference
 
-    if isinstance(inference, MamdaniBinding):
-        assert inference.centroid is not None
+    if isinstance(inference, MamdaniBinding) and inference.centroid is not None:
         result = inference.model.Evaluate({"Risk": 0.25}, inference.centroid.domain, inference.centroid.policy)
-        assert abs(result.value - 0.5) < 1e-12
+        assert result.value is not None and abs(result.value - 0.5) < 1e-12
+
+    elif isinstance(inference, MamdaniBinding):
+        choice = inference.defuzzification
+        assert choice is not None and choice == MamdaniDefuzzification(domain=window, method="som")
+        result = inference.model.Evaluate({"Risk": 0.25})
+        assert Defuzzify(result.outputSet, choice.method, choice.domain) == 0.25
+
     else:
         assert isinstance(inference, SugenoBinding)
         result = inference.model.Evaluate({"Risk": 0.25})
@@ -99,5 +115,6 @@ else:
         - ScaleRepresentatives
         - MamdaniBinding
         - MamdaniCentroid
+        - MamdaniDefuzzification
         - SugenoBinding
         - ConfigurationError

@@ -18,7 +18,7 @@ from ._config_json import (
     ConfigPointer,
     ConfigurationError,
 )
-from ._config_mamdani_model import DecodeMamdaniModel, _ConfiguredMamdani
+from ._config_mamdani_model import DecodeMamdaniModel, MamdaniDefuzzification, _ConfiguredMamdani
 from ._config_scale_model import DecodeScaleModel, ScaleDefinition, _ScaleModel
 from ._config_sugeno_model import DecodeSugenoModel, _ConfiguredSugeno
 from .defuzzification import CentroidPolicy
@@ -417,6 +417,21 @@ def _EncodeInference(configured: _ConfiguredMamdani | _ConfiguredSugeno, path: C
             "kind": "mamdani", "output": output, "activation": mamdani.activation.family,
             "aggregation": mamdani.aggregation.family,
         })
+
+        if configured.defuzzification is not None:
+            choice = configured.defuzzification
+            choicePath = (*path, "defuzzification")
+
+            if type(choice) is not MamdaniDefuzzification or configured.centroid is not None:
+                raise ConfigExportError(choicePath, "Declare one Mamdani output selection.")
+
+            if type(choice.method) is not str or choice.method not in ("bisector", "som", "mom", "lom"):
+                raise ConfigExportError((*choicePath, "method"), "Unknown geometric selection method.")
+
+            inference["defuzzification"] = {
+                "domain": _EncodeWindow(choice.domain, (*choicePath, "domain")),
+                "method": choice.method,
+            }
 
         if configured.centroid is not None:
             inference["centroid"] = {

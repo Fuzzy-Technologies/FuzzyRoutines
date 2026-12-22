@@ -35,6 +35,15 @@ or color, edit `presentation`. A reference must use the ID of a definition
 in the correct scope; for instance, the scenario binds `risk`, the input ID,
 even though the runtime variable is named `Risk`.
 
+The [defuzzification project](../../../examples/defuzzification_project.json)
+compares scalar output choices on the same Mamdani profile. A model can store
+`centroid` with its `domain` and numerical `policy`, or `defuzzification`
+with a finite closed `domain` and one of `bisector`, `som`, `mom` or `lom`.
+Omitting both blocks retains the fuzzy result. Alternatives use minimum or
+product activation, maximum aggregation and supported piecewise-linear
+outputs. JSON and YAML preserve the same choice. At `load = 0.5` the
+`bisector` model returns `0.40625`; `tied-mom` returns `0.5`.
+
 ## Checking the files
 
 Run from the repository root with a Draft 2020-12 validator. This example

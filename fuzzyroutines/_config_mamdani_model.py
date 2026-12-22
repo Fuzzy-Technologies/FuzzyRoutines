@@ -6,7 +6,7 @@
 """Private reconstruction of scalar Mamdani v1 model envelopes."""
 
 from dataclasses import dataclass
-from typing import cast
+from typing import Literal, cast
 
 from ._config_inference import (
     _BindAntecedent,
@@ -27,7 +27,9 @@ from ._config_scale_model import (
     _Real,
     _ScaleModel,
 )
+from ._defuzzifiers import _LinearPieces
 from .defuzzification import CentroidPolicy
+from .exceptions import InvalidParameterError, InvalidParameterTypeError
 from .domain import ContinuousUniverse, IntegrationDomain
 from .inference import FuzzyVariable, MamdaniModel, MamdaniRule
 from .operators import SNormPolicy, TNormPolicy
@@ -42,6 +44,19 @@ class MamdaniCentroid:
 
 
 @dataclass(frozen=True, slots=True)
+class MamdaniDefuzzification:
+    """Explicit geometric output selection over a closed Mamdani window.
+
+    Attributes:
+        domain: Finite integration or maximization window.
+        method: Leftmost area bisector or smallest, mean or largest maximum.
+    """
+
+    domain: IntegrationDomain
+    method: Literal["bisector", "som", "mom", "lom"]
+
+
+@dataclass(frozen=True, slots=True)
 class _ConfiguredMamdani:
     """Immutable Mamdani runtime model and declared wire IDs and centroid."""
 
@@ -53,6 +68,7 @@ class _ConfiguredMamdani:
     outputId: str
     outputScaleId: str
     centroid: MamdaniCentroid | None
+    defuzzification: MamdaniDefuzzification | None = None
 
 
 def DecodeMamdaniModel(encoded: bytes) -> _ConfiguredMamdani:
@@ -98,7 +114,24 @@ def _DecodeMamdani(document: _Object, inference: _Object, path: ConfigPath) -> _
             _DecodeCentroidPolicy(cast(_Object, centroidDefinition["policy"])),
         )
 
+    selection = None
+
+    if "defuzzification" in inference:
+        choice = cast(_Object, inference["defuzzification"])
+        choicePath = (*inferencePath, "defuzzification")
+        selection = MamdaniDefuzzification(
+            _DecodeWindow(cast(_Object, choice["domain"]), universe, (*choicePath, "domain")),
+            cast(Literal["bisector", "som", "mom", "lom"], choice["method"]),
+        )
+
+        if inference["aggregation"] != "logic" or inference["activation"] not in ("logic", "algebraic"):
+            raise ScaleModelDecodeError(
+                "invalid-value", choicePath, "Geometric selection requires min or product activation and max aggregation.",
+            )
+
     outputTermNames = _TermNames(outputScale)
+    outputSets = {term.name: term.fuzzySet for term in outputScale.scale.terms}
+    validated: set[str] = set()
     knownRuleIds: set[str] = set()
     knownRuleNames: set[str] = set()
     ruleIds = []
@@ -115,6 +148,17 @@ def _DecodeMamdani(document: _Object, inference: _Object, path: ConfigPath) -> _
                 f"Unknown term ID {termId!r} in output scale ID {outputScaleId!r}.",
             )
 
+        if selection is not None and termId not in validated:
+            window = ContinuousUniverse(selection.domain.left, selection.domain.right, True, True)
+
+            try:
+                _LinearPieces(outputSets[outputTermNames[termId]], window)
+
+            except (InvalidParameterError, InvalidParameterTypeError) as error:
+                raise ScaleModelDecodeError("invalid-value", (*rulePath, "consequent"), str(error)) from error
+
+            validated.add(termId)
+
         ruleId, name = _DeclareIdentity(rule, knownRuleIds, knownRuleNames, rulePath, "rule")
         ruleIds.append(ruleId)
         rules.append(MamdaniRule(name, antecedent, outputTermNames[termId], _Real(rule["weight"])))
@@ -130,5 +174,5 @@ def _DecodeMamdani(document: _Object, inference: _Object, path: ConfigPath) -> _
 
     return _ConfiguredMamdani(
         model, definitions, tuple(bindings), tuple(binding.scaleId for binding in bindings.values()),
-        tuple(ruleIds), outputId, outputScaleId, centroid,
+        tuple(ruleIds), outputId, outputScaleId, centroid, selection,
     )

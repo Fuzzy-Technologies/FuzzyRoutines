@@ -1,0 +1,624 @@
+{
+  "kind": "project",
+  "schemaVersion": 1,
+  "defaults": {
+    "model": "centroid"
+  },
+  "models": {
+    "centroid": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {
+          "kind": "continuous",
+          "left": 0,
+          "right": 1,
+          "leftClosed": true,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "ready": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.5,
+            "right": 1
+          }
+        },
+        "profile": {
+          "family": "trapezoid",
+          "parameters": {
+            "left": 0,
+            "plateauStart": 0.125,
+            "plateauEnd": 0.5,
+            "right": 1
+          }
+        }
+      },
+      "scales": {
+        "load": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "ready",
+              "name": "Ready",
+              "membership": "ready"
+            }
+          ]
+        },
+        "response": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "profile",
+              "name": "Profile",
+              "membership": "profile"
+            }
+          ]
+        }
+      },
+      "inference": {
+        "kind": "mamdani",
+        "inputs": [
+          {
+            "id": "load",
+            "name": "Load",
+            "scale": "load"
+          }
+        ],
+        "output": {
+          "id": "response",
+          "name": "Response",
+          "scale": "response"
+        },
+        "rules": [
+          {
+            "id": "profile",
+            "name": "Profile",
+            "antecedent": {
+              "kind": "term",
+              "input": "load",
+              "term": "ready"
+            },
+            "consequent": "profile",
+            "weight": 1
+          }
+        ],
+        "policy": {
+          "conjunction": "logic",
+          "disjunction": "logic",
+          "negation": {
+            "family": "standard"
+          }
+        },
+        "activation": "logic",
+        "aggregation": "logic",
+        "centroid": {
+          "domain": {
+            "left": 0,
+            "right": 1
+          },
+          "policy": {
+            "absoluteTolerance": 1e-12,
+            "relativeTolerance": 1e-12,
+            "maximumDepth": 24
+          }
+        }
+      }
+    },
+    "bisector": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {
+          "kind": "continuous",
+          "left": 0,
+          "right": 1,
+          "leftClosed": true,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "ready": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.5,
+            "right": 1
+          }
+        },
+        "profile": {
+          "family": "trapezoid",
+          "parameters": {
+            "left": 0,
+            "plateauStart": 0.125,
+            "plateauEnd": 0.5,
+            "right": 1
+          }
+        }
+      },
+      "scales": {
+        "load": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "ready",
+              "name": "Ready",
+              "membership": "ready"
+            }
+          ]
+        },
+        "response": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "profile",
+              "name": "Profile",
+              "membership": "profile"
+            }
+          ]
+        }
+      },
+      "inference": {
+        "kind": "mamdani",
+        "inputs": [
+          {
+            "id": "load",
+            "name": "Load",
+            "scale": "load"
+          }
+        ],
+        "output": {
+          "id": "response",
+          "name": "Response",
+          "scale": "response"
+        },
+        "rules": [
+          {
+            "id": "profile",
+            "name": "Profile",
+            "antecedent": {
+              "kind": "term",
+              "input": "load",
+              "term": "ready"
+            },
+            "consequent": "profile",
+            "weight": 1
+          }
+        ],
+        "policy": {
+          "conjunction": "logic",
+          "disjunction": "logic",
+          "negation": {
+            "family": "standard"
+          }
+        },
+        "activation": "logic",
+        "aggregation": "logic",
+        "defuzzification": {
+          "method": "bisector",
+          "domain": {
+            "left": 0,
+            "right": 1
+          }
+        }
+      }
+    },
+    "som": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {
+          "kind": "continuous",
+          "left": 0,
+          "right": 1,
+          "leftClosed": true,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "ready": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.5,
+            "right": 1
+          }
+        },
+        "profile": {
+          "family": "trapezoid",
+          "parameters": {
+            "left": 0,
+            "plateauStart": 0.125,
+            "plateauEnd": 0.5,
+            "right": 1
+          }
+        }
+      },
+      "scales": {
+        "load": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "ready",
+              "name": "Ready",
+              "membership": "ready"
+            }
+          ]
+        },
+        "response": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "profile",
+              "name": "Profile",
+              "membership": "profile"
+            }
+          ]
+        }
+      },
+      "inference": {
+        "kind": "mamdani",
+        "inputs": [
+          {
+            "id": "load",
+            "name": "Load",
+            "scale": "load"
+          }
+        ],
+        "output": {
+          "id": "response",
+          "name": "Response",
+          "scale": "response"
+        },
+        "rules": [
+          {
+            "id": "profile",
+            "name": "Profile",
+            "antecedent": {
+              "kind": "term",
+              "input": "load",
+              "term": "ready"
+            },
+            "consequent": "profile",
+            "weight": 1
+          }
+        ],
+        "policy": {
+          "conjunction": "logic",
+          "disjunction": "logic",
+          "negation": {
+            "family": "standard"
+          }
+        },
+        "activation": "logic",
+        "aggregation": "logic",
+        "defuzzification": {
+          "method": "som",
+          "domain": {
+            "left": 0,
+            "right": 1
+          }
+        }
+      }
+    },
+    "mom": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {
+          "kind": "continuous",
+          "left": 0,
+          "right": 1,
+          "leftClosed": true,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "ready": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.5,
+            "right": 1
+          }
+        },
+        "profile": {
+          "family": "trapezoid",
+          "parameters": {
+            "left": 0,
+            "plateauStart": 0.125,
+            "plateauEnd": 0.5,
+            "right": 1
+          }
+        }
+      },
+      "scales": {
+        "load": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "ready",
+              "name": "Ready",
+              "membership": "ready"
+            }
+          ]
+        },
+        "response": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "profile",
+              "name": "Profile",
+              "membership": "profile"
+            }
+          ]
+        }
+      },
+      "inference": {
+        "kind": "mamdani",
+        "inputs": [
+          {
+            "id": "load",
+            "name": "Load",
+            "scale": "load"
+          }
+        ],
+        "output": {
+          "id": "response",
+          "name": "Response",
+          "scale": "response"
+        },
+        "rules": [
+          {
+            "id": "profile",
+            "name": "Profile",
+            "antecedent": {
+              "kind": "term",
+              "input": "load",
+              "term": "ready"
+            },
+            "consequent": "profile",
+            "weight": 1
+          }
+        ],
+        "policy": {
+          "conjunction": "logic",
+          "disjunction": "logic",
+          "negation": {
+            "family": "standard"
+          }
+        },
+        "activation": "logic",
+        "aggregation": "logic",
+        "defuzzification": {
+          "method": "mom",
+          "domain": {
+            "left": 0,
+            "right": 1
+          }
+        }
+      }
+    },
+    "lom": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {
+          "kind": "continuous",
+          "left": 0,
+          "right": 1,
+          "leftClosed": true,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "ready": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.5,
+            "right": 1
+          }
+        },
+        "profile": {
+          "family": "trapezoid",
+          "parameters": {
+            "left": 0,
+            "plateauStart": 0.125,
+            "plateauEnd": 0.5,
+            "right": 1
+          }
+        }
+      },
+      "scales": {
+        "load": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "ready",
+              "name": "Ready",
+              "membership": "ready"
+            }
+          ]
+        },
+        "response": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "profile",
+              "name": "Profile",
+              "membership": "profile"
+            }
+          ]
+        }
+      },
+      "inference": {
+        "kind": "mamdani",
+        "inputs": [
+          {
+            "id": "load",
+            "name": "Load",
+            "scale": "load"
+          }
+        ],
+        "output": {
+          "id": "response",
+          "name": "Response",
+          "scale": "response"
+        },
+        "rules": [
+          {
+            "id": "profile",
+            "name": "Profile",
+            "antecedent": {
+              "kind": "term",
+              "input": "load",
+              "term": "ready"
+            },
+            "consequent": "profile",
+            "weight": 1
+          }
+        ],
+        "policy": {
+          "conjunction": "logic",
+          "disjunction": "logic",
+          "negation": {
+            "family": "standard"
+          }
+        },
+        "activation": "logic",
+        "aggregation": "logic",
+        "defuzzification": {
+          "method": "lom",
+          "domain": {
+            "left": 0,
+            "right": 1
+          }
+        }
+      }
+    },
+    "tied-mom": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {
+          "kind": "continuous",
+          "left": 0,
+          "right": 1,
+          "leftClosed": true,
+          "rightClosed": true
+        }
+      },
+      "memberships": {
+        "ready": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.5,
+            "right": 1
+          }
+        },
+        "left-peak": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0,
+            "peak": 0.125,
+            "right": 0.375
+          }
+        },
+        "right-peak": {
+          "family": "triangle",
+          "parameters": {
+            "left": 0.625,
+            "peak": 0.875,
+            "right": 1
+          }
+        }
+      },
+      "scales": {
+        "load": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "ready",
+              "name": "Ready",
+              "membership": "ready"
+            }
+          ]
+        },
+        "response": {
+          "universe": "unit",
+          "terms": [
+            {
+              "id": "left-peak",
+              "name": "Left peak",
+              "membership": "left-peak"
+            },
+            {
+              "id": "right-peak",
+              "name": "Right peak",
+              "membership": "right-peak"
+            }
+          ]
+        }
+      },
+      "inference": {
+        "kind": "mamdani",
+        "inputs": [
+          {
+            "id": "load",
+            "name": "Load",
+            "scale": "load"
+          }
+        ],
+        "output": {
+          "id": "response",
+          "name": "Response",
+          "scale": "response"
+        },
+        "rules": [
+          {
+            "id": "left-peak",
+            "name": "Left peak",
+            "antecedent": {
+              "kind": "term",
+              "input": "load",
+              "term": "ready"
+            },
+            "consequent": "left-peak",
+            "weight": 1
+          },
+          {
+            "id": "right-peak",
+            "name": "Right peak",
+            "antecedent": {
+              "kind": "term",
+              "input": "load",
+              "term": "ready"
+            },
+            "consequent": "right-peak",
+            "weight": 1
+          }
+        ],
+        "policy": {
+          "conjunction": "logic",
+          "disjunction": "logic",
+          "negation": {
+            "family": "standard"
+          }
+        },
+        "activation": "logic",
+        "aggregation": "logic",
+        "defuzzification": {
+          "method": "mom",
+          "domain": {
+            "left": 0,
+            "right": 1
+          }
+        }
+      }
+    }
+  }
+}

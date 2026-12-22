@@ -27,6 +27,7 @@ from .configuration import (
     ScaleDefinition,
     _DecodeModelData,
 )
+from .defuzzification import Defuzzify
 from .encoding import LinguisticCodec
 from .exceptions import FuzzyRoutinesError
 from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace
@@ -365,10 +366,16 @@ def _Infer(
         evaluated = binding.model.Evaluate(inputs)
         kind = "sugeno"
 
+    method = evaluated.method
+    output = evaluated.value
+
+    if isinstance(binding, MamdaniBinding) and binding.defuzzification is not None:
+        assert isinstance(evaluated, MamdaniResult)
+        method = binding.defuzzification.method
+        output = Defuzzify(evaluated.outputSet, binding.defuzzification.method, binding.defuzzification.domain)
+
     result: dict[str, object] = {
-        "kind": kind,
-        "method": evaluated.method,
-        "value": None if evaluated.value is None else float(evaluated.value),
+        "kind": kind, "method": method, "value": None if output is None else float(output),
     }
 
     if not explain:

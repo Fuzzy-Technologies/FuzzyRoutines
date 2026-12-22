@@ -470,8 +470,18 @@
               },
               "additionalProperties": false,
               "required": ["domain", "policy"]
+            },
+            "defuzzification": {
+              "type": "object",
+              "properties": {
+                "domain": {"$ref": "#/$defs/integrationDomain"},
+                "method": {"enum": ["bisector", "som", "mom", "lom"]}
+              },
+              "additionalProperties": false,
+              "required": ["domain", "method"]
             }
           },
+          "not": {"required": ["centroid", "defuzzification"]},
           "additionalProperties": false,
           "required": ["kind", "inputs", "output", "policy", "activation", "aggregation", "rules"]
         },
