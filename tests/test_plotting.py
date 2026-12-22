@@ -8,6 +8,7 @@
 import subprocess
 import sys
 from fractions import Fraction
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 import pytest
@@ -21,7 +22,7 @@ from fuzzyroutines import (
     ScalarFuzzySet,
     Triangle,
 )
-from fuzzyroutines.exceptions import InvalidDomainError
+from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterError
 from fuzzyroutines.plotting import (
     ExportMembershipPlot,
     PlotSamplingError,
@@ -218,3 +219,19 @@ def test_ExportUnboundedSourceRequiresExplicitWindow(tmpPath):
         ExportMembershipPlot(source, target)
 
     assert not target.exists()
+
+
+@pytest.mark.parametrize("termColors", ({"low": "#112233"}, {"Low": "#112233cc"}))
+def test_RejectInvalidPublicTermColorsBeforeSampling(tmpPath, termColors):
+    """Reject unknown names and translucent colors at the public renderer boundary."""
+
+    output = tmpPath / "unused.svg"
+
+    with (
+        patch("fuzzyroutines.plotting._PreparePlotSeries") as sample,
+        pytest.raises(InvalidParameterError, match="color"),
+    ):
+        ExportMembershipPlot(CreateUniversalFuzzyScale(), output, termColors=termColors)
+
+    sample.assert_not_called()
+    assert not output.exists()

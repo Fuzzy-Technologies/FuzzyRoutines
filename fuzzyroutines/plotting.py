@@ -5,7 +5,9 @@
 
 """Optional headless export of scalar membership sets, callables and scales."""
 
+import re
 import sys
+from collections.abc import Mapping
 from math import isfinite
 from os import PathLike
 from pathlib import Path
@@ -21,7 +23,11 @@ from fuzzyroutines._plot_sampling import (
     _ClipPlotWindow,
 )
 from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse
-from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterTypeError
+from fuzzyroutines.exceptions import (
+    InvalidDomainError,
+    InvalidParameterError,
+    InvalidParameterTypeError,
+)
 from fuzzyroutines.fuzzysets import ScalarFuzzySet
 from fuzzyroutines.linguistic import LinguisticScale, LinguisticTerm
 from fuzzyroutines.membership import (
@@ -68,6 +74,7 @@ def ExportMembershipPlot(
     transparent: bool = False,
     overwrite: bool = False,
     svgTextAsPaths: bool = False,
+    termColors: Mapping[str, str] | None = None,
 ) -> Path:
     """Export the scalar membership data as a headless scientific figure.
 
@@ -91,13 +98,15 @@ def ExportMembershipPlot(
         transparent: Whether the PNG or SVG canvas and axes are transparent.
         overwrite: Allow atomic replacement of the destination.
         svgTextAsPaths: Export SVG labels as glyph outlines.
+        termColors: Optional opaque `#RRGGBB` colors keyed by exact term
+            name. Terms without overrides retain their palette slots.
 
     Returns:
         The absolute path of the published figure.
 
     Raises:
         InvalidParameterTypeError: If the source, universe or coordinate types are unsuitable.
-        InvalidParameterError: If the sample count, labels or format options are invalid.
+        InvalidParameterError: If the sample count, labels, colors or format options are invalid.
         InvalidDomainError: If the display window or grid is invalid or has no samples.
         PlotSamplingError: If the scalar source fails at a visible coordinate.
         ImportError: If the optional Matplotlib backend is unavailable.
@@ -107,6 +116,7 @@ def ExportMembershipPlot(
     terms = _PlotTerms(source, universe)
     window = _PlotWindow(terms, displayWindow)
     _CheckPlotSampleCount(sampleCount)
+    colors = _PlotTermColors(terms, termColors)
 
     def Encode(outputFormat: _PlotFormat) -> bytes:
         """Sample only after format and destination validation, then render to memory."""
@@ -115,7 +125,7 @@ def ExportMembershipPlot(
 
         return RenderPlot(
             series, window, outputFormat, title=title, coordinateLabel=coordinateLabel,
-            background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
+            background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths, termColors=colors,
         )
 
     return WritePlotExport(
@@ -140,6 +150,22 @@ def _PlotTerms(
         raise InvalidDomainError("A standalone membership callable requires an explicit universe.")
 
     return (LinguisticTerm("Membership", ScalarFuzzySet(universe, source)),)
+
+
+def _PlotTermColors(terms: tuple[LinguisticTerm, ...], termColors: Mapping[str, str] | None) -> dict[str, str]:
+    """Snapshot valid colors by exact term name before sampling or rendering."""
+
+    colors = {} if termColors is None else dict(termColors)
+    names = {term.name for term in terms}
+
+    for name, color in colors.items():
+        if name not in names:
+            raise InvalidParameterError(f"Unknown plot term name for color override: {name!r}.")
+
+        if not isinstance(color, str) or re.fullmatch(r"#[0-9a-fA-F]{6}", color) is None:
+            raise InvalidParameterError(f"Plot term {name!r} requires an opaque #RRGGBB color.")
+
+    return colors
 
 
 def _PlotWindow(terms: tuple[LinguisticTerm, ...], displayWindow: _Window | None) -> _Window:

@@ -1,0 +1,39 @@
+{
+  "kind": "project",
+  "schemaVersion": 1,
+  "defaults": {"model": "weather", "plot": "temperature"},
+  "models": {
+    "weather": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "celsius": {"kind": "continuous", "left": 0, "right": 30, "leftClosed": true, "rightClosed": true}
+      },
+      "memberships": {
+        "cool": {"family": "triangle", "parameters": {"left": 0, "peak": 5, "right": 20}},
+        "warm": {"family": "triangle", "parameters": {"left": 10, "peak": 25, "right": 30}}
+      },
+      "scales": {
+        "temperature": {
+          "universe": "celsius",
+          "terms": [
+            {"id": "cool", "name": "Cool", "membership": "cool"},
+            {"id": "warm", "name": "Warm", "membership": "warm"}
+          ]
+        }
+      }
+    }
+  },
+  "presentation": {
+    "units": {"weather": {"celsius": "°C"}},
+    "plots": {
+      "temperature": {
+        "model": "weather",
+        "scale": "temperature",
+        "title": "Temperature / Температура",
+        "xLabel": "Temperature",
+        "termColors": {"warm": "#FF8C9D"}
+      }
+    }
+  }
+}

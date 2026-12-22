@@ -220,6 +220,10 @@ symbol = "fuzzyroutines._cli"
 reason = "Private Python dispatcher behind the installed fuzzyroutines command; the supported interface is the command contract in ADR-0025."
 
 [[exclusions]]
+symbol = "fuzzyroutines._cli_plot"
+reason = "Internal selection and presentation binding for the plot command in ADR-0025."
+
+[[exclusions]]
 symbol = "fuzzyroutines._config_envelope"
 reason = "Internal version and kind dispatch behind the public configuration codec."
 

@@ -130,6 +130,37 @@ fuzzyroutines infer --project 'модель α.json' --term-input 'risk=middle' 
 {"command":"infer","result":{"kind":"sugeno","method":"normalized-weighted-average","trace":{"inputGrades":[{"grade":1.0,"input":"risk","term":"middle"}],"rules":[{"antecedentGrade":1.0,"consequentValue":0.25,"contribution":0.25,"firingStrength":1.0,"normalizedStrength":1.0,"rule":"balanced","weight":1.0}]},"value":0.25},"resultVersion":1}
 ```
 
+## Export membership figures {#plot}
+
+Install `[config,plot]` for JSON plots or `[config,yaml,plot]` for YAML
+plots. The renderer works without a graphical session.
+
+From the repository root, render the [temperature project](../../../../adr/evidence/0025/plot-project.json).
+Create the parent directory and quote paths with spaces.
+
+```bash
+mkdir -p 'plot output'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/temperature.png'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --plot temperature --output 'plot output/temperature.jpg' --background '#101820'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --model weather --scale temperature --output 'plot output/temperature.svg'
+```
+
+A preset supplies the model, scale, title, axis label, and any term colors.
+The project appends the selected universe's declared units to the axis label.
+Without `--plot` or `--scale`, a project uses the default plot when it belongs
+to the selected model. Use `--scale` for a standalone model or for a project
+scale without its preset. Scales with one term produce a single membership
+curve. Continuous plot sampling needs a bounded universe.
+
+The filename suffix selects the format. Both `.jpg` and `.jpeg` require a
+quoted opaque `--background '#RRGGBB'`. Add `--overwrite` to replace an
+existing figure atomically. The command writes the figure to the given path
+and returns one JSON record. For the SVG command above, the record is
+
+```json
+{"command":"plot","result":{"format":"svg","output":"plot output/temperature.svg"},"resultVersion":1}
+```
+
 ## Handle failures in scripts {#errors}
 
 Exit `0` indicates success. A failed invocation leaves stdout empty and

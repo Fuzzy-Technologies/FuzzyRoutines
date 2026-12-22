@@ -15,8 +15,15 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NoReturn, TextIO
 
+from ._cli_plot import _PlotOutputFormat, _PlotResult, _PlotUsageError
 from ._config_json import _MAX_BYTES, _NUMBER, DecodeConfigJson, JsonNumber
-from .configuration import ConfigurationError, MamdaniBinding, ModelConfiguration, ScaleDefinition, _DecodeModelData
+from .configuration import (
+    ConfigurationError,
+    MamdaniBinding,
+    ModelConfiguration,
+    ScaleDefinition,
+    _DecodeModelData,
+)
 from .encoding import LinguisticCodec
 from .exceptions import FuzzyRoutinesError
 from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace
@@ -109,7 +116,7 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--version", action="store_true", help="show the installed package version")
     commands = parser.add_subparsers(dest="command")
 
-    for name in ("validate", "membership", "fuzzify", "infer"):
+    for name in ("validate", "membership", "fuzzify", "infer", "plot"):
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--project", required=True, type=Path)
 
@@ -129,6 +136,14 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             command.add_argument("--term-input", dest="termInput", action="append", default=[])
             command.add_argument("--encoding", choices=("representative-centroid",))
             command.add_argument("--explain", action="store_true")
+
+        if name == "plot":
+            target = command.add_mutually_exclusive_group()
+            target.add_argument("--plot", metavar="ID")
+            target.add_argument("--scale", metavar="ID")
+            command.add_argument("--output", required=True, metavar="PATH")
+            command.add_argument("--background", metavar="COLOR")
+            command.add_argument("--overwrite", action="store_true")
 
     # argparse treats a negative exponent token as an option. Bind any valid
     # negative JSON number to --x before dispatching to the shared decoder.
@@ -154,6 +169,9 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             raise _CommandError("usage", "--term-input and --encoding representative-centroid require each other.")
 
         parsed.input = _InputOptions(parsed.input, parsed.termInput)
+
+    if parsed.command == "plot":
+        parsed.plotFormat = _PlotOutputFormat(parsed.output, parsed.background)
 
     return parsed
 
@@ -395,6 +413,24 @@ def _Dispatch(command: argparse.Namespace) -> dict[str, object]:
     if command.command == "validate":
         return {"kind": "model" if standalone else "project", "schemaVersion": 1}
 
+    if command.command == "plot":
+        try:
+            return _PlotResult(command, document)
+
+        except ImportError as error:
+            message = str(error)
+
+            if "fuzzyroutines[plot]" not in message:
+                message = f"{message} Install fuzzyroutines[plot] for scientific plot rendering."
+
+            raise _CommandError("capability", message) from error
+
+        except OSError as error:
+            raise _CommandError("io", str(error)) from error
+
+        except (ArithmeticError, RuntimeError, TypeError, ValueError) as error:
+            raise _CommandError("evaluation", str(error)) from error
+
     if isinstance(document, ModelConfiguration):
         if command.model is not None or getattr(command, "evaluation", None) is not None:
             raise _CommandError("usage", "Standalone models do not accept model or evaluation selectors.")
@@ -441,10 +477,11 @@ def Main(arguments: Sequence[str] | None = None) -> int:
     except SystemExit as error:
         return int(error.code or 0)
 
-    except _CommandError as error:
-        _Write(sys.stderr, {"resultVersion": 1, "error": {"category": error.category, "message": str(error)}})
+    except (_CommandError, _PlotUsageError) as error:
+        category = error.category if isinstance(error, _CommandError) else "usage"
+        _Write(sys.stderr, {"resultVersion": 1, "error": {"category": category, "message": str(error)}})
 
-        return _EXIT_CODES[error.category]
+        return _EXIT_CODES[category]
 
     except ConfigurationError as error:
         _Write(sys.stderr, {"resultVersion": 1, "error": {

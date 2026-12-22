@@ -65,5 +65,7 @@ with TemporaryDirectory() as temporaryDirectory:
 - The parent directory must already exist. Set `overwrite=True` to replace an
   existing export after successful rendering. Choose a destination suffix and
   an optional `formatName` that agree.
+- `termColors` accepts opaque `#RRGGBB` overrides keyed by exact term name.
+  Terms without overrides retain their original palette positions.
 
 See the [API reference](../api/modern/plotting.md) for the scalar failure contract.

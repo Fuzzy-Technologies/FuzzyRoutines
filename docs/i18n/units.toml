@@ -8275,25 +8275,25 @@ sourceHash = "sha256:2459e03ac25687992d4c0a28e9f741e5eb3727fe88e3a769c4adfa20a29
 id = "page:guides.plot-export"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/plot-export.md"
-sourceHash = "sha256:258fc891b2fb7b2604c30a2d444674e358671cf670713652eb51a4439d3dd08e"
+sourceHash = "sha256:7d0e36d9001b72d5a57d2d3f72b4561514d3d98e2e27ac6ef5057082c62dad97"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/plot-export.md"
-sourceHash = "sha256:258fc891b2fb7b2604c30a2d444674e358671cf670713652eb51a4439d3dd08e"
+sourceHash = "sha256:7d0e36d9001b72d5a57d2d3f72b4561514d3d98e2e27ac6ef5057082c62dad97"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"
 kind = "symbol"
 sourcePath = "fuzzyroutines/plotting.py"
-sourceHash = "sha256:825ea5e6b6c5dc73eb7169e157a5e6cf6f4585cd40e2e1ccb0ada9981fc7fed8"
+sourceHash = "sha256:57521ed9682774cee93a17cd8ec2ee86ba0e3cfcae5edbb4e4e9e39b6125cacb"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.plotting.ExportMembershipPlot.md"
-sourceHash = "sha256:825ea5e6b6c5dc73eb7169e157a5e6cf6f4585cd40e2e1ccb0ada9981fc7fed8"
+sourceHash = "sha256:57521ed9682774cee93a17cd8ec2ee86ba0e3cfcae5edbb4e4e9e39b6125cacb"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.PlotSamplingError"

@@ -132,6 +132,38 @@ fuzzyroutines infer --project 'модель α.json' --term-input 'risk=middle' 
 {"command":"infer","result":{"kind":"sugeno","method":"normalized-weighted-average","trace":{"inputGrades":[{"grade":1.0,"input":"risk","term":"middle"}],"rules":[{"antecedentGrade":1.0,"consequentValue":0.25,"contribution":0.25,"firingStrength":1.0,"normalizedStrength":1.0,"rule":"balanced","weight":1.0}]},"value":0.25},"resultVersion":1}
 ```
 
+## Экспорт графиков функций принадлежности {#plot}
+
+Для графиков из JSON установите `[config,plot]`, для YAML установите
+`[config,yaml,plot]`. Для экспорта графическая сессия не нужна.
+
+Выполните команды из корня репозитория на примере [проекта шкалы температуры](../../../../adr/evidence/0025/plot-project.json).
+Создайте каталог для графиков. Пути с пробелами заключайте в кавычки.
+
+```bash
+mkdir -p 'plot output'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/temperature.png'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --plot temperature --output 'plot output/temperature.jpg' --background '#101820'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --model weather --scale temperature --output 'plot output/temperature.svg'
+```
+
+Пресет задаёт модель, шкалу, заголовок, подпись оси и цвета термов.
+Единицы измерения из проекта добавляются к подписи оси выбранного универсума.
+Если `--plot` и `--scale` опущены, команда использует график по умолчанию,
+когда он относится к выбранной модели. Укажите `--scale` для самостоятельной
+модели или для шкалы проекта без пресета. Шкала с одним термом даёт одну
+кривую принадлежности. Для непрерывных графиков нужен ограниченный универсум.
+
+Формат определяется расширением файла. Для `.jpg` и `.jpeg` укажите
+непрозрачный цвет `--background '#RRGGBB'`. Флаг `--overwrite` позволяет
+атомарно заменить существующий график. Команда сохраняет график по указанному
+пути и возвращает одну запись JSON. Для команды экспорта SVG выше результат
+выглядит так.
+
+```json
+{"command":"plot","result":{"format":"svg","output":"plot output/temperature.svg"},"resultVersion":1}
+```
+
 ## Обработка ошибок в скриптах {#errors}
 
 Код завершения `0` означает успех. При ошибке stdout пуст, а в stderr

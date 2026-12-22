@@ -73,8 +73,10 @@ ID fails without falling back. An explicit `--scale` and an explicit
   selecting their target.
 - **Plot** uses the explicitly selected preset or scale. When neither is
   supplied, use the declared default plot if it applies to the selected
-  model. A plot without a preset or scale fails. Preset title, units and
-  colors affect presentation only. Require an explicit output path with
+  model. A plot without a preset or scale fails. Use preset title, axis label
+  and colors when selected. Append the selected model's declared universe
+  units in parentheses to the axis label. Unspecified term colors retain their
+  palette slots. Require an explicit output path with
   `.png`, `.jpg`, `.jpeg`, or `.svg` suffix, matched case-insensitively.
   JPEG requires `--background COLOR` for both `.jpg` and `.jpeg`. The color
   must be an opaque `#RRGGBB` token: a literal `#` followed by exactly six
@@ -84,7 +86,9 @@ ID fails without falling back. An explicit `--scale` and an explicit
   with PNG or SVG are usage errors before any rendering or output write.
   A pre-existing output fails unless `--overwrite` is supplied. The plot
   task owns the remaining format and sampling policies. No rendering occurs
-  when support is unavailable.
+  when support is unavailable. The destination directory must exist. A scale
+  with one term renders a single membership function. A continuous universe
+  must be bounded for this command.
 
 Numeric tokens use the JSON number grammar and ADR-0021's finite binary64
 conversion policy. Each resulting input coordinate must belong to its
@@ -146,9 +150,9 @@ failed command emits a partial successful JSON result.
 
 ### Acceptance cases
 
-The commands below are proposed. Run the JSON cases against the tracked
+Run the evaluation cases against the tracked
 [project fixture](../schemas/config-v1/fixtures/valid-project.json) from
-the repository root. The YAML invocation assumes an equivalent v1 project
+the repository root. The plot commands use the [temperature project](evidence/0025/plot-project.json). The YAML invocation assumes an equivalent v1 project
 file supplied by the caller once the optional codec is installed.
 
 ```sh
@@ -157,9 +161,11 @@ fuzzyroutines membership --project docs/schemas/config-v1/fixtures/valid-project
 fuzzyroutines fuzzify --project docs/schemas/config-v1/fixtures/valid-project.json --model weighted --scale risk --x 0.25
 fuzzyroutines infer --project docs/schemas/config-v1/fixtures/valid-project.json --evaluation quarter --explain
 fuzzyroutines infer --project model.yaml --model weighted --input risk=0.8 --explain
-fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json --plot risk --output risk.svg
-fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json --plot risk --output risk.jpg --background '#F5F5F5'
-fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json --plot risk --output missing-background.jpeg
+mkdir -p 'plot output'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/temperature.png'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --plot temperature --output 'plot output/temperature.jpg' --background '#101820'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --scale temperature --output 'plot output/temperature.svg'
+fuzzyroutines plot --project docs/adr/evidence/0025/plot-project.json --output 'plot output/missing-background.jpeg'
 ```
 
 Validation returns project v1. Membership and fuzzification return the
@@ -174,8 +180,8 @@ Re-running the plot command against the same path without `--overwrite`
 fails with I/O exit `5`.
 
 With the renderer installed and a fresh output path, the JPEG command with
-`#F5F5F5` exits `0`, writes an opaque RGB JPEG to `risk.jpg`, and emits
-`{"command":"plot","result":{"format":"jpeg","output":"risk.jpg"},"resultVersion":1}`
+`#101820` exits `0`, writes an opaque RGB JPEG, and emits
+`{"command":"plot","result":{"format":"jpeg","output":"plot output/temperature.jpg"},"resultVersion":1}`
 on stdout followed by LF. The missing-background command exits `2`, leaves
 stdout empty, emits a JSON error on stderr with `error.category` equal to
 `usage`, and does not create `missing-background.jpeg`.
@@ -186,7 +192,7 @@ The installed evaluation and model inspection implementation belongs to
 [#390](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/390), with
 the JSON codec in [#385](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/385)
 and renderer in [#394](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/394).
-When those capabilities ship, their executable examples, English guides and
-Russian adaptations must follow [ADR-0010](0010-api-documentation-architecture.md)
-and [ADR-0011](0011-multilingual-documentation-pipeline.md). This design adds
-no executable command or dependency.
+Project-file plotting belongs to [#395](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/395).
+Executable examples and the EN/RU guides follow
+[ADR-0010](0010-api-documentation-architecture.md) and
+[ADR-0011](0011-multilingual-documentation-pipeline.md).
