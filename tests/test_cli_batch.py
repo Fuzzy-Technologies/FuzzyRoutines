@@ -5,6 +5,7 @@
 
 """Exercise bounded calculator tables and both public inference paths."""
 
+import csv
 import json
 from io import BytesIO, TextIOWrapper
 from pathlib import Path
@@ -73,6 +74,41 @@ def test_FailFastReportsFirstBadRowAndLeavesStdoutEmpty(capsys, coordinate, exit
     error = json.loads(stderr)
     assert error["row"] == {"index": 1, "id": "multiline\nID"}, "CSV identity uses logical records, not physical lines"
     assert error["error"]["detailCategory"] == detail, "The earliest error supplies the exit status and diagnostic"
+
+
+@pytest.mark.parametrize("malformed", (False, True))
+def test_CsvLongIdentifiersHonorTheBatchLimitAndRestoreTheCallerLimit(capsys, malformed):
+    """Preserve a large quoted ID and restore the active CSV limit after either outcome."""
+
+    rowId = "a" * 131_069 + '",\nα'
+    quotedId = rowId.replace('"', '""')
+    data = f'$id,risk\n"{quotedId}",0.25\n'.encode()
+
+    if malformed:
+        data += b'"unterminated'
+
+    callerLimit = 65_536
+    previousLimit = csv.field_size_limit(callerLimit)
+
+    try:
+        code, records, stderr = _RunBatch(capsys, data, formatName="csv")
+        restoredLimit = csv.field_size_limit()
+
+    finally:
+        csv.field_size_limit(previousLimit)
+
+    assert restoredLimit == callerLimit, "The command must restore the process CSV field limit"
+
+    if malformed:
+        assert (code, records) == (2, ()), "A genuinely malformed record still fails the whole input"
+        assert json.loads(stderr)["error"]["detailCategory"] == "malformed-input"
+
+    else:
+        table = {"columns": ["$id", "risk"], "rows": [[rowId, 0.25]]}
+        jsonResult = _RunBatch(capsys, json.dumps(table, ensure_ascii=False).encode())
+        assert (code, stderr) == (0, ""), "A valid field within the byte limit must be accepted"
+        assert records[0]["row"] == {"id": rowId, "index": 0}, "Preserve every character of the large ID"
+        assert (code, records, stderr) == jsonResult, "CSV and JSON must preserve the same tabular input"
 
 
 @pytest.mark.parametrize(("data", "formatName", "detail"), (

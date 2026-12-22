@@ -71,7 +71,7 @@ def _Write(stream: TextIO, record: dict[str, object]) -> None:
         buffer.write(payload.encode("utf-8"))
 
 
-def _WriteBatch(stream: TextIO, command: str, records: list[dict[str, object]]) -> None:
+def _WriteResults(stream: TextIO, command: str, records: list[dict[str, object]]) -> None:
     """Write bounded records without leaving failed bytes in the interpreter's stdout buffer."""
 
     if not records:
@@ -96,7 +96,10 @@ def _WriteBatch(stream: TextIO, command: str, records: list[dict[str, object]]) 
             output.flush()
 
     except OSError as error:
-        raise _BatchError("io", "output-write", str(error)) from error
+        if command == "infer-batch":
+            raise _BatchError("io", "output-write", str(error)) from error
+
+        raise _CommandError("io", str(error)) from error
 
 
 def _ParseNumber(token: str) -> float:
@@ -480,11 +483,8 @@ def Main(arguments: Sequence[str] | None = None) -> int:
 
         result = _Dispatch(command)
 
-        if isinstance(result, list):
-            _WriteBatch(sys.stdout, command.command, result)
-
-        else:
-            _Write(sys.stdout, {"resultVersion": 1, "command": command.command, "result": result})
+        records: list[dict[str, object]] = result if isinstance(result, list) else [{"result": result}]
+        _WriteResults(sys.stdout, command.command, records)
 
     except SystemExit as error:
         return int(error.code or 0)

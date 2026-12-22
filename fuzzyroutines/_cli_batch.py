@@ -15,6 +15,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import batched
 from pathlib import Path
+from threading import Lock
 from typing import Literal, NoReturn, TextIO
 
 from ._config_json import _MAX_BYTES, ConfigurationError, DecodeConfigJson, JsonNumber
@@ -28,6 +29,7 @@ from .exceptions import (
 _MAX_ROWS = 4096
 _CHUNK_SIZE = 64
 _ID_COLUMN = "$id"
+_CSV_LOCK = Lock()
 
 type _ScalarEvaluator = Callable[[dict[str, float | str]], dict[str, object]]
 type _Outcome = dict[str, object] | _BatchError
@@ -134,20 +136,27 @@ def _ReadTable(source: str, formatName: Literal["json", "csv"]) -> tuple[Sequenc
         columns, rows = table["columns"], table["rows"]
 
     else:
-        reader = csv.reader(io.StringIO(source, newline=""), strict=True)
+        # The input byte limit already bounds every field. Serialize the
+        # temporary override because the stdlib CSV limit is shared.
+        with _CSV_LOCK:
+            previousLimit = csv.field_size_limit(_MAX_BYTES)
 
-        try:
-            columns = next(reader, [])
-            rows = []
+            try:
+                reader = csv.reader(io.StringIO(source, newline=""), strict=True)
+                columns = next(reader, [])
+                rows = []
 
-            for row in reader:
-                rows.append(row)
+                for row in reader:
+                    rows.append(row)
 
-                if len(rows) > _MAX_ROWS:
-                    break
+                    if len(rows) > _MAX_ROWS:
+                        break
 
-        except csv.Error as error:
-            raise _BatchError("usage", "malformed-input", f"Malformed CSV record: {error}.") from error
+            except csv.Error as error:
+                raise _BatchError("usage", "malformed-input", f"Malformed CSV record: {error}.") from error
+
+            finally:
+                csv.field_size_limit(previousLimit)
 
     if len(rows) > _MAX_ROWS:
         raise _BatchError("usage", "input-limit", f"Batch input exceeds {_MAX_ROWS:,} rows.")
