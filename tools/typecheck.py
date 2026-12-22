@@ -27,6 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 OPTIONAL_SOURCES = {
     "numpy": (
         "fuzzyroutines/batches.py",
+        "fuzzyroutines/_cli_numpy.py",
         "fuzzyroutines/sugeno_batches.py",
         "fuzzyroutines/_sugeno_antecedents.py",
         "fuzzyroutines/_sugeno_batch.py",

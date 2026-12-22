@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import csv
+import importlib
 import io
 import json
 from collections.abc import Callable, Iterable, Sequence
@@ -20,8 +21,6 @@ from ._config_json import _MAX_BYTES, ConfigurationError, DecodeConfigJson, Json
 from .configuration import ModelConfiguration, SugenoBinding
 from .exceptions import (
     InvalidDomainError,
-    InvalidParameterError,
-    InvalidParameterTypeError,
     NumericalError,
     UndefinedResultError,
 )
@@ -237,35 +236,14 @@ def _ScalarResult(columns: tuple[str, ...], coordinates: tuple[float, ...], eval
 def _NumpyResults(
     binding: SugenoBinding, featureNames: tuple[str, ...], coordinates: list[tuple[float, ...]],
 ) -> Iterable[_Outcome]:
-    """Delegate numeric Sugeno inference and translate the public row statuses."""
+    """Load the typed optional adapter only for explicitly selected NumPy batches."""
 
-    from .sugeno_batches import EvaluateSugenoBatch
+    backend = importlib.import_module("._cli_numpy", __package__)
+    evaluate: Callable[
+        [SugenoBinding, tuple[str, ...], list[tuple[float, ...]]], Iterable[_Outcome],
+    ] = backend.EvaluateRows
 
-    try:
-        result = EvaluateSugenoBatch(binding.model, coordinates, featureNames=featureNames, onError="mask")
-
-    except ImportError as error:
-        raise _BatchError("capability", "numpy", str(error)) from error
-
-    except (InvalidParameterError, InvalidParameterTypeError) as error:
-        raise _BatchError("usage", "unsupported-model", str(error)) from error
-
-    failures = {
-        1: ("invalid-number", "An input coordinate is not finite."),
-        2: ("outside-domain", "An input coordinate is outside its universe."),
-        3: ("undefined-result", "No rule fired for this observation."),
-        4: ("outside-domain", "A consequent or output is outside its universe."),
-        5: ("numerical", "Numerical failure during rule evaluation."),
-    }
-
-    for status, value in zip(result.status, result.values, strict=True):
-        if status == 0:
-            yield {"kind": "sugeno", "method": "normalized-weighted-average", "value": float(value)}
-
-        else:
-            detail, message = failures[int(status)]
-
-            yield _BatchError("evaluation", detail, message)
+    return evaluate(binding, featureNames, coordinates)
 
 
 def EvaluateBatch(
