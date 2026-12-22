@@ -46,6 +46,11 @@ on #466 and #467. Integrate the corresponding candidate checks into the
 existing installed wheel and sdist-derived wheel matrix under #379 when both
 resources are available.
 
+The [weak-winner comparison](../site/content/en/guides/scale-design.md#weak-winner)
+shows how the same input changes under each scale. Run the
+[standalone explanation](../../examples/scale_design.py) with the installed
+candidate and compare the preserved grades and policy decisions.
+
 ## Paired independent pilot
 
 1. Before testing, freeze unseen variants, independent answer keys, tolerances
