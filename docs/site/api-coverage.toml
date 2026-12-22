@@ -282,3 +282,7 @@ reason = "Internal typed snapshot reconstruction for the separately scoped publi
 [[exclusions]]
 symbol = "fuzzyroutines._point_geometry"
 reason = "Shared private affine partition for point-based analysis."
+
+[[exclusions]]
+symbol = "fuzzyroutines._defuzzifiers"
+reason = "Private segment calculations for Defuzzify."
