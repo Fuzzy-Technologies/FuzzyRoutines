@@ -278,3 +278,17 @@ def test_AdjacentFloatGridKeepsActualSampleSpacing(tmpPath, heatmap):
     root = ElementTree.parse(destination).getroot()
     layer = "response-heatmap" if heatmap else "response-curve"
     assert root.find(f".//*[@id='{layer}']") is not None
+
+
+def test_IrregularHeatmapWithAllCellsValid(tmpPath):
+    """An entirely transparent mask must still have floating point color channels."""
+
+    pytest.importorskip("matplotlib")
+    left, right = nextafter(0.5, 0.0), nextafter(0.5, 1.0)
+    destination = ExportResponsePlot(
+        _Sugeno(), tmpPath / "all-valid.svg",
+        axes={"Signal": (left, right, 3), "Load": (0, 0.25, 2)}, fixedInputs={"Bias": 0.0},
+    )
+    root = ElementTree.parse(destination).getroot()
+    assert root.find(".//*[@id='response-heatmap']") is not None
+    assert "Invalid input or output" not in set(root.itertext())

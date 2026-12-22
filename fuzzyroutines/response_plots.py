@@ -472,7 +472,7 @@ def _DrawHeatmap(
     colors = importlib.import_module("matplotlib.colors")
     rgba = {status: colors.to_rgba(color) for status, (_, color, _) in _STATUS_STYLE.items()}
     masks = tuple(
-        [rgba[sample.status] if sample.status is not None else (0, 0, 0, 0)
+        [rgba[sample.status] if sample.status is not None else (0.0, 0.0, 0.0, 0.0)
          for sample in samples[start:start + columns]]
         for start in range(0, len(samples), columns)
     )
