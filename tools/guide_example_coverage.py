@@ -279,6 +279,22 @@ def RenderIndex(report):
     return header + table + "\n"
 
 
+def _OmittedIndexExample(link, omittedPages):
+    """Read a canonical example identifier for a link omitted from this run."""
+
+    label, _, destination = link.removesuffix(")").rpartition("](")
+    page = omittedPages.get(destination)
+    title, _, number = label.rpartition(", block ")
+
+    if page is None or title != f"[{Path(destination).stem}" or not number.isascii() or not number.isdecimal():
+        return None
+
+    if number.startswith("0"):
+        return None
+
+    return f"{page}-{number}"
+
+
 def ValidateIndex(report, indexText):
     """Check full index content or only observed core rows with explicit omissions."""
 
@@ -288,10 +304,11 @@ def ValidateIndex(report, indexText):
 
         return
 
-    scopedReport = dict(report, omittedOptionalPages=[], omittedOptionalSymbols=[])
-    expectedRows = {
-        row.split("|")[1].strip(): tuple(cell.strip() for cell in row.split("|")[1:-1])
-        for row in RenderIndex(scopedReport).splitlines() if row.startswith("| `")
+    coverage = {name: set(examples) for name, examples in report["coverage"].items()}
+    omittedPages = {
+        (Path(page).relative_to("guides").as_posix() if page.startswith("guides/") else "../" + page):
+        "canonical-" + "-".join(Path(page).with_suffix("").parts)
+        for page in report["omittedOptionalPages"]
     }
     actualRows = {}
 
@@ -305,26 +322,31 @@ def ValidateIndex(report, indexText):
             raise RuntimeError(f"duplicate public API example index row: {cells[0]}")
 
         actualRows[cells[0]] = cells
+        name = cells[0].strip("`")
 
-    optionalDestinations = {
-        Path(page).relative_to("guides").as_posix() if page.startswith("guides/") else "../" + page
-        for page in report["omittedOptionalPages"]
-    }
+        if len(cells) == 2 and name in coverage:
+            for link in cells[1].split("; "):
+                example = _OmittedIndexExample(link, omittedPages)
 
-    for name, expectedRow in expectedRows.items():
+                if example is not None:
+                    coverage[name].add(example)
+
+    # Full CI verifies the omitted links by execution. This run still compares
+    # the published order using the same ranking for both scopes.
+    scopedReport = dict(report, coverage=coverage, omittedOptionalPages=[], omittedOptionalSymbols=[])
+
+    for row in RenderIndex(scopedReport).splitlines():
+        if not row.startswith("| `"):
+            continue
+
+        expectedRow = tuple(cell.strip() for cell in row.split("|")[1:-1])
+        name = expectedRow[0]
         actualRow = actualRows.get(name)
 
         if actualRow is None or len(actualRow) != 2:
             raise RuntimeError(f"missing or malformed core index row: {name}")
 
-        expectedLinks = expectedRow[1].split("; ")
-        actualLinks = actualRow[1].split("; ")
-        optionalLinks = actualLinks[len(expectedLinks):]
-
-        if (
-            len(actualLinks) > 2 or actualLinks[:len(expectedLinks)] != expectedLinks
-            or any(not any(link.endswith(f"]({path})") for path in optionalDestinations) for link in optionalLinks)
-        ):
+        if actualRow != expectedRow:
             raise RuntimeError(f"stale core row in public API example index: {name}")
 
 
