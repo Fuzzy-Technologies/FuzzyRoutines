@@ -12,6 +12,7 @@ separate architecture decision.
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import pairwise
 from typing import cast
 
@@ -71,6 +72,30 @@ class ContinuousUniverse:
         """Return whether both real endpoints are finite and declared."""
 
         return self.left is not None and self.right is not None
+
+    def __eq__(self, other: object) -> bool:
+        """Compare both exact endpoints and their closure flags."""
+
+        if self is other:
+            return True
+
+        if type(self) is not type(other):
+            return NotImplemented
+
+        return self._ComparisonKey() == cast(ContinuousUniverse, other)._ComparisonKey()
+
+    def __hash__(self) -> int:
+        """Hash the interval using the same representation as equality."""
+
+        return hash(self._ComparisonKey())
+
+    def _ComparisonKey(self) -> tuple[Fraction | None, Fraction | None, bool, bool]:
+        """Represent finite endpoints exactly and retain unboundedness and closure."""
+
+        left = _ExactRealRatio(self.left) if self.left is not None else None
+        right = _ExactRealRatio(self.right) if self.right is not None else None
+
+        return left, right, self.leftClosed, self.rightClosed
 
     def Contains(self, coordinate: MembershipScalar) -> bool:
         """Return whether a finite scalar coordinate belongs to the universe.

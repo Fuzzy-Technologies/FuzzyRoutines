@@ -15,9 +15,10 @@ from fuzzyroutines.exceptions import (
     InvalidParameterError,
     InvalidParameterTypeError,
 )
-from fuzzyroutines.fuzzysets import ScalarFuzzySet
+from fuzzyroutines.fuzzysets import ScalarFuzzySet, Union
 from fuzzyroutines.linguistic import LinguisticScale, LinguisticTerm
 from fuzzyroutines.membership import MembershipScalar
+from fuzzyroutines.operators import SNormPolicy
 from fuzzyroutines.scale_builders import BuildIntervalScale, BuildLinearScale
 
 NAMES = ("low", "mid", "high")
@@ -127,6 +128,31 @@ def test_BuildersUseExactMixedScalarUniverseEndpoints() -> None:
 
     with pytest.raises(InvalidDomainError, match="closed scale universe"):
         BuildLinearScale((("outside", float(edge)),), right, edge + 4)
+
+
+def test_ContinuousUniverseEqualityAndHashUseExactEndpoints() -> None:
+    """Distinguish nearby endpoints and keep equal intervals interchangeable."""
+
+    np = pytest.importorskip("numpy")
+    edge = 2**53
+    left = ContinuousUniverse(float(edge), edge + 4, leftClosed=True, rightClosed=True)
+    right = ContinuousUniverse(np.int64(edge + 1), edge + 4, leftClosed=True, rightClosed=True)
+    equivalent = ContinuousUniverse(edge + 1, float(edge + 4), leftClosed=True, rightClosed=True)
+    openLeft = ContinuousUniverse(edge + 1, edge + 4, rightClosed=True)
+
+    assert left != right and right != left
+    assert right == equivalent and hash(right) == hash(equivalent)
+    assert len({left, right, equivalent, openLeft}) == 3
+
+    leftSet = ScalarFuzzySet(left, lambda coordinate: 1)
+    rightSet = ScalarFuzzySet(right, lambda coordinate: 1)
+    equivalentSet = ScalarFuzzySet(equivalent, lambda coordinate: 0)
+    policy = SNormPolicy("logic")
+
+    with pytest.raises(InvalidDomainError, match="require exactly equal universes"):
+        Union(leftSet, rightSet, policy)
+
+    assert Union(rightSet, equivalentSet, policy).Membership(edge + 1) == 1
 
 
 def test_BuildersRejectAmbiguousNamesAndCoordinates() -> None:
