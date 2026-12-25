@@ -79,8 +79,11 @@ converted numeric arrays carry their existing dtype/value meaning.
 ## Selection and numerical failure
 
 `FuzzifyBatch` uses `FuzzificationPolicy`. Exact ties compare grades directly;
-positive float tolerances retain the scalar `math.isclose` boundary allowance
-(`rel_tol=1e-12`, `abs_tol=0`). `first`, `last`, and `all` operate in declared term
+the scalar `math.isclose` boundary allowance (`rel_tol=1e-12`, `abs_tol=0`)
+applies only to a positive float tolerance, a float grade and a float first
+maximum. Stored integer grades and the integer zero outside a zero-extended
+curve use exact differences. A private mask preserves this distinction
+through result validation and `dataclasses.replace`. `first`, `last`, and `all` operate in declared term
 order. A maximum grade less than or equal to `minimumConfidence` is a no-match:
 both masks are entirely false. Policy thresholds must be int/float values.
 If rounding in piecewise interpolation could change a comparison against a

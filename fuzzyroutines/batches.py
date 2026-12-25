@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import importlib
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse
@@ -34,6 +34,7 @@ from fuzzyroutines.membership import (
     _AnalyticalSource,
     _GetAnalyticalSource,
 )
+from fuzzyroutines.numeric import _ExactRealRatio
 from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 if TYPE_CHECKING:
@@ -182,7 +183,7 @@ def _Shoulder(np: Any, coordinates: Any, left: float, right: float) -> Any:
     return result
 
 
-def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
+def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any, integer: Any = None) -> Any:
     """Evaluate masks in the same order as membership._FORMULAS branches."""
 
     parameters = dict(source.parameterItems)
@@ -225,6 +226,9 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
         return result
 
     if name == "Parabolic":
+        if integer is not None:
+            integer[...] = (coordinates <= a) | (coordinates >= b)
+
         return _Shoulder(np, coordinates, a, b)
 
     c = cast(float, parameters["c"])
@@ -232,6 +236,10 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     if name == "Hyperbolic":
         result = np.ones_like(coordinates)
         active = coordinates > c
+
+        if integer is not None:
+            integer[...] = ~active
+
         # Python's multiplication may become infinity before exponentiation;
         # a finite base whose power overflows still raises in both paths.
         with np.errstate(over="ignore"):
@@ -247,6 +255,9 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
         result[rising] = _Shoulder(np, coordinates[rising], a, b)
         result[(coordinates >= b) & (coordinates <= c)] = 1
 
+        if integer is not None:
+            integer[...] = (coordinates <= a) | ((coordinates >= b) & (coordinates <= c))
+
         if not np.any(coordinates > c):
             return result
 
@@ -254,6 +265,9 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
         midpoint = (c + right) / 2
         first = (coordinates > c) & (coordinates <= midpoint)
         second = (coordinates > c) & (coordinates > midpoint) & (coordinates < right)
+
+        if integer is not None:
+            integer[(coordinates > c) & ~(first | second)] = True
 
         if np.any(first) or np.any(second):
             width = _SquaredWidth(c, right)
@@ -267,6 +281,10 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     if name == "Triangle":
         rising = (coordinates > a) & (coordinates <= c)
         falling = (coordinates > c) & (coordinates < b)
+
+        if integer is not None:
+            integer[...] = ~(rising | falling)
+
         result[rising] = _Ratio(np, coordinates[rising], a, c, a)
 
         if np.any(falling):
@@ -277,6 +295,10 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     d = cast(float, parameters["d"])
     rising = (coordinates > a) & (coordinates < c)
     falling = (coordinates > d) & (coordinates <= b)
+
+    if integer is not None:
+        integer[...] = ~(rising | falling)
+
     result[rising] = _Ratio(np, coordinates[rising], a, c, a)
     result[(coordinates >= c) & (coordinates <= d)] = 1
     result[falling] = _Ratio(np, b, coordinates[falling], b, d)
@@ -317,13 +339,17 @@ def _PointInterpolation(np: Any, coordinates: Any, left: Any, right: Any, lower:
     return grade
 
 
-def _PointKernel(np: Any, source: _PointSource, coordinates: Any) -> Any:
+def _PointKernel(np: Any, source: _PointSource, coordinates: Any, integer: Any = None) -> Any:
     """Look up exact table coordinates or evaluate neighboring linear knots."""
 
     records = source.points if isinstance(source, DiscreteMembershipTable) else source.knots
     knots, grades = np.asarray(records, dtype=np.float64).T
     index = np.minimum(np.searchsorted(knots, coordinates), knots.size - 1)
     exact = knots[index] == coordinates
+
+    if integer is not None:
+        stored = np.array([isinstance(grade, int) for _, grade in records], dtype=np.bool_)
+        integer[...] = stored[index] & exact
 
     if isinstance(source, DiscreteMembershipTable):
         if not np.all(exact):
@@ -335,6 +361,10 @@ def _PointKernel(np: Any, source: _PointSource, coordinates: Any) -> Any:
 
     if source.boundary == "error" and np.any(outside):
         raise InvalidDomainError("coordinate lies outside the closed knot interval")
+
+    if integer is not None and np.any(outside):
+        # The scalar zero extension returns int 0. Clamping preserves the stored endpoint type.
+        integer[outside] = True if source.boundary == "zero" else stored[index[outside]]
 
     result = grades[index]
 
@@ -351,14 +381,14 @@ def _PointKernel(np: Any, source: _PointSource, coordinates: Any) -> Any:
     return result
 
 
-def _Evaluate(np: Any, source: _BatchSource, coordinates: Any) -> Any:
+def _Evaluate(np: Any, source: _BatchSource, coordinates: Any, integer: Any = None) -> Any:
     """Isolate NumPy error state and reject invalid grades atomically."""
 
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise", under="ignore"):
             result = (
-                _Kernel(np, source, coordinates) if isinstance(source, _AnalyticalSource)
-                else _PointKernel(np, source, coordinates)
+                _Kernel(np, source, coordinates, integer) if isinstance(source, _AnalyticalSource)
+                else _PointKernel(np, source, coordinates, integer)
             )
 
     except FloatingPointError as error:
@@ -413,7 +443,7 @@ def EvaluateMembershipBatch(
     return cast("NDArray[Float64]", _Evaluate(np, source, _Coordinates(np, values)))
 
 
-def _Selection(np: Any, memberships: Any, policy: FuzzificationPolicy) -> tuple[Any, Any, Any]:
+def _Selection(np: Any, memberships: Any, policy: FuzzificationPolicy, integerGrades: Any = None) -> tuple[Any, Any, Any]:
     """Lower the modern binary64 confidence, tolerance, and tie rules."""
 
     confidence = np.max(memberships, axis=-1)
@@ -424,6 +454,21 @@ def _Selection(np: Any, memberships: Any, policy: FuzzificationPolicy) -> tuple[
     if tolerance > 0 and isinstance(policy.tieTolerance, float):
         with np.errstate(under="ignore"):
             tied |= np.abs(difference - tolerance) <= 1e-12 * np.maximum(np.abs(difference), tolerance)
+
+        if integerGrades is not None:
+            # Scalar max retains the first largest grade, including its type.
+            first = np.argmax(memberships, axis=-1, keepdims=True)
+            integerMaximum = np.take_along_axis(integerGrades, first, axis=-1)
+            # Integer grades are zero or one. Against an integer maximum of one,
+            # round the exact lower bound upward to the first admissible float.
+            bound = 1 - _ExactRealRatio(tolerance)
+            lower = float(bound)
+
+            if _ExactRealRatio(lower) < bound:
+                lower = math.nextafter(lower, 1.0)
+
+            tied = np.where(integerGrades, difference <= tolerance, tied)
+            tied = np.where(integerMaximum, memberships >= lower, tied)
 
     tied &= confidence[..., None] > float(policy.minimumConfidence)
 
@@ -468,6 +513,7 @@ class ScaleBatchResult:
     tied: NDArray[np.bool_]
     selected: NDArray[np.bool_]
     policy: FuzzificationPolicy
+    _integerGrades: NDArray[np.bool_] | None = field(default=None, kw_only=True, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         """Validate complete classification evidence and detach all supplied buffers."""
@@ -500,7 +546,20 @@ class ScaleBatchResult:
         if not np.all(np.isfinite(grades)) or np.any(grades < 0) or np.any(grades > 1):
             raise InvalidParameterError("memberships must be finite grades in [0, 1]")
 
-        expected = _Selection(np, grades, self.policy)
+        integer = self._integerGrades
+
+        if integer is not None:
+            if not isinstance(integer, np.ndarray) or integer.dtype != np.bool_:
+                raise InvalidParameterTypeError("integer grade evidence must be a Boolean array")
+
+            if integer.shape != grades.shape or np.any(integer & (grades != 0) & (grades != 1)):
+                raise InvalidParameterError("integer grade evidence contradicts memberships")
+
+            integer = integer.copy(order="C")
+            integer.setflags(write=False)
+            object.__setattr__(self, "_integerGrades", integer)
+
+        expected = _Selection(np, grades, self.policy, integer)
 
         for name, reference in zip(("confidence", "tied", "selected"), expected, strict=True):
             actual = getattr(self, name)
@@ -662,8 +721,20 @@ def FuzzifyBatch(
     for term in scale.terms:
         _ValidateUniverse(np, term.fuzzySet.universe, coordinates)
 
-    grades = np.stack([_Evaluate(np, source, coordinates) for source in sources], axis=-1)
-    _RefinePointDecisions(np, sources, coordinates, grades, policy)
-    confidence, tied, selected = _Selection(np, grades, policy)
+    # A binary64 buffer cannot distinguish stored integer endpoints from floats.
+    # Only a positive tolerance below one can make that distinction observable.
+    integer = None
 
-    return ScaleBatchResult(tuple(term.name for term in scale.terms), grades, confidence, tied, selected, policy)
+    if 0 < float(policy.tieTolerance) < 1:
+        integer = np.zeros((*coordinates.shape, len(sources)), dtype=np.bool_)
+
+    grades = np.stack([
+        _Evaluate(np, source, coordinates, None if integer is None else integer[..., index])
+        for index, source in enumerate(sources)
+    ], axis=-1)
+    _RefinePointDecisions(np, sources, coordinates, grades, policy)
+    confidence, tied, selected = _Selection(np, grades, policy, integer)
+
+    return ScaleBatchResult(
+        tuple(term.name for term in scale.terms), grades, confidence, tied, selected, policy, _integerGrades=integer,
+    )

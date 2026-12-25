@@ -572,3 +572,55 @@ def test_HistoricalFiveLevelPresetPreservesGradesAndSelections(policy):
         scalar = scale.Fuzzify(float(coordinate), policy)
         np.testing.assert_allclose(batch.memberships[index], [value.grade for value in scalar.memberships], rtol=0, atol=1e-12)
         assert tuple(name for name, selected in zip(batch.termNames, batch.selected[index], strict=True) if selected) == tuple(term.name for term in scalar.selectedTerms)
+
+
+@pytest.mark.parametrize("tiePolicy", ("first", "last", "all"))
+def test_IntegerZeroDoesNotAcquireFloatTieAllowance(tiePolicy):
+    """Distinguish zero extension, integer knots and float grades at the same value."""
+
+    peak = 0.50000000000025
+    winner = PiecewiseLinearMembership(((0.0, peak), (1.0, peak)), boundary="clamp")
+    outside = PiecewiseLinearMembership(((0.5, 1.0), (1.0, 1.0)), boundary="zero")
+    mixed = PiecewiseLinearMembership(((0.0, 0), (0.25, 0.0)), boundary="clamp")
+    scale = _Scale(outside, winner, mixed)
+    policy = FuzzificationPolicy(tiePolicy, tieTolerance=0.5)
+    coordinates = np.array([[0.0, 0.125], [0.25, 0.375]])
+    result = FuzzifyBatch(scale, coordinates, policy)
+    assert result.tied.tolist() == [
+        [[False, True, False], [False, True, True]],
+        [[False, True, True], [False, True, True]],
+    ]
+
+    for position in np.ndindex(coordinates.shape):
+        reference = scale.Fuzzify(float(coordinates[position]), policy)
+        names = tuple(term.name for term in reference.selectedTerms)
+        assert tuple(np.array(result.termNames)[result.selected[position]]) == names
+
+    assert np.array_equal(replace(result).tied, result.tied)
+
+    with pytest.raises(InvalidParameterError, match="contradicts"):
+        replace(result, tied=np.ones_like(result.tied))
+
+
+def test_FirstMaximumRetainsItsNumericTypeForExactTieComparison():
+    """Only a floating first maximum permits the scalar decimal-boundary allowance."""
+
+    exact = DiscreteMembershipTable(((0, 1), (1, 1.0)))
+    other = DiscreteMembershipTable(((0, 1.0), (1, 1)))
+    smaller = DiscreteMembershipTable(((0, 0.49999999999975), (1, 0.49999999999975)))
+    scale = _Scale(exact, other, smaller, universe=exact.universe)
+    policy = FuzzificationPolicy("last", tieTolerance=0.5)
+    result = FuzzifyBatch(scale, [0.0, 1.0], policy)
+    assert result.tied.tolist() == [[True, True, False], [True, True, True]]
+    assert result.selected.tolist() == [[False, True, False], [False, False, True]]
+
+
+def test_IntegerMaximumUsesExactSubtractionAtRoundedBoundary():
+    """One minus the predecessor of one half rounds to one half in binary64."""
+
+    below = nextafter(0.5, 0)
+    curve = PiecewiseLinearMembership(((0.0, below), (1.0, below)))
+    plateau = Trapezoid(-1.0, 0.0, 1.0, 2.0)
+    policy = FuzzificationPolicy("all", tieTolerance=0.5)
+    batch = FuzzifyBatch(_Scale(plateau, curve), [0.0, 0.5, 1.0], policy)
+    assert batch.tied.tolist() == [[True, False]] * 3
