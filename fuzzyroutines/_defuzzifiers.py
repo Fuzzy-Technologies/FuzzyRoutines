@@ -80,12 +80,16 @@ def _DiscreteValue(fuzzySet: ScalarFuzzySet, universe: DiscreteUniverse, method:
 
 
 def _RequireStandardSet(fuzzySet: ScalarFuzzySet) -> None:
-    """Reject evaluator overrides that invalidate the stored geometry."""
+    """Reject universe or evaluator overrides that invalidate the stored geometry."""
 
+    universe = fuzzySet.universe
+    contains = universe.Contains
     evaluator = fuzzySet.Membership
 
     if (
-        type(fuzzySet.universe) is not ContinuousUniverse
+        not isinstance(universe, ContinuousUniverse)
+        or getattr(contains, "__func__", None) is not ContinuousUniverse.Contains
+        or getattr(contains, "__self__", None) is not universe
         or getattr(evaluator, "__func__", None) is not ScalarFuzzySet.Membership
         or getattr(evaluator, "__self__", None) is not fuzzySet
     ):
