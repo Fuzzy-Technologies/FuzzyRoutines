@@ -73,14 +73,19 @@ assert ConvertProjectJsonToYaml(canonicalJson) == projectYaml
 `SelectModel()` использует явно заданную модель по умолчанию. Если
 она не задана, возникает `KeyError`, даже когда в проекте одна модель.
 
-Пример проверяет воспроизводимость экспорта в каждом формате. После
-загрузки из YAML проверяем порядок термов, подпись единицы измерения,
-цвет на графике и сохранённый вход. Затем отдельно вычисляем вывод.
-Единственное правило Сугено срабатывает на сохранённом входе и даёт
-результат `0.75`.
+В примере диапазон от 200 до 1000 баллов привязан к универсуму шкалы
+риска. Наблюдение в 400 баллов преобразуется в координату `0.25` перед
+созданием сценария v1. Физические границы и единицы измерения задаёт
+приложение. В поле `presentation.units` хранится подпись для отображения.
+После экспорта и загрузки YAML правило Сугено вычисляет результат по
+сохранённой координате и возвращает `0.75`.
 
 ```python
+import json
+
 from fuzzyroutines.configuration import SugenoBinding
+from fuzzyroutines.domain import ContinuousUniverse
+from fuzzyroutines.input_mapping import AffineInputMapping
 from fuzzyroutines.project_configuration import DumpProject, LoadProject
 
 projectJson = b'''{
@@ -110,14 +115,22 @@ projectJson = b'''{
       }]
     }
   }},
-  "defaults": {"model": "score", "plot": "curve", "evaluation": "quarter"},
+  "defaults": {"model": "score", "plot": "curve"},
   "presentation": {
     "units": {"score": {"unit": "ratio"}},
     "plots": {"curve": {"model": "score", "scale": "risk", "termColors": {"high": "#8E44AD"}}}
-  },
-  "evaluations": {"quarter": {"model": "score", "inputs": {"risk": 0.25}, "trace": true}}
+  }
 }'''
-snapshot = LoadProject(projectJson)
+model = LoadProject(projectJson).SelectModel()
+universe = model.universes[model.scales["risk"].universeId]
+assert isinstance(universe, ContinuousUniverse)
+risk = AffineInputMapping(200, 1000, universe, "points", "1")
+coordinate = risk.Forward(400, unit="points")
+
+document = json.loads(projectJson)
+document["evaluations"] = {"quarter": {"model": "score", "inputs": {"risk": coordinate}, "trace": True}}
+document["defaults"]["evaluation"] = "quarter"
+snapshot = LoadProject(json.dumps(document).encode("utf-8"))
 yamlBytes = DumpProject(snapshot, formatName="yaml")
 restored = LoadProject(yamlBytes, formatName="yaml")
 
@@ -133,7 +146,8 @@ assert restored.units["score"]["unit"] == "ratio"
 assert restored.plots["curve"].termColors["high"] == "#8E44AD"
 
 scenario = restored.evaluations["quarter"]
-assert scenario.trace
+assert scenario.inputs["risk"] == 0.25 and scenario.trace
+assert risk.Inverse(scenario.inputs["risk"], unit="1") == 400
 binding = model.inference
 assert isinstance(binding, SugenoBinding)
 result = binding.model.Evaluate({"Risk": scenario.inputs["risk"]})

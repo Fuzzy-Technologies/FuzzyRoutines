@@ -11,7 +11,7 @@ from types import MappingProxyType
 from typing import cast
 
 from ._config_inference import _ResolveScale
-from ._config_json import ConfigPath, DecodeConfigJson, JsonValue
+from ._config_json import ConfigPath, ConfigurationError, DecodeConfigJson, JsonValue
 from ._config_mamdani_model import _ConfiguredMamdani, _DecodeMamdani
 from ._config_scale_model import (
     ScaleModelDecodeError,
@@ -25,7 +25,7 @@ from ._config_structure import CheckConfigStructure
 from ._config_sugeno_model import _ConfiguredSugeno, _DecodeSugeno
 
 type _ProjectModel = _ScaleModel | _ConfiguredMamdani | _ConfiguredSugeno
-type _ModelResult = _ProjectModel | ScaleModelDecodeError
+type _ModelResult = _ProjectModel | ConfigurationError
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,7 +127,7 @@ def _BindModel(document: _Object, path: ConfigPath) -> _ModelResult:
 
         return _DecodeSugeno(document, inference, path)
 
-    except ScaleModelDecodeError as error:
+    except ConfigurationError as error:
         return error
 
 
@@ -141,7 +141,7 @@ def _BindEvaluation(
     _RequireId(modelId, models, modelPath, "project model")
     model = models[modelId]
 
-    if isinstance(model, ScaleModelDecodeError):
+    if isinstance(model, ConfigurationError):
         # Input membership depends on the selected model's valid geometry.
         return None
 
@@ -247,10 +247,26 @@ def DecodeProject(encoded: bytes) -> _ConfiguredProject:
     return _DecodeProjectData(DecodeConfigJson(encoded))
 
 
-def _DecodeProjectData(wire: JsonValue) -> _ConfiguredProject:
+def _ProjectSchema(readableRules: bool) -> dict[str, object]:
+    """Allow strings only in inference rule arrays of an opt-in authoring project."""
+
+    schema = ReadConfigV1Schema()
+
+    if readableRules:
+        definitions = cast(dict[str, dict[str, object]], schema["$defs"])
+
+        for variant in cast(list[dict[str, object]], definitions["inference"]["oneOf"]):
+            properties = cast(dict[str, dict[str, object]], variant["properties"])
+            rules = properties["rules"]
+            rules["items"] = {"if": {"type": "string"}, "else": rules["items"]}
+
+    return schema
+
+
+def _DecodeProjectData(wire: JsonValue, *, readableRules: bool = False) -> _ConfiguredProject:
     """Validate a parsed v1 wire tree and reconstruct its unevaluated project."""
 
-    CheckConfigStructure(wire, ReadConfigV1Schema())
+    CheckConfigStructure(wire, _ProjectSchema(readableRules))
     document = cast(_Object, wire)
 
     if document["kind"] != "project":
@@ -276,7 +292,7 @@ def _DecodeProjectData(wire: JsonValue) -> _ConfiguredProject:
     boundModels = {}
 
     for key, candidate in candidates.items():
-        if isinstance(candidate, ScaleModelDecodeError):
+        if isinstance(candidate, ConfigurationError):
             raise candidate
 
         boundModels[key] = candidate

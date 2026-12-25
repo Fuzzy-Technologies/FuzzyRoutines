@@ -17,6 +17,7 @@ from ._project_snapshot import (
     ProjectSnapshot,
     _EncodeProjectBytes,
 )
+from .exceptions import InvalidParameterTypeError
 from .yaml_configuration import ConvertProjectJsonToYaml
 
 __all__ = [
@@ -29,27 +30,37 @@ __all__ = [
 ]
 
 
-def LoadProject(encoded: bytes, *, formatName: Literal["json", "yaml"] = "json") -> ProjectSnapshot:
+def LoadProject(
+    encoded: bytes, *, formatName: Literal["json", "yaml"] = "json", readableRules: bool = False,
+) -> ProjectSnapshot:
     """Reconstruct named models and settings from one bounded v1 project.
 
     Args:
         encoded: UTF-8 project bytes in the selected format.
         formatName: Explicit input codec. JSON is the default.
+        readableRules: Enable rule strings alongside structured rules in inline
+            inference definitions. The default accepts structured v1 rules.
 
     Returns:
         A read-only snapshot with explicit defaults and unevaluated scenarios.
 
     Raises:
-        ConfigurationError: The document fails parsing or offline v1 validation.
+        ConfigurationError: The document fails parsing or validation. Readable
+            rule diagnostics include the rule's JSON Pointer and an `offset`
+            measured in UTF-8 bytes within the decoded string.
         ImportError: A required optional configuration or YAML extra is missing.
+        InvalidParameterTypeError: The authoring option is not a boolean.
         ValueError: The selected format is unsupported.
     """
 
+    if not isinstance(readableRules, bool):
+        raise InvalidParameterTypeError("readableRules must be a boolean")
+
     if formatName == "json":
-        return LoadProjectJson(encoded)
+        return LoadProjectJson(encoded, readableRules=readableRules)
 
     if formatName == "yaml":
-        return LoadProjectYaml(encoded)
+        return LoadProjectYaml(encoded, readableRules=readableRules)
 
     raise ValueError("Choose project format 'json' or 'yaml'.")
 

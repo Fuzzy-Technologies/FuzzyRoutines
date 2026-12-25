@@ -48,6 +48,7 @@ index = "Поиск по указателю API для этой версии"
 symbol = "fuzzyroutines.operators.TNormPolicy.Evaluate"
 call = 'TNormPolicy("logic").Evaluate(0.4, 0.6)'
 example = "guides/api-recipes.md#choose-scalar-operator-families-deliberately"
+block = 3
 en = { task = "Intersect grades", inputs = "Two grades in [0, 1]", result = "Minimum, 0.4" }
 ru = { task = "Конъюнкция оценок", inputs = "Две оценки из [0, 1]", result = "Минимум, 0.4" }
 
@@ -55,6 +56,7 @@ ru = { task = "Конъюнкция оценок", inputs = "Две оценки
 symbol = "fuzzyroutines.operators.SNormPolicy.Evaluate"
 call = 'SNormPolicy("algebraic").Evaluate(0.4, 0.6)'
 example = "guides/api-recipes.md#choose-scalar-operator-families-deliberately"
+block = 3
 en = { task = "Unite grades", inputs = "Two grades in [0, 1]", result = "Algebraic sum, 0.76" }
 ru = { task = "Дизъюнкция оценок", inputs = "Две оценки из [0, 1]", result = "Алгебраическая сумма, 0.76" }
 

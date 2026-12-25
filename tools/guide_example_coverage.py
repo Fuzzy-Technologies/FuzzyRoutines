@@ -34,6 +34,7 @@ TYPE_CONTRACT_NAMES = frozenset({
     "fuzzyroutines.MembershipCallable", "fuzzyroutines.MembershipScalar",
     "fuzzyroutines.membership.MembershipCallable", "fuzzyroutines.membership.MembershipScalar",
     "fuzzyroutines.inference.Antecedent",
+    "fuzzyroutines.composition.FailureCategory", "fuzzyroutines.composition.FailurePolicy",
 })
 
 

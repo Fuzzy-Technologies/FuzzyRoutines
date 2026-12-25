@@ -31,6 +31,7 @@ from ._defuzzifiers import _LinearPieces
 from .defuzzification import CentroidPolicy
 from .exceptions import InvalidParameterError, InvalidParameterTypeError
 from .domain import ContinuousUniverse, IntegrationDomain
+from .fuzzysets import ScalarFuzzySet
 from .inference import FuzzyVariable, MamdaniModel, MamdaniRule
 from .operators import SNormPolicy, TNormPolicy
 
@@ -89,6 +90,12 @@ def DecodeMamdaniModel(encoded: bytes) -> _ConfiguredMamdani:
     return _DecodeMamdani(document, inference, ())
 
 
+def _ValidateTermGeometry(term: ScalarFuzzySet, domain: IntegrationDomain) -> None:
+    """Require output term geometry compatible with geometric defuzzification."""
+
+    _LinearPieces(term, ContinuousUniverse(domain.left, domain.right, True, True))
+
+
 def _DecodeMamdani(document: _Object, inference: _Object, path: ConfigPath) -> _ConfiguredMamdani:
     """Reconstruct an output scale, ordered rules and optional centroid policy."""
 
@@ -136,32 +143,62 @@ def _DecodeMamdani(document: _Object, inference: _Object, path: ConfigPath) -> _
     knownRuleNames: set[str] = set()
     ruleIds = []
     rules = []
+    ruleContext = None
 
-    for index, rule in enumerate(cast(list[_Object], inference["rules"])):
+    for index, rule in enumerate(cast(list[_Object | str], inference["rules"])):
         rulePath = (*inferencePath, "rules", index)
-        antecedent = _BindAntecedent(cast(_Object, rule["antecedent"]), bindings, (*rulePath, "antecedent"))
-        termId = cast(str, rule["consequent"])
+        readable = None
+        consequentOffset = None
 
-        if termId not in outputTermNames:
-            raise ScaleModelDecodeError(
-                "unresolved-reference", (*rulePath, "consequent"),
-                f"Unknown term ID {termId!r} in output scale ID {outputScaleId!r}.",
-            )
+        if isinstance(rule, str):
+            from ._rule_binding import _BindProjectRule, _ProjectRuleContext
+            from ._rule_parser import _TermDraft
 
-        if selection is not None and termId not in validated:
-            window = ContinuousUniverse(selection.domain.left, selection.domain.right, True, True)
+            if ruleContext is None:
+                ruleContext = _ProjectRuleContext(bindings, {name: termId for termId, name in outputTermNames.items()})
 
+            draft, readable = _BindProjectRule(rule, ruleContext, knownRuleIds, knownRuleNames, rulePath)
+            assert isinstance(readable, MamdaniRule) and isinstance(draft.consequent, _TermDraft)
+            consequentName = readable.consequent
+            consequentOffset = draft.consequent.termName.start
+
+        else:
+            antecedent = _BindAntecedent(cast(_Object, rule["antecedent"]), bindings, (*rulePath, "antecedent"))
+            termId = cast(str, rule["consequent"])
+
+            if termId not in outputTermNames:
+                raise ScaleModelDecodeError(
+                    "unresolved-reference", (*rulePath, "consequent"),
+                    f"Unknown term ID {termId!r} in output scale ID {outputScaleId!r}.",
+                )
+
+            consequentName = outputTermNames[termId]
+
+        if selection is not None and consequentName not in validated:
             try:
-                _LinearPieces(outputSets[outputTermNames[termId]], window)
+                _ValidateTermGeometry(outputSets[consequentName], selection.domain)
 
             except (InvalidParameterError, InvalidParameterTypeError) as error:
+                if consequentOffset is not None:
+                    from ._rule_binding import _ProjectRuleDecodeError
+                    from ._rule_parser import _RuleParseError
+
+                    diagnostic = _RuleParseError("invalid-rule-semantics", consequentOffset, str(error))
+                    raise _ProjectRuleDecodeError(rulePath, diagnostic) from error
+
                 raise ScaleModelDecodeError("invalid-value", (*rulePath, "consequent"), str(error)) from error
 
-            validated.add(termId)
+            validated.add(consequentName)
 
-        ruleId, name = _DeclareIdentity(rule, knownRuleIds, knownRuleNames, rulePath, "rule")
-        ruleIds.append(ruleId)
-        rules.append(MamdaniRule(name, antecedent, outputTermNames[termId], _Real(rule["weight"])))
+        if isinstance(rule, str):
+            assert isinstance(readable, MamdaniRule)
+            ruleIds.append(draft.identifier.value)
+            rules.append(readable)
+
+        else:
+            ruleId, name = _DeclareIdentity(rule, knownRuleIds, knownRuleNames, rulePath, "rule")
+            ruleIds.append(ruleId)
+            rules.append(MamdaniRule(name, antecedent, consequentName, _Real(rule["weight"])))
 
     model = MamdaniModel(
         tuple(binding.variable for binding in bindings.values()),

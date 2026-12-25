@@ -118,6 +118,12 @@ def test_AllPublishedPublicExamplesAndTheirIndexAreCurrent():
         "guides/plot-export.md", "guides/sugeno-batches.md",
     ]
 
+    grammarNames = {
+        name.removeprefix("fuzzyroutines.rule_grammar.") for name in report["omittedOptionalSymbols"]
+        if name.startswith("fuzzyroutines.rule_grammar.")
+    }
+    assert grammarNames == {"BindRule", "BoundRule", "BoundRule.ToWire", "FormatConfiguredRule"}
+
     configurationNames = {
         name.removeprefix("fuzzyroutines.configuration.") for name in report["omittedOptionalSymbols"]
         if name.startswith("fuzzyroutines.configuration.")

@@ -27,6 +27,9 @@ well a coordinate fits a term. Even in a partition whose grades sum to one,
 interpreting them as probabilities requires a separate probabilistic model
 or calibration.
 
+For observations with defined physical bounds and units, map to the scale
+domain before evaluating memberships. See [affine input mapping](../api/modern/input-mapping.md).
+
 ## Explain the weak historical winner {#weak-winner}
 
 At `x = 0.17136488563972438`, the ordered grades are `Min = 0.0018154086996311112`,

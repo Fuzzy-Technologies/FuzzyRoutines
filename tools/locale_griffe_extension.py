@@ -11,6 +11,8 @@ from pathlib import Path
 from griffe import Extension
 
 REDUNDANTINITIALIZERS = {
+    "fuzzyroutines.rule_grammar.RuleTextError.__init__": "Create a diagnostic with its category, offset and explanation.",
+    "fuzzyroutines._model_composition.CompositionEvaluationError.__init__": "Identify the first output that failed under the fail-fast policy.",
     "fuzzyroutines.membership.MembershipFunction.__init__": "Freeze a validated family with its exact named parameter set.",
     "fuzzyroutines._legacy.membership.MFunction.__init__": "Initialize and validate a historical membership function.",
     "fuzzyroutines._legacy.sets.FuzzySet.__init__": "Initialize the historical mutable fuzzy-set wrapper.",

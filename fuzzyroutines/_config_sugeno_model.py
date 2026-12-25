@@ -120,9 +120,23 @@ def _DecodeSugeno(document: _Object, inference: _Object, path: ConfigPath) -> _C
     knownRuleNames: set[str] = set()
     ruleIds = []
     rules = []
+    ruleContext = None
 
-    for index, rule in enumerate(cast(list[_Object], inference["rules"])):
+    for index, rule in enumerate(cast(list[_Object | str], inference["rules"])):
         rulePath = (*inferencePath, "rules", index)
+
+        if isinstance(rule, str):
+            from ._rule_binding import _BindProjectRule, _ProjectRuleContext
+
+            if ruleContext is None:
+                ruleContext = _ProjectRuleContext(bindings, outputUniverse)
+
+            draft, readable = _BindProjectRule(rule, ruleContext, knownRuleIds, knownRuleNames, rulePath)
+            assert isinstance(readable, SugenoRule)
+            ruleIds.append(draft.identifier.value)
+            rules.append(readable)
+            continue
+
         ruleId, name = _DeclareIdentity(rule, knownRuleIds, knownRuleNames, rulePath, "rule")
         antecedent = _BindAntecedent(cast(_Object, rule["antecedent"]), bindings, (*rulePath, "antecedent"))
         consequent = _BindConsequent(

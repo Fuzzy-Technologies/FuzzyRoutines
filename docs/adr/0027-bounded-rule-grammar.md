@@ -84,6 +84,14 @@ quoted-expression evaluation, user-defined operators, imports, callbacks,
 or resource lookups are part of the grammar. The same model retains its
 existing operator choices and historical scale coefficients.
 
+`LoadProject(..., readableRules=True)` enables authoring input in JSON or
+strict YAML. An inline model's ordered `inference.rules` array may contain
+v1 rule objects and complete rule strings. A rejected rule string reports its
+project pointer and its UTF-8 byte offset within the decoded string.
+The lowered project must fit the structured v1 wire limits before loading
+can return a snapshot. `DumpProject` emits the structured v1 form accepted
+by the default loader.
+
 ## Canonical text and round trip
 
 Emit one rule with one ASCII space between words, no space inside a
