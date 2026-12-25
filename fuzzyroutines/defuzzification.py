@@ -592,6 +592,17 @@ def Centroid(
     return _Centroid(fuzzySet, integrationDomain, policy, UndefinedResultError)
 
 
+def _MakeNonFiniteCentroidError(errorType: type[Exception], message: str) -> Exception:
+    """Mark a non-finite calculation without changing the boundary's error type."""
+
+    error = errorType(message)
+
+    if isinstance(error, UndefinedResultError):
+        error._nonFiniteCentroid = True
+
+    return error
+
+
 def _Centroid(
     fuzzySet: ScalarFuzzySet,
     integrationDomain: IntegrationDomain,
@@ -658,7 +669,7 @@ def _Centroid(
             exactCentroid = exactMoment / exactArea if exactInputs else float(exactMoment / exactArea)
 
             if not math.isfinite(exactCentroid):
-                raise undefinedError("centroid must be finite")
+                raise _MakeNonFiniteCentroidError(undefinedError, "centroid must be finite")
 
             return exactCentroid
 
@@ -671,7 +682,7 @@ def _Centroid(
     area, firstMoment = moments
 
     if not math.isfinite(area) or not math.isfinite(firstMoment):
-        raise undefinedError("centroid moments must be finite")
+        raise _MakeNonFiniteCentroidError(undefinedError, "centroid moments must be finite")
 
     if area <= 0:
         raise undefinedError("centroid is undefined for zero membership area")
@@ -679,7 +690,7 @@ def _Centroid(
     centroid = firstMoment / area
 
     if not math.isfinite(centroid):
-        raise undefinedError("centroid must be finite")
+        raise _MakeNonFiniteCentroidError(undefinedError, "centroid must be finite")
 
     if not integrationDomain.Contains(centroid):
         raise NumericalError("centroid is outside integration domain at working precision")

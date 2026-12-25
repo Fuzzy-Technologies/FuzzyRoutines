@@ -15,10 +15,12 @@ import pytest
 
 from fuzzyroutines import (
     ContinuousUniverse, IntegrationDomain, LinguisticTerm, NegationPolicy, ScalarFuzzySet, SNormPolicy,
-    TNormPolicy, Trapezoid,
+    TNormPolicy, Trapezoid, Triangle,
 )
 from fuzzyroutines import response_plots as responsePlots
-from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterError, InvalidParameterTypeError
+from fuzzyroutines.exceptions import (
+    InvalidDomainError, InvalidParameterError, InvalidParameterTypeError, UndefinedResultError,
+)
 from fuzzyroutines.inference import (
     AffineConsequent, FuzzyVariable, InferencePolicy, MamdaniModel, MamdaniRule, SugenoModel, SugenoRule, TermCondition,
 )
@@ -158,6 +160,41 @@ def test_AllFailedResponseShowsMasksWithoutAColorScale(tmpPath):
     ids = {element.get("id") for element in root.iter()}
     assert "response-masks" in ids and "response-heatmap" not in ids
     assert "Unobserved output" not in set(root.itertext())
+
+
+def test_MamdaniResponseDistinguishesNonFiniteCentroidMomentsFromNoFiring(tmpPath):
+    """Keep the scalar exception contract and classify the overflow as numerical."""
+
+    pytest.importorskip("matplotlib")
+
+    def Grade(coordinate):
+        """Fire fully at each positive sampled input."""
+
+        return int(coordinate > 0)
+
+    domain = IntegrationDomain(1e154, 3e154)
+    universe = ContinuousUniverse(1e154, 3e154, True, True)
+    term = LinguisticTerm("Active", ScalarFuzzySet(universe, Triangle(1e154, 2e154, 3e154)))
+    output = FuzzyVariable("Response", (term,))
+    rule = MamdaniRule("Respond", TermCondition("Signal", "Active"), "Active")
+    model = MamdaniModel(
+        (_Variable("Signal", Grade),), output, (rule,), _POLICY, TNormPolicy("logic"), SNormPolicy("logic"),
+    )
+
+    with pytest.raises(UndefinedResultError, match="centroid moments must be finite") as error:
+        model.Evaluate({"Signal": 1}, domain)
+
+    assert type(error.value) is UndefinedResultError, "Centroid overflow must preserve the scalar exception type."
+    destination = ExportResponsePlot(
+        model, tmpPath / "overflow.svg", axes={"Signal": (0, 1, 3)}, integrationDomain=domain,
+    )
+    root = ElementTree.parse(destination).getroot()
+    text = " ".join(root.itertext())
+    assert "Undefined (no firing or zero area): 1" in text and "Numerical failure: 2" in text, (
+        "Only the zero-strength sample is undefined. Non-finite centroid moments are numerical failures."
+    )
+    ids = {element.get("id") for element in root.iter()}
+    assert {"response-undefined", "response-numerical"} <= ids
 
 
 @pytest.mark.parametrize("twoAxes", (False, True))
