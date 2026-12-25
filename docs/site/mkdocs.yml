@@ -84,6 +84,7 @@ nav:
           - Exceptions: api/modern/exceptions.md
           - Fuzzy sets: api/modern/fuzzysets.md
           - Rule inference: api/modern/inference.md
+          - Named model outputs: api/modern/composition.md
           - Sugeno rule batches: api/modern/sugeno-batches.md
           - Rule diagnostics: api/modern/rule-diagnostics.md
           - Linguistic terms: api/modern/linguistic.md

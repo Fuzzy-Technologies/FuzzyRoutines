@@ -215,6 +215,8 @@ analytical fallback.
 These fixed rule models do not train parameters or preserve automatic
 differentiation graphs. A trained neuro-fuzzy system is a separate model.
 The [API reference](../api/modern/inference.md) documents the complete contracts.
+To calculate several outputs from a shared observation, use
+[named model composition](../api/modern/composition.md).
 
 ## Sources
 

@@ -300,3 +300,12 @@ reason = "Private figure artists for the public rule plot exporter."
 module = "fuzzyroutines.response_plots"
 source = "fuzzyroutines/response_plots.py"
 mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.composition"
+source = "fuzzyroutines/composition.py"
+mode = "exports"
+
+[[exclusions]]
+symbol = "fuzzyroutines._model_composition"
+reason = "Private execution of named scalar model compositions."
