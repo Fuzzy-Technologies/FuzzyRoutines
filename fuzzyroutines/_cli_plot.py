@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ._plot_export import _PlotFormat, _ResolvePlotFormat
-from .configuration import ModelConfiguration, ScaleDefinition
+from .configuration import MamdaniBinding, ModelConfiguration, ScaleDefinition
 from .exceptions import InvalidParameterError
 from .plotting import ExportMembershipPlot
 
@@ -50,6 +50,14 @@ def _SelectPlot(
     plotId = command.plot
     preset = None
 
+    if command.evaluation is not None:
+        evaluation = project.evaluations.get(command.evaluation)
+
+        if evaluation is None or modelId is not None and modelId != evaluation.modelId:
+            raise _PlotUsageError("The evaluation ID must resolve to a scenario for the selected model.")
+
+        modelId = evaluation.modelId
+
     if plotId is not None:
         preset = project.plots.get(plotId)
 
@@ -76,7 +84,7 @@ def _SelectPlot(
         raise _PlotUsageError(f"Unknown model ID: {modelId!r}.") from error
 
     if (
-        preset is None and command.scale is None and defaults is not None
+        not command.rules and not command.response and preset is None and command.scale is None and defaults is not None
         and defaults.plotId is not None and modelId == defaults.modelId
     ):
         preset = project.plots[defaults.plotId]
@@ -112,6 +120,66 @@ def _PlotScale(
     return title, coordinateLabel, colors
 
 
+def _PlotInference(
+    command: Namespace, model: ModelConfiguration, units: Mapping[str, str], scenario: Mapping[str, float],
+) -> None:
+    """Translate wire identifiers only after checking that each input is bound once."""
+
+    binding = model.inference
+
+    if binding is None:
+        raise _PlotUsageError("The selected model has no inference rules.")
+
+    variables = tuple(zip(binding.inputs, binding.model.inputs, strict=True))
+    names = {key: variable.name for (key, _), variable in variables}
+    values = {**scenario, **command.input}
+    axes: dict[str, tuple[float, float, int]] = command.axis
+
+    if values.keys() & axes.keys() or values.keys() | axes.keys() != names.keys():
+        raise _PlotUsageError("Bind each model input exactly once as a fixed value or an axis.")
+
+    inputs = {names[key]: value for key, value in values.items()}
+    centroid = binding.centroid if isinstance(binding, MamdaniBinding) else None
+    domain = None if centroid is None else centroid.domain
+    policy = None if centroid is None else centroid.policy
+
+    if command.rules:
+        from .rule_plots import ExportRulePlot
+
+        ExportRulePlot(
+            binding.model, inputs, command.output, integrationDomain=domain, centroidPolicy=policy,
+            ruleIds=binding.ruleIds, formatName=command.plotFormat, background=command.background,
+            overwrite=command.overwrite, mobile=command.mobile,
+        )
+
+        return
+
+    if isinstance(binding, MamdaniBinding):
+        if domain is None:
+            raise _PlotUsageError("A Mamdani response needs a configured centroid domain.")
+
+        outputId = model.scales[binding.outputScaleId].universeId
+        outputLabel = binding.outputId
+
+    else:
+        outputId = binding.outputUniverseId
+        outputLabel = "Response"
+
+    from .response_plots import ExportResponsePlot
+
+    inputUnits = {
+        names[key]: units[scale.universeId]
+        for key, scaleId in binding.inputs
+        if (scale := model.scales[scaleId]).universeId in units
+    }
+    ExportResponsePlot(
+        binding.model, command.output, axes={names[key]: spec for key, spec in axes.items()},
+        fixedInputs=inputs, inputUnits=inputUnits, outputLabel=outputLabel, outputUnit=units.get(outputId),
+        integrationDomain=domain, centroidPolicy=policy, formatName=command.plotFormat,
+        background=command.background, overwrite=command.overwrite, mobile=command.mobile,
+    )
+
+
 def _PlotResult(command: Namespace, document: ModelConfiguration | ProjectSnapshot) -> dict[str, object]:
     """Render the configured scale and publish only to the caller's output path."""
 
@@ -127,6 +195,40 @@ def _PlotResult(command: Namespace, document: ModelConfiguration | ProjectSnapsh
     else:
         model, preset, units = _SelectPlot(command, document)
 
+    scenario: Mapping[str, float] = {}
+
+    if command.evaluation is not None:
+        if isinstance(document, ModelConfiguration):
+            raise _PlotUsageError("Standalone models do not accept evaluation selectors.")
+
+        scenario = document.evaluations[command.evaluation].inputs
+
+    def _KeepDiagnostic(record: logging.LogRecord) -> bool:
+        """Exclude only Matplotlib's cold-start progress notice from the CLI protocol."""
+
+        return record.getMessage() != "Matplotlib is building the font cache; this may take a moment."
+
+    fontLogger = logging.getLogger("matplotlib.font_manager")
+    fontLogger.addFilter(_KeepDiagnostic)
+
+    try:
+        if command.rules or command.response:
+            _PlotInference(command, model, units, scenario)
+
+        else:
+            _PlotMembership(command, model, preset, units)
+
+    finally:
+        fontLogger.removeFilter(_KeepDiagnostic)
+
+    return {"output": command.output, "format": command.plotFormat}
+
+
+def _PlotMembership(
+    command: Namespace, model: ModelConfiguration, preset: ProjectPlot | None, units: Mapping[str, str],
+) -> None:
+    """Apply presentation settings to the selected membership scale."""
+
     scaleId = preset.scaleId if preset is not None else command.scale
 
     if scaleId is None:
@@ -139,21 +241,7 @@ def _PlotResult(command: Namespace, document: ModelConfiguration | ProjectSnapsh
 
     title, coordinateLabel, termColors = _PlotScale(definition, preset, units.get(definition.universeId))
 
-    def _KeepDiagnostic(record: logging.LogRecord) -> bool:
-        """Exclude only Matplotlib's cold-start progress notice from the CLI protocol."""
-
-        return record.getMessage() != "Matplotlib is building the font cache; this may take a moment."
-
-    fontLogger = logging.getLogger("matplotlib.font_manager")
-    fontLogger.addFilter(_KeepDiagnostic)
-
-    try:
-        ExportMembershipPlot(
-            definition.scale, command.output, formatName=command.plotFormat, background=command.background,
-            overwrite=command.overwrite, title=title, coordinateLabel=coordinateLabel, termColors=termColors,
-        )
-
-    finally:
-        fontLogger.removeFilter(_KeepDiagnostic)
-
-    return {"output": command.output, "format": command.plotFormat}
+    ExportMembershipPlot(
+        definition.scale, command.output, formatName=command.plotFormat, background=command.background,
+        overwrite=command.overwrite, title=title, coordinateLabel=coordinateLabel, termColors=termColors,
+    )

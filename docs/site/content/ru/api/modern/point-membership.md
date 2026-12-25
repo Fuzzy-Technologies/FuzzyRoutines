@@ -11,7 +11,9 @@ SPDX-License-Identifier: Apache-2.0
 которые меняются по прямой, выберите кусочно-линейную функцию.
 
 ```python
-from fuzzyroutines import ContinuousUniverse, ScalarFuzzySet
+from fractions import Fraction
+
+from fuzzyroutines import AlphaCut, Centroid, ContinuousInterval, ContinuousUniverse, IntegrationDomain, ScalarFuzzySet
 from fuzzyroutines.point_membership import (
     DiscreteMembershipTable,
     PiecewiseLinearMembership,
@@ -27,6 +29,11 @@ assert discrete.Membership(13) == continuous.Membership(13) == 0.75
 assert continuous.Membership(11.5) == 0.5
 assert continuous.Membership(17) == 0.625
 assert continuous.Membership(22) == 0
+assert AlphaCut(discrete, 0.625).points == (13,)
+assert AlphaCut(continuous, 0.625, continuous=True).intervals == (
+    ContinuousInterval(Fraction(49, 4), 17, True, True),
+)
+assert Centroid(continuous, IntegrationDomain(10, 21)) == Fraction(187, 12)
 ```
 
 В таблице для координаты 17 степень не задана: этой координаты нет в её
@@ -75,8 +82,14 @@ $(x_i,g_i)$ и $(x_{i+1},g_{i+1})$ положим $t=(x-x_i)/(x_{i+1}-x_i)$.
 его значение, приведённое к Python float.
 
 Политика за границами узлов не переопределяет универсальное множество
-`ScalarFuzzySet`. Скалярный протокол вызова не регистрирует кривую для
-вывода точных непрерывных свойств или аналитического вычисления центроида.
+`ScalarFuzzySet`. `DeriveProperties` вычисляет точные носитель, ядро, границу
+и высоту. При `continuous=True` функция `AlphaCut` обращает заданные линейные
+участки и возвращает интервалы с явным включением концов. `Centroid` вычисляет
+точные площадь и первый момент на конечном замкнутом интервале и возвращает
+`Fraction`. При политике `error` область анализа должна лежать между крайними
+узлами. Изолированная точка с положительной степенью может входить в срез,
+хотя её вклад в непрерывную площадь равен нулю. Дискретные степени задают массы
+в отдельных координатах и не участвуют в вычислении непрерывного центроида.
 См. [ADR-0024](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/adr/0024-point-membership-contracts.md)
 и [справочник аналитических функций принадлежности](membership.md).
 

@@ -6,15 +6,18 @@
 """Private optional headless rendering of prepared scalar plot data."""
 
 import importlib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from fractions import Fraction
 from io import BytesIO
+from math import ulp
 from threading import RLock
 from typing import Any
 
 from fuzzyroutines._plot_export import _PlotFormat, _RequireJpegBackground
 from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterError
 from fuzzyroutines.membership import MembershipScalar
+from fuzzyroutines.numeric import _ExactRealRatio
 
 _PALETTE = ("#a99aff", "#4dd8d0", "#ffd166", "#ff8c9d", "#8cdb91")
 _LINE_STYLES = ("solid", "dashed", "dashdot", "dotted")
@@ -81,13 +84,36 @@ def RenderPlot(
         ImportError: If the optional Matplotlib backend is unavailable.
     """
 
+    if not any(item.markers or item.openMarkers or any(item.paths) for item in series):
+        raise InvalidDomainError("The display window contains no renderable samples.")
+
+    def Draw(figure: Any) -> None:
+        """Draw the prepared membership evidence on the shared canvas."""
+        _DrawPlot(figure, series, window, title, coordinateLabel, termColors or {})
+
+    return _RenderFigure(
+        Draw, outputFormat, title=title, labels=(coordinateLabel, *(item.label for item in series)),
+        background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
+    )
+
+
+def _RenderFigure(
+    draw: Callable[[Any], None],
+    outputFormat: _PlotFormat,
+    *,
+    title: str,
+    labels: tuple[str, ...],
+    figureSize: tuple[float, float] = (10.8, 5.3),
+    description: str = "Scientific membership plot from scalar samples.",
+    background: str | None = None,
+    transparent: bool = False,
+    svgTextAsPaths: bool = False,
+) -> bytes:
+    """Render one figure under the shared headless backend and style lock."""
     if outputFormat not in ("png", "jpeg", "svg"):
         raise InvalidParameterError("This renderer supports PNG, JPEG and SVG.")
 
     jpegBackground = _RequireJpegBackground(background, transparent) if outputFormat == "jpeg" else None
-
-    if not any(item.markers or item.openMarkers or any(item.paths) for item in series):
-        raise InvalidDomainError("The display window contains no renderable samples.")
 
     try:
         matplotlib = importlib.import_module("matplotlib")
@@ -121,12 +147,12 @@ def RenderPlot(
         })
 
         with matplotlib.rc_context(style):
-            _CheckPlotGlyphs((title, coordinateLabel, *(item.label for item in series)))
-            figure = importlib.import_module("matplotlib.figure").Figure(figsize=(10.8, 5.3), dpi=160)
+            _CheckPlotGlyphs((title, *labels))
+            figure = importlib.import_module("matplotlib.figure").Figure(figsize=figureSize, dpi=160)
 
             try:
-                _DrawPlot(figure, series, window, title, coordinateLabel, termColors or {})
-                return _EncodePlot(figure, outputFormat, title, jpegBackground)
+                draw(figure)
+                return _EncodePlot(figure, outputFormat, title, jpegBackground, description)
 
             finally:
                 figure.clear()
@@ -159,7 +185,7 @@ def _DrawPlot(
     axis = figure.add_subplot()
     figure.subplots_adjust(left=0.09, right=0.97, bottom=0.16, top=0.77)
     figure.suptitle(title, fontsize=18, fontweight="bold", y=0.95)
-    axis.set_xlim(float(window[0]), float(window[1]))
+    coordinateTransform = _PlotXAxis(axis, window)
     axis.set_ylim(0, 1)
     axis.set_yticks((0, 0.25, 0.5, 0.75, 1))
     axis.set_xlabel(coordinateLabel)
@@ -183,15 +209,15 @@ def _DrawPlot(
                 continue
 
             hasPath = True
-            coordinates, grades = _PlotValues(path)
+            coordinates, grades = _PlotValues(path, coordinateTransform)
             axis.plot(coordinates, grades, color=color, linestyle=lineStyle, gid=f"series-{seriesIndex}-path-{pathIndex}")
 
         if markers:
-            coordinates, grades = _PlotValues(tuple(markers))
+            coordinates, grades = _PlotValues(tuple(markers), coordinateTransform)
             axis.scatter(coordinates, grades, color=color, marker=markerStyle, clip_on=False, gid=f"series-{seriesIndex}-markers")
 
         if item.openMarkers:
-            coordinates, grades = _PlotValues(item.openMarkers)
+            coordinates, grades = _PlotValues(item.openMarkers, coordinateTransform)
             axis.scatter(
                 coordinates, grades, facecolors="none", edgecolors=color, marker=markerStyle,
                 clip_on=False, gid=f"series-{seriesIndex}-open-markers",
@@ -205,13 +231,54 @@ def _DrawPlot(
     axis.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.02), ncols=min(5, len(handles)), frameon=False)
 
 
-def _PlotValues(samples: tuple[_Sample, ...]) -> tuple[list[float], list[float]]:
+def _PlotXAxis(
+    axis: Any, window: tuple[MembershipScalar, MembershipScalar],
+) -> tuple[Fraction, Fraction] | None:
+    """Use a unit interval when the native axis would lose horizontal resolution."""
+
+    lower, upper = map(float, window)
+    limits = (lower, upper)
+    locator = axis.xaxis.get_major_locator()
+
+    # A viewport hundreds of pixels wide needs enough x steps to avoid cancellation.
+    if upper - lower > 1024 * ulp(max(abs(lower), abs(upper))) and locator.nonsingular(*limits) == limits:
+        axis.set_xlim(*limits)
+
+        return None
+
+    left, right = map(_ExactRealRatio, window)
+    labels = tuple(
+        format(value, ".17g") if exact == value else str(exact)
+        for value, exact in zip(limits, (left, right), strict=True)
+    )
+    axis.set_xlim(0, 1)
+    axis.set_xticks((0, 1), labels)
+
+    return left, right - left
+
+
+def _PlotValues(
+    samples: tuple[_Sample, ...], coordinateTransform: tuple[Fraction, Fraction] | None,
+) -> tuple[list[float], list[float]]:
     """Convert exact samples to binary64 only at the artist boundary."""
 
-    return [float(point) for point, _ in samples], [float(grade) for _, grade in samples]
+    if coordinateTransform is None:
+        coordinates = [float(point) for point, _ in samples]
+
+    else:
+        origin, span = coordinateTransform
+        exact = [_ExactRealRatio(point) for point, _ in samples]
+        coordinates = [float((position - origin) / span) for position in exact]
+
+        if len(set(coordinates)) != len(set(exact)):
+            raise InvalidDomainError("The narrow plot window cannot distinguish its sampled coordinates.")
+
+    return coordinates, [float(grade) for _, grade in samples]
 
 
-def _EncodePlot(figure: Any, outputFormat: _PlotFormat, title: str, jpegBackground: str | None) -> bytes:
+def _EncodePlot(
+    figure: Any, outputFormat: _PlotFormat, title: str, jpegBackground: str | None, description: str,
+) -> bytes:
     """Encode with an explicit local canvas and omit volatile metadata."""
 
     with BytesIO() as output:
@@ -226,7 +293,7 @@ def _EncodePlot(figure: Any, outputFormat: _PlotFormat, title: str, jpegBackgrou
             canvas = importlib.import_module("matplotlib.backends.backend_svg").FigureCanvasSVG(figure)
             canvas.print_svg(output, metadata={
                 "Creator": "FuzzyRoutines",
-                "Description": "Scientific membership plot from scalar samples.",
+                "Description": description,
                 "Title": title,
                 "Date": None,
             })

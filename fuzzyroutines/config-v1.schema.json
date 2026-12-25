@@ -19,6 +19,12 @@
     "number": {"type": "number", "minimum": -1.7976931348623157e+308, "maximum": 1.7976931348623157e+308},
     "positive": {"$ref": "#/$defs/number", "exclusiveMinimum": 0},
     "grade": {"$ref": "#/$defs/number", "minimum": 0, "maximum": 1},
+    "membershipPoint": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/number"}, {"$ref": "#/$defs/grade"}],
+      "minItems": 2,
+      "maxItems": 2
+    },
     "integrationDomain": {
       "type": "object",
       "properties": {
@@ -231,6 +237,39 @@
               "type": "object",
               "properties": {},
               "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": ["family", "parameters"]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "family": {"const": "discrete_table"},
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "points": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/membershipPoint"}}
+              },
+              "additionalProperties": false,
+              "required": ["points"]
+            }
+          },
+          "additionalProperties": false,
+          "required": ["family", "parameters"]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "family": {"const": "piecewise_linear"},
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "knots": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/membershipPoint"}},
+                "boundary": {"enum": ["error", "zero", "clamp"]}
+              },
+              "additionalProperties": false,
+              "required": ["knots", "boundary"]
             }
           },
           "additionalProperties": false,
@@ -470,8 +509,18 @@
               },
               "additionalProperties": false,
               "required": ["domain", "policy"]
+            },
+            "defuzzification": {
+              "type": "object",
+              "properties": {
+                "domain": {"$ref": "#/$defs/integrationDomain"},
+                "method": {"enum": ["bisector", "som", "mom", "lom"]}
+              },
+              "additionalProperties": false,
+              "required": ["domain", "method"]
             }
           },
+          "not": {"required": ["centroid", "defuzzification"]},
           "additionalProperties": false,
           "required": ["kind", "inputs", "output", "policy", "activation", "aggregation", "rules"]
         },

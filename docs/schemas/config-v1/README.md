@@ -22,6 +22,10 @@ The project fixture illustrates inline models, presentation, and scenarios.
 - [Discrete scale](fixtures/valid-discrete-scale.json) evaluates an analytical
   Harrington function only at the three declared coordinates. It does not
   interpolate between coordinates in the discrete universe.
+- [Point memberships](fixtures/valid-point-memberships.json) store a discrete
+  table and a piecewise-linear curve on irregular knots. At `1` the curve
+  returns `0.625`, while the table has no grade at that coordinate. Beyond
+  the knots the curve uses the explicit `zero` policy.
 - [Project](fixtures/valid-project.json) contains a Mamdani model called
   `centroid` and a Sugeno model called `weighted`. The `quarter` scenario
   selects `weighted` at `risk = 0.25`. Its rules fire at `0.875` and `0.125`
@@ -34,6 +38,15 @@ Edit model definitions to change the mathematics. To change a graph label
 or color, edit `presentation`. A reference must use the ID of a definition
 in the correct scope; for instance, the scenario binds `risk`, the input ID,
 even though the runtime variable is named `Risk`.
+
+The [defuzzification project](../../../examples/defuzzification_project.json)
+compares scalar output choices on the same Mamdani profile. A model can store
+`centroid` with its `domain` and numerical `policy`, or `defuzzification`
+with a finite closed `domain` and one of `bisector`, `som`, `mom` or `lom`.
+Omitting both blocks retains the fuzzy result. Alternatives use minimum or
+product activation, maximum aggregation and supported piecewise-linear
+outputs. JSON and YAML preserve the same choice. At `load = 0.5` the
+`bisector` model returns `0.40625`; `tied-mom` returns `0.5`.
 
 ## Checking the files
 

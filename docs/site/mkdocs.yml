@@ -51,6 +51,7 @@ nav:
       - Optional NumPy batches: guides/numpy-batches.md
       - Scientific plot export: guides/plot-export.md
       - Scale audit: guides/scale-audit.md
+      - Scale design comparison: guides/scale-design.md
       - Mamdani and Sugeno inference: guides/inference.md
       - Sugeno rule batches: guides/sugeno-batches.md
       - Neural inputs and outputs: guides/neural-integration.md

@@ -81,6 +81,8 @@ Min tail; the selected label is **Low**. The risk example declares an illustrati
 the largest membership is only about **0.00212959**, so the risk threshold `0.1`
 produces **no match**, not a confident Min decision.
 
+The development [scale comparison](guides/scale-design.md#weak-winner) also checks a nearby weak winner, a tie and a gap in coverage.
+
 Each command writes valid JSON to stdout and, with `--output`, the same JSON to
 a file. The evidence contains package/Python versions, input normalization,
 original coefficients, centroid-window provenance, selection policy and checks

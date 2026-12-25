@@ -18,8 +18,8 @@ from ._config_json import (
     ConfigPointer,
     ConfigurationError,
 )
-from ._config_mamdani_model import DecodeMamdaniModel, _ConfiguredMamdani
-from ._config_scale_model import DecodeScaleModel, ScaleDefinition, _ScaleModel
+from ._config_mamdani_model import DecodeMamdaniModel, MamdaniDefuzzification, _ConfiguredMamdani
+from ._config_scale_model import DecodeScaleModel, ScaleDefinition, _ConfiguredMembership, _ScaleModel
 from ._config_sugeno_model import DecodeSugenoModel, _ConfiguredSugeno
 from .defuzzification import CentroidPolicy
 from .domain import ContinuousUniverse, DiscreteUniverse, IntegrationDomain
@@ -40,8 +40,9 @@ from .inference import (
     TermCondition,
 )
 from .linguistic import FuzzificationPolicy, LinguisticScale, LinguisticTerm
-from .membership import MembershipFunction
+from .membership import MembershipFunction, MembershipScalar
 from .operators import NegationPolicy, SNormPolicy, TNormPolicy
+from .point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 type _Wire = None | bool | str | int | float | list[_Wire] | dict[str, _Wire]
 type _Object = dict[str, _Wire]
@@ -100,19 +101,44 @@ def _EncodeUniverse(universe: object, path: ConfigPath) -> _Object:
     raise ConfigExportError(path, "Choose an explicit built-in continuous or discrete universe.")
 
 
-def _RequireMembership(source: object, path: ConfigPath) -> MembershipFunction:
+def _RequireMembership(source: object, path: ConfigPath) -> _ConfiguredMembership:
     """Reject callbacks, historical adapters and subclasses without consulting them."""
 
-    if type(source) is not MembershipFunction:
+    if type(source) not in (MembershipFunction, DiscreteMembershipTable, PiecewiseLinearMembership):
         raise ConfigExportError(path, "Choose an explicit built-in membership family or keep the evaluator in code.")
 
-    return source
+    return cast(_ConfiguredMembership, source)
+
+
+def _EncodePoints(points: tuple[tuple[MembershipScalar, MembershipScalar], ...], path: ConfigPath) -> list[_Wire]:
+    """Write each coordinate and grade only if v1 can represent it exactly."""
+
+    return [
+        [_Binary64(coordinate, (*path, index, 0)), _Binary64(grade, (*path, index, 1))]
+        for index, (coordinate, grade) in enumerate(points)
+    ]
 
 
 def _EncodeMembership(source: object, path: ConfigPath) -> _Object:
-    """Export an allowlisted built-in family with exact modern parameters."""
+    """Export an allowlisted built-in membership with exact wire parameters."""
 
     membership = _RequireMembership(source, path)
+
+    if isinstance(membership, DiscreteMembershipTable):
+        return {
+            "family": "discrete_table",
+            "parameters": {"points": _EncodePoints(membership.points, (*path, "parameters", "points"))},
+        }
+
+    if isinstance(membership, PiecewiseLinearMembership):
+        return {
+            "family": "piecewise_linear",
+            "parameters": {
+                "knots": _EncodePoints(membership.knots, (*path, "parameters", "knots")),
+                "boundary": membership.boundary,
+            },
+        }
+
     return {
         "family": membership.family,
         "parameters": {
@@ -417,6 +443,21 @@ def _EncodeInference(configured: _ConfiguredMamdani | _ConfiguredSugeno, path: C
             "kind": "mamdani", "output": output, "activation": mamdani.activation.family,
             "aggregation": mamdani.aggregation.family,
         })
+
+        if configured.defuzzification is not None:
+            choice = configured.defuzzification
+            choicePath = (*path, "defuzzification")
+
+            if type(choice) is not MamdaniDefuzzification or configured.centroid is not None:
+                raise ConfigExportError(choicePath, "Declare one Mamdani output selection.")
+
+            if type(choice.method) is not str or choice.method not in ("bisector", "som", "mom", "lom"):
+                raise ConfigExportError((*choicePath, "method"), "Unknown geometric selection method.")
+
+            inference["defuzzification"] = {
+                "domain": _EncodeWindow(choice.domain, (*choicePath, "domain")),
+                "method": choice.method,
+            }
 
         if configured.centroid is not None:
             inference["centroid"] = {

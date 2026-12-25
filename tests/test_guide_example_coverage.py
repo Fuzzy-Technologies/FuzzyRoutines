@@ -117,7 +117,16 @@ def test_AllPublishedPublicExamplesAndTheirIndexAreCurrent():
         "api/modern/configuration.md", "api/modern/yaml.md", "guides/numpy-batches.md",
         "guides/plot-export.md", "guides/sugeno-batches.md",
     ]
-    assert sum(name.startswith("fuzzyroutines.configuration.") for name in report["omittedOptionalSymbols"]) == 10
+
+    configurationNames = {
+        name.removeprefix("fuzzyroutines.configuration.") for name in report["omittedOptionalSymbols"]
+        if name.startswith("fuzzyroutines.configuration.")
+    }
+    assert configurationNames == {
+        "AssembleModel", "ConfigurationError", "DumpModel", "LoadModel", "MamdaniBinding",
+        "MamdaniCentroid", "MamdaniDefuzzification", "ModelConfiguration", "ScaleDefinition",
+        "ScaleRepresentatives", "SugenoBinding",
+    }
 
 
 def test_OptionalScopesAreReportedAndCannotProduceAFullIndex():

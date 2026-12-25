@@ -64,12 +64,20 @@ and scenarios never change the model's stored policies, numbers, or ordering.
   `term`, `all`, `any`, or `not` nodes. Each `term` names an input and one of
   that input's terms. `all` and `any` take at least two ordered operands.
   Every rule explicitly records its product weight in `[0, 1]`.
-- Mamdani stores one output variable backed by a continuous scale; a rule
-  consequent selects a term from that scale. Activation and aggregation are
-  independent norm choices. With no `centroid` block the evaluation returns
-  the fuzzy result only; with the block the model declares its closed
-  integration domain and complete quadrature policy
-  ([ADR-0005](0005-numerical-defuzzification-policy.md)).
+- Mamdani stores one output variable backed by a continuous scale. Each rule
+  selects a consequent from that scale and the model declares its activation
+  and aggregation norms.
+- A Mamdani binding can omit scalar output selection or declare exactly one
+  block. The existing `centroid` block stores the closed integration window
+  and full quadrature policy ([ADR-0005](0005-numerical-defuzzification-policy.md)).
+  The `defuzzification` block stores a `domain` and the explicit method
+  `bisector`, `som`, `mom` or `lom`. Its finite closed window must lie in the
+  output universe. Codec validation requires minimum or product activation,
+  maximum aggregation, and supported piecewise-linear geometry for each rule
+  consequent, as specified in [#411](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/411).
+  Geometry validation reads the declarations without evaluating the model.
+  Runtime `MamdaniModel` evaluation retains its existing aggregate and
+  centroid interface.
 - Sugeno stores a continuous output universe. A rule can independently choose
   a zero-order `constant` or first-order `affine` consequent. An affine
   consequent stores the intercept and ordered input/coefficient pairs.
@@ -91,10 +99,15 @@ The v1 membership allowlist is explicit:
 | `gaussian`                | Finite `center`, `scale > 0`                 |
 | `logistic`                | `slope != 0`, finite `midpoint`              |
 | `harrington_desirability` | Empty `parameters` object                    |
+| `discrete_table`          | Nonempty `points` of `[coordinate, grade]`   |
+| `piecewise_linear`        | At least two `knots` and explicit `boundary` |
 
-This allowlist covers the existing analytical families. Custom point tables
-and interpolants require a separate wire representation; choosing a discrete
-universe does not implicitly change an analytical family into a table.
+Point definitions use the scalar behavior in [ADR-0024](0024-point-membership-contracts.md).
+Every coordinate must be strictly increasing in the declared order and every
+grade must lie in `[0, 1]`. A scale term bound to a discrete table requires a
+discrete universe with exactly the table's coordinates. A discrete universe
+can also be used with an analytical evaluator. The piecewise boundary policy
+applies after a containing set checks the declared universe.
 
 The Universal Fuzzy Scale is stored as ordinary definitions on closed
 `[0, 1]`, not as a version-dependent preset alias. The normative v1
@@ -207,6 +220,11 @@ cannot detect an underflowed token. Integer version/depth fields retain their
 exact integral value and depth is restricted to `[0, 2^53-1]`. A writer must
 reject source numbers whose value cannot be represented in the field without
 loss, rather than round a higher precision model silently.
+
+Point coordinates and grades follow this same policy. If decoding rounds two
+coordinates to the same binary64 value, the later coordinate fails strict
+ordering. Exactly representable source integers and fractions reload as
+Python floats, so interpolation follows the floating-point result policy.
 
 JSON exports use UTF-8 without a BOM, LF, stable ASCII key sorting, and the
 codec's deterministic round-trip decimal representation for binary64

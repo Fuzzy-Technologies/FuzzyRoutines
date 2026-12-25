@@ -27,8 +27,10 @@ from .exceptions import InvalidDomainError, InvalidParameterError
 from .fuzzysets import ScalarFuzzySet
 from .linguistic import FuzzificationPolicy, LinguisticScale, LinguisticTerm
 from .membership import MembershipFunction
+from .point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 type _Universe = ContinuousUniverse | DiscreteUniverse
+type _ConfiguredMembership = MembershipFunction | DiscreteMembershipTable | PiecewiseLinearMembership
 type _Object = dict[str, JsonValue]
 type _Category = Literal[
     "duplicate-id", "duplicate-name", "invalid-relationship", "invalid-value", "unresolved-reference", "unsupported-model",
@@ -64,7 +66,7 @@ class ScaleDefinition:
         scale: Immutable runtime scale with terms in declaration order.
         universeId: ID of the shared universe of all terms.
         termIds: Exact IDs in the runtime term order.
-        membershipIds: IDs of the declared built-in families in term order.
+        membershipIds: IDs of the declared built-in memberships in term order.
         fuzzification: Explicit tie and confidence policy when present.
         representatives: Optional finite centroid window and policy settings.
     """
@@ -82,7 +84,7 @@ class _ScaleModel:
     """Immutable reconstruction of the named definitions in a scale model."""
 
     universes: Mapping[str, _Universe]
-    memberships: Mapping[str, MembershipFunction]
+    memberships: Mapping[str, _ConfiguredMembership]
     scales: Mapping[str, ScaleDefinition]
 
 
@@ -121,19 +123,45 @@ def _DecodeUniverse(definition: _Object, path: ConfigPath) -> _Universe:
         raise ScaleModelDecodeError("invalid-value", (*path, "right"), str(error)) from error
 
 
-def _DecodeMembership(definition: _Object, path: ConfigPath) -> MembershipFunction:
-    """Construct a built-in family with validated canonical parameter names."""
+def _DecodePoints(value: JsonValue, path: ConfigPath) -> tuple[tuple[float, float], ...]:
+    """Read binary64 pairs in order and identify the first invalid coordinate."""
 
-    parameters = {
-        name: _Real(value)
-        for name, value in cast(_Object, definition["parameters"]).items()
-    }
+    points: list[tuple[float, float]] = []
+
+    for index, (coordinate, grade) in enumerate(cast(list[list[JsonValue]], value)):
+        position = _Real(coordinate)
+
+        if points and points[-1][0] >= position:
+            raise ScaleModelDecodeError(
+                "invalid-value", (*path, index, 0), "Membership coordinates must increase strictly.",
+            )
+
+        points.append((position, _Real(grade)))
+
+    return tuple(points)
+
+
+def _DecodeMembership(definition: _Object, path: ConfigPath) -> _ConfiguredMembership:
+    """Construct a built-in membership with validated canonical parameters."""
+
+    family = cast(str, definition["family"])
+    parameters = cast(_Object, definition["parameters"])
+    parameterPath = (*path, "parameters")
+
+    if family == "discrete_table":
+        return DiscreteMembershipTable(_DecodePoints(parameters["points"], (*parameterPath, "points")))
+
+    if family == "piecewise_linear":
+        knots = _DecodePoints(parameters["knots"], (*parameterPath, "knots"))
+        boundary = cast(Literal["error", "zero", "clamp"], parameters["boundary"])
+
+        return PiecewiseLinearMembership(knots, boundary)
 
     try:
-        return MembershipFunction(cast(str, definition["family"]), **parameters)
+        return MembershipFunction(family, **{name: _Real(value) for name, value in parameters.items()})
 
     except InvalidParameterError as error:
-        raise ScaleModelDecodeError("invalid-value", (*path, "parameters"), str(error)) from error
+        raise ScaleModelDecodeError("invalid-value", parameterPath, str(error)) from error
 
 
 def _DecodeWindow(definition: _Object, universe: ContinuousUniverse, path: ConfigPath) -> IntegrationDomain:
@@ -196,7 +224,7 @@ def _DecodeCentroidPolicy(policy: _Object) -> CentroidPolicy:
 def _DecodeScale(
     definition: _Object,
     universes: Mapping[str, _Universe],
-    memberships: Mapping[str, MembershipFunction],
+    memberships: Mapping[str, _ConfiguredMembership],
     path: ConfigPath,
 ) -> ScaleDefinition:
     """Resolve one scale's terms and preserve its explicit optional policies."""
@@ -229,6 +257,14 @@ def _DecodeScale(
                 "unresolved-reference", (*termPath, "membership"), f"Unknown model membership ID {membershipId!r}.",
             )
 
+        membership = memberships[membershipId]
+
+        if isinstance(membership, DiscreteMembershipTable) and universe != membership.universe:
+            raise ScaleModelDecodeError(
+                "invalid-relationship", (*termPath, "membership"),
+                "A discrete table requires a scale universe with exactly its declared coordinates.",
+            )
+
         if not name.strip():
             raise ScaleModelDecodeError("invalid-value", (*termPath, "name"), "The term name must be nonblank.")
 
@@ -238,7 +274,7 @@ def _DecodeScale(
         termIds[termId] = None
         names.add(lookupName)
         membershipIds.append(membershipId)
-        terms.append(LinguisticTerm(name, ScalarFuzzySet(universe, memberships[membershipId])))
+        terms.append(LinguisticTerm(name, ScalarFuzzySet(universe, membership)))
 
     fuzzification = None
 

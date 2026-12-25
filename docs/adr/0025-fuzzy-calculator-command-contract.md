@@ -39,6 +39,8 @@ fuzzyroutines infer --project PATH [--model NAME] [--evaluation ID] [--input ID=
 fuzzyroutines infer-batch --project PATH [--model NAME] --input PATH --format json|csv [--on-error fail-fast|row] [--backend scalar|numpy]
 fuzzyroutines validate --project PATH
 fuzzyroutines plot --project PATH [--model NAME] [--plot ID | --scale ID] --output PATH [--background COLOR] [--overwrite]
+fuzzyroutines plot --project PATH [--model NAME] --rules [--evaluation ID] [--input ID=NUMBER ...] [--mobile] --output PATH [--background COLOR] [--overwrite]
+fuzzyroutines plot --project PATH [--model NAME] --response --axis ID=LEFT:RIGHT:COUNT [--axis ID=LEFT:RIGHT:COUNT] [--input ID=NUMBER ...] [--mobile] --output PATH [--background COLOR] [--overwrite]
 ```
 
 `NAME` and `ID` select exact, case-sensitive configuration IDs. A standalone
@@ -97,8 +99,27 @@ ID fails without falling back. An explicit `--scale` and an explicit
   A pre-existing output fails unless `--overwrite` is supplied. The plot
   task owns the remaining format and sampling policies. No rendering occurs
   when support is unavailable. The destination directory must exist. A scale
-  with one term renders a single membership function. A continuous universe
-  must be bounded for this command.
+  with one term renders a single membership function. A continuous membership
+  scale needs a bounded universe.
+- **Plot rules** selects one scalar inference trace. The `--rules`, `--response`,
+  `--plot` and `--scale` targets are mutually exclusive. `--evaluation` is
+  allowed for a project's rule trace and supplies its starting inputs.
+  `--input` overrides those inputs by wire ID. Without an explicit scenario,
+  supply every input directly. The figure shows stable rule IDs, firing
+  evidence, and the Mamdani aggregate and centroid when configured, or the
+  Sugeno consequents and contributions. An evaluation failure diagnosed in the
+  figure remains an explicit diagnostic, with no invented output values.
+- **Plot response** takes one inclusive grid axis for a response curve or two
+  ordered axes for a heatmap. Each bound uses the shared number grammar. Each
+  axis needs increasing bounds and an integer count of at least two. The
+  product of counts must not exceed 10,000. Bind every input once as an axis
+  or a fixed `--input`. Mamdani requires the selected model's configured
+  centroid interval. The axes and fixed values use project universe units
+  when supplied. Invalid, undefined and numerical samples are masked and
+  counted in the figure. A sampled grid provides observations at its declared
+  coordinates. Both inference plot modes share the same publication and
+  format options as membership plots. `--mobile` selects a narrow layout for
+  these two modes while preserving the evaluated samples and trace values.
 
 Numeric tokens use the JSON number grammar and ADR-0021's finite binary64
 conversion policy. Each resulting input coordinate must belong to its
@@ -130,9 +151,12 @@ on stdout and return zero.
 - `fuzzify` returns `scale`, `coordinate`, `memberships` (ordered
   `{term, grade}` records), `confidence`, `tiedTerms`, `selectedTerms`,
   and `match`.
-- `infer` returns `kind`, `method` and `value`. For Mamdani without a
-  centroid request, `value` is null and `method` is `fuzzy-set`. The
-  aggregate evaluator remains in memory and is not serialized. If enabled,
+- `infer` returns `kind`, `method` and `value`. For Mamdani with no scalar
+  selection, `value` is null and `method` is `fuzzy-set`. The `centroid`
+  block retains its `adaptive-simpson` method and numerical policy. With an
+  explicit `defuzzification` block, apply `bisector`, `som`, `mom` or `lom`
+  to the aggregate on the declared window and report that method ID and its
+  scalar result. The aggregate evaluator stays in memory. If enabled,
   `trace` has `inputGrades` (ordered `{input, term, grade}` records) and
   `rules` (ordered records with `rule` ID, `antecedentGrade`, `weight` and
   `firingStrength`). A Sugeno rule record also carries `consequentValue`,
@@ -155,8 +179,9 @@ Exit codes and error categories are stable:
 - `3`, `configuration`, for malformed, unsupported or semantically
   invalid envelopes, preserving the codec diagnostic.
 - `4`, `evaluation`, for domain violations, no firing, undefined
-  representative or centroid results, numerical failures, and renderer errors
-  on otherwise valid requests.
+  representative or defuzzification results, numerical failures, and renderer errors
+  on otherwise valid requests. A successfully published diagnostic plot or
+  response plot with masked points returns `0` and its output path.
 - `5`, `io`, for file access, output conflicts and write failures.
 - `6`, `capability`, for missing optional codec or renderer support.
 
@@ -242,6 +267,14 @@ With the renderer installed and a fresh output path, the JPEG command with
 on stdout followed by LF. The missing-background command exits `2`, leaves
 stdout empty, emits a JSON error on stderr with `error.category` equal to
 `usage`, and does not create `missing-background.jpeg`.
+
+The [defuzzification example](../../examples/defuzzification_project.json)
+stores the same Mamdani output with each selection method. At `load = 0.5`
+the `bisector` model emits `method: "bisector"` and `value: 0.40625`.
+The `tied-mom` model emits `method: "mom"` and `value: 0.5`. Its mean
+lies in the gap between the equal peaks. An explain request retains the
+ordinary firing trace for either model. The same model declarations work
+in YAML projects and scalar batches.
 
 ## Consequences
 

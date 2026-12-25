@@ -8,6 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 - Status: Accepted on merge
 - Date: 2026-11-05
 - Task: [#399](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/399)
+- Derived geometry: [#400](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/400)
 - Feature: [#362](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/362)
 - Extends: [ADR-0002](0002-universe-support-semantics.md)
 
@@ -59,16 +60,39 @@ Python float representation. All-rational interpolation yields a `Fraction`.
 Otherwise the computed grade is rounded to a Python float. Exact knot and
 table lookups preserve the stored grade, including its numeric type.
 
+### Exact derived geometry
+
+`DeriveProperties` reads the built-in point definitions. On a discrete
+universe it evaluates each declared coordinate and uses discrete closure.
+For a continuous piecewise-linear set it intersects the declared segments
+with the universe, retaining endpoint ownership and one-sided grade limits.
+`AlphaCut(..., continuous=True)` returns the exact weak cut of these segments.
+It uses the affine geometry before any rounding in a scalar evaluation.
+Zero-level weak cuts contain the whole universe on which membership is defined.
+For an `error` policy the analyzed universe or integration window must lie
+inside the closed knot interval.
+
+For a finite segment with left coordinate $a$, width $w$, and end grades
+$g_a,g_b$, its area is $A=w(g_a+g_b)/2$ and its first moment is
+$aA+w^2(g_a+2g_b)/6$. `Centroid` sums both moments over the explicit closed
+integration window and returns their exact rational ratio. Endpoint jumps and
+isolated points contribute zero continuous area. A discrete grade instead
+assigns mass to one declared coordinate, with no factor of point spacing.
+Continuous `Centroid` requires a continuous universe and rejects zero area.
+
 ## Consequences
 
 - Use `ScalarFuzzySet(table.universe, table)` to compose a discrete set
   without writing a callback. The piecewise evaluator can be paired with a
   separately chosen `ContinuousUniverse`; the set validates its own
   universe before applying the evaluator's boundary policy.
-- Existing analytical geometry discovery is unchanged. Piecewise functions
-  participate as scalar callables without claiming exact continuous property
-  or defuzzification support. Config, plotting and batch execution remain
-  separate concerns.
+- Piecewise geometry is used only for the built-in point definition and
+  standard scalar set evaluator. Arbitrary callables and composed functions
+  do not acquire exact piece geometry through their attributes.
+- V1 JSON models and JSON/YAML projects store both memberships under the
+  explicit family tags in [ADR-0021](0021-versioned-project-configuration.md).
+  Point coordinates and grades must be exactly representable as binary64 on
+  export and reconstruct as floats.
 - There is no change to the analytical families, compatibility facade, or
   historical Universal Fuzzy Scale.
 

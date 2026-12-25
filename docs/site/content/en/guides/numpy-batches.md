@@ -48,6 +48,22 @@ rejected. Custom, normalized and composed membership callables remain scalar.
 Coordinates must belong to every term universe. There is no clipping, automatic
 backend selection, normalization or probability conversion.
 
+The development version also accepts `DiscreteMembershipTable` and
+`PiecewiseLinearMembership` from `fuzzyroutines.point_membership`. Stored
+coordinates and grades must be int/float values exactly representable in
+float64. A table accepts only its declared coordinates after input conversion.
+A linear curve uses its stored grades at knots and applies its declared
+`"zero"`, `"clamp"` or `"error"` policy outside the knot interval. In
+`FuzzifyBatch` each coordinate must also belong to every term universe. Near
+a comparison boundary, the scale operation uses the scalar point evaluator
+to refine the affected grades before applying the policy.
+The extra rounding allowance for a positive float tie tolerance applies only
+when both the grade and the first maximum are floats. An integer zero from
+a zero extension can therefore behave differently from a stored `0.0`.
+Rebuilding the result from its six public fields loses this distinction and
+can fail validation.
+Use `dataclasses.replace` to copy a result with its original comparison rules.
+
 The optional baseline is Python 3.13/3.14 and NumPy 2.3.5; the extra permits
 compatible NumPy 2.x releases. See the [API](../api/modern/batches.md) for failures
 and the [performance evidence at `v2.1.0`](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/performance/public-batch-comparison.md)

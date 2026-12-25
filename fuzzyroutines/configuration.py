@@ -18,10 +18,11 @@ from typing import cast
 from ._config_envelope import ConfigEnvelopeError
 from ._config_export import EncodeModel, _EncodeModelBytes, _Model
 from ._config_json import ConfigurationError, DecodeConfigJson, JsonValue
-from ._config_mamdani_model import MamdaniCentroid, _ConfiguredMamdani, _DecodeMamdani
+from ._config_mamdani_model import MamdaniCentroid, MamdaniDefuzzification, _ConfiguredMamdani, _DecodeMamdani
 from ._config_scale_model import (
     ScaleDefinition,
     ScaleRepresentatives,
+    _ConfiguredMembership,
     _DecodeDefinitions,
     _Object,
     _ScaleModel,
@@ -31,7 +32,6 @@ from ._config_structure import CheckConfigStructure
 from ._config_sugeno_model import _ConfiguredSugeno, _DecodeSugeno
 from .domain import ContinuousUniverse, DiscreteUniverse
 from .inference import MamdaniModel, SugenoModel
-from .membership import MembershipFunction
 
 __all__ = [
     "AssembleModel",
@@ -40,6 +40,7 @@ __all__ = [
     "LoadModel",
     "MamdaniBinding",
     "MamdaniCentroid",
+    "MamdaniDefuzzification",
     "ModelConfiguration",
     "ScaleDefinition",
     "ScaleRepresentatives",
@@ -58,6 +59,7 @@ class MamdaniBinding:
         outputId: Output variable ID, distinct from every input ID.
         outputScaleId: ID of the continuous scale bound to the output.
         centroid: Closed window and numerical policy when explicitly declared.
+        defuzzification: Alternative geometric selection, mutually exclusive with centroid.
     """
 
     model: MamdaniModel
@@ -66,6 +68,7 @@ class MamdaniBinding:
     outputId: str
     outputScaleId: str
     centroid: MamdaniCentroid | None = None
+    defuzzification: MamdaniDefuzzification | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,7 +106,7 @@ class ModelConfiguration:
         return self._Definitions().universes
 
     @property
-    def memberships(self) -> Mapping[str, MembershipFunction]:
+    def memberships(self) -> Mapping[str, _ConfiguredMembership]:
         """Read-only built-in membership definitions keyed by wire ID."""
 
         return self._Definitions().memberships
@@ -128,6 +131,7 @@ class ModelConfiguration:
         if isinstance(snapshot, _ConfiguredMamdani):
             return MamdaniBinding(
                 snapshot.model, inputs, snapshot.ruleIds, snapshot.outputId, snapshot.outputScaleId, snapshot.centroid,
+                snapshot.defuzzification,
             )
 
         return SugenoBinding(snapshot.model, inputs, snapshot.ruleIds, snapshot.outputUniverseId)
@@ -142,7 +146,7 @@ class ModelConfiguration:
 
 def AssembleModel(
     universes: Mapping[str, ContinuousUniverse | DiscreteUniverse],
-    memberships: Mapping[str, MembershipFunction],
+    memberships: Mapping[str, _ConfiguredMembership],
     scales: Mapping[str, ScaleDefinition],
     *,
     inference: MamdaniBinding | SugenoBinding | None = None,
@@ -151,7 +155,7 @@ def AssembleModel(
 
     Args:
         universes: Local universe definitions under exact v1 IDs.
-        memberships: Allowlisted built-in families under exact v1 IDs.
+        memberships: Allowlisted analytical and point-defined memberships under exact v1 IDs.
         scales: Scale definitions with explicit universe, term and membership IDs.
         inference: Optional rule base bound to the definitions by exact ordered IDs.
 
@@ -176,7 +180,7 @@ def AssembleModel(
         if isinstance(inference, MamdaniBinding):
             snapshot = _ConfiguredMamdani(
                 inference.model, definitions, inputIds, scaleIds, ruleIds,
-                inference.outputId, inference.outputScaleId, inference.centroid,
+                inference.outputId, inference.outputScaleId, inference.centroid, inference.defuzzification,
             )
 
         else:
