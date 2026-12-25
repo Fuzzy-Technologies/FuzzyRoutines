@@ -5581,13 +5581,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:59f4fab586b2bcca4160fbaae1b15f35c8eb422b62b7f8f3a0f8e3a6e17cb1be"
+sourceHash = "sha256:eb0f1a6f36b57c6a98449379ad873a3fed8982f98b4be8d55ba618351e67b4b1"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:59f4fab586b2bcca4160fbaae1b15f35c8eb422b62b7f8f3a0f8e3a6e17cb1be"
+sourceHash = "sha256:eb0f1a6f36b57c6a98449379ad873a3fed8982f98b4be8d55ba618351e67b4b1"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -7862,14 +7862,14 @@ state = "missing"
 [[units]]
 id = "page:api.modern.yaml"
 kind = "page"
-sourceHash = "sha256:1a68a2b76c9b72d0b68fe44a30e074e3e8de78924d47ab2ef00e53289a23e3d3"
+sourceHash = "sha256:7f18639b20159beec494a277f17e9b8b1874213311084d9f122bd3dc2f70c1f8"
 sourcePath = "docs/site/content/en/api/modern/yaml.md"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/yaml.md"
-sourceHash = "sha256:1a68a2b76c9b72d0b68fe44a30e074e3e8de78924d47ab2ef00e53289a23e3d3"
+sourceHash = "sha256:7f18639b20159beec494a277f17e9b8b1874213311084d9f122bd3dc2f70c1f8"
 
 [[units]]
 id = "symbol:fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml"
@@ -8337,10 +8337,82 @@ sourceHash = "sha256:ca75d44af119b7e8de0b00cc17e39ae42f1f8e2712e19ec8f94e9492dcb
 id = "page:guides.scale-design"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/scale-design.md"
-sourceHash = "sha256:4726f172c076f3684a6426d6b4891ed0497929a01dc338f392dcacf26baf519f"
+sourceHash = "sha256:25faa40390ddac5a4970008cb7aead392a453ec10a48e5e3bd6a7cbc6736753e"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/scale-design.md"
-sourceHash = "sha256:4726f172c076f3684a6426d6b4891ed0497929a01dc338f392dcacf26baf519f"
+sourceHash = "sha256:25faa40390ddac5a4970008cb7aead392a453ec10a48e5e3bd6a7cbc6736753e"
+
+[[units]]
+id = "module:fuzzyroutines.input_mapping"
+kind = "module"
+sourcePath = "fuzzyroutines/input_mapping.py"
+sourceHash = "sha256:9371301520c0d2f67eff17f2b4a30039f08ea7a817a5fafd99560dde424089ae"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.md"
+sourceHash = "sha256:9371301520c0d2f67eff17f2b4a30039f08ea7a817a5fafd99560dde424089ae"
+
+[[units]]
+id = "page:api.modern.input-mapping"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/input-mapping.md"
+sourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b85479f074"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/api/modern/input-mapping.md"
+sourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b85479f074"
+
+[[units]]
+id = "symbol:fuzzyroutines.input_mapping.AffineInputMapping"
+kind = "symbol"
+sourcePath = "fuzzyroutines/input_mapping.py"
+sourceHash = "sha256:1da64d476705d9d5731bdb364c71b4f5948b56182e665f5fc13dbfd290b04337"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.AffineInputMapping.md"
+sourceHash = "sha256:1da64d476705d9d5731bdb364c71b4f5948b56182e665f5fc13dbfd290b04337"
+
+[[units]]
+id = "symbol:fuzzyroutines.input_mapping.AffineInputMapping.Forward"
+kind = "symbol"
+sourcePath = "fuzzyroutines/input_mapping.py"
+sourceHash = "sha256:9235ca1d5a30f053689beeb4516e777b5046cb8e9741e78ed87ad2ba9d5f5948"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.AffineInputMapping.Forward.md"
+sourceHash = "sha256:9235ca1d5a30f053689beeb4516e777b5046cb8e9741e78ed87ad2ba9d5f5948"
+
+[[units]]
+id = "symbol:fuzzyroutines.input_mapping.AffineInputMapping.Inverse"
+kind = "symbol"
+sourcePath = "fuzzyroutines/input_mapping.py"
+sourceHash = "sha256:61ba33f4bc87ab072697366e4228de36106d6531298aab7f1989868385971c98"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.AffineInputMapping.Inverse.md"
+sourceHash = "sha256:61ba33f4bc87ab072697366e4228de36106d6531298aab7f1989868385971c98"
+
+[[units]]
+id = "symbol:fuzzyroutines.input_mapping.MissingObservationError"
+kind = "symbol"
+sourcePath = "fuzzyroutines/input_mapping.py"
+sourceHash = "sha256:4856343f15cf4ed8953cf0b02b9a1f49a21d74aaf338baf633afc21be4ad1d3a"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.MissingObservationError.md"
+sourceHash = "sha256:4856343f15cf4ed8953cf0b02b9a1f49a21d74aaf338baf633afc21be4ad1d3a"
