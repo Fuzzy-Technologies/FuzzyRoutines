@@ -126,6 +126,19 @@ def test_MethodEligibilityIsExplicit():
         Defuzzify(callback, "approximate", window)
 
 
+@pytest.mark.parametrize("method", ("bisector", "som", "mom", "lom"))
+def test_ExactDefuzzificationAcceptsInheritedUniverseMembership(method):
+    """Use the declared interval when its membership method is inherited unchanged."""
+
+    class InheritedUniverse(ContinuousUniverse):
+        """Retain the built-in endpoint membership rules."""
+
+    source = PiecewiseLinearMembership(((0, 0), (1, 1), (2, 0)))
+    curve = ScalarFuzzySet(InheritedUniverse(0, 2, True, True), source)
+
+    assert Defuzzify(curve, method, IntegrationDomain(0, 2)) == 1
+
+
 def test_RejectOverriddenAtomGradesAndNonIntervalUniverses():
     """Validate even overridden grades and require an actual continuous interval."""
 
@@ -150,5 +163,5 @@ def test_RejectOverriddenAtomGradesAndNonIntervalUniverses():
 
     curve = ScalarFuzzySet(InterruptedUniverse(), PiecewiseLinearMembership(((0, 0), (1, 1), (2, 0))))
 
-    with pytest.raises(InvalidParameterError):
+    with pytest.raises(InvalidParameterError, match="requires the standard scalar evaluator"):
         Defuzzify(curve, "som", IntegrationDomain(0, 2))
