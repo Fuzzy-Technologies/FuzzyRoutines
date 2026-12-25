@@ -7903,13 +7903,13 @@ evidence = "review21 independently reviewed NumPy source through 10b505d; curren
 id = "page:guides.numpy-batches"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/numpy-batches.md"
-sourceHash = "sha256:8a7dc1da33bd4e18316f15a8fb551eab889c90710975f278b11b97beca53f594"
+sourceHash = "sha256:4701271f76fb08a6adc20b8d049696aec1a3687d373a0c74a232978705ff28f7"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/numpy-batches.md"
-sourceHash = "sha256:8a7dc1da33bd4e18316f15a8fb551eab889c90710975f278b11b97beca53f594"
+sourceHash = "sha256:4701271f76fb08a6adc20b8d049696aec1a3687d373a0c74a232978705ff28f7"
 
 [[units]]
 id = "symbol:fuzzyroutines.batches.EvaluateMembershipBatch"

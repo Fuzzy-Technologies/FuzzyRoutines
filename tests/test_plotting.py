@@ -150,7 +150,8 @@ def test_PreparePiecewiseMembershipRespectsDeclaredExtensionAndOpenBounds():
     series = _PreparePlotSeries(LinguisticTerm("Clamped", clamped), (0, 2), 2)
     assert series.openMarkers == (knots[0],)
     assert len(series.paths) == 1 and series.paths[0][-1] == (2, Fraction(3, 4))
-    assert all(coordinate > 0 for coordinate, _ in series.paths[0])
+    assert series.paths[0][0] == knots[0]
+    assert all(coordinate > 0 for coordinate, _ in series.paths[0][1:])
 
     error = ScalarFuzzySet(universe, pointModule.PiecewiseLinearMembership(knots, boundary="error"))
 
@@ -253,9 +254,59 @@ def test_PiecewisePlotDrawsAContinuousSegmentBetweenAdjacentJumpKnots():
     universe = ContinuousUniverse(*outer, True, True)
     fuzzySet = ScalarFuzzySet(universe, PiecewiseLinearMembership(knots, boundary="zero"))
     series = _PreparePlotSeries(LinguisticTerm("Adjacent jumps", fuzzySet), outer, 401)
-    assert series.paths == (((outer[0], 0),), knots, ((outer[1], 0),))
+    assert series.paths == (((outer[0], 0), (1, 0)), knots, ((right, 0), (outer[1], 0)))
     assert series.markers == knots
     assert series.openMarkers == ((1, 0), (right, 0))
+
+
+def test_AdjacentJumpSvgKeepsSeparateExteriorZeroLines(tmpPath):
+    """Preserve both exterior limits on the drawing without connecting a jump."""
+
+    pytest.importorskip("matplotlib")
+    right = nextafter(1, 2)
+    outer = (nextafter(1, 0), nextafter(right, 2))
+    universe = ContinuousUniverse(*outer, True, True)
+    source = PiecewiseLinearMembership(((1, 0.5), (right, 0.75)), boundary="zero")
+    destination = ExportMembershipPlot(source, tmpPath / "jumps.svg", universe=universe)
+    root = ElementTree.parse(destination).getroot()
+    paths = []
+
+    for index in range(3):
+        path = root.find(f".//svg:g[@id='series-0-path-{index}']/svg:path", _SVG_NS)
+        assert path is not None
+        tokens = path.attrib["d"].split()
+        assert tokens[::3] == ["M", "L"]
+        paths.append(tuple(float(tokens[i]) for i in (1, 2, 4, 5)))
+
+    leftPath, slope, rightPath = paths
+    assert leftPath[1] == leftPath[3] == rightPath[1] == rightPath[3] > slope[1] > slope[3]
+    assert leftPath[2] == slope[0] and slope[2] == rightPath[0]
+    width = rightPath[2] - leftPath[0]
+    assert [(end - start) / width for start, _, end, _ in paths] == pytest.approx((0.2, 0.4, 0.4))
+
+
+@pytest.mark.parametrize("boundary", ("zero", "clamp", "error"))
+@pytest.mark.parametrize(("leftClosed", "rightClosed"), ((False, True), (True, False), (False, False)))
+def test_AdjacentPiecewiseSvgDrawsThePathToExcludedKnots(tmpPath, boundary, leftClosed, rightClosed):
+    """Use the one-sided limits even when no binary64 interior point is visible."""
+
+    pytest.importorskip("matplotlib")
+    right = nextafter(1, 2)
+    universe = ContinuousUniverse(1, right, leftClosed, rightClosed)
+    source = PiecewiseLinearMembership(((1, 0.5), (right, 0.75)), boundary=boundary)
+    destination = ExportMembershipPlot(source, tmpPath / "open-knots.svg", universe=universe)
+    root = ElementTree.parse(destination).getroot()
+    path = root.find(".//svg:g[@id='series-0-path-0']/svg:path", _SVG_NS)
+    assert path is not None
+    tokens = path.attrib["d"].split()
+    assert tokens[::3] == ["M", "L"]
+    leftX, leftY, rightX, rightY = map(float, (tokens[1], tokens[2], tokens[4], tokens[5]))
+    assert leftX < rightX and leftY > rightY
+    openGroup = root.find(".//svg:g[@id='series-0-open-markers']", _SVG_NS)
+    assert openGroup is not None
+    openMarkers = openGroup.findall("svg:path", _SVG_NS) + openGroup.findall(".//svg:use", _SVG_NS)
+    assert len(openMarkers) == int(not leftClosed) + int(not rightClosed)
+    assert all("fill: none" in marker.attrib["style"] for marker in openMarkers)
 
 
 def test_PiecewisePlotKeepsAnExactExteriorSampleBeyondTheLargestFloat():
@@ -269,8 +320,8 @@ def test_PiecewisePlotKeepsAnExactExteriorSampleBeyondTheLargestFloat():
     fuzzySet = ScalarFuzzySet(universe, PiecewiseLinearMembership(knots, boundary="zero"))
     series = _PreparePlotSeries(LinguisticTerm("Extreme jump", fuzzySet), window, 2)
     assert series.paths[0][0] == knots[0] and series.paths[0][-1] == knots[-1]
-    assert series.paths[1] == ((right, 0),)
-    assert series.paths[1][0][0] is right
+    assert series.paths[1] == ((maximum, 0), (right, 0))
+    assert series.paths[1][-1][0] is right
     assert series.markers == (knots[-1],) and series.openMarkers == ((maximum, 0),)
 
 

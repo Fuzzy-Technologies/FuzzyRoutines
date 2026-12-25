@@ -277,14 +277,24 @@ def _PreparePiecewiseSeries(
     )
     breakPositions = {_ExactRealRatio(coordinate) for coordinate in breaks}
     firstPosition, lastPosition = _ExactRealRatio(first[0]), _ExactRealRatio(last[0])
+    openLimits = {_ExactRealRatio(coordinate): (coordinate, grade) for coordinate, grade in limits}
     paths = []
 
     for segment in sampled.segments:
-        # A jump's actual grade is also its limit from inside the knot interval.
+        # A jump has distinct inside and outside limits. At an excluded knot,
+        # the known limit extends the visible path without adding a sample.
         start, end = map(_ExactRealRatio, segment.window)
-        prefix = (first,) if start == firstPosition and start in breakPositions else ()
-        suffix = (last,) if end == lastPosition and end in breakPositions else ()
-        paths.append((*prefix, *segment.samples, *suffix))
+        prefix = first if start == firstPosition and start in breakPositions else openLimits.get(start)
+        suffix = last if end == lastPosition and end in breakPositions else openLimits.get(end)
+        path = list(segment.samples)
+
+        if prefix is not None:
+            path.insert(0, prefix)
+
+        if suffix is not None:
+            path.append(suffix)
+
+        paths.append(tuple(path))
 
     return PlotSeries(term.name, tuple(paths), sampled.breakMarkers, tuple(limits))
 
