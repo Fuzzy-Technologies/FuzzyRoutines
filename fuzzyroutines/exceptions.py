@@ -48,3 +48,5 @@ class UndefinedResultError(ValueError, NumericalError):
     behavior; inheriting `NumericalError` also permits one numerical-failure
     handler alongside centroid convergence failures.
     """
+
+    _nonFiniteCentroid: bool = False

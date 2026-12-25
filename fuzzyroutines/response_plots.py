@@ -283,8 +283,8 @@ def _EvaluateSample(
         if value is None or not isfinite(value):
             return _Sample(status="numerical")
 
-    except UndefinedResultError:
-        return _Sample(status="undefined")
+    except UndefinedResultError as error:
+        return _Sample(status="numerical" if error._nonFiniteCentroid else "undefined")
 
     except (InvalidParameterError, InvalidParameterTypeError):
         return _Sample(status="invalid")
