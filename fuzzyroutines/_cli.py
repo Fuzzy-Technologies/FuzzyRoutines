@@ -18,6 +18,7 @@ from io import UnsupportedOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NoReturn, TextIO
 
+from ._defuzzifiers import _EvaluateMamdani
 from ._cli_batch import EvaluateBatch, _BatchError
 from ._cli_plot import _PlotOutputFormat, _PlotResult, _PlotUsageError
 from ._config_json import _MAX_BYTES, _NUMBER, DecodeConfigJson, JsonNumber
@@ -30,7 +31,7 @@ from .configuration import (
 )
 from .encoding import LinguisticCodec
 from .exceptions import FuzzyRoutinesError
-from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace, _EvaluateMamdani
+from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace
 from .linguistic import FuzzificationPolicy
 from .yaml_configuration import _RequireYaml
 

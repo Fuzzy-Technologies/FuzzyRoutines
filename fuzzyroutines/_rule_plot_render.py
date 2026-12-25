@@ -13,9 +13,10 @@ from fractions import Fraction
 from textwrap import fill
 from typing import TYPE_CHECKING, Any
 
+from ._defuzzifiers import _MamdaniOutput
 from ._plot_render import PlotSeries, _PALETTE, _RenderFigure
 from .exceptions import InvalidDomainError, NumericalError
-from .inference import MamdaniModel, MamdaniRuleTrace, SugenoModel, SugenoResult, SugenoRuleTrace, _MamdaniOutput
+from .inference import MamdaniModel, MamdaniRuleTrace, SugenoModel, SugenoResult, SugenoRuleTrace
 from .numeric import _ExactRealRatio
 
 if TYPE_CHECKING:

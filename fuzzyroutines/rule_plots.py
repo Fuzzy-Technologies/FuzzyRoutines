@@ -12,6 +12,7 @@ from os import PathLike
 from pathlib import Path
 from typing import Literal
 
+from ._defuzzifiers import _CheckOutputMethod, _EvaluateMamdani
 from ._plot_export import _PlotFormat, WritePlotExport
 from ._plot_render import PlotSeries
 from ._plot_sampling import _CheckPlotSampleCount, _SamplePoints, SampleSegmentedPlot
@@ -20,9 +21,7 @@ from .defuzzification import CentroidPolicy, _IntegrationPoints
 from .domain import IntegrationDomain
 from .exceptions import InvalidDomainError, InvalidParameterError, InvalidParameterTypeError, NumericalError, UndefinedResultError
 from .fuzzysets import _ContinuousPointSource
-from .inference import (
-    InputGrade, MamdaniModel, MamdaniResult, MamdaniRuleTrace, SugenoModel, _CheckOutputMethod, _EvaluateMamdani,
-)
+from .inference import InputGrade, MamdaniModel, MamdaniResult, MamdaniRuleTrace, SugenoModel
 from .membership import MembershipScalar
 from .numeric import _ExactRealRatio
 from .plotting import _PlotWindow, _PreparePlotSeries

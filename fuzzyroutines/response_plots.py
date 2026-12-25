@@ -15,6 +15,7 @@ from pathlib import Path
 from textwrap import wrap
 from typing import Any, Literal, cast
 
+from ._defuzzifiers import _CheckOutputMethod, _EvaluateMamdani
 from fuzzyroutines._plot_export import WritePlotExport, _PlotFormat
 from fuzzyroutines._plot_render import _RenderFigure
 from fuzzyroutines._plot_sampling import _ClosedPlotGrid
@@ -26,7 +27,7 @@ from fuzzyroutines.exceptions import (
     InvalidParameterTypeError,
     UndefinedResultError,
 )
-from fuzzyroutines.inference import MamdaniModel, SugenoModel, _CheckOutputMethod, _EvaluateMamdani
+from fuzzyroutines.inference import MamdaniModel, SugenoModel
 from fuzzyroutines.membership import MembershipScalar
 from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
 

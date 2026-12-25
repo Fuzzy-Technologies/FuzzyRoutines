@@ -18,12 +18,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Rational
-from typing import Literal, cast
+from typing import cast
 
 from fuzzyroutines.defuzzification import (
     Centroid,
     CentroidPolicy,
-    Defuzzify,
     _IntegrationPoints,
     _PartitionedMembership,
 )
@@ -678,68 +677,6 @@ class MamdaniModel:
             inputGrades, traces, outputSet, value, integrationDomain, centroidPolicy,
             "fuzzy-set" if integrationDomain is None else "adaptive-simpson",
         )
-
-
-@dataclass(frozen=True, slots=True)
-class _MamdaniOutput:
-    """Keep the original trace separate from an optional geometric selection."""
-
-    trace: MamdaniResult
-    value: MembershipScalar | None
-    integrationDomain: IntegrationDomain | None
-    method: str
-
-
-def _CheckOutputMethod(
-    model: MamdaniModel | SugenoModel, domain: IntegrationDomain | None,
-    policy: CentroidPolicy | None, method: str | None,
-) -> None:
-    """Reject ambiguous plot options before sampling or opening a destination."""
-
-    if method is None:
-        return
-
-    if not isinstance(model, MamdaniModel) or not isinstance(domain, IntegrationDomain):
-        raise InvalidParameterError("defuzzificationMethod requires a Mamdani model and integrationDomain")
-
-    if not isinstance(method, str) or method not in ("bisector", "som", "mom", "lom"):
-        raise InvalidParameterError("unknown defuzzificationMethod")
-
-    if policy is not None:
-        raise InvalidParameterError("defuzzificationMethod and centroidPolicy are mutually exclusive")
-
-    from fuzzyroutines._defuzzifiers import _LinearPieces
-    from fuzzyroutines.defuzzification import _RequireClosedDomain
-
-    _RequireClosedDomain(domain)
-    domain.ValidateWithin(cast(ContinuousUniverse, model.output.terms[0].fuzzySet.universe))
-
-    if (
-        type(model.aggregation) is not SNormPolicy or model.aggregation.family != "logic"
-        or type(model.activation) is not TNormPolicy or model.activation.family not in ("logic", "algebraic")
-    ):
-        raise InvalidParameterError("geometric selection requires minimum or product activation and maximum aggregation")
-
-    window = ContinuousUniverse(domain.left, domain.right, True, True)
-    referenced = {rule.consequent for rule in model.rules}
-
-    for term in model.output.terms:
-        if term.name in referenced:
-            _LinearPieces(term.fuzzySet, window)
-
-
-def _EvaluateMamdani(
-    model: MamdaniModel, inputs: Mapping[str, MembershipScalar], domain: IntegrationDomain | None,
-    policy: CentroidPolicy | None, method: Literal["bisector", "som", "mom", "lom"] | None,
-) -> _MamdaniOutput:
-    """Select the same aggregate once for the calculator, rule trace and response grid."""
-
-    if method is None:
-        trace = model.Evaluate(inputs, domain, policy)
-        return _MamdaniOutput(trace, trace.value, trace.integrationDomain, trace.method)
-
-    trace = model.Evaluate(inputs)
-    return _MamdaniOutput(trace, Defuzzify(trace.outputSet, method, domain), domain, method)
 
 
 def _FiniteSum(values: tuple[float, ...]) -> float:
