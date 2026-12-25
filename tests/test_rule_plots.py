@@ -192,4 +192,46 @@ def test_RejectInvalidOptionsAndKeepExistingOutput(tmpPath):
         ExportRulePlot(_Sugeno(), _INPUTS, invalid, displayWindow=(0, 1))
     with pytest.raises(InvalidDomainError, match="no renderable"):
         ExportRulePlot(_Mamdani(), _INPUTS, invalid, displayWindow=(2, 3))
+    with pytest.raises(InvalidParameterError, match="integrationDomain"):
+        ExportRulePlot(_Mamdani(), _INPUTS, invalid, defuzzificationMethod="bisector")
+    with pytest.raises(InvalidParameterError, match="unknown defuzzificationMethod"):
+        ExportRulePlot(_Mamdani(), _INPUTS, invalid, integrationDomain=IntegrationDomain(0, 1), defuzzificationMethod="bad")
+    with pytest.raises(InvalidParameterError, match="activation"):
+        ExportRulePlot(_Mamdani("drastic"), _INPUTS, invalid, integrationDomain=IntegrationDomain(0, 1), defuzzificationMethod="mom")
+    with pytest.raises(InvalidParameterError, match="geometry"):
+        ExportRulePlot(_Mamdani(known=False), _INPUTS, invalid, integrationDomain=IntegrationDomain(0, 1), defuzzificationMethod="som")
     assert target.read_bytes() == b"original" and not invalid.exists()
+
+
+def test_NarrowPointConsequentKeepsItsPeakAndClippingCoordinates():
+    """The recorded aggregate must include knots between the display grid points."""
+
+    from fuzzyroutines.point_membership import PiecewiseLinearMembership
+
+    model = _Mamdani()
+    start, width = 33 / 256, 2 ** -30
+    peak = start + width
+    shape = PiecewiseLinearMembership(((start, 0), (peak, 1), (peak + width, 0)), "zero")
+    term = LinguisticTerm("low", ScalarFuzzySet(model.output.terms[0].fuzzySet.universe, shape))
+    model = replace(model, output=replace(model.output, terms=(term,)), rules=model.rules[:1])
+    result = model.Evaluate(_INPUTS)
+    panels, aggregate = _MamdaniEvidence(model, result, ("low",), (0, 1), 5)
+    for series in (panels[0].activated, aggregate):
+        samples = dict(series.paths[0])
+        assert samples[peak] == samples[start + 0.75 * width] == samples[peak + 0.25 * width] == 0.75
+        assert samples[start] == samples[peak + width] == 0
+
+
+def test_ActivatedJumpKeepsSeparateOneSidedGrades():
+    """The exterior path must reach the open zero without evaluating the included knot there."""
+
+    from fuzzyroutines.point_membership import PiecewiseLinearMembership
+
+    model = _Mamdani()
+    shape = PiecewiseLinearMembership(((0.25, 1), (0.75, 1)), "zero")
+    term = LinguisticTerm("low", ScalarFuzzySet(model.output.terms[0].fuzzySet.universe, shape))
+    model = replace(model, output=replace(model.output, terms=(term,)), rules=model.rules[:1])
+    panels, _ = _MamdaniEvidence(model, model.Evaluate(_INPUTS), ("low",), (0, 1), 5)
+    left, middle, right = panels[0].activated.paths
+    assert left[-1] == (0.25, 0) and right[0] == (0.75, 0)
+    assert middle[0] == (0.25, 0.75) and middle[-1] == (0.75, 0.75)

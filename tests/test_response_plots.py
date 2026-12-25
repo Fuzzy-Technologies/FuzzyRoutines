@@ -14,7 +14,7 @@ from xml.etree import ElementTree
 import pytest
 
 from fuzzyroutines import (
-    ContinuousUniverse, IntegrationDomain, LinguisticTerm, NegationPolicy, ScalarFuzzySet, SNormPolicy,
+    CentroidPolicy, ContinuousUniverse, IntegrationDomain, LinguisticTerm, NegationPolicy, ScalarFuzzySet, SNormPolicy,
     TNormPolicy, Trapezoid, Triangle,
 )
 from fuzzyroutines import response_plots as responsePlots
@@ -73,10 +73,10 @@ def _ObserveSamples(monkeypatch):
     observed = []
     evaluate = responsePlots._EvaluateSample
 
-    def Observe(model, inputs, domain, policy):
+    def Observe(model, inputs, domain, policy, method):
         """Record the result while using the production calculation and rendering."""
 
-        sample = evaluate(model, inputs, domain, policy)
+        sample = evaluate(model, inputs, domain, policy, method)
         observed.append((inputs, sample))
 
         return sample
@@ -271,6 +271,15 @@ def test_MamdaniResponseRequiresAnExplicitValidCentroidWindow(tmpPath):
 
     with pytest.raises(InvalidDomainError):
         ExportResponsePlot(model, target, axes={"Signal": (0, 1, 3)}, integrationDomain=IntegrationDomain(-1, 1))
+
+    with pytest.raises(InvalidParameterError, match="mutually exclusive"):
+        ExportResponsePlot(
+            model, target, axes={"Signal": (0, 1, 3)}, integrationDomain=IntegrationDomain(0, 1),
+            centroidPolicy=CentroidPolicy(), defuzzificationMethod="mom",
+        )
+
+    with pytest.raises(InvalidParameterError, match="Mamdani"):
+        ExportResponsePlot(_Sugeno(), target, axes={"Signal": (0, 1, 3)}, defuzzificationMethod="lom")
 
     assert not target.exists()
 

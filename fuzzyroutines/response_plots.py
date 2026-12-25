@@ -26,7 +26,7 @@ from fuzzyroutines.exceptions import (
     InvalidParameterTypeError,
     UndefinedResultError,
 )
-from fuzzyroutines.inference import MamdaniModel, SugenoModel
+from fuzzyroutines.inference import MamdaniModel, SugenoModel, _CheckOutputMethod, _EvaluateMamdani
 from fuzzyroutines.membership import MembershipScalar
 from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
 
@@ -72,6 +72,7 @@ def ExportResponsePlot(
     fixedInputs: Mapping[str, MembershipScalar] | None = None,
     integrationDomain: IntegrationDomain | None = None,
     centroidPolicy: CentroidPolicy | None = None,
+    defuzzificationMethod: Literal["bisector", "som", "mom", "lom"] | None = None,
     inputUnits: Mapping[str, str] | None = None,
     outputLabel: str | None = None,
     outputUnit: str | None = None,
@@ -97,8 +98,10 @@ def ExportResponsePlot(
             finite inclusive (left, right, count) tuple, with at least two
             distinct display samples.
         fixedInputs: One finite coordinate for every other model input.
-        integrationDomain: Required Mamdani centroid window. Omit for Sugeno.
+        integrationDomain: Required Mamdani output interval. Omit for Sugeno.
         centroidPolicy: Optional Mamdani quadrature settings.
+        defuzzificationMethod: Optional geometric Mamdani method. Requires an
+            integration domain and excludes centroidPolicy. Omit for centroid.
         inputUnits: Units keyed by exact sampled or fixed input name.
         outputLabel: Response axis or colorbar label. Defaults to the Mamdani
             output name or "Response" for Sugeno.
@@ -125,6 +128,7 @@ def ExportResponsePlot(
     """
 
     _ValidateModel(model, integrationDomain, centroidPolicy)
+    _CheckOutputMethod(model, integrationDomain, centroidPolicy, defuzzificationMethod)
 
     if not isinstance(mobile, bool):
         raise InvalidParameterTypeError("mobile must be a boolean")
@@ -143,11 +147,14 @@ def ExportResponsePlot(
         samples = tuple(
             _EvaluateSample(
                 model, {**fixed, **dict(zip(names, reversed(coordinates), strict=True))},
-                integrationDomain, centroidPolicy,
+                integrationDomain, centroidPolicy, defuzzificationMethod,
             )
             for coordinates in product(*reversed(grids))
         )
         notes = _PlotNotes(axisSpecs, fixed, units, samples, lineWidth=46 if mobile else 108)
+        if defuzzificationMethod is not None:
+            notes = (f"Method: {defuzzificationMethod}", *notes)
+
         height = 5.9 + 0.25 * len(notes) if mobile else 5.3 + 0.24 * len(notes)
 
         def Draw(figure: Any) -> None:
@@ -272,13 +279,15 @@ def _BindInputs(
 
 def _EvaluateSample(
     model: _Model, inputs: Mapping[str, MembershipScalar], domain: IntegrationDomain | None,
-    policy: CentroidPolicy | None,
+    policy: CentroidPolicy | None, method: Literal["bisector", "som", "mom", "lom"] | None,
 ) -> _Sample:
     """Use scalar inference and isolate known failures to the sampled coordinate."""
 
     try:
-        result = model.Evaluate(inputs, domain, policy) if isinstance(model, MamdaniModel) else model.Evaluate(inputs)
-        value = result.value
+        value = (
+            _EvaluateMamdani(model, inputs, domain, policy, method).value
+            if isinstance(model, MamdaniModel) else model.Evaluate(inputs).value
+        )
 
         if value is None or not isfinite(value):
             return _Sample(status="numerical")

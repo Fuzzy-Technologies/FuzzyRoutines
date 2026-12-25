@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 from ._plot_render import PlotSeries, _PALETTE, _RenderFigure
 from .exceptions import InvalidDomainError, NumericalError
-from .inference import MamdaniModel, MamdaniResult, MamdaniRuleTrace, SugenoModel, SugenoResult, SugenoRuleTrace
+from .inference import MamdaniModel, MamdaniRuleTrace, SugenoModel, SugenoResult, SugenoRuleTrace, _MamdaniOutput
 from .numeric import _ExactRealRatio
 
 if TYPE_CHECKING:
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 def RenderMamdani(
     panels: tuple[_MamdaniPanel, ...],
     aggregate: PlotSeries,
-    result: MamdaniResult,
+    result: _MamdaniOutput,
     model: MamdaniModel,
     window: _Window,
     inputs: str,
@@ -45,17 +45,22 @@ def RenderMamdani(
     coordinates = _OutputCoordinates(window)
     headers = tuple(_RuleHeader(panel.ruleId, panel.trace.name, panel.consequent, panel.trace) for panel in panels)
     aggregateTitle = f"Aggregate ({model.aggregation.family})"
-    centroidTitle = "Centroid: not requested"
+    method = result.method if result.method not in ("fuzzy-set", "adaptive-simpson") else "centroid"
+    label = method.upper() if method in ("som", "mom", "lom") else method.capitalize()
+    selectionTitle = "Centroid: not requested"
 
     if result.value is not None:
-        centroidTitle = f"Centroid: {_Number(result.value)} • {result.method}"
+        selectionTitle = f"{label}: {_Number(result.value)}"
+
+        if method == "centroid":
+            selectionTitle += f" • {result.method}"
 
     if mobile:
         headers = tuple(_MobileText(header) for header in headers)
 
     headerSize = 11 if mobile else 10
     legendSize = 10 if mobile else 8
-    aggregateHeading = f"{aggregateTitle}\n{centroidTitle}" if mobile else f"{aggregateTitle}  |  {centroidTitle}"
+    aggregateHeading = f"{aggregateTitle}\n{selectionTitle}" if mobile else f"{aggregateTitle}  |  {selectionTitle}"
     inputHeading = _MobileText(inputs) if mobile else fill(inputs, width=82)
     height = 2.2 + 1.75 * (len(panels) + 1)
 
@@ -83,16 +88,17 @@ def RenderMamdani(
             left = max(0.0, _Position(result.integrationDomain.left, coordinates))
             right = min(1.0, _Position(result.integrationDomain.right, coordinates))
             if left < right:
-                summary.axvspan(left, right, color=_PALETTE[0], alpha=0.15, label="Integration interval", gid="integration-interval")
+                intervalLabel = "Integration interval" if method == "centroid" else "Output interval"
+                summary.axvspan(left, right, color=_PALETTE[0], alpha=0.15, label=intervalLabel, gid="integration-interval")
 
-            centroid = _Position(result.value, coordinates)
-            if 0 <= centroid <= 1:
-                summary.axvline(centroid, color=_PALETTE[2], linestyle=":", label="Centroid", gid="centroid")
+            position = _Position(result.value, coordinates)
+            if 0 <= position <= 1:
+                summary.axvline(position, color=_PALETTE[2], linestyle=":", label=label, gid=method)
 
             else:
-                summary.text(0.02, 0.88, "Centroid outside display window", transform=summary.transAxes, fontsize=legendSize)
+                summary.text(0.02, 0.88, f"{label} outside display window", transform=summary.transAxes, fontsize=legendSize)
 
-            if left < right or 0 <= centroid <= 1:
+            if left < right or 0 <= position <= 1:
                 summary.legend(loc="upper right", fontsize=legendSize, frameon=False)
 
         for axis in axes:
@@ -105,9 +111,9 @@ def RenderMamdani(
 
     return _RenderFigure(
         Draw, outputFormat, title=title,
-        labels=(inputs, model.output.name, *headers, aggregateTitle, centroidTitle),
+        labels=(inputs, model.output.name, *headers, aggregateTitle, selectionTitle),
         figureSize=(5.0 if mobile else 8.8, height),
-        description="Mamdani rule activations, aggregate and centroid from scalar inference.",
+        description=f"Mamdani rule activations, aggregate and {method} from scalar inference.",
         background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths,
     )
 

@@ -17,6 +17,7 @@ from fuzzyroutines._cli import Main
 from fuzzyroutines import response_plots as responsePlots, rule_plots as rulePlots
 
 _PROJECT = Path(__file__).resolve().parents[1] / "docs" / "schemas" / "config-v1" / "fixtures" / "valid-project.json"
+_DEFUZZIFICATION_PROJECT = Path(__file__).resolve().parents[1] / "examples" / "defuzzification_project.json"
 _SVG_NS = {"svg": "http://www.w3.org/2000/svg"}
 
 
@@ -156,6 +157,91 @@ def test_MamdaniResponseRejectsAModelWithoutItsCentroidWindow(tmpPath, capsys):
     error = json.loads(stderr)["error"]
     assert not stdout and error["category"] == "usage" and "configured centroid domain" in error["message"]
     assert not target.exists()
+
+
+@pytest.mark.parametrize(("method", "label"), (
+    ("bisector", "Bisector: 0.40625"),
+    ("som", "SOM: 0.125"),
+    ("mom", "MOM: 0.3125"),
+    ("lom", "LOM: 0.5"),
+))
+def test_RulePlotShowsConfiguredDefuzzifier(tmpPath, capsys, method, label):
+    """Use each fully fired trapezoid's exact geometric result in the rule diagram."""
+
+    pytest.importorskip("jsonschema")
+    pytest.importorskip("matplotlib")
+    target = tmpPath / "rule.svg"
+    assert Main((
+        "plot", "--project", str(_DEFUZZIFICATION_PROJECT), "--model", method,
+        "--rules", "--input", "load=0.5", "--output", str(target),
+    )) == 0
+    stdout, stderr = capsys.readouterr()
+    assert not stderr and json.loads(stdout)["result"]["output"] == str(target)
+    svg = ElementTree.parse(target).getroot()
+    assert label in " ".join(svg.itertext())
+    assert svg.find(f".//*[@id='{method}']") is not None
+
+
+@pytest.mark.parametrize(("method", "halfFire", "fullFire"), (
+    ("bisector", 29 / 64, 13 / 32),
+    ("som", 1 / 16, 1 / 8),
+    ("mom", 13 / 32, 5 / 16),
+    ("lom", 3 / 4, 1 / 2),
+))
+def test_ResponseUsesConfiguredDefuzzifierAtEveryGridPoint(tmpPath, capsys, monkeypatch, method, halfFire, fullFire):
+    """Compare to the exact trapezoid, whose half-fired plateau is $[1/16, 3/4]$."""
+
+    pytest.importorskip("jsonschema")
+    pytest.importorskip("matplotlib")
+    draw = responsePlots._DrawResponse
+    observed = []
+
+    def Observe(figure, axes, grids, samples, *arguments, **options):
+        """Capture the numeric artist data while still writing the real figure."""
+
+        observed.append((grids, tuple((sample.value, sample.status) for sample in samples)))
+        draw(figure, axes, grids, samples, *arguments, **options)
+
+    monkeypatch.setattr(responsePlots, "_DrawResponse", Observe)
+    target = tmpPath / "response.svg"
+    assert Main((
+        "plot", "--project", str(_DEFUZZIFICATION_PROJECT), "--model", method,
+        "--response", "--axis", "load=0:1:5", "--output", str(target),
+    )) == 0
+    stdout, stderr = capsys.readouterr()
+    assert not stderr and json.loads(stdout)["result"]["output"] == str(target)
+    assert observed == [(((0, 0.25, 0.5, 0.75, 1),), (
+        (None, "undefined"), (halfFire, None), (fullFire, None), (halfFire, None), (None, "undefined"),
+    ))]
+    svg = ElementTree.parse(target).getroot()
+    assert f"Method: {method}" in " ".join(svg.itertext())
+
+
+def test_RulePlotUsesConfiguredWindowForAnUnboundedOutput(tmpPath, capsys):
+    """Use a finite configured bisector window even when the output universe is unbounded."""
+
+    pytest.importorskip("jsonschema")
+    pytest.importorskip("matplotlib")
+    yaml = pytest.importorskip("yaml")
+    document = json.loads(_DEFUZZIFICATION_PROJECT.read_bytes())
+    model = document["models"]["bisector"]
+    model["universes"]["unbounded"] = {
+        "kind": "continuous", "left": None, "right": None, "leftClosed": False, "rightClosed": False,
+    }
+    model["scales"]["response"]["universe"] = "unbounded"
+    model["inference"]["defuzzification"]["domain"] = {"left": 0.125, "right": 0.375}
+    project = tmpPath / "unbounded.yaml"
+    project.write_text(yaml.safe_dump(document), encoding="utf-8")
+    target = tmpPath / "unbounded.svg"
+    assert Main((
+        "plot", "--project", str(project), "--model", "bisector",
+        "--rules", "--input", "load=0.5", "--output", str(target),
+    )) == 0
+    stdout, stderr = capsys.readouterr()
+    assert not stderr and json.loads(stdout)["result"]["output"] == str(target)
+    svg = ElementTree.parse(target).getroot()
+    assert "Bisector: 0.25" in " ".join(svg.itertext())
+    assert svg.find(".//*[@id='bisector']") is not None
 
 
 def test_TraceOverrideAndNoFireDiagnosticUseActualModelOutcome(tmpPath, capsys):

@@ -140,7 +140,10 @@ def _PlotInference(
 
     inputs = {names[key]: value for key, value in values.items()}
     centroid = binding.centroid if isinstance(binding, MamdaniBinding) else None
-    domain = None if centroid is None else centroid.domain
+    selection = binding.defuzzification if isinstance(binding, MamdaniBinding) else None
+    choice = centroid or selection
+    domain = None if choice is None else choice.domain
+    method = None if selection is None else selection.method
     policy = None if centroid is None else centroid.policy
 
     if command.rules:
@@ -148,7 +151,7 @@ def _PlotInference(
 
         ExportRulePlot(
             binding.model, inputs, command.output, integrationDomain=domain, centroidPolicy=policy,
-            ruleIds=binding.ruleIds, formatName=command.plotFormat, background=command.background,
+            defuzzificationMethod=method, ruleIds=binding.ruleIds, formatName=command.plotFormat, background=command.background,
             overwrite=command.overwrite, mobile=command.mobile,
         )
 
@@ -156,7 +159,7 @@ def _PlotInference(
 
     if isinstance(binding, MamdaniBinding):
         if domain is None:
-            raise _PlotUsageError("A Mamdani response needs a configured centroid domain.")
+            raise _PlotUsageError("A Mamdani response needs a configured centroid domain or defuzzification method and domain.")
 
         outputId = model.scales[binding.outputScaleId].universeId
         outputLabel = binding.outputId
@@ -175,7 +178,8 @@ def _PlotInference(
     ExportResponsePlot(
         binding.model, command.output, axes={names[key]: spec for key, spec in axes.items()},
         fixedInputs=inputs, inputUnits=inputUnits, outputLabel=outputLabel, outputUnit=units.get(outputId),
-        integrationDomain=domain, centroidPolicy=policy, formatName=command.plotFormat,
+        integrationDomain=domain, centroidPolicy=policy, defuzzificationMethod=method,
+        formatName=command.plotFormat,
         background=command.background, overwrite=command.overwrite, mobile=command.mobile,
     )
 

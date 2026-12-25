@@ -6997,13 +6997,13 @@ evidence = "ci21 independently reviewed inference source 3b416cb and EN/RU/zh-CN
 id = "page:guides.inference"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/inference.md"
-sourceHash = "sha256:27efedaf04e8555a790f9a997590064b184b75d8c6111ad52ecce97987ab4ca8"
+sourceHash = "sha256:7e01d09ca4d949aa282fc730986c5ccb228515c49b5129e238034564f4375dfd"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/inference.md"
-sourceHash = "sha256:27efedaf04e8555a790f9a997590064b184b75d8c6111ad52ecce97987ab4ca8"
+sourceHash = "sha256:7e01d09ca4d949aa282fc730986c5ccb228515c49b5129e238034564f4375dfd"
 
 [[units]]
 id = "symbol:fuzzyroutines.inference.AffineConsequent"
@@ -8301,13 +8301,13 @@ sourceHash = "sha256:6f33319421995a3ff689a423ad4c24feea4ddfd72dc5d7ddba7bbadd136
 id = "symbol:fuzzyroutines.rule_plots.ExportRulePlot"
 kind = "symbol"
 sourcePath = "fuzzyroutines/rule_plots.py"
-sourceHash = "sha256:ec046834a7d5b0db13f601ee7aa51e7306fa235a5255d9405b09ba6fc686f146"
+sourceHash = "sha256:7dc9b664d150d95ebb2a43d4644d13873b6f364a1c56941b28f93d52447e4558"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_plots.ExportRulePlot.md"
-sourceHash = "sha256:ec046834a7d5b0db13f601ee7aa51e7306fa235a5255d9405b09ba6fc686f146"
+sourceHash = "sha256:7dc9b664d150d95ebb2a43d4644d13873b6f364a1c56941b28f93d52447e4558"
 
 [[units]]
 id = "module:fuzzyroutines.response_plots"
@@ -8325,13 +8325,13 @@ sourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4b
 id = "symbol:fuzzyroutines.response_plots.ExportResponsePlot"
 kind = "symbol"
 sourcePath = "fuzzyroutines/response_plots.py"
-sourceHash = "sha256:54c12e010cef4e3915bef90a6b408c18d2d65779a43cb44420ed10bcf01dd581"
+sourceHash = "sha256:ca75d44af119b7e8de0b00cc17e39ae42f1f8e2712e19ec8f94e9492dcbdf46e"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.response_plots.ExportResponsePlot.md"
-sourceHash = "sha256:54c12e010cef4e3915bef90a6b408c18d2d65779a43cb44420ed10bcf01dd581"
+sourceHash = "sha256:ca75d44af119b7e8de0b00cc17e39ae42f1f8e2712e19ec8f94e9492dcbdf46e"
 
 [[units]]
 id = "page:guides.scale-design"

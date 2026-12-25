@@ -28,10 +28,9 @@ from .configuration import (
     ScaleDefinition,
     _DecodeModelData,
 )
-from .defuzzification import Defuzzify
 from .encoding import LinguisticCodec
 from .exceptions import FuzzyRoutinesError
-from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace
+from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace, _EvaluateMamdani
 from .linguistic import FuzzificationPolicy
 from .yaml_configuration import _RequireYaml
 
@@ -406,23 +405,20 @@ def _Infer(
     evaluated: MamdaniResult | SugenoResult
 
     if isinstance(binding, MamdaniBinding):
-        centroid = binding.centroid
-        evaluated = binding.model.Evaluate(
-            inputs, None if centroid is None else centroid.domain, None if centroid is None else centroid.policy,
+        choice = binding.centroid or binding.defuzzification
+        selected = _EvaluateMamdani(
+            binding.model, inputs, None if choice is None else choice.domain,
+            None if binding.centroid is None else binding.centroid.policy,
+            None if binding.defuzzification is None else binding.defuzzification.method,
         )
+        evaluated = selected.trace
+        method, output = selected.method, selected.value
         kind = "mamdani"
 
     else:
         evaluated = binding.model.Evaluate(inputs)
+        method, output = evaluated.method, evaluated.value
         kind = "sugeno"
-
-    method = evaluated.method
-    output = evaluated.value
-
-    if isinstance(binding, MamdaniBinding) and binding.defuzzification is not None:
-        assert isinstance(evaluated, MamdaniResult)
-        method = binding.defuzzification.method
-        output = Defuzzify(evaluated.outputSet, binding.defuzzification.method, binding.defuzzification.domain)
 
     result: dict[str, object] = {
         "kind": kind, "method": method, "value": None if output is None else float(output),

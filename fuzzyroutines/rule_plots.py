@@ -7,8 +7,10 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from itertools import pairwise
 from os import PathLike
 from pathlib import Path
+from typing import Literal
 
 from ._plot_export import _PlotFormat, WritePlotExport
 from ._plot_render import PlotSeries
@@ -17,10 +19,14 @@ from ._rule_plot_render import RenderFailure, RenderMamdani, RenderSugeno
 from .defuzzification import CentroidPolicy, _IntegrationPoints
 from .domain import IntegrationDomain
 from .exceptions import InvalidDomainError, InvalidParameterError, InvalidParameterTypeError, NumericalError, UndefinedResultError
-from .inference import InputGrade, MamdaniModel, MamdaniResult, MamdaniRuleTrace, SugenoModel, SugenoResult
+from .fuzzysets import _ContinuousPointSource
+from .inference import (
+    InputGrade, MamdaniModel, MamdaniResult, MamdaniRuleTrace, SugenoModel, _CheckOutputMethod, _EvaluateMamdani,
+)
 from .membership import MembershipScalar
 from .numeric import _ExactRealRatio
 from .plotting import _PlotWindow, _PreparePlotSeries
+from .point_membership import PiecewiseLinearMembership
 
 __all__ = ["ExportRulePlot"]
 
@@ -48,6 +54,7 @@ def ExportRulePlot(
     *,
     integrationDomain: IntegrationDomain | None = None,
     centroidPolicy: CentroidPolicy | None = None,
+    defuzzificationMethod: Literal["bisector", "som", "mom", "lom"] | None = None,
     ruleIds: tuple[str, ...] | None = None,
     displayWindow: _Window | None = None,
     sampleCount: int = 201,
@@ -65,8 +72,10 @@ def ExportRulePlot(
         model: Scalar Mamdani or Sugeno model.
         inputs: Exact runtime input names and their scalar coordinates.
         destination: Explicit PNG, JPEG or SVG output path.
-        integrationDomain: Optional Mamdani centroid interval.
+        integrationDomain: Optional Mamdani output interval.
         centroidPolicy: Optional Mamdani quadrature policy, used with the interval.
+        defuzzificationMethod: Optional geometric Mamdani method. Requires an
+            integration domain and excludes centroidPolicy. Omit for centroid.
         ruleIds: Optional unique identifiers in model order, for example project
             wire IDs. If omitted, use the model's exact rule names.
         displayWindow: Optional Mamdani output window, separate from integration.
@@ -99,6 +108,7 @@ def ExportRulePlot(
     if not isinstance(mobile, bool):
         raise InvalidParameterTypeError("mobile must be a boolean")
 
+    _CheckOutputMethod(model, integrationDomain, centroidPolicy, defuzzificationMethod)
     ids = _RuleIds(model, ruleIds)
     _CheckPlotSampleCount(sampleCount)
     window = None
@@ -124,10 +134,11 @@ def ExportRulePlot(
     def Encode(outputFormat: _PlotFormat) -> bytes:
         """Evaluate after destination checks and keep failures explicit."""
         try:
-            result = (
-                model.Evaluate(inputs, integrationDomain, centroidPolicy)
-                if isinstance(model, MamdaniModel) else model.Evaluate(inputs)
-            )
+            if isinstance(model, MamdaniModel):
+                selected = _EvaluateMamdani(model, inputs, integrationDomain, centroidPolicy, defuzzificationMethod)
+
+            else:
+                result = model.Evaluate(inputs)
 
         except (InvalidDomainError, NumericalError) as error:
             zeroFiring = isinstance(error, UndefinedResultError) and str(error) == _NO_RULE_FIRES
@@ -136,18 +147,16 @@ def ExportRulePlot(
                 title, background, transparent, svgTextAsPaths, mobile,
             )
 
-        coordinates = _InputCaption(result.inputGrades)
-
-        if isinstance(model, MamdaniModel) and isinstance(result, MamdaniResult) and window is not None:
-            panels, aggregate = _MamdaniEvidence(model, result, ids, window, sampleCount)
+        if isinstance(model, MamdaniModel):
+            assert window is not None
+            panels, aggregate = _MamdaniEvidence(model, selected.trace, ids, window, sampleCount, selected.integrationDomain)
             return RenderMamdani(
-                panels, aggregate, result, model, window, coordinates, outputFormat,
+                panels, aggregate, selected, model, window, _InputCaption(selected.trace.inputGrades), outputFormat,
                 title, background, transparent, svgTextAsPaths, mobile,
             )
 
-        assert isinstance(model, SugenoModel) and isinstance(result, SugenoResult)
         return RenderSugeno(
-            result, ids, model, coordinates, outputFormat, title, background, transparent, svgTextAsPaths, mobile,
+            result, ids, model, _InputCaption(result.inputGrades), outputFormat, title, background, transparent, svgTextAsPaths, mobile,
         )
 
     return WritePlotExport(
@@ -182,19 +191,25 @@ def _MamdaniEvidence(
     ruleIds: tuple[str, ...],
     window: _Window,
     sampleCount: int,
+    domain: IntegrationDomain | None = None,
 ) -> tuple[tuple[_MamdaniPanel, ...], PlotSeries]:
     """Sample declared consequents and their actual activation and aggregate sets."""
     terms = {term.name: term for term in model.output.terms}
     panels = []
+    vertices: list[MembershipScalar] = []
 
     for rule, trace, ruleId in zip(model.rules, result.rules, ruleIds, strict=True):
         term = terms[rule.consequent]
         original = _PreparePlotSeries(term, window, sampleCount)
         points = _IntegrationPoints(trace.activatedSet)
-        paths = tuple(
-            _SamplePoints(trace.activatedSet, ruleId, _ActivationCoordinates(path, points))
-            for path in original.paths
-        )
+        curve = _ContinuousPointSource(term.fuzzySet)
+
+        if curve is not None:
+            level = trace.firingStrength if model.activation.family == "logic" else None
+            points = _PointVertices(curve, level)
+            vertices.extend(points)
+
+        paths = tuple(_ActivatedPath(model, trace, path, points) for path in original.paths)
         markers = _SamplePoints(trace.activatedSet, ruleId, (coordinate for coordinate, _ in original.markers))
         limits = tuple(
             (coordinate, model.activation.Evaluate(trace.firingStrength, grade))
@@ -211,14 +226,15 @@ def _MamdaniEvidence(
     # the aggregate at every observed jump before sampling the trace set.
     canDraw = model.aggregation.family != "drastic" and all(panel.activated.paths for panel in panels)
     breaks = tuple(coordinate for panel in panels for coordinate, _ in panel.original.markers) if canDraw else ()
-    extra = _IntegrationPoints(result.outputSet)
+    extra = (*_IntegrationPoints(result.outputSet), *vertices)
+    domain = domain or result.integrationDomain
 
-    if result.integrationDomain is not None:
-        extra = (*extra, result.integrationDomain.left, result.integrationDomain.right)
+    if domain is not None:
+        extra = (*extra, domain.left, domain.right)
 
     sampled = SampleSegmentedPlot(
         result.outputSet, "Aggregate", window, breakCoordinates=breaks,
-        samplesPerSegment=sampleCount, extraCoordinates=extra,
+        samplesPerSegment=sampleCount, extraCoordinates=extra, allowSparseGrid=True,
     )
     groups = tuple(segment.samples for segment in sampled.segments)
     aggregate = (
@@ -232,17 +248,44 @@ def _MamdaniEvidence(
     return tuple(panels), aggregate
 
 
-def _ActivationCoordinates(path: _Samples, additional: tuple[MembershipScalar, ...]) -> tuple[MembershipScalar, ...]:
-    """Insert trace breakpoints inside an already continuous sample path."""
+def _PointVertices(
+    curve: PiecewiseLinearMembership, level: MembershipScalar | None,
+) -> tuple[MembershipScalar, ...]:
+    """Retain knots and minimum-clipping corners even between display samples."""
+
+    vertices = [coordinate for coordinate, _ in curve.knots]
+
+    if level is not None:
+        threshold = _ExactRealRatio(level)
+
+        for (start, lower), (end, upper) in pairwise(curve.knots):
+            a, b = _ExactRealRatio(lower), _ExactRealRatio(upper)
+
+            if min(a, b) < threshold < max(a, b):
+                x, y = _ExactRealRatio(start), _ExactRealRatio(end)
+                vertices.append(x + (y - x) * (threshold - a) / (b - a))
+
+    return tuple(vertices)
+
+
+def _ActivatedPath(
+    model: MamdaniModel, trace: MamdaniRuleTrace, path: _Samples, additional: tuple[MembershipScalar, ...],
+) -> _Samples:
+    """Apply the activation to each path's own limits and evaluate inserted crossings."""
+
     if not path:
         return ()
 
-    left, right = _ExactRealRatio(path[0][0]), _ExactRealRatio(path[-1][0])
-    coordinates = {_ExactRealRatio(coordinate): coordinate for coordinate, _ in path}
+    lower, upper = _ExactRealRatio(path[0][0]), _ExactRealRatio(path[-1][0])
+    samples = {
+        _ExactRealRatio(coordinate): (coordinate, model.activation.Evaluate(trace.firingStrength, grade))
+        for coordinate, grade in path
+    }
 
     for point in additional:
         position = _ExactRealRatio(point)
-        if left < position < right:
-            coordinates.setdefault(position, point)
 
-    return tuple(coordinates[position] for position in sorted(coordinates))
+        if lower < position < upper and position not in samples:
+            samples[position] = (point, trace.activatedSet.Membership(point))
+
+    return tuple(samples[position] for position in sorted(samples))
