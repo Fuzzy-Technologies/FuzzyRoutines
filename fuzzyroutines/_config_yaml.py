@@ -333,6 +333,13 @@ def ConvertProjectJsonToYaml(encoded: bytes) -> bytes:
 
     document = DecodeConfigJson(encoded)
     _DecodeProjectData(document)
+
+    return _EncodeProjectYaml(document)
+
+
+def _EncodeProjectYaml(document: JsonValue) -> bytes:
+    """Emit bounded block YAML from an already validated project tree."""
+
     assert isinstance(document, dict), "A validated v1 project must be a mapping."
     lines: list[str] = []
     _AppendYamlBlock(lines, document, 0)

@@ -39,8 +39,13 @@ of 0.25 under the alternative binding. A Mamdani binding can store either
 geometry with minimum or product activation and maximum aggregation.
 The calculator applies the stored choice. In Python, evaluate the scalar
 model and pass its aggregate to `Defuzzify` for the geometric methods.
+The Sugeno branch also loads a project with an exported rule string and a
+rule bound from text. Equal firing strengths give the exact output `0.5`.
+See [readable rules](rule-grammar.md) for the authoring syntax.
 
 ```python
+import json
+
 from fuzzyroutines import (
     CentroidPolicy, ContinuousUniverse, IntegrationDomain, LinguisticScale,
     LinguisticTerm, NegationPolicy, ScalarFuzzySet, SNormPolicy, TNormPolicy, Triangle,
@@ -54,6 +59,8 @@ from fuzzyroutines.inference import (
     ConstantConsequent, FuzzyVariable, InferencePolicy, MamdaniModel,
     MamdaniRule, SugenoModel, SugenoRule, TermCondition,
 )
+from fuzzyroutines.project_configuration import DumpProject, LoadProject
+from fuzzyroutines.rule_grammar import BindRule, FormatConfiguredRule, ParseRule
 
 universe = ContinuousUniverse(0, 1, True, True)
 membership = Triangle(0, 0.5, 1)
@@ -107,6 +114,18 @@ for binding in bindings:
         assert isinstance(inference, SugenoBinding)
         result = inference.model.Evaluate({"Risk": 0.25})
         assert result.value == 0.25
+
+        draft = ParseRule(b'RULE adjust "Adjust" IF "Risk" IS "Middle" THEN CONSTANT 0.75 WEIGHT 1')
+        added = BindRule(draft, loaded)
+        inlineModel = json.loads(encoded)
+        inlineModel["inference"]["rules"] = [FormatConfiguredRule(loaded, "respond").decode(), added.ToWire()]
+        authored = json.dumps({"kind": "project", "schemaVersion": 1, "models": {"risk": inlineModel}}).encode()
+        snapshot = LoadProject(authored, readableRules=True)
+        configured = snapshot.SelectModel("risk").inference
+        assert isinstance(configured, SugenoBinding) and configured.model.rules[1] == added.rule
+        assert configured.model.Evaluate({"Risk": 0.25}).value == 0.5
+        structured = DumpProject(snapshot)
+        assert DumpProject(LoadProject(structured)) == structured
 
     assert result.rules[0].firingStrength == 0.5
 

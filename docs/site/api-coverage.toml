@@ -11,7 +11,13 @@ modules = ["fuzzyroutines.batches", "fuzzyroutines.sugeno_batches"]
 [[optionalExamples]]
 extra = "config"
 pages = ["api/modern/configuration.md"]
-modules = ["fuzzyroutines.configuration"]
+# Binding an authored rule uses an already validated configuration in the example.
+modules = [
+    "fuzzyroutines.configuration",
+    "fuzzyroutines.rule_grammar.BindRule",
+    "fuzzyroutines.rule_grammar.BoundRule",
+    "fuzzyroutines.rule_grammar.FormatConfiguredRule",
+]
 
 [[optionalExamples]]
 extra = "yaml"
@@ -300,3 +306,24 @@ reason = "Private figure artists for the public rule plot exporter."
 module = "fuzzyroutines.response_plots"
 source = "fuzzyroutines/response_plots.py"
 mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.rule_grammar"
+source = "fuzzyroutines/rule_grammar.py"
+mode = "authored"
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_binding"
+reason = "Bind readable rule drafts to validated model definitions."
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_formatter"
+reason = "Format validated readable rule drafts."
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_lexer"
+reason = "Bounded UTF-8 tokenization for readable rules."
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_parser"
+reason = "Parse inert rule drafts before model binding."

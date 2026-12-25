@@ -5581,13 +5581,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:59f4fab586b2bcca4160fbaae1b15f35c8eb422b62b7f8f3a0f8e3a6e17cb1be"
+sourceHash = "sha256:da7f8525b0ee8f4530d7f1ca230480ba9b997ea5902437e007217513c07e8ff0"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:59f4fab586b2bcca4160fbaae1b15f35c8eb422b62b7f8f3a0f8e3a6e17cb1be"
+sourceHash = "sha256:da7f8525b0ee8f4530d7f1ca230480ba9b997ea5902437e007217513c07e8ff0"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -7739,13 +7739,13 @@ state = "missing"
 id = "page:api.modern.configuration"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/configuration.md"
-sourceHash = "sha256:33dac319a1fd0a8f27e0f0add93668351747e0ec1ebec1928752deca262d2f8c"
+sourceHash = "sha256:6ca69d453dd0d49a4aedcc2428cfed61b352bd0e90d072eccdad39143440998e"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/configuration.md"
-sourceHash = "sha256:33dac319a1fd0a8f27e0f0add93668351747e0ec1ebec1928752deca262d2f8c"
+sourceHash = "sha256:6ca69d453dd0d49a4aedcc2428cfed61b352bd0e90d072eccdad39143440998e"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.AssembleModel"
@@ -7919,13 +7919,13 @@ sourceHash = "sha256:edb8f1120d75640916f984e1e1f6cd452131fb96c52f5d3740f392f4eaf
 id = "symbol:fuzzyroutines.project_configuration.LoadProject"
 kind = "symbol"
 sourcePath = "fuzzyroutines/project_configuration.py"
-sourceHash = "sha256:8972b42cb66c05758a1e9fac7e069699dc920a97434c9235362d0dabcbdab39a"
+sourceHash = "sha256:384bde5e445e500afd5775124d8c0ba94160115d58b8de911df449aa13e54795"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.LoadProject.md"
-sourceHash = "sha256:8972b42cb66c05758a1e9fac7e069699dc920a97434c9235362d0dabcbdab39a"
+sourceHash = "sha256:384bde5e445e500afd5775124d8c0ba94160115d58b8de911df449aa13e54795"
 
 [[units]]
 id = "symbol:fuzzyroutines.project_configuration.ProjectDefaults"
@@ -8344,3 +8344,171 @@ reviewClass = "mathematical"
 state = "draft"
 path = "docs/site/content/ru/guides/scale-design.md"
 sourceHash = "sha256:4726f172c076f3684a6426d6b4891ed0497929a01dc338f392dcacf26baf519f"
+
+[[units]]
+id = "module:fuzzyroutines.rule_grammar"
+kind = "module"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:ae6e5ebf4b49664809353fa84ffc57d299e4058a9caf87190018ce803daa2336"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.md"
+sourceHash = "sha256:ae6e5ebf4b49664809353fa84ffc57d299e4058a9caf87190018ce803daa2336"
+
+[[units]]
+id = "page:api.modern.rule-grammar"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/rule-grammar.md"
+sourceHash = "sha256:c823e606c474c6a6b0d77d3792d001adbf19551d836c6f449b918e6b97e19994"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/api/modern/rule-grammar.md"
+sourceHash = "sha256:c823e606c474c6a6b0d77d3792d001adbf19551d836c6f449b918e6b97e19994"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.BindRule"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:12e94abeffe6a4febf763322f1319a3818690e5ad5574202471e85e38ac75ca6"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.BindRule.md"
+sourceHash = "sha256:12e94abeffe6a4febf763322f1319a3818690e5ad5574202471e85e38ac75ca6"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.BoundRule"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:65b8d190b934b02589acdaa248bc97f38a86f76bd14a02cfc14f2583c5edf431"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.BoundRule.md"
+sourceHash = "sha256:65b8d190b934b02589acdaa248bc97f38a86f76bd14a02cfc14f2583c5edf431"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.BoundRule.ToWire"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:328b160fd5df31c350025a3d2ae262f96f379133a71e5b8c87b40942009de1a2"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.BoundRule.ToWire.md"
+sourceHash = "sha256:328b160fd5df31c350025a3d2ae262f96f379133a71e5b8c87b40942009de1a2"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.FormatConfiguredRule"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:4e24e57ea2e1cb8fb22ec58868fee6f1f3522d52185479fb84e707b4b21b907f"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.FormatConfiguredRule.md"
+sourceHash = "sha256:4e24e57ea2e1cb8fb22ec58868fee6f1f3522d52185479fb84e707b4b21b907f"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.FormatRule"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:61a0a1bdf9029ab4d2ddccf2fe65bff4c31a82f77b1d739a5423f7b25c3e384b"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.FormatRule.md"
+sourceHash = "sha256:61a0a1bdf9029ab4d2ddccf2fe65bff4c31a82f77b1d739a5423f7b25c3e384b"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.ParseRule"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:2298082e2837cbe98b3c39fe29d46bd185c976cd79009fdb43aac30d661f30c6"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.ParseRule.md"
+sourceHash = "sha256:2298082e2837cbe98b3c39fe29d46bd185c976cd79009fdb43aac30d661f30c6"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.RuleDraft"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:91f236e75cd04425731a5f93ac27a0573128144eb3e063efbfe5722e5366ce72"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.md"
+sourceHash = "sha256:91f236e75cd04425731a5f93ac27a0573128144eb3e063efbfe5722e5366ce72"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.identifier"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:966327f88a22c6d8f34615fe800fede2454eda8b028b324f5c305d776115c10b"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.identifier.md"
+sourceHash = "sha256:966327f88a22c6d8f34615fe800fede2454eda8b028b324f5c305d776115c10b"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.identifierSpan"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:8b31f8bde64d950904dbe924673adde43fa9d78cb1f29e6c2945c99311429642"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.identifierSpan.md"
+sourceHash = "sha256:8b31f8bde64d950904dbe924673adde43fa9d78cb1f29e6c2945c99311429642"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.name"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:1a02cb5a2ad63fbdcd25d8445a62e22d843baf5722dda11ed77f0b4a555de34d"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.name.md"
+sourceHash = "sha256:1a02cb5a2ad63fbdcd25d8445a62e22d843baf5722dda11ed77f0b4a555de34d"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.nameSpan"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:14e7c46acab1a966318afc341cf79b571b7646f5e63b2e53ccda1860a6bca66c"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.nameSpan.md"
+sourceHash = "sha256:14e7c46acab1a966318afc341cf79b571b7646f5e63b2e53ccda1860a6bca66c"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_grammar.RuleTextError"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_grammar.py"
+sourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleTextError.md"
+sourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"

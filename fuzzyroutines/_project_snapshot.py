@@ -8,9 +8,12 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import cast
 
-from ._config_export import _Binary64, _EncodeJsonBytes, _EncodeModel, _Object
-from ._config_project import DecodeProject, _ConfiguredProject
+from ._config_export import ConfigExportError, _Binary64, _EncodeJsonBytes, _EncodeModel, _Object
+from ._config_json import ConfigPath, ConfigPointer, ConfigurationError, DecodeConfigJson, JsonConfigParseError, JsonValue
+from ._config_project import _ConfiguredProject, _DecodeProjectData, _Section
+from ._config_scale_model import _Object as _DecodedObject
 from .configuration import ModelConfiguration
 from .yaml_configuration import _RequireYaml
 
@@ -98,11 +101,12 @@ class ProjectSnapshot:
         return self.models[modelId]
 
 
-def LoadProjectJson(encoded: bytes) -> ProjectSnapshot:
+def LoadProjectJson(encoded: bytes, *, readableRules: bool = False) -> ProjectSnapshot:
     """Load a complete v1 JSON project without accessing files or evaluating models.
 
     Args:
         encoded: One bounded UTF-8 project document.
+        readableRules: Allow inline inference rule strings in authoring input.
 
     Returns:
         A read-only snapshot of models, defaults, units, plots and evaluations.
@@ -112,14 +116,15 @@ def LoadProjectJson(encoded: bytes) -> ProjectSnapshot:
         ImportError: The optional configuration validator is unavailable.
     """
 
-    return _BuildProjectSnapshot(DecodeProject(encoded))
+    return _LoadProjectData(DecodeConfigJson(encoded), readableRules)
 
 
-def LoadProjectYaml(encoded: bytes) -> ProjectSnapshot:
+def LoadProjectYaml(encoded: bytes, *, readableRules: bool = False) -> ProjectSnapshot:
     """Load a complete v1 YAML project without accessing files or evaluating models.
 
     Args:
         encoded: One bounded UTF-8 project document in the strict YAML subset.
+        readableRules: Allow inline inference rule strings in authoring input.
 
     Returns:
         A read-only snapshot of models, defaults, units, plots and evaluations.
@@ -130,9 +135,65 @@ def LoadProjectYaml(encoded: bytes) -> ProjectSnapshot:
     """
 
     _RequireYaml()
-    from ._config_yaml import DecodeYamlProject
+    from ._config_yaml import DecodeConfigYaml
 
-    return _BuildProjectSnapshot(DecodeYamlProject(encoded))
+    return _LoadProjectData(DecodeConfigYaml(encoded), readableRules, yamlSource=True)
+
+
+def _LoadProjectData(wire: JsonValue, readableRules: bool, *, yamlSource: bool = False) -> ProjectSnapshot:
+    """Publish the snapshot only after authored rules fit the structured wire limits."""
+
+    project = _BuildProjectSnapshot(_DecodeProjectData(wire, readableRules=readableRules))
+
+    if readableRules:
+        _CheckAuthoringExport(cast(_DecodedObject, wire), project, yamlSource)
+
+    return project
+
+
+def _CheckAuthoringExport(document: _DecodedObject, project: ProjectSnapshot, yamlSource: bool) -> None:
+    """Reject depth, node and byte overflow after lowering text to strict v1 forms."""
+
+    sources: dict[str, tuple[ConfigPath, str]] = {}
+
+    for modelId, model in _Section(document, "models").items():
+        inference = _Section(cast(_DecodedObject, model), "inference")
+
+        for index, rule in enumerate(cast(list[JsonValue], inference.get("rules", []))):
+            if isinstance(rule, str):
+                path: ConfigPath = ("models", modelId, "inference", "rules", index)
+                sources[ConfigPointer(path)] = (path, rule)
+
+    if not sources:
+        return
+
+    try:
+        canonical = DecodeConfigJson(_EncodeProjectBytes(project))
+
+    except JsonConfigParseError as error:
+        message = f"Canonical v1 project cannot be exported. {error}"
+        source = sources.get("/".join(error.pointer.split("/", 6)[:6]))
+
+        if source is not None:
+            from ._rule_binding import _ProjectRuleDecodeError
+            from ._rule_parser import _RuleParseError
+
+            path, rule = source
+            diagnostic = _RuleParseError("exceeded-limit", len(rule.encode("utf-8")), message)
+            raise _ProjectRuleDecodeError(path, diagnostic) from error
+
+        raise ConfigurationError(message, category="exceeded-limit", pointer=error.pointer) from error
+
+    if yamlSource:
+        from ._config_yaml import _EncodeProjectYaml
+
+        try:
+            _EncodeProjectYaml(canonical)
+
+        except ConfigExportError as error:
+            raise ConfigurationError(
+                f"Canonical v1 project cannot be exported. {error}", category="exceeded-limit", pointer=error.pointer,
+            ) from error
 
 
 def _BuildProjectSnapshot(project: _ConfiguredProject) -> ProjectSnapshot:
