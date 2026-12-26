@@ -7569,29 +7569,13 @@ evidence = "ci21 independently reviewed inference source 3b416cb and EN/RU/zh-CN
 id = "page:guides.differentiable-sugeno"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/differentiable-sugeno.md"
-sourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
+sourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/site/content/ru/guides/differentiable-sugeno.md"
-sourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
-reviewedTranslationHash = "sha256:b7ee03fe3b416f4e2fa4ef086d87e6fcb35ac307b81d728668f92653f9f624b4"
-reviewer = "AIna-Dev (AI; maintainer-requested affine terminology follow-through)"
-reviewedAt = "2026-10-16T13:23:52Z"
-evidence = "Reviewed the current Russian text against its canonical English source and the recorded academic sources. Restored the maintainer-requested affine terminology in the Sugeno guides and API fragments. Formulas, executable fences, public API names, intercept semantics and numerical limits are unchanged; preceding numerical acceptance remains separately source-bound."
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
-reviewedTranslationHash = "sha256:b7ee03fe3b416f4e2fa4ef086d87e6fcb35ac307b81d728668f92653f9f624b4"
-reviewer = "AIna-Dev (AI; maintainer-requested affine terminology follow-through)"
-reviewedAt = "2026-10-16T13:23:52Z"
-evidence = "Reviewed the current Russian text against its canonical English source and the recorded academic sources. Restored the maintainer-requested affine terminology in the Sugeno guides and API fragments. Formulas, executable fences, public API names, intercept semantics and numerical limits are unchanged; preceding numerical acceptance remains separately source-bound."
+sourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
 
 [[units]]
 id = "page:guides.neural-integration"
