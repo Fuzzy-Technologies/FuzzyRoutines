@@ -129,6 +129,26 @@ Windows and macOS on 3.15, optional research dependencies, and the final
 consumer replay are still unverified. Do not expand classifiers or the
 supported CI matrix until those results have been reviewed.
 
+### Installed candidate comparison on 2026-12-26
+
+Keep CPython 3.15 **experimental**. The Linux x86-64 comparison used
+[116c1e13](https://github.com/Fuzzy-Technologies/FuzzyRoutines/commit/116c1e1327d7e4e41778961cbeb5f84974ab0b83)
+with the [recorded distribution hashes](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/432#issuecomment-8095354118).
+On 3.13.5, 3.14.11 and 3.15.3, both installation paths passed dependency
+checks, scalar and historical comparisons, the weak-winner and portable
+workflow examples, CLI, headless output and optional transformer checks.
+Current wheels for NumPy 2.5.5 and scikit-learn 1.10.0 worked across all
+three interpreters.
+
+On 3.15, binary resolution still failed for NumPy 2.3.5, scikit-learn 1.8.0
+and the documentation pin MarkupSafe 3.0.3. The example interpreter guard
+correctly exited with status 2. The locked build reproduced the wheel
+and the uncompressed source archive. Gzip output differed across versions.
+No dependency pins or classifiers change. Revisit the minimum versions,
+rebuild the full documentation and repeat installed and regression gates
+on Linux, Windows and macOS before promoting 3.15. Research environments
+and deployment-specific locks remain outside this result.
+
 ## Reproduce the source check
 
 Run from the reviewed checkout under each interpreter. This checks source
