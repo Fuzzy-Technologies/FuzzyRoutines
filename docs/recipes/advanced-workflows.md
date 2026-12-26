@@ -11,7 +11,7 @@ Run the [same executable example](../../examples/advanced_workflows.py) from
 this checkout using the corresponding installed package with the `config`
 extra. All observations are synthetic. The default uses scalar fuzzification.
 Add `--numpy` with the `numpy` extra to check the same ordered rows against
-public `FuzzifyBatch`. Omit the option for the scalar path without NumPy.
+public `FuzzifyBatch`. For the default calculation, the `config` extra is enough.
 
 ```bash
 python -m examples.advanced_workflows
@@ -32,7 +32,7 @@ scalar and optional NumPy reports, the sensitivity arithmetic and the fresh
 process replay. The project and factor vectors come from the
 [first six workflows](portable-workflows.md).
 
-## Batch labels and fuzzy neural encoding
+## Batch labels and figures
 
 Compute `first`, `second` and `perturbed` with the same scalar factor
 composition. Their scores are `0.80`, `0.46` and `0.75`. Batch only the
@@ -43,6 +43,43 @@ an exact `Low`/`Med` tie at `0.375` and a zero-coverage gap on the point
 scale. The linear probe uses explicit piecewise-linear knots at the same
 peaks because the generic linear builder's callable is scalar-only.
 Compare every grade to absolute tolerance `1e-12` and all decisions exactly.
+
+With the `plot` extra installed, render the workflow 7 rows to a new directory.
+Each SVG marks the observation on the curves and shows the ordered grade bars.
+
+```bash
+python -m examples.advanced_workflows --label-figures 'label figures' > label-report.json
+```
+
+Compare each SVG to the row with the same ID under `batchLabels.scales`.
+`first.svg`, `second.svg` and `perturbed.svg` show the historical scale and
+select `High`, `Med` and `High`. `linear-tie.svg` shows grades
+`[0, 0.5, 0.5, 0, 0]` in the order `Min`, `Low`, `Med`, `High`, `Max`.
+Both `Low` and `Med` tie and the `first` policy selects `Low`.
+`coverage-gap.svg` shows three zero grades and `No match` on the point-defined
+scale. The SVG grade labels use six significant digits. The JSON retains the
+scalar values used for comparison.
+
+### Define a custom seven-level scale
+
+Place seven evenly spaced triangular levels on a closed interval from 0 to 12.
+At 7, `Nominal` and `Raised` each have grade 0.5. The first-term policy selects
+`Nominal`.
+
+```python
+from fuzzyroutines import FuzzificationPolicy
+from fuzzyroutines.scale_builders import BuildTrapezoidalScale
+
+labels = ("Minimum", "Very low", "Low", "Nominal", "Raised", "High", "Maximum")
+scale = BuildTrapezoidalScale(labels, 0, 12, plateauFraction=0)
+result = scale.Fuzzify(7, FuzzificationPolicy(tiePolicy="first"))
+assert tuple(item.term.name for item in result.memberships) == labels
+assert tuple(item.grade for item in result.memberships) == (0, 0, 0, 0.5, 0.5, 0, 0)
+assert tuple(term.name for term in result.tiedTerms) == ("Nominal", "Raised")
+assert tuple(term.name for term in result.selectedTerms) == ("Nominal",)
+```
+
+## Fixed fuzzy encoding for a neural network
 
 The [fixed neural recipe](../../examples/neural/run.py) encodes two scalar
 features into ten ordered grades using the historical scale and encodes the
