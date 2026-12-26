@@ -103,6 +103,7 @@ for factors, expected in (
 добавьте `yaml`, для рисунков — `plot`.
 
 [Сценарии 1–6](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/portable-workflows.ru.md) начинаются с измерения и заканчиваются сравнением датчиков.
+[Сценарии 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.ru.md) используют те же данные и проект.
 
 1. При 24 °C степень принадлежности к терму `Comfort` равна `2/3`.
 2. При 65 из 100 максимум `0.4` ниже порога `0.45`. Сохраните все степени и оставьте наблюдение без метки.
@@ -110,9 +111,6 @@ for factors, expected in (
 4. Центроид агрегированной функции Мамдани даёт `37/96` от полной мощности.
 5. Взвешенные вклады двух правил Сугено дают `0.37`.
 6. При 80 °C и 10 мм/с минимум даёт `0.5`, произведение — `0.375`.
-
-[Сценарии 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.ru.md) используют те же данные и проект.
-
 7. Сопоставьте метки и все степени по порядку строк. Дополнение `numpy` позволяет проверить пакетный вариант.
 8. Для `(0.25, 0.75)` фиксированное кодирование цели `0.4375` даёт `Med`. PyTorch нужен только для обучения.
 9. [Проверьте отклик](../api/modern/rule-audits.md) до ограничения. Выводы относятся только к точкам сетки.

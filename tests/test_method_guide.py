@@ -101,6 +101,8 @@ def test_WorkflowRoutes():
             assert "guides/which-method.md#ten-workflows)" in (root / path).read_text(encoding="utf-8")
         page = (root / "guides/which-method.md").read_text(encoding="utf-8").split("{#ten-workflows}")[1]
         rows = re.findall(r"^(\d+)\. (.*)$", page, re.MULTILINE)
+        # Markdown restarts a list after an intervening paragraph.
+        assert "\n".join(f"{number}. {line}" for number, line in rows) in page
         assert [int(number) for number, line in rows] == list(range(1, 11))
         for index, key in enumerate(("2/3", "0.45", "min(1, 1 − 0.5)", "37/96", "0.37", "0.375",
                                      "numpy", "0.4375", "rule-audits.md", "0.625")):
