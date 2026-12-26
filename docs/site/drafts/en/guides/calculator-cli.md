@@ -13,6 +13,11 @@ or project. For batches, supply observations separately as JSON or CSV.
 Run `python -m fuzzyroutines` with the same arguments to use the current
 interpreter when several Python environments are installed.
 
+Run `fuzzyroutines infer --help` to choose an input format. A label identifies
+a term. A Sugeno model also needs rules with constant or linear consequents.
+Use `--input ID=NUMBER` for a measured value. To convert a term to a coordinate,
+use `--term-input ID=TERM` with `--encoding representative-centroid`.
+
 ## Install the command {#install}
 
 In a fresh CPython 3.13 or 3.14 environment, point `FUZZYROUTINES_WHEEL`

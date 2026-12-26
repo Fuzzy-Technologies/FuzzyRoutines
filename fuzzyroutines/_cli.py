@@ -192,7 +192,11 @@ def _PlotAxes(
 def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     """Parse supported calculator commands and their syntax-level values."""
 
-    parser = _ArgumentParser(prog="fuzzyroutines", allow_abbrev=False)
+    ruleHelp = "Labels alone cannot define a Sugeno model. Declare rules and numeric consequents in the model file."
+    parser = _ArgumentParser(
+        prog="fuzzyroutines", allow_abbrev=False,
+        description="Validate a model or project, inspect memberships and evaluate rules. " + ruleHelp,
+    )
     parser.add_argument("--version", action="store_true", help="show the installed package version")
     commands = parser.add_subparsers(dest="command")
 
@@ -211,6 +215,11 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             command.add_argument("--term", required=True)
 
         if name == "infer":
+            command.description = (
+                ruleHelp + " Use --project with a model file, or select a model from a project with --model."
+                " Pass numeric values with --input ID=NUMBER. For a term use --term-input ID=TERM"
+                " with --encoding representative-centroid."
+            )
             command.add_argument("--evaluation")
             command.add_argument("--input", action="append", default=[])
             command.add_argument("--term-input", dest="termInput", action="append", default=[])
