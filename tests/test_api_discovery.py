@@ -59,6 +59,10 @@ def test_BuildsMatchAndExposeTypedContracts(discovery):
     assert ReadEntry("fuzzyroutines.batches.FuzzifyBatch")["extras"] == ["numpy"]
     assert ReadEntry("fuzzyroutines.configuration.ScaleDefinition")["extras"] == []
     assert ReadEntry("fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson")["extras"] == ["config", "yaml"]
+    assert "importExtras" not in ReadEntry("fuzzyroutines.batches.FuzzifyBatch")
+    for suffix in ("", ".fit", ".get_feature_names_out", ".set_params", ".transform"):
+        entry = ReadEntry("fuzzyroutines.sklearn_integration.FuzzyTransformer" + suffix)
+        assert entry["importExtras"] == entry["extras"] == ["sklearn"]
     legacy = ReadEntry("fuzzyroutines.FuzzyRoutines.SCoNormCompose")
     assert legacy["status"] == "compatibility" and legacy["modernAlternatives"] == []
     assert all("_legacy." not in name and ".research." not in name for name in index["symbols"])

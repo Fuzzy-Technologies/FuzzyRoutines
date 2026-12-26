@@ -9,9 +9,12 @@
 "fuzzyroutines.configuration.AssembleModel" = ["config"]
 "fuzzyroutines.configuration.DumpModel" = ["config"]
 "fuzzyroutines.configuration.LoadModel" = ["config"]
-"fuzzyroutines.sklearn_integration.FuzzyTransformer" = ["sklearn"]
 "fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml" = ["config", "yaml"]
 "fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson" = ["config", "yaml"]
+
+# Dependencies required to import a module, including all its members.
+[importExtras]
+"fuzzyroutines.sklearn_integration" = ["sklearn"]
 
 # Migration destinations from docs/COMPATIBILITY.md and the historical guide.
 # These paths offer modern operations with their own signatures and semantics.
