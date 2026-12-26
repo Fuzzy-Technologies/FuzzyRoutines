@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "pairOrderSeed": 469472,
+  "requiredScore": 6,
+  "numericComparisons": 49,
+  "maxAbsoluteErrorUpperBound": 8e-17,
+  "resultsSource": "https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/469#issuecomment-8095353848",
+  "artifactsSource": "https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/432#issuecomment-8095354118",
+  "wheels": {
+    "base": {"sourceRevision": "bbc47529cf1e0baa17d74b0f008d26f5b36ef68b", "sha256": "5bc23a6c873cb74ee97217cc62ed1f8d55d3d1fe0160de1510ae6a9d3cacc72f", "metadataVersion": "2.1.0"},
+    "new": {"sourceRevision": "116c1e1327d7e4e41778961cbeb5f84974ab0b83", "sha256": "91330c72f195c364911cbcf4784d7d878fec6b95f75aae448c17922113d50dc0", "metadataVersion": "2.1.0"}
+  },
+  "rows": [
+    {"pair": "A", "version": "new", "order": 1, "discoverySeconds": 18.00, "verifiedCalculationSeconds": 49.20, "failedImports": 0, "toolOutputTokens": 4328, "attempts": 1, "reportedImplementationReads": 0, "score": 5},
+    {"pair": "A", "version": "base", "order": 2, "discoverySeconds": 9.33, "verifiedCalculationSeconds": 40.37, "failedImports": 0, "toolOutputTokens": 6132, "attempts": 1, "reportedImplementationReads": 0, "score": 5},
+    {"pair": "B", "version": "base", "order": 1, "discoverySeconds": 16.08, "verifiedCalculationSeconds": 49.23, "failedImports": 0, "toolOutputTokens": 4786, "attempts": 1, "reportedImplementationReads": 0, "score": 5},
+    {"pair": "B", "version": "new", "order": 2, "discoverySeconds": 23.02, "verifiedCalculationSeconds": 59.55, "failedImports": 1, "toolOutputTokens": 9043, "attempts": 1, "reportedImplementationReads": 0, "score": 5}
+  ],
+  "totalModelTokens": null,
+  "secondsToPassingSolution": null
+}

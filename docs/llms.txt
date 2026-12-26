@@ -5,6 +5,8 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 > Scalar fuzzy computing in Python. Install the [published FuzzyRoutines 2.1.0 package](https://pypi.org/project/fuzzyroutines/2.1.0/) with `python -m pip install fuzzyroutines==2.1.0` on CPython 3.13 or 3.14. Verify the installed version and use examples from the matching source tag. The scalar core has no external runtime dependencies.
 
+The 2.2 candidate supports CPython 3.13 and 3.14. CPython 3.15 remains experimental.
+
 ## Start and verify
 
 - [Agent Quick Start for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/agent-quickstart.md) · [Example for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/examples/agent_recipe.py)

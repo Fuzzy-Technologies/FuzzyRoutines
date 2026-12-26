@@ -26,6 +26,8 @@ pre-releases.
 
 The grades are `Comfort = 2/3` and `Warm = 0.125`. The selected term is
 `Comfort`. Each grade measures compatibility with a term definition.
+The value `2/3` says how well 24 °C fits this definition of comfort.
+It gives no probability that someone will find the room comfortable.
 
 Change the example filename to [abstention.py.txt](abstention.py.txt). With a
 severity input of 65, the grades are `Low = 0`, `Moderate = 0.4`, and

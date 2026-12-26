@@ -53,6 +53,8 @@ def test_LocalLinksAndExamplesMatchCanonicalSources(payload):
         text = payload[name].decode("utf-8")
         expected = f"fuzzyroutines=={CANDIDATE}" if name.startswith("api-cheatsheet") else CANDIDATE
         assert f"`{expected}`" in text
+        token = "probability" if ".en." in name else "вероятность"
+        assert token in text.lower(), "Explain the limits of a membership grade in each offline entry point"
 
         for link in re.findall(r"\]\(([^)]+)\)", text):
             assert link.startswith("https://") or link in payload, f"dead local link in {name}: {link}"

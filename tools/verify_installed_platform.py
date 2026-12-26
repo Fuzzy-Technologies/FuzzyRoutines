@@ -246,6 +246,88 @@ def InstallAndProbe(directory, artifact, release, extra=""):
     return evidence
 
 
+def CheckWorkflowReplay(interpreter, directory, checkout, release):
+    """Run the shipped examples twice with only the installed package and copied inputs."""
+
+    work = directory / "workflow consumer"
+    work.mkdir()
+
+    for relative in (
+        "examples/advanced_workflows.py", "examples/scale_design.py", "examples/workflows.py",
+        "examples/neural/run.py", "research/factor_bounds.py", "examples/workflows.json",
+    ):
+        target = work / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(checkout / relative, target)
+
+    def Run(*options):
+        """Expose the copied examples under isolation without the library checkout."""
+
+        launcher = (
+            "import runpy, sys; from pathlib import Path; "
+            "sys.path.append(str(Path.cwd())); "
+            "runpy.run_module('examples.advanced_workflows', run_name='__main__')"
+        )
+        result = subprocess.run(
+            [str(interpreter), "-I", "-c", launcher, *options], cwd=work, capture_output=True,
+            check=True, timeout=60,
+        )
+
+        return json.loads(result.stdout)
+
+    report = Run("--numpy", "--export", "saved request")
+    recovered = Run("--replay", "saved request")["replay"]
+
+    return ValidateReplay(report, recovered, release)
+
+
+def ValidateReplay(report, recovered, release):
+    """Compare installed ordered labels, no-match, target and bounded command to fixed controls."""
+
+    batch = report["batchLabels"]
+    scales = batch["scales"]
+    rows = scales["historical"]["rows"]
+    if batch["numpyVerified"] is not True:
+        raise ValueError("Missing batch comparison")
+
+    if [(row["id"], row["selected"]) for row in rows[:3]] != [
+        ("first", ["High"]), ("second", ["Med"]), ("perturbed", ["High"]),
+    ]:
+        raise ValueError("Historical labels or row order changed")
+
+    if scales["linear"]["rows"][3]["tied"] != ["Low", "Med"]:
+        raise ValueError("Expected the exact tie")
+
+    gap = scales["points"]["rows"][4]
+
+    if gap["selected"] != [] or gap["isMatch"] is not False:
+        raise ValueError("Uncovered input must abstain")
+
+    target = report["fixedEncoding"]
+
+    if (target["targetScore"], target["targetTerm"]) != (7 / 16, "Med"):
+        raise ValueError("Fixed target changed")
+
+    if recovered != report["replay"]:
+        raise ValueError("The fresh process did not reproduce the saved input and trace")
+
+    if recovered["identity"]["packageVersion"] != release or recovered["runtimeVersion"] != release:
+        raise ValueError("Wrong installation")
+
+    decision = recovered["decision"]
+
+    if (decision["raw"], decision["command"], decision["constraint"]) != (5 / 8, 1 / 2, "capacity"):
+        raise ValueError("Incorrect application of the independent limit")
+
+    if [rule["contribution"] for rule in decision["rules"]] != [0, 1 / 64, 27 / 64, 12 / 64]:
+        raise ValueError("Incorrect rule contributions")
+
+    return {
+        "projectSha256": recovered["identity"]["projectSha256"], "numpyVerified": True,
+        "raw": decision["raw"], "command": decision["command"], "targetTerm": target["targetTerm"],
+    }
+
+
 def CheckProjectCommands(directory, wheel, checkout):
     """Reuse the verified NumPy environment only after all isolation probes passed."""
 
@@ -262,6 +344,8 @@ def CheckProjectCommands(directory, wheel, checkout):
          "--expect-config", "--expect-yaml", "--expect-plot"],
         cwd=directory, check=True,
     )
+
+    return interpreter
 
 
 def Main():
@@ -302,7 +386,9 @@ def Main():
             result = InstallAndProbe(consumer / case, artifact, project["version"], extra)
             cases[case] = {"artifact": artifact.name, "sha256": digest, **result}
 
-        CheckProjectCommands(consumer / "wheel-numpy", artifacts["wheel"][0], checkout)
+        directory = consumer / "wheel-numpy"
+        interpreter = CheckProjectCommands(directory, artifacts["wheel"][0], checkout)
+        cases["wheel-numpy"]["workflow_replay"] = CheckWorkflowReplay(interpreter, directory, checkout, project["version"])
         cases["wheel-numpy"]["subsequent_project_checks"] = ["json", "yaml", "png", "jpeg", "svg"]
 
     report = json.dumps({

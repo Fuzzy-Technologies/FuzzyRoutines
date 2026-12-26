@@ -5581,13 +5581,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:b99e31ebade4ac5ae548d46f2bd3938db991144c7d05db082c81543579bb6093"
+sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:b99e31ebade4ac5ae548d46f2bd3938db991144c7d05db082c81543579bb6093"
+sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -7987,25 +7987,25 @@ sourceHash = "sha256:317ce7252cdbe62a679c4cd033098093010407f3ba385f14684c4faec67
 id = "page:guides.plot-export"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/plot-export.md"
-sourceHash = "sha256:5afa1dd6f2743b27c55e75c649e966b32e9d84be66710afa051f5613507de882"
+sourceHash = "sha256:07555cd3817d5d37620741859006ddc99cc480d010ff7e47c2b9a2238e471dd7"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/plot-export.md"
-sourceHash = "sha256:5afa1dd6f2743b27c55e75c649e966b32e9d84be66710afa051f5613507de882"
+sourceHash = "sha256:07555cd3817d5d37620741859006ddc99cc480d010ff7e47c2b9a2238e471dd7"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"
 kind = "symbol"
 sourcePath = "fuzzyroutines/plotting.py"
-sourceHash = "sha256:50576b36be319f45413efce559f771990937d378573bd284ee33f7dec472257e"
+sourceHash = "sha256:e7f9e5a8ae5c0244473791e47440e5aed82eb497cdb2ac80eb0eaf6726c7d6bb"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.plotting.ExportMembershipPlot.md"
-sourceHash = "sha256:50576b36be319f45413efce559f771990937d378573bd284ee33f7dec472257e"
+sourceHash = "sha256:e7f9e5a8ae5c0244473791e47440e5aed82eb497cdb2ac80eb0eaf6726c7d6bb"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.PlotSamplingError"

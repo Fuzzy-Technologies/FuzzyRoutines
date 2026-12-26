@@ -18,6 +18,8 @@ Classify measurements, combine fuzzy criteria, inspect sets and explain results.
 [Latest English documentation](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/) ·
 [Актуальная документация](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/)
 
+The 2.2 candidate supports CPython 3.13 and 3.14. CPython 3.15 remains experimental.
+
 ## Find the guide for your installation
 
 For artifacts with bundled documentation, `help(fuzzyroutines)` shows how to

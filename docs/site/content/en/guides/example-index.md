@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 299 inventoried public symbols are linked to executed examples (57 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 299 inventoried public symbols are linked to executed examples (58 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -165,7 +165,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                                 |
-| `fuzzyroutines.inference.AffineConsequent`                                   | [inference, block 2](inference.md); [plot-export, block 3](plot-export.md)                                                   |
+| `fuzzyroutines.inference.AffineConsequent`                                   | [inference, block 2](inference.md); [plot-export, block 4](plot-export.md)                                                   |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, block 2](inference.md)                                                                                           |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, block 2](inference.md)                                                                                           |
 | `fuzzyroutines.inference.AnyOf`                                              | [inference, block 2](inference.md)                                                                                           |
@@ -238,7 +238,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.operators.SNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
 | `fuzzyroutines.operators.TNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
 | `fuzzyroutines.operators.TNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
-| `fuzzyroutines.plotting.ExportMembershipPlot`                                | [plot-export, block 1](plot-export.md)                                                                                       |
+| `fuzzyroutines.plotting.ExportMembershipPlot`                                | [plot-export, block 1](plot-export.md); [plot-export, block 2](plot-export.md)                                               |
 | `fuzzyroutines.plotting.PlotSamplingError`                                   | [plot-export, block 1](plot-export.md)                                                                                       |
 | `fuzzyroutines.point_membership.DiscreteMembershipTable`                     | [defuzzification, block 1](../api/modern/defuzzification.md); [point-membership, block 1](../api/modern/point-membership.md) |
 | `fuzzyroutines.point_membership.PiecewiseLinearMembership`                   | [composition, block 1](../api/modern/composition.md); [point-membership, block 1](../api/modern/point-membership.md)         |
@@ -275,7 +275,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.relations.ComparisonPolicy.Included`                          | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                         |
 | `fuzzyroutines.relations.EqualOnDomain`                                      | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                         |
 | `fuzzyroutines.relations.IncludedOnDomain`                                   | [api-recipes, block 4](api-recipes.md); [custom, block 1](custom.md)                                                         |
-| `fuzzyroutines.response_plots.ExportResponsePlot`                            | [plot-export, block 3](plot-export.md)                                                                                       |
+| `fuzzyroutines.response_plots.ExportResponsePlot`                            | [plot-export, block 4](plot-export.md)                                                                                       |
 | `fuzzyroutines.rule_audits.AuditRules`                                       | [rule-audits, block 1](../api/modern/rule-audits.md)                                                                         |
 | `fuzzyroutines.rule_audits.InputSensitivity`                                 | [rule-audits, block 1](../api/modern/rule-audits.md)                                                                         |
 | `fuzzyroutines.rule_audits.MonotonicityWitness`                              | [rule-audits, block 1](../api/modern/rule-audits.md)                                                                         |
@@ -296,7 +296,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.rule_grammar.RuleDraft.name`                                  | [rule-grammar, block 1](../api/modern/rule-grammar.md)                                                                       |
 | `fuzzyroutines.rule_grammar.RuleDraft.nameSpan`                              | [rule-grammar, block 1](../api/modern/rule-grammar.md)                                                                       |
 | `fuzzyroutines.rule_grammar.RuleTextError`                                   | [rule-grammar, block 1](../api/modern/rule-grammar.md)                                                                       |
-| `fuzzyroutines.rule_plots.ExportRulePlot`                                    | [plot-export, block 2](plot-export.md)                                                                                       |
+| `fuzzyroutines.rule_plots.ExportRulePlot`                                    | [plot-export, block 3](plot-export.md)                                                                                       |
 | `fuzzyroutines.scale_builders.BuildIntervalScale`                            | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
 | `fuzzyroutines.scale_builders.BuildLinearScale`                              | [scale-builders, block 1](../api/modern/scale-builders.md); [sklearn, block 1](../api/modern/sklearn.md)                     |
 | `fuzzyroutines.scale_builders.BuildTrapezoidalScale`                         | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |

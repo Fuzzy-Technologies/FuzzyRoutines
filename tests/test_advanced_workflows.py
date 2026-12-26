@@ -110,3 +110,25 @@ def test_OptionalPublicBatchMatchesEveryScalarRow():
     scalar = _Run()["batchLabels"]
     assert optional["numpyVerified"] is True and not scalar["numpyVerified"], "Exercise both explicit execution paths"
     assert optional["scales"] == scalar["scales"], "Successful comparison must preserve all scalar rows and ordered outcomes"
+
+
+def test_InstalledReplayRejectsWrongMetadataAndMismatchedTrace(tmpPath):
+    """The release gate must catch independent changes to the report or reloaded trace."""
+
+    pytest.importorskip("jsonschema")
+    pytest.importorskip("numpy")
+    from tools.verify_installed_platform import ValidateReplay
+
+    destination = tmpPath / "saved request"
+    report = _Run("--numpy", "--export", str(destination))
+    replay = _Run("--replay", str(destination))["replay"]
+    version = replay["runtimeVersion"]
+    assert ValidateReplay(report, replay, version)["command"] == 0.5
+    with pytest.raises(ValueError, match="Wrong installation"):
+        ValidateReplay(report, replay, version + ".invalid")
+    replay["decision"]["rules"][0]["contribution"] = 1e-7
+    with pytest.raises(ValueError, match="trace"):
+        ValidateReplay(report, replay, version)
+    report["batchLabels"]["numpyVerified"] = False
+    with pytest.raises(ValueError, match="batch comparison"):
+        ValidateReplay(report, replay, version)
