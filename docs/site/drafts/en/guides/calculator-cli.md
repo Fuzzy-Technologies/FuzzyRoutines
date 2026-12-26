@@ -194,6 +194,63 @@ and returns one JSON record. For the SVG command above, the record is
 {"command":"plot","result":{"format":"svg","output":"plot output/temperature.svg"},"resultVersion":1}
 ```
 
+## Diagnose inference rules {#diagnostics}
+
+Run `diagnose` on a validated scalar model or select one model from a
+project. Without a sample source it reports structural findings, including
+zero-weight rules, duplicates and potentially conflicting consequences.
+The ordinary v1 loader still rejects invalid model references before
+inspection. Use `--axis ID=LEFT:RIGHT:COUNT` for an inclusive grid or
+`--dataset PATH` for observed rows. Each non-sampled model input needs a
+fixed `--input ID=NUMBER`. Set `--direction ID=nondecreasing`,
+`ID=nonincreasing` or `ID=unchecked`. Omitted directions are unchecked.
+`--absolute-tolerance` and `--relative-tolerance` default to zero.
+
+The dataset uses the same JSON table or CSV format as `infer-batch`.
+JSON is the default, `--dataset-format csv` selects CSV, and `--dataset -`
+reads stdin. A first `$id` column supplies unique string row IDs. Without it,
+IDs are zero-based source indices. Columns supply the non-fixed inputs once.
+The table is capped at 1,048,576 bytes and 4,096 rows. Grid products are capped
+at 10,000 points. `--max-evaluations` can lower either sample limit.
+
+```bash
+fuzzyroutines diagnose --project examples/rule_audit_project.json --model minimum \
+  --axis x=0:1:9 --axis y=0:1:9 --direction x=nonincreasing --direction y=nonincreasing \
+  --format text
+fuzzyroutines diagnose --project examples/rule_audit_project.json --model product \
+  --axis x=0:1:9 --axis y=0:1:9 --direction x=nonincreasing --direction y=nonincreasing
+```
+
+The example models differ only in conjunction. Minimum gives six violations
+in 72 adjacent `x` pairs. Product gives zero violations on the same grid.
+Both report zero `y` violations. A completed report exits `0` with or without
+findings, including individual samples without scalar output. Use
+`result.structural` and `result.sampled.inputSensitivity` to enforce your
+own acceptance criteria. The default JSON is a single calculator v1 record.
+The sampled report includes input and rule wire IDs, the sampling plan,
+operator settings, sample outcomes, coverage and directional witnesses.
+`ruleOrder` aligns the firing vectors. Exact output differences and
+comparison tolerances are strings of the form `n` or `n/d`. Sample coordinates
+and scalar outputs use the calculator's JSON number encoding. `--format text`
+prints a readable summary. A checked direction with zero comparable pairs
+is `insufficient`.
+
+Use the existing plot views to examine a witness. Pass the witness's fixed
+inputs and varied axis to `plot --response`. Pass all coordinates from one
+endpoint to `plot --rules`. For example, the minimum model increases from
+`11/32` to `29/80` as `x` goes from 0 to `1/8` at `y=3/4`.
+
+```bash
+fuzzyroutines plot --project examples/rule_audit_project.json --model minimum \
+  --response --axis x=0:1:9 --input y=0.75 --output response.svg
+fuzzyroutines plot --project examples/rule_audit_project.json --model minimum \
+  --rules --input x=0.125 --input y=0.75 --output contributions.svg
+```
+
+Plotting uses the optional `plot` extra and explicit destinations. The
+sampled diagnostics do not write files or modify the model. A clean sampled
+direction describes only the evaluated pairs.
+
 ## Handle failures in scripts {#errors}
 
 Exit `0` indicates success. A failed invocation leaves stdout empty and

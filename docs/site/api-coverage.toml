@@ -234,6 +234,10 @@ symbol = "fuzzyroutines._cli_batch"
 reason = "Private batch input and result handling behind the installed calculator command."
 
 [[exclusions]]
+symbol = "fuzzyroutines._cli_diagnostics"
+reason = "Private sampling and report serialization for the diagnose command in ADR-0040."
+
+[[exclusions]]
 symbol = "fuzzyroutines._cli_plot"
 reason = "Internal selection and presentation binding for the plot command in ADR-0025."
 

@@ -16,10 +16,11 @@ from contextlib import AbstractContextManager, nullcontext
 from importlib.metadata import PackageNotFoundError, version
 from io import UnsupportedOperation
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, NoReturn, TextIO
+from typing import TYPE_CHECKING, Literal, NoReturn, TextIO, cast
 
 from ._defuzzifiers import _EvaluateMamdani
 from ._cli_batch import EvaluateBatch, _BatchError
+from ._cli_diagnostics import _DiagnosticResult, _DiagnosticUsageError
 from ._cli_plot import _PlotOutputFormat, _PlotResult, _PlotUsageError
 from ._config_json import _MAX_BYTES, _NUMBER, DecodeConfigJson, JsonNumber
 from .configuration import (
@@ -80,7 +81,7 @@ def _Write(stream: TextIO, record: dict[str, object]) -> None:
         buffer.write(payload.encode("utf-8"))
 
 
-def _WriteResults(stream: TextIO, command: str, records: list[dict[str, object]]) -> None:
+def _WriteResults(stream: TextIO, command: str, records: list[dict[str, object]] | str) -> None:
     """Write bounded records without leaving failed bytes in the interpreter's stdout buffer."""
 
     if not records:
@@ -99,8 +100,12 @@ def _WriteResults(stream: TextIO, command: str, records: list[dict[str, object]]
             destination = target
 
         with destination as output:
-            for record in records:
-                _Write(output, {"resultVersion": 1, "command": command, **record})
+            if isinstance(records, str):
+                output.write(records)
+
+            else:
+                for record in records:
+                    _Write(output, {"resultVersion": 1, "command": command, **record})
 
             output.flush()
 
@@ -145,8 +150,10 @@ def _InputOptions(
     return values
 
 
-def _PlotAxes(options: Sequence[str]) -> dict[str, tuple[float, float, int]]:
-    """Parse one or two ordered, inclusive response axes before allocating a grid."""
+def _PlotAxes(
+    options: Sequence[str], *, forPlot: bool = True, maxEvaluations: int = 10000,
+) -> dict[str, tuple[float, float, int]]:
+    """Parse ordered, inclusive axes before allocating a response or audit grid."""
 
     axes: dict[str, tuple[float, float, int]] = {}
     size = 1
@@ -155,8 +162,10 @@ def _PlotAxes(options: Sequence[str]) -> dict[str, tuple[float, float, int]]:
         name, separator, window = option.partition("=")
         fields = window.split(":")
 
-        if not name or not separator or name in axes or len(fields) != 3 or len(axes) == 2:
-            raise _CommandError("usage", "Use one or two unique --axis ID=LEFT:RIGHT:COUNT arguments.")
+        if not name or not separator or name in axes or len(fields) != 3 or (forPlot and len(axes) == 2):
+            quantity = "one or two " if forPlot else ""
+
+            raise _CommandError("usage", f"Use {quantity}unique --axis ID=LEFT:RIGHT:COUNT arguments.")
 
         left, right = map(_ParseNumber, fields[:2])
         count = fields[2]
@@ -166,8 +175,10 @@ def _PlotAxes(options: Sequence[str]) -> dict[str, tuple[float, float, int]]:
 
         size *= int(count)
 
-        if size > 10_000:
-            raise _CommandError("usage", "Response plots allow at most 10000 evaluations.")
+        if size > maxEvaluations:
+            subject = "Response plots" if forPlot else "Sampled audits"
+
+            raise _CommandError("usage", f"{subject} allow at most {maxEvaluations} evaluations.")
 
         axes[name] = (left, right, int(count))
 
@@ -181,7 +192,7 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--version", action="store_true", help="show the installed package version")
     commands = parser.add_subparsers(dest="command")
 
-    for name in ("validate", "membership", "fuzzify", "infer", "infer-batch", "plot"):
+    for name in ("validate", "membership", "fuzzify", "infer", "infer-batch", "diagnose", "plot"):
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--project", required=True, type=Path)
 
@@ -207,6 +218,18 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             command.add_argument("--format", required=True, choices=("json", "csv"))
             command.add_argument("--on-error", dest="onError", choices=("fail-fast", "row"), default="fail-fast")
             command.add_argument("--backend", choices=("scalar", "numpy"), default="scalar")
+
+        if name == "diagnose":
+            source = command.add_mutually_exclusive_group()
+            source.add_argument("--axis", action="append", default=[], metavar="ID=LEFT:RIGHT:COUNT")
+            source.add_argument("--dataset", metavar="PATH", help="ordered dataset file or - for stdin")
+            command.add_argument("--dataset-format", dest="datasetFormat", choices=("json", "csv"))
+            command.add_argument("--input", action="append", default=[], metavar="ID=NUMBER")
+            command.add_argument("--direction", action="append", default=[], metavar="ID=DIRECTION")
+            command.add_argument("--absolute-tolerance", dest="absoluteTolerance", metavar="NUMBER")
+            command.add_argument("--relative-tolerance", dest="relativeTolerance", metavar="NUMBER")
+            command.add_argument("--max-evaluations", dest="maxEvaluations", type=int)
+            command.add_argument("--format", choices=("json", "text"), default="json")
 
         if name == "plot":
             target = command.add_mutually_exclusive_group()
@@ -246,6 +269,31 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             raise _CommandError("usage", "--term-input and --encoding representative-centroid require each other.")
 
         parsed.input = _InputOptions(parsed.input, parsed.termInput)
+
+    if parsed.command == "diagnose":
+        if parsed.datasetFormat is not None and parsed.dataset is None:
+            raise _CommandError("usage", "--dataset-format requires --dataset.")
+
+        if not (parsed.axis or parsed.dataset is not None) and (
+            parsed.input or parsed.direction or any(
+                setting is not None for setting in (parsed.absoluteTolerance, parsed.relativeTolerance, parsed.maxEvaluations)
+            )
+        ):
+            raise _CommandError("usage", "Sampling settings require --axis or --dataset.")
+
+        parsed.maxEvaluations = 10_000 if parsed.maxEvaluations is None else parsed.maxEvaluations
+
+        if not 1 <= parsed.maxEvaluations <= 10_000:
+            raise _CommandError("usage", "--max-evaluations must be between 1 and 10000.")
+
+        parsed.axis = _PlotAxes(parsed.axis, forPlot=False, maxEvaluations=parsed.maxEvaluations)
+        parsed.input = cast(dict[str, float], _InputOptions(parsed.input, ()))
+        parsed.direction = _InputOptions((), parsed.direction)
+        parsed.absoluteTolerance = 0 if parsed.absoluteTolerance is None else _ParseNumber(parsed.absoluteTolerance)
+        parsed.relativeTolerance = 0 if parsed.relativeTolerance is None else _ParseNumber(parsed.relativeTolerance)
+
+        if min(parsed.absoluteTolerance, parsed.relativeTolerance) < 0:
+            raise _CommandError("usage", "Audit tolerances must be non-negative.")
 
     if parsed.command == "plot":
         if parsed.evaluation is not None and not parsed.rules:
@@ -498,7 +546,7 @@ def _ProjectSelection(
     return model, evaluation
 
 
-def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str, object]]:
+def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str, object]] | str:
     """Validate the entire envelope before resolving targets and running evaluation."""
 
     document = _Load(command.project)
@@ -551,6 +599,9 @@ def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str,
             lambda values: _Infer(model, values, False),
         )
 
+    if command.command == "diagnose":
+        return _DiagnosticResult(command, model, sys.stdin)
+
     return _ScaleResult(command, model)
 
 
@@ -573,7 +624,7 @@ def Main(arguments: Sequence[str] | None = None) -> int:
 
         result = _Dispatch(command)
 
-        records: list[dict[str, object]] = result if isinstance(result, list) else [{"result": result}]
+        records: list[dict[str, object]] | str = [{"result": result}] if isinstance(result, dict) else result
         _WriteResults(sys.stdout, command.command, records)
 
     except SystemExit as error:
@@ -589,7 +640,7 @@ def Main(arguments: Sequence[str] | None = None) -> int:
 
         return _EXIT_CODES[error.category]
 
-    except (_CommandError, _PlotUsageError) as error:
+    except (_CommandError, _PlotUsageError, _DiagnosticUsageError) as error:
         category = error.category if isinstance(error, _CommandError) else "usage"
         _Write(sys.stderr, {"resultVersion": 1, "error": {"category": category, "message": str(error)}})
 
