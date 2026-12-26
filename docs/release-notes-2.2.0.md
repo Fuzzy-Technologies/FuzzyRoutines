@@ -14,8 +14,10 @@ remains 2.1.0. No migration of existing scalar calls is required.
 
 ## Try a project
 
-In a fresh environment, place the verified wheel in `dist` under the source
-root. Install only the extras needed for the exercise.
+Start in a checkout of the verified commit. The repository contains
+[the example project](../examples/workflows.yaml). The wheel and the
+source distribution omit the examples. Place the verified wheel in `dist`
+at the repository root and use a fresh environment.
 
 ```sh
 python -m pip install "dist/fuzzyroutines-2.2.0.dev0-py3-none-any.whl[config,yaml,plot,numpy]"
