@@ -71,3 +71,41 @@ python -m research.plot_controlled_drift --challenge --output-dir ./drift-figure
 Future candidates require a separate protocol and untouched challenge
 streams. Evaluate other seeds, non-additive drift and delayed feedback
 before drawing broader conclusions.
+
+## Old-regime error and restart
+
+Run `python -m research.drift_replay` from the checkout with no extras.
+The challenge is unchanged. Before its first shifted observation and after
+the last observation, freeze the offsets and evaluate 33 equally spaced
+probes on [0, 1] against the noiseless original response `0.2 + 0.4x`.
+The probes never update the model. This measures loss of fit to the old
+regime separately from tracking the new one.
+
+- The fixed model stays within 1e-14 mean absolute error. Periodic refit
+  goes from 0.00528 to 0.25332 and bounded adaptation from below 1e-14 to
+  0.22500. Allow 0.00001 on displayed nonzero values.
+- The checkpoint after 101 rows carries both offsets, the processed count
+  and all 24 recent residuals. Reloading it reproduces all 123 remaining
+  records exactly, including the next scheduled refit. Restoring the initial
+  state returns both old-regime errors to the fixed baseline. Updates resume
+  when labels arrive. The checkpoint is specific to this experiment.
+- The command times one shared scalar evaluation, two updates and state
+  capture per observation after one warm-up, with seven repeats over the
+  same 224 input rows. It reports raw nanoseconds per row, median, minimum
+  and inclusive interquartile range. A separate pass measures peak traced
+  Python allocations. Serialized state length is in UTF-8 bytes. Input
+  generation, model construction and import time are excluded.
+
+The original no-go decision stands. Both updates lose accuracy on the old
+regime, and replay cannot remove the recovery delay.
+
+## Проверка сохранения точности и восстановления
+
+Команда `python -m research.drift_replay` проверяет 33 точки исходной
+зависимости до и после изменения потока. Контрольные точки не участвуют
+в обучении. После сдвига средняя абсолютная ошибка на исходной зависимости
+составляет 0,25332 для периодического пересчёта и 0,22500 для адаптации.
+Откат к начальному состоянию возвращает точность фиксированной модели.
+Из снимка после 101 наблюдения точно воспроизводятся остальные 123 записи.
+Замеры времени и памяти относятся к совместному расчёту и зависят от
+окружения. Решение не включать этот метод в библиотеку сохраняется.

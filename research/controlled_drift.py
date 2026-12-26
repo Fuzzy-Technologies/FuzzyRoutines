@@ -138,11 +138,29 @@ def RunPrequential(stream: Iterable[tuple[float, float]]) -> Iterator[Forecast]:
     exceeds the trigger. Neither update sees the known drift location.
     """
 
-    baseline = _Baseline()
-    residuals: deque[float] = deque(maxlen=REFIT_PERIOD)
-    periodicOffset = adaptiveOffset = 0.0
+    for forecast, _ in _Resume(stream, _Baseline(), _State()):
+        yield forecast
 
-    for index, (coordinate, target) in enumerate(stream, start=1):
+
+@dataclass(frozen=True, slots=True)
+class _State:
+    """State immediately before the next observation, including the refit phase."""
+
+    processed: int = 0
+    residuals: tuple[float, ...] = ()
+    periodic: float = 0.0
+    adaptive: float = 0.0
+
+
+def _Resume(
+    stream: Iterable[tuple[float, float]], baseline: SugenoModel, initial: _State,
+) -> Iterator[tuple[Forecast, _State]]:
+    """Resume the original policies and expose state only after each label is revealed."""
+
+    residuals: deque[float] = deque(initial.residuals, maxlen=REFIT_PERIOD)
+    periodicOffset, adaptiveOffset = initial.periodic, initial.adaptive
+
+    for index, (coordinate, target) in enumerate(stream, start=initial.processed + 1):
         fixed = baseline.Evaluate({"x": coordinate}).value
         periodic = fixed + periodicOffset
         adaptive = fixed + adaptiveOffset
@@ -161,12 +179,13 @@ def RunPrequential(stream: Iterable[tuple[float, float]]) -> Iterator[Forecast]:
             step = min(UPDATE_CAP, max(-UPDATE_CAP, error / 2))
             adaptiveNext = min(OFFSET_CAP, max(-OFFSET_CAP, adaptiveOffset + step))
 
-        yield Forecast(
+        forecast = Forecast(
             target, fixed, periodic, adaptive,
             periodicNext - periodicOffset, adaptiveNext - adaptiveOffset,
             periodicOffset, adaptiveOffset, periodicRefit, adaptiveStep,
         )
 
+        yield forecast, _State(index, tuple(residuals), periodicNext, adaptiveNext)
         periodicOffset = periodicNext
         adaptiveOffset = adaptiveNext
 
