@@ -11,6 +11,7 @@ import sys
 from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -110,6 +111,40 @@ def test_OptionalPublicBatchMatchesEveryScalarRow():
     scalar = _Run()["batchLabels"]
     assert optional["numpyVerified"] is True and not scalar["numpyVerified"], "Exercise both explicit execution paths"
     assert optional["scales"] == scalar["scales"], "Successful comparison must preserve all scalar rows and ordered outcomes"
+
+
+def test_OptionalLabelFiguresMatchWorkflowObservations(tmpPath):
+    """Regenerate the figures and compare their observation bars and decisions to the numerical report."""
+
+    pytest.importorskip("jsonschema")
+    pytest.importorskip("matplotlib")
+    directory = tmpPath / "label figures"
+    report = _Run("--label-figures", str(directory))["batchLabels"]
+    assert not report["numpyVerified"], "Rendering must support the scalar calculation without --numpy"
+    cases = {"first": "historical", "second": "historical", "perturbed": "historical", "linear-tie": "linear", "coverage-gap": "points"}
+    assert {path.name for path in directory.iterdir()} == {f"{name}.svg" for name in cases}, "Render the three historical rows, linear tie and point gap"
+    svg = {"svg": "http://www.w3.org/2000/svg"}
+
+    for rowId, scaleName in cases.items():
+        scale = report["scales"][scaleName]
+        row = next(item for item in scale["rows"] if item["id"] == rowId)
+        figure = ElementTree.parse(directory / f"{rowId}.svg")
+        panel = figure.find(".//svg:g[@id='axes_2']", svg)
+        assert panel is not None, "Render the ordered observation panel alongside the curves"
+        labels = [element.text for element in panel.findall(".//svg:text", svg)]
+        assert figure.find(".//svg:g[@id='observation-line']", svg) is not None, "Show the observation on the membership curves"
+        assert f"Observation at {row['score']}" in labels, "Plot the actual report coordinate"
+        assert [label for label in labels if label in scale["termOrder"]] == scale["termOrder"], "Retain report term order"
+        decision = f"Selected: {', '.join(row['selected'])}" if row["isMatch"] else "No match"
+
+        if len(row["tied"]) > 1:
+            decision += f" | Tie: {', '.join(row['tied'])}"
+
+        assert decision in labels, "Show the report winner, tie, or no-match decision"
+
+        for index, grade in enumerate(row["grades"]):
+            value = panel.find(f".//svg:g[@id='observation-grade-{index}']/svg:text", svg)
+            assert value is not None and value.text == format(grade, ".6g"), "Match every ordered grade at the figure's display precision"
 
 
 def test_InstalledReplayRejectsWrongMetadataAndMismatchedTrace(tmpPath):

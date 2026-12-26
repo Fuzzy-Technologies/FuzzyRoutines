@@ -21,6 +21,9 @@ zero coefficients leave the affine map unchanged. Different outputs may
 represent an intentional blend. Coverage and partial overlap require a
 separate review.
 
+The [sampled rule conflict recipe](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/rule-conflict.md)
+checks where a potential conflict gives different evaluated consequences.
+
 Each diagnostic has a stable `code`, `severity`, `message` and zero-based
 `ruleIndex`. A paired warning also gives the first matching earlier rule
 as `relatedRuleIndex`.

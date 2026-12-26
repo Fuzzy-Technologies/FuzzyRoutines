@@ -43,6 +43,20 @@ class StandaloneCalculatorTests(TestCase):
             self.assertEqual((code, stderr), (0, ""), "Informational commands must succeed silently on stderr.")
             self.assertTrue(stdout.startswith(prefix), "Informational output must be plain text.")
 
+    def test_InferenceHelpSeparatesModelRulesFromTermEncoding(self) -> None:
+        """Explain how to provide an observation even with wrapped help text."""
+
+        with patch.dict("os.environ", {"COLUMNS": "55"}):
+            code, stdout, stderr = _Run("infer", "--help")
+
+        self.assertEqual((code, stderr), (0, ""))
+        message = " ".join(stdout.split()).replace("- ", "-")
+        for phrase in (
+            "rules and numeric consequents", "--input ID=NUMBER", "exact term ID", "--term-input ID=TERM",
+            "--encoding representative-centroid", "representative windows and a centroid policy",
+        ):
+            self.assertIn(phrase, message)
+
     def test_ValidationAndHistoricalScaleKeepWireIds(self) -> None:
         """Round-trip Unicode paths and historical term ordering through the CLI."""
 

@@ -129,16 +129,22 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             )
 
         helpResult = Run("--help")
-        assert (helpResult.returncode, helpResult.stderr) == (0, b""), "Help must succeed without a diagnostic."
-        assert b"usage: fuzzyroutines" in helpResult.stdout, "Help must describe the installed command."
+        inferHelp = Run("infer", "--help")
+
+        for result in (helpResult, inferHelp):
+            assert (result.returncode, result.stderr) == (0, b""), "Help must succeed without a diagnostic."
+            text = b" ".join(result.stdout.split())
+            assert b"usage: fuzzyroutines" in text, "Help must describe the installed command."
+            assert b"Labels alone cannot define a Sugeno model" in text, "Help must distinguish labels from a model."
+
         versionResult = Run("--version")
         assert (versionResult.returncode, versionResult.stdout.splitlines(), versionResult.stderr) == (
             0, [f"fuzzyroutines {installed.version}".encode("ascii")], b"",
         ), "The console version must match the installed distribution."
 
-        for flag, reference in (("--help", helpResult), ("--version", versionResult)):
+        for flags, reference in ((("--help",), helpResult), (("infer", "--help"), inferHelp), (("--version",), versionResult)):
             module = subprocess.run(
-                (sys.executable, "-I", "-m", "fuzzyroutines", flag),
+                (sys.executable, "-I", "-m", "fuzzyroutines", *flags),
                 cwd=work, env=environment, capture_output=True, timeout=15, check=False,
             )
             assert (module.returncode, module.stdout, module.stderr) == (0, reference.stdout, b""), (

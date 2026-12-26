@@ -11,7 +11,8 @@ SPDX-License-Identifier: Apache-2.0
 репозитория, установив соответствующую версию пакета с дополнением `config`.
 Все наблюдения синтетические. По умолчанию используется скалярная фаззификация.
 При установленном дополнении `numpy` флаг `--numpy` сопоставляет те же строки
-с результатом публичного `FuzzifyBatch`. Без этого флага NumPy не требуется.
+с результатом публичного `FuzzifyBatch`. Для расчёта по умолчанию достаточно
+дополнения `config`.
 
 ```bash
 python -m examples.advanced_workflows
@@ -32,7 +33,7 @@ python -m examples.advanced_workflows --replay 'fan replay'
 новом процессе. Проект и векторы факторов взяты из
 [первых шести сценариев](portable-workflows.ru.md).
 
-## Пакетные метки и нечёткое кодирование для сети
+## Пакетные метки и графики
 
 Вычислите `first`, `second` и `perturbed` общей скалярной композицией факторов.
 Получатся оценки `0.80`, `0.46` и `0.75`. Пакетный вызов применяется только к
@@ -43,6 +44,45 @@ python -m examples.advanced_workflows --replay 'fan replay'
 вершинами, поскольку стандартное построение линейной шкалы создаёт скалярные
 функции. Сравнение степеней использует абсолютный допуск `1e-12`, решения
 сравниваются точно.
+
+С дополнением `plot` постройте графики для строк сценария 7 и сохраните их
+в новый каталог. На каждом SVG отмечено наблюдение и показаны степени
+принадлежности в порядке термов шкалы.
+
+```bash
+python -m examples.advanced_workflows --label-figures 'label figures' > label-report.json
+```
+
+Сопоставьте каждый SVG со строкой с тем же идентификатором в
+`batchLabels.scales`. На исторической шкале `first.svg`, `second.svg`
+и `perturbed.svg` показывают выбор `High`, `Med` и `High`.
+На графике `linear-tie.svg` степени `[0, 0.5, 0.5, 0, 0]` идут в порядке
+`Min`, `Low`, `Med`, `High`, `Max`. У `Low` и `Med` максимальные степени
+равны, а политика `first` выбирает `Low`. На графике `coverage-gap.svg`
+у всех трёх термов точечной шкалы степень равна нулю, поэтому показано
+`No match`. На графиках степени подписаны с точностью до шести значащих
+цифр. В JSON сохраняются скалярные значения для сравнения.
+
+### Своя семиуровневая шкала
+
+Постройте семь равномерно расположенных треугольных уровней на замкнутом
+отрезке от 0 до 12. В точке 7 степени термов `Nominal` и `Raised` равны 0.5.
+Политика выбора первого терма при равенстве даёт `Nominal`.
+
+```python
+from fuzzyroutines import FuzzificationPolicy
+from fuzzyroutines.scale_builders import BuildTrapezoidalScale
+
+labels = ("Minimum", "Very low", "Low", "Nominal", "Raised", "High", "Maximum")
+scale = BuildTrapezoidalScale(labels, 0, 12, plateauFraction=0)
+result = scale.Fuzzify(7, FuzzificationPolicy(tiePolicy="first"))
+assert tuple(item.term.name for item in result.memberships) == labels
+assert tuple(item.grade for item in result.memberships) == (0, 0, 0, 0.5, 0.5, 0, 0)
+assert tuple(term.name for term in result.tiedTerms) == ("Nominal", "Raised")
+assert tuple(term.name for term in result.selectedTerms) == ("Nominal",)
+```
+
+## Фиксированное нечёткое кодирование для сети
 
 [Нейросетевой пример](../../examples/neural/run.py) кодирует два входа десятью
 упорядоченными степенями исторической шкалы, а выход — фиксированным

@@ -25,10 +25,15 @@ from research.factor_bounds import RunExperiment, Study
 
 _ROOT = Path(__file__).resolve().parent
 _TOLERANCE = 1e-12
+_FIGURE_ROWS = {
+    "historical": ("first", "second", "perturbed"),
+    "linear": ("linear-tie",),
+    "points": ("coverage-gap",),
+}
 
 
-def _BatchLabels(rows: tuple[tuple[str, float], ...], useNumpy: bool) -> dict:
-    """Compare only fuzzification on the same ordered score observations."""
+def _BatchLabels(rows: tuple[tuple[str, float], ...], useNumpy: bool, figureDirectory: Path | None) -> dict:
+    """Compare fuzzification and optionally plot representative rows from the same observations."""
 
     report = {}
     scores = tuple(score for _, score in rows)
@@ -69,6 +74,19 @@ def _BatchLabels(rows: tuple[tuple[str, float], ...], useNumpy: bool) -> dict:
 
                 if (selected, tied, bool(selected)) != (row["selected"], row["tied"], row["isMatch"]):
                     raise ArithmeticError(f"Batch decisions differ in {name} row {row['id']}")
+
+        if figureDirectory is not None:
+            from fuzzyroutines.plotting import ExportMembershipPlot
+
+            for row in labels:
+                rowId = row["id"]
+
+                if rowId in _FIGURE_ROWS[name]:
+                    ExportMembershipPlot(
+                        scale, figureDirectory / f"{rowId}.svg", observation=row["score"],
+                        observationPolicy=policy, title=f"Workflow 7 / {name} / {rowId}",
+                        coordinateLabel="Normalized score",
+                    )
 
         report[name] = {"termOrder": terms, "rows": labels}
 
@@ -181,12 +199,13 @@ def Replay(encoded: bytes, scenario: dict) -> dict:
 
 
 def Main(arguments: list[str] | None = None) -> int:
-    """Print the canonical recipe and optionally save or replay its portable files."""
+    """Print the canonical recipe and optionally plot labels or save or replay portable files."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--export", type=Path, help="new directory for v1 project and application settings")
     paths.add_argument("--replay", type=Path, help="directory containing saved project and application settings")
+    paths.add_argument("--label-figures", type=Path, help="new directory for workflow 7 SVGs (requires plot)")
     parser.add_argument("--numpy", action="store_true", help="compare the optional NumPy fuzzification to scalar results")
     options = vars(parser.parse_args(arguments))
     exportDirectory, replayDirectory, useNumpy = options["export"], options["replay"], options["numpy"]
@@ -206,7 +225,12 @@ def Main(arguments: list[str] | None = None) -> int:
         scoreRows += (("linear-tie", 0.375), ("coverage-gap", WEAK_SCORE))
         project = LoadProject(encoded)
         _, binding = _Binding(project, scenario["evaluation"])
-        report = {"batchLabels": _BatchLabels(scoreRows, useNumpy), "fixedEncoding": _FixedEncoding(),
+        figureDirectory = options["label_figures"]
+
+        if figureDirectory is not None:
+            figureDirectory.mkdir()
+
+        report = {"batchLabels": _BatchLabels(scoreRows, useNumpy, figureDirectory), "fixedEncoding": _FixedEncoding(),
                   "sensitivity": _Sensitivity(controls, binding), "replay": Replay(encoded, scenario)}
 
         if exportDirectory is not None:
