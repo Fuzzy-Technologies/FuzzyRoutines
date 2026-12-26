@@ -10,7 +10,7 @@ modules = ["fuzzyroutines.batches", "fuzzyroutines.sugeno_batches"]
 
 [[optionalExamples]]
 extra = "config"
-pages = ["api/modern/configuration.md"]
+pages = ["api/modern/configuration.md", "guides/scale-fitting.md"]
 # Binding an authored rule uses an already validated configuration in the example.
 modules = [
     "fuzzyroutines.configuration",
@@ -345,3 +345,8 @@ mode = "exports"
 [[exclusions]]
 symbol = "fuzzyroutines._model_composition"
 reason = "Private execution of named scalar model compositions."
+
+[[surfaces]]
+module = "fuzzyroutines.scale_fitting"
+source = "fuzzyroutines/scale_fitting.py"
+mode = "exports"

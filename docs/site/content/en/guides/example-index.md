@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 286 inventoried public symbols are linked to executed examples (52 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 287 inventoried public symbols are linked to executed examples (54 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -119,10 +119,10 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.composition.OutputBinding`                                    | [composition, block 1](../api/modern/composition.md)                                                                         |
 | `fuzzyroutines.composition.OutputFailure`                                    | [composition, block 1](../api/modern/composition.md)                                                                         |
 | `fuzzyroutines.composition.OutputRecord`                                     | [composition, block 1](../api/modern/composition.md)                                                                         |
-| `fuzzyroutines.configuration.AssembleModel`                                  | [configuration, block 1](../api/modern/configuration.md)                                                                     |
+| `fuzzyroutines.configuration.AssembleModel`                                  | [configuration, block 1](../api/modern/configuration.md); [scale-fitting, block 1](scale-fitting.md)                         |
 | `fuzzyroutines.configuration.ConfigurationError`                             | [configuration, block 1](../api/modern/configuration.md)                                                                     |
-| `fuzzyroutines.configuration.DumpModel`                                      | [configuration, block 1](../api/modern/configuration.md)                                                                     |
-| `fuzzyroutines.configuration.LoadModel`                                      | [configuration, block 1](../api/modern/configuration.md)                                                                     |
+| `fuzzyroutines.configuration.DumpModel`                                      | [configuration, block 1](../api/modern/configuration.md); [scale-fitting, block 1](scale-fitting.md)                         |
+| `fuzzyroutines.configuration.LoadModel`                                      | [configuration, block 1](../api/modern/configuration.md); [scale-fitting, block 1](scale-fitting.md)                         |
 | `fuzzyroutines.configuration.MamdaniBinding`                                 | [configuration, block 1](../api/modern/configuration.md)                                                                     |
 | `fuzzyroutines.configuration.MamdaniCentroid`                                | [configuration, block 1](../api/modern/configuration.md)                                                                     |
 | `fuzzyroutines.configuration.MamdaniDefuzzification`                         | [configuration, block 1](../api/modern/configuration.md)                                                                     |
@@ -293,6 +293,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.rule_plots.ExportRulePlot`                                    | [plot-export, block 2](plot-export.md)                                                                                       |
 | `fuzzyroutines.scale_builders.BuildIntervalScale`                            | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
 | `fuzzyroutines.scale_builders.BuildLinearScale`                              | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
+| `fuzzyroutines.scale_fitting.FitQuantileScale`                               | [scale-fitting, block 1](../api/modern/scale-fitting.md); [scale-fitting, block 1](scale-fitting.md)                         |
 | `fuzzyroutines.sugeno_batches.EvaluateSugenoBatch`                           | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
 | `fuzzyroutines.sugeno_batches.SugenoBatchFullTrace`                          | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
 | `fuzzyroutines.sugeno_batches.SugenoBatchResult`                             | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |

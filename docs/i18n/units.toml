@@ -5581,13 +5581,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:6872b57ccb448fb163ddae80ee124d170973346466c90a04205d038fa24edf2a"
+sourceHash = "sha256:8713ac4e0a031899ba471cd15caf8ce3deec72dab9e47e99020df0884ec25f79"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:6872b57ccb448fb163ddae80ee124d170973346466c90a04205d038fa24edf2a"
+sourceHash = "sha256:8713ac4e0a031899ba471cd15caf8ce3deec72dab9e47e99020df0884ec25f79"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -8692,3 +8692,51 @@ reviewClass = "technical"
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleTextError.md"
 sourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"
+
+[[units]]
+id = "module:fuzzyroutines.scale_fitting"
+kind = "module"
+sourcePath = "fuzzyroutines/scale_fitting.py"
+sourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394ee4e3"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_fitting.md"
+sourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394ee4e3"
+
+[[units]]
+id = "page:api.modern.scale-fitting"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/scale-fitting.md"
+sourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f63782"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/api/modern/scale-fitting.md"
+sourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f63782"
+
+[[units]]
+id = "page:guides.scale-fitting"
+kind = "page"
+sourcePath = "docs/site/content/en/guides/scale-fitting.md"
+sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/guides/scale-fitting.md"
+sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
+
+[[units]]
+id = "symbol:fuzzyroutines.scale_fitting.FitQuantileScale"
+kind = "symbol"
+sourcePath = "fuzzyroutines/scale_fitting.py"
+sourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_fitting.FitQuantileScale.md"
+sourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"
