@@ -99,6 +99,7 @@ package. Use the `config` extra for JSON, add `yaml` for YAML and `plot`
 for figures.
 
 [Workflows 1–6](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/portable-workflows.md) start with a measurement and end with a sensor comparison.
+[Workflows 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.md) reuse the observations and project.
 
 1. At 24 °C the grade for `Comfort` is `2/3`.
 2. At 65 out of 100 the maximum `0.4` falls below `0.45`. Retain the grades and leave the observation unlabelled.
@@ -106,9 +107,6 @@ for figures.
 4. The centroid of the Mamdani aggregate gives `37/96` of full capacity.
 5. Two weighted Sugeno contributions give `0.37`.
 6. At 80 °C and 10 mm/s the minimum gives `0.5` and the product gives `0.375`.
-
-[Workflows 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.md) reuse the observations and project.
-
 7. Match labels and all grades in row order. Add the `numpy` extra to check the batch path.
 8. For `(0.25, 0.75)` the fixed encoding of target `0.4375` selects `Med`. Only training needs PyTorch.
 9. [Audit the response](../api/modern/rule-audits.md) before clipping. Findings apply only at sampled points.
