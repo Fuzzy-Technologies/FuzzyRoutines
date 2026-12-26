@@ -100,9 +100,10 @@ candidate and compare the preserved grades and policy decisions.
    Keep failures and timeouts in the denominator. Save the paired data and
    record the artifact hashes, environment, trial count and frozen rubric.
 
-The pilot remains pending. Run it before 2.2 qualification, then before
-significant releases or after changes to discovery. Ordinary PR checks use
-the deterministic gate and require no model provider or credentials.
+The [paired pilot report](agent-usability-pilot.en.md) records the first
+results. Repeat the pilot before significant releases or after changes to
+discovery. Ordinary PR checks use the deterministic gate and require no
+model provider or credentials.
 
 ### Predeclared rubric
 
