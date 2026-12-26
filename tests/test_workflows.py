@@ -35,10 +35,14 @@ def test_SixRecipes(project, capsys):
     path, _ = project
 
     def Run(command, *args):
+        """Return the successful JSON result for this portable project."""
+
         assert Main((command, "--project", str(path), *args)) == 0
         return json.loads(capsys.readouterr().out)["result"]
 
     def Grades(scale, x):
+        """Read all measurement grades in declaration order."""
+
         return Run("fuzzify", "--model", "measure", "--scale", scale, "--x", str(x))
 
     room = Grades("room", 24)
