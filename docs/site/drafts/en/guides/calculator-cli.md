@@ -274,6 +274,13 @@ Plotting uses the optional `plot` extra and explicit destinations. The
 sampled diagnostics do not write files or modify the model. A clean sampled
 direction describes only the evaluated pairs.
 
+## Compose named outputs {#compose}
+
+Use `compose` with the separately versioned JSON composition envelope to evaluate
+several independent scalar models on one named observation. See the
+[fan and alert recipe](../../../../recipes/named-outputs.md) for reporting,
+round-tripping the envelope and drawing a labelled component.
+
 ## Handle failures in scripts {#errors}
 
 Exit `0` indicates success. A failed invocation leaves stdout empty and

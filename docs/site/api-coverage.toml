@@ -242,6 +242,10 @@ symbol = "fuzzyroutines._cli_plot"
 reason = "Internal selection and presentation binding for the plot command in ADR-0025."
 
 [[exclusions]]
+symbol = "fuzzyroutines._config_composition"
+reason = "Private JSON composition codec behind the opt-in compose command in ADR-0042."
+
+[[exclusions]]
 symbol = "fuzzyroutines._config_envelope"
 reason = "Internal version and kind dispatch behind the public configuration codec."
 

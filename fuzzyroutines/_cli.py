@@ -11,7 +11,7 @@ import argparse
 import json
 import re
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from importlib.metadata import PackageNotFoundError, version
 from io import UnsupportedOperation
@@ -22,16 +22,20 @@ from ._defuzzifiers import _EvaluateMamdani
 from ._cli_batch import EvaluateBatch, _BatchError
 from ._cli_diagnostics import _DiagnosticResult, _DiagnosticUsageError
 from ._cli_plot import _PlotOutputFormat, _PlotResult, _PlotUsageError
+from ._config_composition import _DecodeComposition, _EncodeComposition
 from ._config_json import _MAX_BYTES, _NUMBER, DecodeConfigJson, JsonNumber
+from ._model_composition import _FailureCategory
+from .composition import CompositionEvaluationError, OutputFailure
 from .configuration import (
     ConfigurationError,
     MamdaniBinding,
     ModelConfiguration,
     ScaleDefinition,
+    SugenoBinding,
     _DecodeModelData,
 )
 from .encoding import LinguisticCodec
-from .exceptions import FuzzyRoutinesError
+from .exceptions import FuzzyRoutinesError, InvalidParameterError, InvalidParameterTypeError, NumericalError
 from .inference import MamdaniResult, MamdaniRuleTrace, SugenoResult, SugenoRuleTrace
 from .linguistic import FuzzificationPolicy
 from .yaml_configuration import _RequireYaml
@@ -192,11 +196,11 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--version", action="store_true", help="show the installed package version")
     commands = parser.add_subparsers(dest="command")
 
-    for name in ("validate", "membership", "fuzzify", "infer", "infer-batch", "diagnose", "plot"):
+    for name in ("validate", "membership", "fuzzify", "infer", "infer-batch", "diagnose", "compose", "plot"):
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--project", required=True, type=Path)
 
-        if name != "validate":
+        if name not in ("validate", "compose"):
             command.add_argument("--model")
 
         if name in ("membership", "fuzzify"):
@@ -230,6 +234,15 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
             command.add_argument("--relative-tolerance", dest="relativeTolerance", metavar="NUMBER")
             command.add_argument("--max-evaluations", dest="maxEvaluations", type=int)
             command.add_argument("--format", choices=("json", "text"), default="json")
+
+        if name == "compose":
+            action = command.add_mutually_exclusive_group()
+            action.add_argument("--export", action="store_true", help="print canonical composition JSON without evaluating")
+            action.add_argument("--plot-output", dest="plotOutput", metavar="ID", help="plot the selected output component")
+            command.add_argument("--input", action="append", default=[], metavar="ID=NUMBER")
+            command.add_argument("--output", metavar="PATH")
+            command.add_argument("--background", metavar="COLOR")
+            command.add_argument("--overwrite", action="store_true")
 
         if name == "plot":
             target = command.add_mutually_exclusive_group()
@@ -295,6 +308,24 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
         if min(parsed.absoluteTolerance, parsed.relativeTolerance) < 0:
             raise _CommandError("usage", "Audit tolerances must be non-negative.")
 
+    if parsed.command == "compose":
+        if (parsed.plotOutput is None) != (parsed.output is None):
+            raise _CommandError("usage", "--plot-output and --output require each other.")
+
+        if parsed.plotOutput == "":
+            raise _CommandError("usage", "--plot-output requires a non-empty ID.")
+
+        if (parsed.background is not None or parsed.overwrite) and parsed.plotOutput is None:
+            raise _CommandError("usage", "Figure settings require --plot-output.")
+
+        if parsed.export and parsed.input:
+            raise _CommandError("usage", "--export takes no observation inputs.")
+
+        parsed.input = _InputOptions(parsed.input, ())
+
+        if parsed.plotOutput:
+            parsed.plotFormat = _PlotOutputFormat(parsed.output, parsed.background)
+
     if parsed.command == "plot":
         if parsed.evaluation is not None and not parsed.rules:
             raise _CommandError("usage", "--evaluation requires --rules.")
@@ -315,6 +346,17 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     return parsed
 
 
+def _ReadConfiguration(path: Path) -> bytes:
+    """Read at most the configured document budget plus one byte."""
+
+    try:
+        with path.open("rb") as source:
+            return source.read(_MAX_BYTES + 1)
+
+    except OSError as error:
+        raise _CommandError("io", str(error)) from error
+
+
 def _Load(path: Path) -> ModelConfiguration | ProjectSnapshot:
     """Load one bounded v1 envelope with lazy codec validation."""
 
@@ -323,12 +365,7 @@ def _Load(path: Path) -> ModelConfiguration | ProjectSnapshot:
     if suffix not in (".json", ".yaml", ".yml"):
         raise _CommandError("configuration", f"Unsupported configuration suffix: {suffix!r}.")
 
-    try:
-        with path.open("rb") as source:
-            encoded = source.read(_MAX_BYTES + 1)
-
-    except OSError as error:
-        raise _CommandError("io", str(error)) from error
+    encoded = _ReadConfiguration(path)
 
     try:
         if suffix == ".json":
@@ -473,9 +510,18 @@ def _Infer(
         "kind": kind, "method": method, "value": None if output is None else float(output),
     }
 
-    if not explain:
-        return result
+    if explain:
+        result["trace"] = _InferenceTrace(model, binding, evaluated)
 
+    return result
+
+
+def _InferenceTrace(
+    model: ModelConfiguration, binding: MamdaniBinding | SugenoBinding, evaluated: MamdaniResult | SugenoResult,
+) -> dict[str, object]:
+    """Serialize a scalar trace using the component model's exact wire IDs."""
+
+    variables = zip(binding.inputs, binding.model.inputs, strict=True)
     inputTerms = {
         (variable.name, term.name): (inputId, termId)
         for ((inputId, scaleId), variable) in variables
@@ -502,9 +548,7 @@ def _Infer(
                 contribution=float(rule.contribution),
             )
 
-    result["trace"] = {"inputGrades": grades, "rules": rules}
-
-    return result
+    return {"inputGrades": grades, "rules": rules}
 
 
 def _ProjectSelection(
@@ -546,8 +590,100 @@ def _ProjectSelection(
     return model, evaluation
 
 
+def _RunPlot(render: Callable[[], dict[str, object]]) -> dict[str, object]:
+    """Apply the calculator's standard categories to a figure request."""
+
+    try:
+        return render()
+
+    except ImportError as error:
+        message = str(error)
+
+        if "fuzzyroutines[plot]" not in message:
+            message = f"{message} Install fuzzyroutines[plot] for scientific plot rendering."
+
+        raise _CommandError("capability", message) from error
+
+    except OSError as error:
+        raise _CommandError("io", str(error)) from error
+
+    except (ArithmeticError, RuntimeError, TypeError, ValueError) as error:
+        raise _CommandError("evaluation", str(error)) from error
+
+
+def _Compose(command: argparse.Namespace) -> dict[str, object] | str:
+    """Export, evaluate, or plot one explicitly selected composition envelope."""
+
+    if command.project.suffix.lower() != ".json":
+        raise _CommandError("configuration", "Composition v1 is supported as JSON only.")
+
+    try:
+        snapshot = _DecodeComposition(_ReadConfiguration(command.project))
+
+        if command.export:
+            return _EncodeComposition(snapshot).decode("utf-8")
+
+    except ImportError as error:
+        raise _CommandError("capability", str(error)) from error
+
+    inputs: dict[str, float] = command.input
+    composition = snapshot.composition
+
+    if inputs.keys() != set(composition.inputIds):
+        raise _CommandError("usage", f"Input IDs must match the composition: {list(composition.inputIds)!r}.")
+
+    if command.plotOutput:
+        from .rule_plots import ExportRulePlot
+
+        def Render() -> dict[str, object]:
+            """Render the designated component with its bound observation and provenance."""
+
+            for source, output in zip(snapshot.sources, composition.outputs, strict=True):
+                if source.outputId == command.plotOutput:
+                    model = snapshot.project.models[source.modelId]
+                    binding = cast(MamdaniBinding | SugenoBinding, model.inference)
+                    ExportRulePlot(
+                        output.model, {name: inputs[inputId] for name, inputId in output.inputs}, command.output,
+                        title=f"Output {source.outputId} · model {source.modelId}", ruleIds=binding.ruleIds,
+                        integrationDomain=output.integrationDomain, centroidPolicy=output.centroidPolicy,
+                        formatName=command.plotFormat, background=command.background, overwrite=command.overwrite,
+                    )
+
+                    return {"id": source.outputId, "model": source.modelId, "output": command.output, "format": command.plotFormat}
+
+            raise _CommandError("usage", f"Unknown composition output ID: {command.plotOutput!r}.")
+
+        return _RunPlot(Render)
+
+    results: list[dict[str, object]] = []
+
+    for source, record in zip(snapshot.sources, composition.Evaluate(inputs), strict=True):
+        model = snapshot.project.models[source.modelId]
+        binding = cast(MamdaniBinding | SugenoBinding, model.inference)
+        outcome = record.outcome
+        result: dict[str, object] = {"id": record.outputId, "model": source.modelId, "inputBindings": dict(source.routes)}
+
+        if isinstance(outcome, OutputFailure):
+            result["error"] = {"category": outcome.category, "message": outcome.message}
+
+        else:
+            result.update(
+                kind="mamdani" if isinstance(outcome, MamdaniResult) else "sugeno",
+                method=outcome.method, value=None if outcome.value is None else float(outcome.value),
+                trace=_InferenceTrace(model, binding, outcome),
+            )
+
+        results.append(result)
+
+    return {"kind": "composition", "schemaVersion": 1, "inputOrder": composition.inputIds,
+            "inputs": inputs, "failurePolicy": composition.failurePolicy, "outputs": results}
+
+
 def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str, object]] | str:
     """Validate the entire envelope before resolving targets and running evaluation."""
+
+    if command.command == "compose":
+        return _Compose(command)
 
     document = _Load(command.project)
     standalone = isinstance(document, ModelConfiguration)
@@ -556,22 +692,7 @@ def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str,
         return {"kind": "model" if standalone else "project", "schemaVersion": 1}
 
     if command.command == "plot":
-        try:
-            return _PlotResult(command, document)
-
-        except ImportError as error:
-            message = str(error)
-
-            if "fuzzyroutines[plot]" not in message:
-                message = f"{message} Install fuzzyroutines[plot] for scientific plot rendering."
-
-            raise _CommandError("capability", message) from error
-
-        except OSError as error:
-            raise _CommandError("io", str(error)) from error
-
-        except (ArithmeticError, RuntimeError, TypeError, ValueError) as error:
-            raise _CommandError("evaluation", str(error)) from error
+        return _RunPlot(lambda: _PlotResult(command, document))
 
     if isinstance(document, ModelConfiguration):
         if command.model is not None or getattr(command, "evaluation", None) is not None:
@@ -653,6 +774,17 @@ def Main(arguments: Sequence[str] | None = None) -> int:
         }})
 
         return _EXIT_CODES["configuration"]
+
+    except CompositionEvaluationError as error:
+        cause = error.__cause__
+        diagnostic = {"category": "evaluation", "output": error.outputId, "message": str(cause or error)}
+
+        if isinstance(cause, (InvalidParameterError, InvalidParameterTypeError, NumericalError)):
+            diagnostic["detailCategory"] = _FailureCategory(cause)
+
+        _Write(sys.stderr, {"resultVersion": 1, "error": diagnostic})
+
+        return _EXIT_CODES["evaluation"]
 
     except FuzzyRoutinesError as error:
         _Write(sys.stderr, {"resultVersion": 1, "error": {"category": "evaluation", "message": str(error)}})

@@ -110,12 +110,13 @@ class JsonConfigParseError(ConfigurationError):
 class _JsonReader:
     """Cursor over one UTF-8 document with bounded structural allocations."""
 
-    def __init__(self, source: str) -> None:
+    def __init__(self, source: str, *, embeddedProject: bool) -> None:
         """Initialize the cursor and the shared structural node budget."""
 
         self.source = source
         self.position = 0
         self.nodes = 0
+        self.embeddedProject = embeddedProject
 
     def Error(self, message: str, path: ConfigPath) -> JsonConfigParseError:
         """Attach an escaped pointer to the current diagnostic."""
@@ -168,7 +169,9 @@ class _JsonReader:
             self.position += 1
 
             if character == "{":
-                if len(path) > _MAX_ANTECEDENT_DEPTH and _AntecedentDepth(path) > _MAX_ANTECEDENT_DEPTH:
+                modelPath = path[1:] if self.embeddedProject and path[:1] == ("project",) else path
+
+                if len(modelPath) > _MAX_ANTECEDENT_DEPTH and _AntecedentDepth(modelPath) > _MAX_ANTECEDENT_DEPTH:
                     raise self.Error("JSON exceeds the 64-node antecedent depth limit.", path)
 
                 return self.ReadObject(path, depth + 1)
@@ -262,11 +265,13 @@ class _JsonReader:
             self.position += 1
 
 
-def DecodeConfigJson(encoded: bytes) -> JsonValue:
+def DecodeConfigJson(encoded: bytes, *, embeddedProject: bool = False) -> JsonValue:
     """Decode a bounded UTF-8 JSON document into private wire values.
 
     Args:
         encoded: At most 1,048,576 bytes of JSON encoded as UTF-8.
+        embeddedProject: Apply the antecedent depth limit inside a project
+            nested under the root's `project` member.
 
     Returns:
         One complete JSON value with number spellings preserved for validation.
@@ -284,7 +289,7 @@ def DecodeConfigJson(encoded: bytes) -> JsonValue:
     except UnicodeDecodeError as error:
         raise JsonConfigParseError("Configuration JSON must be UTF-8.") from error
 
-    reader = _JsonReader(source)
+    reader = _JsonReader(source, embeddedProject=embeddedProject)
     value = reader.ReadValue((), 0)
 
     if reader.Peek():
