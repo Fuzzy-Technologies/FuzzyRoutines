@@ -53,6 +53,7 @@ nav:
       - Scale audit: guides/scale-audit.md
       - Scale design comparison: guides/scale-design.md
       - Quantile scale fitting: guides/scale-fitting.md
+      - scikit-learn pipelines: guides/sklearn.md
       - Mamdani and Sugeno inference: guides/inference.md
       - Sampled rule audits: guides/rule-audit.md
       - Sugeno rule batches: guides/sugeno-batches.md
@@ -95,6 +96,7 @@ nav:
           - Rule diagnostics: api/modern/rule-diagnostics.md
           - Linguistic terms: api/modern/linguistic.md
           - Scale builders: api/modern/scale-builders.md
+          - scikit-learn transformer: api/modern/sklearn.md
           - Membership functions: api/modern/membership.md
           - Scalar operators: api/modern/operators.md
           - Derived properties: api/modern/properties.md

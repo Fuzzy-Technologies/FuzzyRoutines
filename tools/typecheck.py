@@ -5,8 +5,8 @@
 
 """Strict modern-source and installed-package static typing gates.
 
-The default command checks the scalar modern scope in `mypy.ini`; `--extra numpy`
-adds the optional batch modules and consumers to the same strict configuration. The
+The default command checks the scalar modern scope in `mypy.ini`. `--extra numpy`
+and `--extra sklearn` add optional modules and consumers to the strict configuration. The
 installed mode copies consumer probes outside the checkout and requires an
 installed package with a `py.typed` marker before checking their contracts.
 Mypy diagnostics reach stdout and stderr unchanged; failures retain a nonzero
@@ -36,6 +36,7 @@ OPTIONAL_SOURCES = {
         "fuzzyroutines/_sugeno_model.py",
         "fuzzyroutines/_sugeno_runner.py",
     ),
+    "sklearn": ("fuzzyroutines/sklearn_integration.py",),
 }
 
 

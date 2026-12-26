@@ -1,0 +1,265 @@
+{
+  "kind": "composition",
+  "schemaVersion": 1,
+  "failurePolicy": "per-output",
+  "outputs": [
+    {
+      "id": "fanDuty",
+      "model": "fan",
+      "inputs": {
+        "demand": "thermal"
+      }
+    },
+    {
+      "id": "alertScore",
+      "model": "alert",
+      "inputs": {
+        "risk": "thermal",
+        "load": "load"
+      }
+    }
+  ],
+  "project": {
+    "kind": "project",
+    "schemaVersion": 1,
+    "models": {
+      "fan": {
+        "kind": "model",
+        "schemaVersion": 1,
+        "universes": {
+          "unit": {
+            "kind": "continuous",
+            "left": 0,
+            "right": 1,
+            "leftClosed": true,
+            "rightClosed": true
+          }
+        },
+        "memberships": {
+          "low": {
+            "family": "triangle",
+            "parameters": {
+              "left": -1,
+              "peak": 0,
+              "right": 1
+            }
+          },
+          "high": {
+            "family": "triangle",
+            "parameters": {
+              "left": 0,
+              "peak": 1,
+              "right": 2
+            }
+          }
+        },
+        "scales": {
+          "level": {
+            "universe": "unit",
+            "terms": [
+              {
+                "id": "low",
+                "membership": "low",
+                "name": "Low"
+              },
+              {
+                "id": "high",
+                "membership": "high",
+                "name": "High"
+              }
+            ]
+          }
+        },
+        "inference": {
+          "kind": "mamdani",
+          "inputs": [
+            {
+              "id": "demand",
+              "name": "demand",
+              "scale": "level"
+            }
+          ],
+          "policy": {
+            "conjunction": "logic",
+            "disjunction": "logic",
+            "negation": {
+              "family": "standard"
+            }
+          },
+          "rules": [
+            {
+              "id": "low",
+              "name": "low",
+              "antecedent": {
+                "kind": "term",
+                "input": "demand",
+                "term": "low"
+              },
+              "consequent": "low",
+              "weight": 1
+            },
+            {
+              "id": "high",
+              "name": "high",
+              "antecedent": {
+                "kind": "term",
+                "input": "demand",
+                "term": "high"
+              },
+              "consequent": "high",
+              "weight": 1
+            }
+          ],
+          "activation": "logic",
+          "aggregation": "logic",
+          "output": {
+            "id": "duty",
+            "name": "duty",
+            "scale": "level"
+          },
+          "centroid": {
+            "domain": {
+              "left": 0,
+              "right": 1
+            },
+            "policy": {
+              "absoluteTolerance": 1e-12,
+              "relativeTolerance": 1e-10,
+              "maximumDepth": 20
+            }
+          }
+        }
+      },
+      "alert": {
+        "kind": "model",
+        "schemaVersion": 1,
+        "universes": {
+          "unit": {
+            "kind": "continuous",
+            "left": 0,
+            "right": 1,
+            "leftClosed": true,
+            "rightClosed": true
+          }
+        },
+        "memberships": {
+          "low": {
+            "family": "triangle",
+            "parameters": {
+              "left": -1,
+              "peak": 0,
+              "right": 1
+            }
+          },
+          "high": {
+            "family": "triangle",
+            "parameters": {
+              "left": 0,
+              "peak": 1,
+              "right": 2
+            }
+          }
+        },
+        "scales": {
+          "level": {
+            "universe": "unit",
+            "terms": [
+              {
+                "id": "low",
+                "membership": "low",
+                "name": "Low"
+              },
+              {
+                "id": "high",
+                "membership": "high",
+                "name": "High"
+              }
+            ]
+          }
+        },
+        "inference": {
+          "kind": "sugeno",
+          "inputs": [
+            {
+              "id": "risk",
+              "name": "risk",
+              "scale": "level"
+            },
+            {
+              "id": "load",
+              "name": "load",
+              "scale": "level"
+            }
+          ],
+          "policy": {
+            "conjunction": "logic",
+            "disjunction": "logic",
+            "negation": {
+              "family": "standard"
+            }
+          },
+          "rules": [
+            {
+              "id": "base",
+              "name": "base",
+              "antecedent": {
+                "kind": "all",
+                "operands": [
+                  {
+                    "kind": "term",
+                    "input": "risk",
+                    "term": "low"
+                  },
+                  {
+                    "kind": "term",
+                    "input": "load",
+                    "term": "high"
+                  }
+                ]
+              },
+              "consequent": {
+                "kind": "constant",
+                "value": 0.2
+              },
+              "weight": 0.5
+            },
+            {
+              "id": "adjust",
+              "name": "adjust",
+              "antecedent": {
+                "kind": "any",
+                "operands": [
+                  {
+                    "kind": "term",
+                    "input": "risk",
+                    "term": "high"
+                  },
+                  {
+                    "kind": "not",
+                    "operand": {
+                      "kind": "term",
+                      "input": "load",
+                      "term": "high"
+                    }
+                  }
+                ]
+              },
+              "consequent": {
+                "kind": "affine",
+                "intercept": 0.5,
+                "coefficients": [
+                  {
+                    "input": "risk",
+                    "value": 0.5
+                  }
+                ]
+              },
+              "weight": 1
+            }
+          ],
+          "outputUniverse": "unit"
+        }
+      }
+    }
+  }
+}

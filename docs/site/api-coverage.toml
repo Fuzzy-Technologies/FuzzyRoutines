@@ -29,6 +29,11 @@ extra = "plot"
 pages = ["guides/plot-export.md"]
 modules = ["fuzzyroutines.plotting", "fuzzyroutines.response_plots", "fuzzyroutines.rule_plots"]
 
+[[optionalExamples]]
+extra = "sklearn"
+pages = ["api/modern/sklearn.md", "guides/sklearn.md"]
+modules = ["fuzzyroutines.sklearn_integration"]
+
 [[surfaces]]
 module = "fuzzyroutines"
 source = "fuzzyroutines/__init__.py"
@@ -242,6 +247,10 @@ symbol = "fuzzyroutines._cli_plot"
 reason = "Internal selection and presentation binding for the plot command in ADR-0025."
 
 [[exclusions]]
+symbol = "fuzzyroutines._config_composition"
+reason = "Private JSON composition codec behind the opt-in compose command in ADR-0042."
+
+[[exclusions]]
 symbol = "fuzzyroutines._config_envelope"
 reason = "Internal version and kind dispatch behind the public configuration codec."
 
@@ -359,3 +368,8 @@ mode = "exports"
 module = "fuzzyroutines.scale_fitting"
 source = "fuzzyroutines/scale_fitting.py"
 mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.sklearn_integration"
+source = "fuzzyroutines/sklearn_integration.py"
+mode = "authored"

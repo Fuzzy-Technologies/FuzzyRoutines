@@ -20,6 +20,10 @@ records Task #108's optional batch experiment and raw evidence.
 to retain the scalar default and adopt optional explicit vectorization for
 large built-in batches, with public implementation gated separately.
 
+The [Sugeno batch inference baseline](performance/sugeno-batch-baseline.md)
+records the complete public call and the independent-call reference for
+comparing several models on shared observations.
+
 The numbers below describe one virtualized host and one source revision. They
 are not cross-machine comparisons, release guarantees, or claims that one
 implementation is faster than another.

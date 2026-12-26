@@ -91,3 +91,31 @@ grid checks only its own points. The membership of a middle term can still fall.
 Grouping can matter. With `m(x, y) = (x + y)/2`, `m(m(0, 0), 1) = 0.5`
 while `m(0, m(0, 1)) = 0.25`. Preserve the total weight of each group when
 combining partial means.
+
+## Ten executable workflows {#ten-workflows}
+
+Open the [workflow map](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/workflow-scenario-map.md) with matching 2.2 candidate source and
+package. Use the `config` extra for JSON, add `yaml` for YAML and `plot`
+for figures.
+
+[Workflows 1–6](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/portable-workflows.md) start with a measurement and end with a sensor comparison.
+
+1. At 24 °C the grade for `Comfort` is `2/3`.
+2. At 65 out of 100 the maximum `0.4` falls below `0.45`. Retain the grades and leave the observation unlabelled.
+3. At 100 °C the residual warning grade is `min(1, 1 − 0.5) = 0.5`.
+4. The centroid of the Mamdani aggregate gives `37/96` of full capacity.
+5. Two weighted Sugeno contributions give `0.37`.
+6. At 80 °C and 10 mm/s the minimum gives `0.5` and the product gives `0.375`.
+
+[Workflows 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.md) reuse the observations and project.
+
+7. Match labels and all grades in row order. Add the `numpy` extra to check the batch path.
+8. For `(0.25, 0.75)` the fixed encoding of target `0.4375` selects `Med`. Only training needs PyTorch.
+9. [Audit the response](../api/modern/rule-audits.md) before clipping. Findings apply only at sampled points.
+10. Reload the project and scenario. For `vent` at `(0.75, 0.25)` the limit reduces the request from `0.625` to `0.5`.
+
+In the multifactor example identify the branch that sets the maximum.
+With a missing input, the observed weight `0.75` measures completeness.
+Neither completeness nor a membership grade specifies an event probability.
+The range `[0.50, 0.80]` spans possible scores under the stated input bounds.
+A prediction interval with a coverage target needs separate calibration.

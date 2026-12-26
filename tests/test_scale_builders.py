@@ -19,7 +19,7 @@ from fuzzyroutines.fuzzysets import ScalarFuzzySet, Union
 from fuzzyroutines.linguistic import LinguisticScale, LinguisticTerm
 from fuzzyroutines.membership import MembershipScalar
 from fuzzyroutines.operators import SNormPolicy
-from fuzzyroutines.scale_builders import BuildIntervalScale, BuildLinearScale
+from fuzzyroutines.scale_builders import BuildIntervalScale, BuildLinearScale, BuildTrapezoidalScale
 
 NAMES = ("low", "mid", "high")
 PEAKS = tuple(zip(NAMES, (0, 2, 7), strict=True))
@@ -183,3 +183,61 @@ def test_BuildersRejectAmbiguousNamesAndCoordinates() -> None:
 
     with pytest.raises(InvalidParameterError, match="finite"):
         BuildLinearScale((("a", float("inf")),), -2, 9)
+
+
+@pytest.mark.parametrize("count", (2, 3, 5, 7))
+@pytest.mark.parametrize("fraction", (Fraction(0), Fraction(1, 4), Fraction(2, 3), Fraction(999, 1000)))
+def test_UniformTrapezoidsAgainstDistanceOracle(count: int, fraction: Fraction) -> None:
+    """Check shoulders, transitions and plateaus without using the generated knots."""
+
+    labels = tuple(f"Level {i}" for i in range(count))
+    scale = BuildTrapezoidalScale(labels, -10, 50, plateauFraction=fraction)
+    spacing = Fraction(60, count - 1)
+    offsets = {Fraction(i, 48) for i in range(49)} | {fraction / 2, 1 - fraction / 2}
+    for index in range(count - 1):
+        for offset in offsets:
+            position = index + offset
+            expected = tuple(
+                max(0, min(1, (1 - fraction / 2 - abs(position - term)) / (1 - fraction)))
+                for term in range(count)
+            )
+            observed = _Grades(scale, -10 + spacing * position)
+            assert observed == expected
+            assert sum(observed) == 1
+    assert tuple(term.name for term in scale.terms) == labels
+    with pytest.raises(InvalidDomainError):
+        scale.Fuzzify(51)
+
+
+def test_TrapezoidalSingleTermAndNarrowSpacing() -> None:
+    """Avoid collapsed knots when all centers would round to the same float."""
+
+    edge = 2**80
+    single = BuildTrapezoidalScale(("all",), -1, 3, plateauFraction=0)
+    assert all(_Grades(single, x) == (1,) for x in (-1, 0, 3))
+    narrow = BuildTrapezoidalScale(NAMES, edge, edge + 1, plateauFraction=Fraction(1, 2))
+    assert _Grades(narrow, edge + Fraction(1, 4)) == (Fraction(1, 2), Fraction(1, 2), 0)
+    assert _Grades(narrow, edge + Fraction(3, 4)) == (0, Fraction(1, 2), Fraction(1, 2))
+
+
+@pytest.mark.parametrize("bad", (-0.1, 1, 2, float("inf"), float("nan"), True, "0.5"))
+def test_TrapezoidalFractionMustLeaveRoomForRamps(bad: object) -> None:
+    """Reject collapsed ramps and values outside the scalar contract."""
+
+    with pytest.raises((InvalidParameterError, InvalidParameterTypeError)):
+        BuildTrapezoidalScale(NAMES, 0, 1, plateauFraction=bad)
+
+
+def test_TrapezoidalDomainAndLabels() -> None:
+    """Share ordinary scale label and universe validation."""
+
+    for names in ((), ("  ",), ("A", "a")):
+        with pytest.raises(InvalidParameterError):
+            BuildTrapezoidalScale(names, 0, 1, plateauFraction=0.25)
+    for lower, upper in ((3, 3), (2, 1)):
+        with pytest.raises(InvalidDomainError):
+            BuildTrapezoidalScale(NAMES, lower, upper, plateauFraction=0.25)
+    with pytest.raises(InvalidParameterError):
+        BuildTrapezoidalScale(NAMES, 0, float("inf"), plateauFraction=0.25)
+    with pytest.raises(InvalidParameterTypeError):
+        BuildTrapezoidalScale(["bad"], 0, 1, plateauFraction=0.25)

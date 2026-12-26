@@ -9,6 +9,7 @@
 "fuzzyroutines.configuration.AssembleModel" = ["config"]
 "fuzzyroutines.configuration.DumpModel" = ["config"]
 "fuzzyroutines.configuration.LoadModel" = ["config"]
+"fuzzyroutines.sklearn_integration.FuzzyTransformer" = ["sklearn"]
 "fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml" = ["config", "yaml"]
 "fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson" = ["config", "yaml"]
 

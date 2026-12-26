@@ -90,3 +90,22 @@ def test_MethodGuideSelectionLimits():
             numerator, denominator = map(int, ratio.split("/"))
             assert f"`{ratio}`" in guide
             assert isclose(geometry[method], numerator / denominator, abs_tol=1e-12, rel_tol=0)
+
+
+def test_WorkflowRoutes():
+    """Follow both entry points and check the same workflow order and reference values."""
+
+    for locale, suffix in (("en", ".md"), ("ru", ".ru.md")):
+        root = _CONTENT / locale
+        for path in ("agent-quickstart.md", "api/modern/yaml.md"):
+            assert "guides/which-method.md#ten-workflows)" in (root / path).read_text(encoding="utf-8")
+        page = (root / "guides/which-method.md").read_text(encoding="utf-8").split("{#ten-workflows}")[1]
+        rows = re.findall(r"^(\d+)\. (.*)$", page, re.MULTILINE)
+        assert [int(number) for number, line in rows] == list(range(1, 11))
+        for index, key in enumerate(("2/3", "0.45", "min(1, 1 − 0.5)", "37/96", "0.37", "0.375",
+                                     "numpy", "0.4375", "rule-audits.md", "0.625")):
+            assert key in rows[index][1]
+        for name in ("workflow-scenario-map", "portable-workflows", "advanced-workflows"):
+            recipe = "docs/recipes/" + name + suffix
+            assert (_ROOT / recipe).is_file()
+            assert "/blob/develop/" + recipe + ")" in page

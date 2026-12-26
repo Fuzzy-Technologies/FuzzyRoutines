@@ -285,5 +285,7 @@ The proposed contract specifies a single-output batch, error and trace
 semantics, and the gates a public implementation must pass. Implement
 the batch engine in [#406](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/406)
 and measure it in [#407](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/407).
-Scalar inference, existing NumPy operations and package dependencies
-are unchanged by this decision record.
+The [installed baseline](../performance/sugeno-batch-baseline.md) reports
+the public Sugeno path. [ADR-0036](0036-mamdani-batch-follow-up.md) records
+the Mamdani decision. Scalar inference, existing NumPy operations and
+package dependencies are unchanged by this decision record.

@@ -114,8 +114,8 @@ def test_AllPublishedPublicExamplesAndTheirIndexAreCurrent():
     assert report["symbolCount"] >= 190 and not report["missing"]
     COVERAGE["ValidateIndex"](report, COVERAGE["INDEX_PATH"].read_text())
     assert report["omittedOptionalPages"] == [
-        "api/modern/configuration.md", "api/modern/yaml.md", "guides/numpy-batches.md",
-        "guides/plot-export.md", "guides/scale-fitting.md", "guides/sugeno-batches.md",
+        "api/modern/configuration.md", "api/modern/sklearn.md", "api/modern/yaml.md", "guides/numpy-batches.md",
+        "guides/plot-export.md", "guides/scale-fitting.md", "guides/sklearn.md", "guides/sugeno-batches.md",
     ]
 
     grammarNames = {
@@ -213,7 +213,10 @@ def test_OptionalCoverageCliWritesFullEvidenceAndValidatesCoreSubset(tmpPath):
     files = {
         "fuzzyroutines/__init__.py": 'from fuzzyroutines.membership import Triangle\n__all__ = ["Triangle"]\n',
         "fuzzyroutines/membership.py": 'def Triangle():\n    return 1\n',
-        "fuzzyroutines/batches.py": 'def Batch():\n    return 2\n',
+        "fuzzyroutines/batches.py": (
+            'import os\nif "FUZZY_TEST_OPTIONAL" not in os.environ:\n    raise ImportError("optional module unavailable")\n'
+            'def Batch():\n    return 2\n'
+        ),
         "docs/site/content/en/guides/core.md": '```python\nfrom fuzzyroutines import Triangle\nassert Triangle() == 1\n```\n',
         "docs/site/content/en/guides/numpy-batches.md": '```python\nfrom fuzzyroutines.batches import Batch\nassert Batch() == 2\n```\n',
         "docs/site/api-coverage.toml": '''schemaVersion = 1
@@ -258,9 +261,11 @@ id = "symbol:fuzzyroutines.batches.Batch"
         reportPath = tmpPath / f"{mode}.json"
         stdoutPath = tmpPath / f"{mode}-stdout.json"
 
+        modeEnvironment = dict(environment, FUZZY_TEST_OPTIONAL="1") if mode == "full" else environment
+
         with stdoutPath.open("w", encoding="utf-8") as stdout:
             result = subprocess.run(command + arguments + ["--output", str(reportPath)], cwd=tmpPath,
-                                    env=environment, stdout=stdout, stderr=subprocess.PIPE, text=True, check=False)
+                                    env=modeEnvironment, stdout=stdout, stderr=subprocess.PIPE, text=True, check=False)
 
         assert result.returncode == 0, result.stderr
         summary = json.loads(stdoutPath.read_text(encoding="utf-8"))
