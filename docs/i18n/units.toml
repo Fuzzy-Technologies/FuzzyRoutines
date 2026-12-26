@@ -8205,13 +8205,13 @@ state = "missing"
 id = "page:api.modern.rule-diagnostics"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/rule-diagnostics.md"
-sourceHash = "sha256:1764008f44fe87e1a3c1402edf05ca850c4be048eef7a5cc6a6b193f3ae339ad"
+sourceHash = "sha256:a3c4d2087a7b67f5f10feb219d8f50aaf7aa5ed6bca53434bf6f4e6c8ce584bb"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/rule-diagnostics.md"
-sourceHash = "sha256:1764008f44fe87e1a3c1402edf05ca850c4be048eef7a5cc6a6b193f3ae339ad"
+sourceHash = "sha256:a3c4d2087a7b67f5f10feb219d8f50aaf7aa5ed6bca53434bf6f4e6c8ce584bb"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_diagnostics.InspectRules"
@@ -8729,13 +8729,13 @@ sourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f
 id = "page:guides.rule-audit"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/rule-audit.md"
-sourceHash = "sha256:6a3ff0b4abd22370315840bd9b20c64a46ed6662810c6566441255d1e34e03df"
+sourceHash = "sha256:209537ebdea5f0a23589e71fa739d376bd1ce4dc3eaf7375a9d0bc37197c9eff"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/rule-audit.md"
-sourceHash = "sha256:6a3ff0b4abd22370315840bd9b20c64a46ed6662810c6566441255d1e34e03df"
+sourceHash = "sha256:209537ebdea5f0a23589e71fa739d376bd1ce4dc3eaf7375a9d0bc37197c9eff"
 
 [[units]]
 id = "page:guides.scale-fitting"

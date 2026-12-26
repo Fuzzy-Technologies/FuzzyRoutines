@@ -11,6 +11,9 @@ zero firings across many evaluated samples may deserve a closer look. Firing
 strengths are weighted membership grades. They have no probabilistic or
 calibrated uncertainty interpretation.
 
+Use the [sampled rule conflict recipe](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/rule-conflict.md)
+to compare structural findings with scalar rule traces on a three-point grid.
+
 - **Grid.** Supply exact coordinate tuples for the sampled inputs. The report
   retains the declared tuples and any `fixedInputs`. The Cartesian product
   follows model input order, with the final axis varying fastest. Sample IDs
