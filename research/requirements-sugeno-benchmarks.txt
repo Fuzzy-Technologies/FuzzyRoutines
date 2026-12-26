@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+# Optional #428 data and numeric dependencies. Install CPU Torch separately
+# using examples/neural/requirements.txt.
+numpy==2.5.5
+scikit-learn==1.8.0
