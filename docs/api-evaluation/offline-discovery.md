@@ -51,7 +51,11 @@ and any applicable limitations. A migration destination is a related modern
 operation with its own contract.
 
 The `extras` list covers the documented operation, including all supported
-formats. When present, `extrasByFormat` gives the smaller installation for a
+formats. An `importExtras` entry requires those extras before importing
+the symbol or a member of its class. The optional estimator uses scikit-learn
+base classes. The installed import check validates its entries separately
+after verifying core imports with optional backends blocked.
+When present, `extrasByFormat` gives the smaller installation for a
 specific format. The full installed run checks every task link, including
 examples that fall outside the two printed references for a symbol.
 

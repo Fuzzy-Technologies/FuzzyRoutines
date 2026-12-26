@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-OPTIONAL_BACKENDS = frozenset({"jsonschema", "matplotlib", "numpy", "referencing", "yaml"})
+OPTIONAL_BACKENDS = frozenset({"jsonschema", "matplotlib", "numpy", "referencing", "sklearn", "yaml"})
 
 
 class BlockOptionalImports:
@@ -46,6 +46,7 @@ def Main(arguments=None):
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--with-sklearn", dest="withSklearn", action="store_true")
     options = parser.parse_args(arguments)
     index = json.loads((options.directory / "api-index.json").read_bytes())
     version = importlib.metadata.version(index["package"])
@@ -54,6 +55,7 @@ def Main(arguments=None):
         raise RuntimeError(f"discovery version {index['packageVersion']} differs from installed {version}")
 
     aliases = 0
+    estimators = []
     sys.meta_path.insert(0, BlockOptionalImports())
 
     try:
@@ -66,6 +68,14 @@ def Main(arguments=None):
 
             for name, entry in entries.items():
                 canonical = entries[entry["canonical"]]
+                if name.startswith("fuzzyroutines.sklearn_integration."):
+                    if entry.get("importExtras") != ["sklearn"] or entry["extras"] != ["sklearn"]:
+                        raise RuntimeError(f"incorrect estimator import requirements: {name}")
+                    estimators.append((entry, canonical))
+                    continue
+
+                if entry.get("importExtras"):
+                    raise RuntimeError(f"unexpected optional import: {name}")
                 imported = Resolve(entry["import"], entry["member"])
                 target = Resolve(canonical["import"], canonical["member"])
 
@@ -77,7 +87,20 @@ def Main(arguments=None):
     finally:
         sys.meta_path.pop(0)
 
-    print(json.dumps({"packageVersion": version, "symbols": len(index["symbols"]), "aliases": aliases}))
+    if not estimators:
+        raise RuntimeError("no indexed estimator imports")
+
+    if options.withSklearn:
+        for entry, canonical in estimators:
+            if Resolve(entry["import"], entry["member"]) is not Resolve(canonical["import"], canonical["member"]):
+                raise RuntimeError(f"estimator alias mismatch: {entry['canonical']}")
+            aliases += entry is not canonical
+
+    deferred = 0 if options.withSklearn else len(estimators)
+    print(json.dumps({
+        "packageVersion": version, "symbols": len(index["symbols"]) - deferred,
+        "aliases": aliases, "deferredEstimatorImports": deferred,
+    }))
 
 
 if __name__ == "__main__":

@@ -314,7 +314,10 @@ def BuildEntries(inventory, bindings, examples, directives, contentRoot, setting
         isClass = isinstance(node, ast.ClassDef)
         isCallable = isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         alternatives = settings["modernAlternatives"].get(name, [])
+        importExtras = settings["importExtras"].get(module, [])
         required = settings["callExtras"].get(name, [])
+        if importExtras:
+            required = sorted(set(required).union(importExtras))
         isLegacy = module == "fuzzyroutines.FuzzyRoutines"
 
         if any(target not in inventory or target.startswith("fuzzyroutines.FuzzyRoutines.") for target in alternatives):
@@ -363,6 +366,9 @@ def BuildEntries(inventory, bindings, examples, directives, contentRoot, setting
             "reference": anchor,
             "examples": examples[name],
         }
+
+        if importExtras:
+            entries[name]["importExtras"] = importExtras
 
         if module == "fuzzyroutines.project_configuration" and "yaml" in required and "formatName" in unit.signature:
             entries[name]["extrasByFormat"] = {"json": ["config"], "yaml": ["config", "yaml"]}
@@ -463,6 +469,9 @@ def BuildDiscovery(projectRoot=PROJECT_ROOT, packageVersion=None):
                 continue
             requirements = ["config", "yaml"] if scope["extra"] == "yaml" else [scope["extra"]]
             settings["callExtras"].setdefault(name, requirements)
+
+    if settings["importExtras"].keys() - {binding[0] for binding in bindings.values()}:
+        raise ValueError("unknown module in import extras")
 
     settingsNames = set(settings["modernAlternatives"]) | set(settings["callExtras"])
 
