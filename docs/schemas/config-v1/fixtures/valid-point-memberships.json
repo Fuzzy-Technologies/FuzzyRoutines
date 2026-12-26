@@ -1,0 +1,28 @@
+{
+  "kind": "model",
+  "schemaVersion": 1,
+  "memberships": {
+    "table": {
+      "family": "discrete_table",
+      "parameters": {"points": [[-2, -0.0], [0, 0.5], [2.75, 1]]}
+    },
+    "curve": {
+      "family": "piecewise_linear",
+      "parameters": {"knots": [[-2, 0.25], [-0.75, 0.75], [2.75, 0.5]], "boundary": "zero"}
+    }
+  },
+  "universes": {
+    "sampled": {"kind": "discrete", "points": [-2, 0, 2.75]},
+    "interval": {"kind": "continuous", "left": -3, "right": 3, "leftClosed": true, "rightClosed": true}
+  },
+  "scales": {
+    "samples": {
+      "universe": "sampled",
+      "terms": [{"id": "sample", "name": "Sample", "membership": "table"}]
+    },
+    "interpolated": {
+      "universe": "interval",
+      "terms": [{"id": "curve", "name": "Curve", "membership": "curve"}]
+    }
+  }
+}

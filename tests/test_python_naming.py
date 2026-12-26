@@ -22,10 +22,13 @@ SPHINX_SETTINGS = frozenset({
 })
 # These are upstream override points, never a blanket snake_case allowance.
 EXTERNAL_METHODS = {
+    "fuzzyroutines/sklearn_integration.py": {"fit", "transform", "get_feature_names_out", "set_params"},
     "tools/locale_griffe_extension.py": {"on_instance"},
     "tools/locale_site_hook.py": {"on_page_context", "on_page_markdown"},
     "tools/reproducible_artifacts.py": {"make_archive"},
+    "tools/packaged_discovery.py": {"make_release_tree", "run"},
     "tools/documentation_gates.py": {"handle_starttag"},
+    "tools/verify_api_discovery.py": {"find_spec"},
     "tests/test_pages_site.py": {"handle_starttag"},
 }
 SETUPTOOLS_PARAMETERS = frozenset({"base_name", "root_dir", "base_dir"})
@@ -62,12 +65,30 @@ def _NamingViolations(sourceText, relativePath, *, embedded=False):
     externalReferences = set()
     typeAliasNames = {id(node.name) for node in ast.walk(tree) if isinstance(node, ast.TypeAlias)}
     invalidFixtures = set()
+    estimatorPath = relativePath == "fuzzyroutines/sklearn_integration.py"
 
     for node in ast.walk(tree):
+        if estimatorPath and isinstance(node, ast.FunctionDef):
+            parameters = {"fit": "X", "transform": "X", "get_feature_names_out": "input_features"}
+            externalName = parameters.get(node.name)
+
+            if externalName is not None:
+                externalParameters.update(id(argument) for argument in node.args.args if argument.arg == externalName)
+                externalReferences.update(
+                    id(child) for child in ast.walk(node) if isinstance(child, ast.Name) and child.id == externalName
+                )
+
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "make_archive":
             if relativePath == "tools/reproducible_artifacts.py":
                 externalParameters.update(id(argument) for argument in node.args.args)
                 externalReferences.update(id(child) for child in ast.walk(node) if isinstance(child, ast.Name))
+
+        if isinstance(node, ast.FunctionDef) and node.name == "make_release_tree":
+            if relativePath == "tools/packaged_discovery.py":
+                externalParameters.update(id(argument) for argument in node.args.args if argument.arg == "base_dir")
+                externalReferences.update(
+                    id(child) for child in ast.walk(node) if isinstance(child, ast.Name) and child.id == "base_dir"
+                )
 
         if relativePath == "tests/test_python_naming.py" and isinstance(node, ast.FunctionDef):
             if node.name in {"test_NamingGuardRejectsSnakeCaseAndChecksEmbeddedPython", "test_ExternalExceptionCannotHideOrdinarySnakeCaseLocals"}:
@@ -105,7 +126,7 @@ def _NamingViolations(sourceText, relativePath, *, embedded=False):
             name = node.arg
             valid = bool(CAMEL_CASE.fullmatch(name)) or name == "_"
 
-            if id(node) in externalParameters and name in SETUPTOOLS_PARAMETERS:
+            if id(node) in externalParameters and (estimatorPath or name in SETUPTOOLS_PARAMETERS):
                 valid = True
 
         elif isinstance(node, ast.Name):
@@ -115,7 +136,7 @@ def _NamingViolations(sourceText, relativePath, *, embedded=False):
             if isinstance(node.ctx, ast.Load):
                 valid = valid or bool(PASCAL_CASE.fullmatch(name) or TEST_CASE.fullmatch(name))
 
-                if id(node) in externalReferences and name in SETUPTOOLS_PARAMETERS:
+                if id(node) in externalReferences and (estimatorPath or name in SETUPTOOLS_PARAMETERS):
                     valid = True
 
             if relativePath == "docs/api-evaluation/sphinx/conf.py" and name in SPHINX_SETTINGS:
@@ -127,6 +148,9 @@ def _NamingViolations(sourceText, relativePath, *, embedded=False):
         elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
             name = node.attr
             valid = bool(CAMEL_CASE.fullmatch(name)) or _Dunder(name)
+
+            if estimatorPath and name in {"scale_", "n_features_in_", "feature_names_in_"}:
+                valid = True
 
             if relativePath == "tests/test_reproducible_artifacts.py" and name == "dry_run":
                 valid = True
@@ -190,6 +214,9 @@ def test_ExternalExceptionCannotHideOrdinarySnakeCaseLocals():
     assert {violation.rsplit(": ", 1)[-1] for violation in _NamingViolations(sourceText, "example.py")} == {
         "make_archive", "base_name", "root_dir", "archive_path",
     }
+    releaseTree = "def make_release_tree(self, base_dir, files):\n    archive_path = base_dir\n"
+    violations = _NamingViolations(releaseTree, "tools/packaged_discovery.py")
+    assert len(violations) == 1 and "archive_path" in violations[0]
 
 
 def test_AllTrackedPythonDeclarationsFollowProjectNaming():

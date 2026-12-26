@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fuzzyroutines"
-version = "2.1.0"
+version = "2.2.0.dev0"
 description = "Scalar fuzzy sets, membership functions, linguistic scales, and explicit fuzzy operators."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -30,18 +30,28 @@ classifiers = [
 keywords = ["fuzzy", "fuzzylogic", "fuzzyset", "logic", "math", "research", "science"]
 
 [project.optional-dependencies]
+config = ["jsonschema>=4.26,<5", "referencing>=0.37,<1"]
 numpy = ["numpy>=2.3.5,<3"]
+plot = ["matplotlib>=3.11.2,<4", "pillow>=12.3.0,<13"]
+sklearn = ["scikit-learn>=1.8,<2"]
+yaml = ["PyYAML>=6.0.3,<7"]
+
+[project.scripts]
+fuzzyroutines = "fuzzyroutines._cli:Main"
 
 [project.urls]
-Homepage = "https://github.com/Fuzzy-Technologies/FuzzyRoutines"
+Homepage = "https://fuzzy-technologies.com/FuzzyRoutines/"
+Documentation = "https://fuzzy-technologies.com/FuzzyRoutines/api/latest/en/"
+"Agent Quick Start" = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/agent-quickstart.md"
 Repository = "https://github.com/Fuzzy-Technologies/FuzzyRoutines"
 Issues = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues"
 
 [tool.setuptools.package-data]
-fuzzyroutines = ["py.typed"]
+fuzzyroutines = ["py.typed", "config-v1.schema.json"]
 
 [tool.setuptools.cmdclass]
-sdist = "tools.reproducible_artifacts.ReproducibleSdist"
+build_py = "tools.packaged_discovery.BuildPyWithDiscovery"
+sdist = "tools.packaged_discovery.SdistWithDiscovery"
 
 [tool.setuptools.packages.find]
 include = ["fuzzyroutines*"]

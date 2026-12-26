@@ -3,4 +3,9 @@
 
 include tools/__init__.py
 include tools/reproducible_artifacts.py
+include tools/packaged_discovery.py
+include tools/build_api_discovery.py
+include tools/documentation_gates.py
+include tools/locale_documentation.py
 include requirements-build.txt
+include CITATION.cff

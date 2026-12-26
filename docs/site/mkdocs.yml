@@ -39,6 +39,7 @@ nav:
   - Agent quick start: agent-quickstart.md
   - Worked scenarios:
       - Overview: guides/index.md
+      - Choose a method: guides/which-method.md
       - Temperature comfort: guides/temperature.md
       - Severity and abstention: guides/risk.md
       - Sensor criteria: guides/sensors.md
@@ -48,8 +49,14 @@ nav:
       - Historical Universal Fuzzy Scale: guides/universal-fuzzy-scale.md
       - Linguistic inputs and predictions: guides/linguistic-encoding.md
       - Optional NumPy batches: guides/numpy-batches.md
+      - Scientific plot export: guides/plot-export.md
       - Scale audit: guides/scale-audit.md
+      - Scale design comparison: guides/scale-design.md
+      - Quantile scale fitting: guides/scale-fitting.md
+      - scikit-learn pipelines: guides/sklearn.md
       - Mamdani and Sugeno inference: guides/inference.md
+      - Sampled rule audits: guides/rule-audit.md
+      - Sugeno rule batches: guides/sugeno-batches.md
       - Neural inputs and outputs: guides/neural-integration.md
       - Learning Sugeno rules: guides/differentiable-sugeno.md
       - Custom quality model: guides/custom.md
@@ -72,12 +79,24 @@ nav:
           - Package exports: api/modern/package.md
           - Alpha cuts: api/modern/alphacuts.md
           - Optional batches: api/modern/batches.md
+          - JSON configuration: api/modern/configuration.md
+          - Portable project configuration: api/modern/yaml.md
+          - Plot export: api/modern/plotting.md
           - Defuzzification: api/modern/defuzzification.md
           - Domains: api/modern/domain.md
           - Exceptions: api/modern/exceptions.md
           - Fuzzy sets: api/modern/fuzzysets.md
           - Rule inference: api/modern/inference.md
+          - Quantile scale fitting: api/modern/scale-fitting.md
+          - Sampled rule audits: api/modern/rule-audits.md
+          - Named model outputs: api/modern/composition.md
+          - Readable rules: api/modern/rule-grammar.md
+          - Affine input mapping: api/modern/input-mapping.md
+          - Sugeno rule batches: api/modern/sugeno-batches.md
+          - Rule diagnostics: api/modern/rule-diagnostics.md
           - Linguistic terms: api/modern/linguistic.md
+          - Scale builders: api/modern/scale-builders.md
+          - scikit-learn transformer: api/modern/sklearn.md
           - Membership functions: api/modern/membership.md
           - Scalar operators: api/modern/operators.md
           - Derived properties: api/modern/properties.md

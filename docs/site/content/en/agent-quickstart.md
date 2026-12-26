@@ -11,19 +11,22 @@ assistant needs a Python execution environment; a chat-only assistant can read
 and explain the example, but cannot honestly report that it executed it.
 No local PC, Docker, GPU, model provider or agent framework is required.
 
+[Choose between labels, rules and scores](guides/which-method.md).
+
+[Ten executable workflows](guides/which-method.md#ten-workflows).
+
 ## Copyable request
 
-> Read https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/ . Check Python first, install exactly FuzzyRoutines 2.1.0 (use the reviewed CI wheel if PyPI does not yet provide it), construct the historical Universal Fuzzy Scale using its supported modern API, and run the scale and illustrative risk recipes. Return the package version, inputs, five membership grades, selected label or no match, and numerical checks. If plotting is available, produce a headless graph. Explain the weak coverage near 0.17 and why membership grades are not probabilities. If execution is unavailable, say so and provide the commands without claiming results.
+> Read https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/ . Check Python first, install exactly FuzzyRoutines 2.1.0 from PyPI, and run the recipes from the `v2.1.0` source tag to construct the historical Universal Fuzzy Scale and classify illustrative risk scores. Return the package version, inputs, five membership grades, selected label or no match, and numerical checks. If plotting is available, produce a headless graph. Explain the weak coverage near 0.17 and why membership grades are not probabilities. If execution is unavailable, give the commands and label the results as expected.
 
 ## Version and capability map
 
-This guide targets **2.1.0** on CPython **3.13 or 3.14**. If that version
-is not yet available on PyPI, use the reviewed CI wheel instructions below.
-The [published 2.0.0 baseline](https://pypi.org/project/fuzzyroutines/2.0.0/)
-remains available for reproducing earlier results; its basic scalar recipe
-also works with 2.1. The `/latest/` route moves; the exact package pin and JSON
-`environment` record identify what was run. The standalone recipe imports
-no repository modules.
+This guide uses the [published 2.1.0 package](https://pypi.org/project/fuzzyroutines/2.1.0/)
+on CPython **3.13 or 3.14**. The standalone recipe comes from the `v2.1.0`
+source tag and imports no repository modules. The JSON `environment` record
+identifies the installed version. The hosted `/latest/` guide can change;
+see the [documentation version guide](https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/)
+when reproducing an earlier release.
 
 | Capability                | Basic scalar entry point                                        | Example                                                            |
 | ---                       | ---                                                             | ---                                                                |
@@ -32,9 +35,8 @@ no repository modules.
 | Fuzzy logic primitives    | `TNormPolicy`, `SNormPolicy`, `NegationPolicy`, set operations  | [Operators](guides/operators.md)                                   |
 | Cuts and numeric output   | `AlphaCut`, `SampleAlphaCut`, `Centroid`                        | [Alpha cuts](guides/alpha-cuts.md), [centroid](guides/centroid.md) |
 
-**Additional 2.1 capabilities:** use a matching 2.1 package for the APIs
-below. Installation instructions do not announce PyPI availability. The default
-scalar package still has no external runtime dependencies.
+**Additional 2.1 capabilities:** use the matching package for the APIs below.
+The default scalar package has no external runtime dependencies.
 
 | Capability                     | 2.1 entry point or scope                                                                                                                                         | Guide                                                                                                                                                                                                |
 | ---                            | ---                                                                                                                                                              | ---                                                                                                                                                                                                  |
@@ -44,7 +46,7 @@ scalar package still has no external runtime dependencies.
 | Optional NumPy batches         | `fuzzyroutines.batches.EvaluateMembershipBatch` and `FuzzifyBatch`, selected explicitly with `backend="numpy"`; optional `numpy` extra                           | [Batch shapes and limits](guides/numpy-batches.md)                                                                                                                                                   |
 | Neural inputs and outputs      | Repository CPU PyTorch example compares raw coordinates, label centroids and full membership vectors; a separate output head predicts membership grades          | [Example and ablations](guides/neural-integration.md)                                                                                                                                                |
 | Differentiable Sugeno research | Repository-only zero/first-order prototype, gradient checks and held-out comparisons; **no public tensor backend in 2.1**                                        | [Experiment and decision](guides/differentiable-sugeno.md)                                                                                                                                           |
-| Project homepage languages     | Website entry points, independent of the installed package                                                                                                       | [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/), [简体中文](https://fuzzy-technologies.github.io/FuzzyRoutines/zh-CN/) |
+| Project homepage languages     | Website entry points, independent of the installed package                                                                                                       | [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/)                                                                    |
 
 Membership grades are not probabilities. A term centroid is a representative
 coordinate, not a learned neural weight. `LinguisticCodec.AverageRepresentatives`
@@ -62,20 +64,16 @@ matches the installed artifact.
 
 ## Run without a checkout
 
-In a fresh environment, run these commands in order. The preflight stops before
-installation on unsupported Python. The recipe then requires the exact installed
-version, so an old `1.0.3` cannot masquerade as the modern API.
-
-Use the PyPI installation below when 2.1.0 is available there. Otherwise,
-install the reviewed wheel using the final section, then run the recipe commands
-below after the installation line.
+In a fresh environment, run these commands in Bash. The preflight stops the
+command chain before installation on unsupported Python. The recipe verifies
+the exact installed package version before calculating grades.
 
 ```bash
-python -c "import platform, sys; sys.exit(0 if platform.python_implementation() == 'CPython' and sys.version_info[:2] in ((3, 13), (3, 14)) else 'Use CPython 3.13 or 3.14; do not install on 3.12.')"
-python -m pip install fuzzyroutines==2.1.0
-curl -fLo agent_recipe.py https://fuzzy-technologies.github.io/FuzzyRoutines/recipes/agent_recipe.py
-python -I agent_recipe.py --expect-version 2.1.0 --output scale.json > scale.stdout.json
-python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --output risk.json > risk.stdout.json
+python -c "import platform, sys; sys.exit(0 if platform.python_implementation() == 'CPython' and sys.version_info[:2] in ((3, 13), (3, 14)) else 'Use CPython 3.13 or 3.14.')" &&
+python -m pip install fuzzyroutines==2.1.0 &&
+curl -fLo agent_recipe.py https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.1.0/examples/agent_recipe.py &&
+python -I agent_recipe.py --expect-version 2.1.0 --output scale.json > scale.stdout.json &&
+python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --output risk.json > risk.stdout.json &&
 python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --output weak.json > weak.stdout.json
 ```
 
@@ -84,6 +82,8 @@ Min tail; the selected label is **Low**. The risk example declares an illustrati
 0–100 score and divides it by 100: **75 → 0.75 → High = 1**. At **17 → 0.17**,
 the largest membership is only about **0.00212959**, so the risk threshold `0.1`
 produces **no match**, not a confident Min decision.
+
+The development [scale comparison](guides/scale-design.md#weak-winner) also checks a nearby weak winner, a tie and a gap in coverage.
 
 Each command writes valid JSON to stdout and, with `--output`, the same JSON to
 a file. The evidence contains package/Python versions, input normalization,
@@ -108,29 +108,9 @@ The JSON adds the figure hash and Matplotlib version. Repeated runs with the sam
 pinned toolchain and inputs produce identical image bytes.
 
 ```bash
-curl -fLo requirements-plots.txt https://fuzzy-technologies.github.io/FuzzyRoutines/recipes/requirements-plots.txt
-python -m pip install -r requirements-plots.txt
+curl -fLo requirements-plots.txt https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.1.0/docs/requirements-plots.txt &&
+python -m pip install -r requirements-plots.txt &&
 python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --plot risk.svg > plot.stdout.json
 ```
 
 [![Historical curves beside the five memberships at 0.17; all grades fall below the 0.1 decision threshold.](assets/figures/agent-risk.svg)](assets/figures/agent-risk.svg)
-
-## Check an explicit 2.1 candidate
-
-Obtain the candidate wheel from its CI artifact and use a fresh supported
-Python environment. After downloading `agent_recipe.py` as above, set
-`FUZZYROUTINES_WHEEL` to the wheel's absolute local path and
-`FUZZYROUTINES_VERSION` to its exact metadata version. These values must come
-from that artifact, not from a guessed PyPI version.
-
-```bash
-: "${FUZZYROUTINES_WHEEL:?Set the absolute path to the candidate wheel}"
-: "${FUZZYROUTINES_VERSION:?Set the exact candidate version}"
-python -m pip install --no-deps "$FUZZYROUTINES_WHEEL"
-python -I agent_recipe.py --expect-version "$FUZZYROUTINES_VERSION" --output candidate.json > candidate.stdout.json
-```
-
-This checks the preserved basic scalar recipe against the candidate; it does
-not test every new feature. Follow the corresponding guides for codec,
-inference, optional batches and repository examples. Keep the wheel hash,
-source revision, JSON and any image together when reporting a result.

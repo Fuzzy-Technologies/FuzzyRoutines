@@ -308,6 +308,13 @@ jobs:
             --only-binary=:all: --index-url https://pypi.org/simple \
             --require-hashes -r published-evidence/requirements-published.txt
           cd "$RUNNER_TEMP"
+          wheelPath="$(find "$GITHUB_WORKSPACE/dist" -maxdepth 1 -name '*.whl' -print -quit)"
+          read -r wheelDigest _ < <(sha256sum "$wheelPath")
+          acceptanceRoot="$RUNNER_TEMP/published-agent-acceptance-${{ matrix.python-version }}"
+          "$venvPath/bin/python" -I "$GITHUB_WORKSPACE/tools/verify_installed_executables.py" \
+            --consumer-only --wheel "$wheelPath" --sha256 "$wheelDigest" \
+            --revision "$(cat "$GITHUB_WORKSPACE/dist/source-revision.txt")" --artifact-directory "$acceptanceRoot"
+          cp -a "$acceptanceRoot" "$GITHUB_WORKSPACE/published-evidence/agent-acceptance"
           "$venvPath/bin/python" -I "$GITHUB_WORKSPACE/tools/verify_installed_executables.py" \
             --artifact-directory "$GITHUB_WORKSPACE/published-evidence/installed-examples"
 

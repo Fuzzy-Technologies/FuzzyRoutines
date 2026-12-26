@@ -5,8 +5,8 @@
 
 """Deterministic centroid defuzzification for continuous scalar fuzzy sets.
 
-Analytical moments are used for the supported polynomial and Gaussian
-membership families. Other continuous callables use explicitly configured
+Analytical moments are used for point-defined curves and supported polynomial
+and Gaussian families. Other continuous callables use explicitly configured
 adaptive Simpson quadrature. Importing this module performs no evaluation or
 I/O.
 """
@@ -18,10 +18,12 @@ from fractions import Fraction
 from heapq import heappop, heappush
 from itertools import pairwise
 from numbers import Integral, Rational
-from typing import cast
+from typing import Literal, cast
 
+from fuzzyroutines._point_geometry import _PieceMoments, _PointPieces, _RequirePointUniverse
 from fuzzyroutines.domain import (
     ContinuousUniverse,
+    DiscreteUniverse,
     IntegrationDomain,
 )
 from fuzzyroutines.exceptions import (
@@ -30,7 +32,7 @@ from fuzzyroutines.exceptions import (
     NumericalError,
     UndefinedResultError,
 )
-from fuzzyroutines.fuzzysets import ScalarFuzzySet, _ContinuousAnalyticalSource
+from fuzzyroutines.fuzzysets import ScalarFuzzySet, _ContinuousAnalyticalSource, _ContinuousPointSource
 from fuzzyroutines.membership import (
     MembershipCallable,
     MembershipScalar,
@@ -555,8 +557,9 @@ def Centroid(
 
     The result is
     $\int x\mu(x)\;\mathrm{d}x / \int \mu(x)\;\mathrm{d}x$. Piecewise-polynomial and Gaussian
-    `MFunction` sources use analytical moments when the closed form is stable;
-    all other callables use adaptive Simpson quadrature.
+    `MFunction` sources use analytical moments when the closed form is stable.
+    Built-in piecewise-linear memberships use exact rational segment moments
+    and return their rational ratio. Other callables use adaptive Simpson quadrature.
 
     Args:
         fuzzySet: Continuous scalar fuzzy set evaluated without retained state.
@@ -569,7 +572,8 @@ def Centroid(
 
     Raises:
         InvalidParameterTypeError: The set, universe, domain, or policy has the wrong type.
-        InvalidDomainError: The domain lies outside the universe.
+        InvalidDomainError: The domain lies outside the universe or extends
+            beyond an error-boundary piecewise-linear membership's knots.
         UndefinedResultError: Membership area is zero or a computed moment or
             centroid is non-finite.
         NumericalError: A nonzero adaptive area or moment estimate/sample
@@ -590,6 +594,31 @@ def Centroid(
     """
 
     return _Centroid(fuzzySet, integrationDomain, policy, UndefinedResultError)
+
+
+def _RequireClosedDomain(integrationDomain: IntegrationDomain) -> None:
+    """Require the declared interval and its standard containment checks."""
+
+    contains, validate = integrationDomain.Contains, integrationDomain.ValidateWithin
+
+    if (
+        getattr(contains, "__func__", None) is not IntegrationDomain.Contains
+        or getattr(contains, "__self__", None) is not integrationDomain
+        or getattr(validate, "__func__", None) is not IntegrationDomain.ValidateWithin
+        or getattr(validate, "__self__", None) is not integrationDomain
+    ):
+        raise InvalidParameterTypeError("exact geometry requires standard closed integration-domain membership")
+
+
+def _MakeNonFiniteCentroidError(errorType: type[Exception], message: str) -> Exception:
+    """Mark a non-finite calculation without changing the boundary's error type."""
+
+    error = errorType(message)
+
+    if isinstance(error, UndefinedResultError):
+        error._nonFiniteCentroid = True
+
+    return error
 
 
 def _Centroid(
@@ -619,7 +648,28 @@ def _Centroid(
     elif not isinstance(policy, CentroidPolicy):
         raise InvalidParameterTypeError("policy must be a CentroidPolicy")
 
+    pointSource = _ContinuousPointSource(fuzzySet)
+
+    if pointSource is not None:
+        _RequirePointUniverse(fuzzySet.universe)
+        _RequireClosedDomain(integrationDomain)
+
     integrationDomain.ValidateWithin(fuzzySet.universe)
+
+    if pointSource is not None:
+        window = ContinuousUniverse(integrationDomain.left, integrationDomain.right, True, True)
+        pointArea, pointMoment = Fraction(0), Fraction(0)
+
+        for piece in _PointPieces(pointSource, window):
+            pieceArea, pieceMoment = _PieceMoments(piece)
+            pointArea += pieceArea
+            pointMoment += pieceMoment
+
+        if pointArea == 0:
+            raise undefinedError("centroid is undefined for zero membership area")
+
+        return pointMoment / pointArea
+
     analyticalSource = _ContinuousAnalyticalSource(fuzzySet)
     moments = None
 
@@ -658,7 +708,7 @@ def _Centroid(
             exactCentroid = exactMoment / exactArea if exactInputs else float(exactMoment / exactArea)
 
             if not math.isfinite(exactCentroid):
-                raise undefinedError("centroid must be finite")
+                raise _MakeNonFiniteCentroidError(undefinedError, "centroid must be finite")
 
             return exactCentroid
 
@@ -671,7 +721,7 @@ def _Centroid(
     area, firstMoment = moments
 
     if not math.isfinite(area) or not math.isfinite(firstMoment):
-        raise undefinedError("centroid moments must be finite")
+        raise _MakeNonFiniteCentroidError(undefinedError, "centroid moments must be finite")
 
     if area <= 0:
         raise undefinedError("centroid is undefined for zero membership area")
@@ -679,9 +729,67 @@ def _Centroid(
     centroid = firstMoment / area
 
     if not math.isfinite(centroid):
-        raise undefinedError("centroid must be finite")
+        raise _MakeNonFiniteCentroidError(undefinedError, "centroid must be finite")
 
     if not integrationDomain.Contains(centroid):
         raise NumericalError("centroid is outside integration domain at working precision")
 
     return centroid
+
+
+def Defuzzify(
+    fuzzySet: ScalarFuzzySet,
+    method: Literal["centroid", "bisector", "som", "mom", "lom"],
+    integrationDomain: IntegrationDomain | None = None,
+) -> MembershipScalar:
+    """Select an explicit finite-mass or continuous defuzzification method.
+
+    Args:
+        fuzzySet: Scalar set on a finite discrete universe or a continuous interval.
+        method: Centroid, leftmost half-mass bisector, or smallest, mean or
+            largest maximizing coordinate (som, mom, lom).
+        integrationDomain: Closed finite window required only for continuous sets.
+
+    Returns:
+        A coordinate, possibly between atoms. Maximal plateaus are weighted by
+        their union length. With only isolated maxima, each has equal weight.
+
+    Raises:
+        InvalidParameterTypeError: Invalid set or missing continuous domain.
+        InvalidParameterError: Unknown method, invalid domain or unsupported geometry.
+        UndefinedResultError: No positive mass or attained maximum for this method.
+        NumericalError: Centroid convergence or numerical evaluation failed.
+
+    Notes:
+        Discrete grades are atom masses. Continuous centroid delegates to Centroid.
+        Other continuous methods accept triangles, trapezoids and explicit linear
+        knots, including their min-clipped or product-scaled maximum aggregates.
+        Piece areas and ties use exact ratios. A curved cumulative-area root is
+        bracketed to within one segment width divided by two to the power 64.
+    """
+
+    from ._defuzzifiers import _ContinuousValue, _DiscreteValue
+
+    if not isinstance(fuzzySet, ScalarFuzzySet):
+        raise InvalidParameterTypeError("fuzzySet must be a ScalarFuzzySet")
+
+    if not isinstance(method, str) or method not in ("centroid", "bisector", "som", "mom", "lom"):
+        raise InvalidParameterError("unknown defuzzification method")
+
+    if isinstance(fuzzySet.universe, DiscreteUniverse):
+        if integrationDomain is not None:
+            raise InvalidParameterError("a discrete universe requires no integration window")
+
+        return _DiscreteValue(fuzzySet, fuzzySet.universe, method)
+
+    if not isinstance(integrationDomain, IntegrationDomain):
+        raise InvalidParameterTypeError("a continuous set requires an IntegrationDomain")
+
+    if method == "centroid":
+        return Centroid(fuzzySet, integrationDomain)
+
+    _RequireClosedDomain(integrationDomain)
+    integrationDomain.ValidateWithin(fuzzySet.universe)
+    window = ContinuousUniverse(integrationDomain.left, integrationDomain.right, leftClosed=True, rightClosed=True)
+
+    return _ContinuousValue(fuzzySet, window, method)

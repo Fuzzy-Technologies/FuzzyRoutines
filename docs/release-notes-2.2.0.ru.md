@@ -1,0 +1,58 @@
+<!--
+SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# Проверка FuzzyRoutines 2.2.0.dev0
+
+[English](release-notes-2.2.0.md) · [Результаты приёмки](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/432)
+
+Возьмите wheel и исходники из одного коммита. Поддерживаются CPython 3.13 и
+3.14. [Поддержка 3.15 остаётся экспериментальной](adr/0032-python-support-matrix.md).
+[Опубликованная стабильная версия](https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.1.0)
+остаётся прежней — 2.1.0. Существующие скалярные вызовы менять не требуется.
+
+## Запуск проекта
+
+Откройте копию репозитория на проверенном коммите. Файл
+[проекта для примера](../examples/workflows.yaml) есть в репозитории.
+В wheel и исходный дистрибутив пакета примеры не входят. Поместите
+проверенный wheel в каталог `dist` в корне репозитория и создайте чистое
+окружение.
+
+```sh
+python -m pip install "dist/fuzzyroutines-2.2.0.dev0-py3-none-any.whl[config,yaml,plot,numpy]"
+python -I -m fuzzyroutines --version
+python -I -m fuzzyroutines infer --project examples/workflows.yaml --evaluation fan
+python -I -m fuzzyroutines plot --project examples/workflows.yaml --rules --evaluation fan --output fan.svg
+```
+
+Проверьте версию `2.2.0.dev0`, требуемую долю мощности вентилятора `37/96`
+с допуском `1e-10` и новый файл SVG. Среди [десяти сценариев](recipes/workflow-scenario-map.ru.md)
+есть повторный расчёт с ограничением и диагностика по выборке.
+Для пакетного вывода Сугено используйте [NumPy](site/content/ru/guides/sugeno-batches.md).
+Для [обучения шкалы внутри каждого разбиения](recipes/fuzzy-pipeline.ru.md)
+добавьте `sklearn`. Несколько именованных выходов показаны
+[в отдельном примере с JSON](recipes/named-outputs.ru.md).
+
+## Как проверить решение
+
+После импорта вызовите `help(fuzzyroutines)`. Через `importlib.resources.files("fuzzyroutines")`
+откройте `offline/quick-start.ru.md`, `offline/api-cheatsheet.ru.md` и
+`offline/api-index.json` из установленного пакета. Скалярное ядро работает
+без дополнений. [Сравните методы](site/content/ru/guides/which-method.md)
+и выберите метку, результат вывода по правилам или взвешенную оценку.
+
+Если [победивший терм выражен слабо](site/content/ru/guides/scale-design.md#weak-winner),
+изучите все степени. Политика `FuzzificationPolicy(tiePolicy="last", minimumConfidence=0.1)`
+сохраняет исторический порядок выбора при равенстве и снимает выбор при
+максимуме не выше порога. Проверяйте `isMatch` перед обращением к
+`selectedTerms`. Степень показывает соответствие терму. Для оценки
+вероятности события нужна отдельная калибровка.
+
+[Аудит правил](site/content/ru/api/modern/rule-audits.md) показывает
+контрпримеры на выборке. Отсутствие нарушений на сетке не доказывает
+глобальную монотонность. [Границы при пропуске входа](adr/0035-multifactor-scoring.md)
+следуют из допущений модели. Обучаемый вывод Сугено, нечёткость второго
+типа, статистические интервалы, адаптация и повторное использование
+вычислений для разных параметров остаются темами исследований.

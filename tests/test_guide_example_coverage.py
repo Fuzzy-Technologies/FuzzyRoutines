@@ -92,7 +92,7 @@ def test_CanonicalRootExportsCannotSilentlyChangeTheirTarget(monkeypatch):
     monkeypatch.setattr(fuzzyroutines, "Triangle", object())
 
     with pytest.raises(RuntimeError, match="canonical root alias: Triangle"):
-        COVERAGE["PublicTargets"]()
+        COVERAGE["BuildReport"](examples={})
 
 
 def test_BuiltinExceptionCategoriesRequireConstructedInstances():
@@ -113,7 +113,35 @@ def test_AllPublishedPublicExamplesAndTheirIndexAreCurrent():
 
     assert report["symbolCount"] >= 190 and not report["missing"]
     COVERAGE["ValidateIndex"](report, COVERAGE["INDEX_PATH"].read_text())
-    assert report["omittedOptionalPages"] == ["guides/numpy-batches.md"]
+    assert report["omittedOptionalPages"] == [
+        "api/modern/configuration.md", "api/modern/sklearn.md", "api/modern/yaml.md", "guides/numpy-batches.md",
+        "guides/plot-export.md", "guides/scale-fitting.md", "guides/sklearn.md", "guides/sugeno-batches.md",
+    ]
+
+    transformerNames = {
+        name.removeprefix("fuzzyroutines.sklearn_integration.") for name in report["omittedOptionalSymbols"]
+        if name.startswith("fuzzyroutines.sklearn_integration.")
+    }
+    assert transformerNames == {
+        "FuzzyTransformer", "FuzzyTransformer.fit", "FuzzyTransformer.transform",
+        "FuzzyTransformer.get_feature_names_out", "FuzzyTransformer.set_params",
+    }
+
+    grammarNames = {
+        name.removeprefix("fuzzyroutines.rule_grammar.") for name in report["omittedOptionalSymbols"]
+        if name.startswith("fuzzyroutines.rule_grammar.")
+    }
+    assert grammarNames == {"BindRule", "BoundRule", "BoundRule.ToWire", "FormatConfiguredRule"}
+
+    configurationNames = {
+        name.removeprefix("fuzzyroutines.configuration.") for name in report["omittedOptionalSymbols"]
+        if name.startswith("fuzzyroutines.configuration.")
+    }
+    assert configurationNames == {
+        "AssembleModel", "ConfigurationError", "DumpModel", "LoadModel", "MamdaniBinding",
+        "MamdaniCentroid", "MamdaniDefuzzification", "ModelConfiguration", "ScaleDefinition",
+        "ScaleRepresentatives", "SugenoBinding",
+    }
 
 
 def test_OptionalScopesAreReportedAndCannotProduceAFullIndex():
@@ -158,6 +186,35 @@ def test_CoreIndexValidationRejectsMissingChangedAndDuplicateRows():
             COVERAGE["ValidateIndex"](scopedReport, invalidIndex)
 
 
+def test_PartialIndexValidationKeepsHigherRankedOmittedExamples():
+    """A full index can show an omitted extra ahead of another extra that ran."""
+
+    name = "fuzzyroutines.Triangle"
+    core = "canonical-guides-temperature-1"
+    config = "canonical-api-modern-configuration-1"
+    numpy = "canonical-guides-numpy-batches-1"
+    fullReport = {
+        "missing": [], "symbolCount": 1, "exampleCount": 3,
+        "coverage": {name: [core, config, numpy]},
+        "omittedOptionalPages": [], "omittedOptionalSymbols": [],
+    }
+    index = COVERAGE["RenderIndex"](fullReport)
+    partialReport = dict(
+        fullReport, coverage={name: [core, numpy]}, exampleCount=2,
+        omittedOptionalPages=["api/modern/configuration.md"],
+    )
+
+    COVERAGE["ValidateIndex"](partialReport, index)
+
+    for invalidIndex in (
+        index.replace("[temperature, block 1](temperature.md); ", ""),
+        index.replace("[configuration, block 1]", "[configuration, block 0]"),
+        index.replace("[temperature, block 1]", "[temperature, block 9]"),
+    ):
+        with pytest.raises(RuntimeError, match="stale core row"):
+            COVERAGE["ValidateIndex"](partialReport, invalidIndex)
+
+
 def test_OptionalCoverageCliWritesFullEvidenceAndValidatesCoreSubset(tmpPath):
     """Exercise JSON stdout and file outputs without requiring an optional backend."""
 
@@ -165,7 +222,10 @@ def test_OptionalCoverageCliWritesFullEvidenceAndValidatesCoreSubset(tmpPath):
     files = {
         "fuzzyroutines/__init__.py": 'from fuzzyroutines.membership import Triangle\n__all__ = ["Triangle"]\n',
         "fuzzyroutines/membership.py": 'def Triangle():\n    return 1\n',
-        "fuzzyroutines/batches.py": 'def Batch():\n    return 2\n',
+        "fuzzyroutines/batches.py": (
+            'import os\nif "FUZZY_TEST_OPTIONAL" not in os.environ:\n    raise ImportError("optional module unavailable")\n'
+            'def Batch():\n    return 2\n'
+        ),
         "docs/site/content/en/guides/core.md": '```python\nfrom fuzzyroutines import Triangle\nassert Triangle() == 1\n```\n',
         "docs/site/content/en/guides/numpy-batches.md": '```python\nfrom fuzzyroutines.batches import Batch\nassert Batch() == 2\n```\n',
         "docs/site/api-coverage.toml": '''schemaVersion = 1
@@ -210,9 +270,11 @@ id = "symbol:fuzzyroutines.batches.Batch"
         reportPath = tmpPath / f"{mode}.json"
         stdoutPath = tmpPath / f"{mode}-stdout.json"
 
+        modeEnvironment = dict(environment, FUZZY_TEST_OPTIONAL="1") if mode == "full" else environment
+
         with stdoutPath.open("w", encoding="utf-8") as stdout:
             result = subprocess.run(command + arguments + ["--output", str(reportPath)], cwd=tmpPath,
-                                    env=environment, stdout=stdout, stderr=subprocess.PIPE, text=True, check=False)
+                                    env=modeEnvironment, stdout=stdout, stderr=subprocess.PIPE, text=True, check=False)
 
         assert result.returncode == 0, result.stderr
         summary = json.loads(stdoutPath.read_text(encoding="utf-8"))

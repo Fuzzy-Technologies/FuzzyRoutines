@@ -1,0 +1,149 @@
+# SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+kind: project
+schemaVersion: 1
+models:
+  historical:
+    kind: model
+    memberships:
+      high:
+        family: bell
+        parameters: {left: 0.6, plateauEnd: 0.77, plateauStart: 0.66}
+      low:
+        family: bell
+        parameters: {left: 0.17, plateauEnd: 0.34, plateauStart: 0.23}
+      max:
+        family: s_shoulder
+        parameters: {left: 0.77, right: 0.95}
+      med:
+        family: bell
+        parameters: {left: 0.34, plateauEnd: 0.6, plateauStart: 0.4}
+      min:
+        family: hyperbolic
+        parameters: {cutoff: 0, exponent: 20, scale: 8}
+    scales:
+      universal:
+        fuzzification: {minimumConfidence: 0, tiePolicy: last, tieTolerance: 0}
+        representatives:
+          policy: {absoluteTolerance: 1.0e-12, maximumDepth: 20, relativeTolerance: 1.0e-10}
+          windows:
+            high: {left: 0.6, right: 0.83}
+            low: {left: 0.17, right: 0.4}
+            max: {left: 0.77, right: 1}
+            med: {left: 0.34, right: 0.66}
+            min: {left: 0, right: 0.23}
+        terms:
+        - {id: min, membership: min, name: Min}
+        - {id: low, membership: low, name: Low}
+        - {id: med, membership: med, name: Med}
+        - {id: high, membership: high, name: High}
+        - {id: max, membership: max, name: Max}
+        universe: normalized
+    schemaVersion: 1
+    universes:
+      normalized: {kind: continuous, left: 0, leftClosed: true, right: 1, rightClosed: true}
+  fan:
+    kind: model
+    schemaVersion: 1
+    universes:
+      unit: {kind: continuous, left: 0, right: 1, leftClosed: true, rightClosed: true}
+    memberships:
+      low:
+        family: triangle
+        parameters: {left: -1, peak: 0, right: 1}
+      high:
+        family: triangle
+        parameters: {left: 0, peak: 1, right: 2}
+    scales:
+      level:
+        universe: unit
+        terms:
+        - {id: low, membership: low, name: Low}
+        - {id: high, membership: high, name: High}
+    inference:
+      kind: mamdani
+      inputs:
+      - {id: demand, name: demand, scale: level}
+      policy:
+        conjunction: logic
+        disjunction: logic
+        negation: {family: standard}
+      rules:
+      - id: low
+        name: low
+        antecedent: {kind: term, input: demand, term: low}
+        consequent: low
+        weight: 1
+      - id: high
+        name: high
+        antecedent: {kind: term, input: demand, term: high}
+        consequent: high
+        weight: 1
+      activation: logic
+      aggregation: logic
+      output: {id: duty, name: duty, scale: level}
+      centroid:
+        domain: {left: 0, right: 1}
+        policy: {absoluteTolerance: 1.0e-12, relativeTolerance: 1.0e-10, maximumDepth: 20}
+  score:
+    kind: model
+    schemaVersion: 1
+    universes:
+      unit: {kind: continuous, left: 0, right: 1, leftClosed: true, rightClosed: true}
+    memberships:
+      low:
+        family: triangle
+        parameters: {left: -1, peak: 0, right: 1}
+      high:
+        family: triangle
+        parameters: {left: 0, peak: 1, right: 2}
+    scales:
+      level:
+        universe: unit
+        terms:
+        - {id: low, membership: low, name: Low}
+        - {id: high, membership: high, name: High}
+    inference:
+      kind: sugeno
+      inputs:
+      - {id: risk, name: risk, scale: level}
+      - {id: load, name: load, scale: level}
+      policy:
+        conjunction: logic
+        disjunction: logic
+        negation: {family: standard}
+      rules:
+      - id: base
+        name: base
+        antecedent:
+          kind: all
+          operands:
+          - {kind: term, input: risk, term: low}
+          - {kind: term, input: load, term: high}
+        consequent: {kind: constant, value: 0.2}
+        weight: 0.5
+      - id: adjust
+        name: adjust
+        antecedent:
+          kind: any
+          operands:
+          - {kind: term, input: risk, term: high}
+          - kind: not
+            operand: {kind: term, input: load, term: high}
+        consequent:
+          kind: affine
+          intercept: 0.5
+          coefficients:
+          - {input: risk, value: 0.5}
+        weight: 1
+      outputUniverse: unit
+evaluations:
+  fan:
+    model: fan
+    inputs: {demand: 0.25}
+    trace: true
+  score:
+    model: score
+    inputs: {risk: 0.25, load: 0.75}
+    trace: true

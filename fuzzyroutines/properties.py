@@ -12,11 +12,13 @@ continuous sampling returns a separate result type that records its numerical
 provenance and cannot be mistaken for exact mathematical support.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import pairwise
 from typing import cast, overload
 
+from fuzzyroutines._point_geometry import _PointPiece, _PointPieces
 from fuzzyroutines.domain import (
     ContinuousUniverse,
     DiscreteUniverse,
@@ -34,7 +36,10 @@ from fuzzyroutines.membership import (
     _GetAnalyticalSource,
     _LegacyAnalyticalAdapter,
 )
-from fuzzyroutines.numeric import _RequireFiniteReal, _RequireGrade
+from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal, _RequireGrade
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
+
+type _FormulaMembership = MembershipFunction | _AnalyticalSource | _LegacyAnalyticalAdapter
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,17 +79,19 @@ class ContinuousInterval:
             object.__setattr__(self, "right", _RequireFiniteReal(self.right, "right"))
 
         if self.left is not None and self.right is not None:
-            if cast(float, self.left) > cast(float, self.right):
+            left, right = _ExactRealRatio(self.left), _ExactRealRatio(self.right)
+
+            if left > right:
                 raise InvalidDomainError("continuous interval endpoints must satisfy left <= right")
 
-            if self.left == self.right and not (self.leftClosed and self.rightClosed):
+            if left == right and not (self.leftClosed and self.rightClosed):
                 raise InvalidDomainError("a singleton interval must be closed at both endpoints")
 
     @property
     def isSingleton(self) -> bool:
         """Return whether this component represents exactly one coordinate."""
 
-        return self.left is not None and self.left == self.right
+        return self.left is not None and self.right is not None and _ExactRealRatio(self.left) == _ExactRealRatio(self.right)
 
     def Contains(self, coordinate: MembershipScalar) -> bool:
         """Return whether a finite coordinate belongs to this interval.
@@ -100,17 +107,21 @@ class ContinuousInterval:
             ValueError: If the coordinate is not finite.
         """
 
-        coordinate = _RequireFiniteReal(coordinate, "coordinate")
+        position = _ExactRealRatio(_RequireFiniteReal(coordinate, "coordinate"))
 
-        if self.left is not None and (
-            coordinate < cast(float, self.left) or (coordinate == self.left and not self.leftClosed)
-        ):
-            return False
+        if self.left is not None:
+            left = _ExactRealRatio(self.left)
 
-        return not (
-            self.right is not None
-            and (coordinate > cast(float, self.right) or (coordinate == self.right and not self.rightClosed))
-        )
+            if position < left or (position == left and not self.leftClosed):
+                return False
+
+        if self.right is not None:
+            right = _ExactRealRatio(self.right)
+
+            if position > right or (position == right and not self.rightClosed):
+                return False
+
+        return True
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,11 +148,13 @@ class ContinuousRegion:
             if leftInterval.right is None or rightInterval.left is None:
                 raise InvalidDomainError("continuous region intervals must be strictly ordered")
 
-            if cast(float, leftInterval.right) > cast(float, rightInterval.left):
+            leftEnd, rightStart = _ExactRealRatio(leftInterval.right), _ExactRealRatio(rightInterval.left)
+
+            if leftEnd > rightStart:
                 raise InvalidDomainError("continuous region intervals must not overlap")
 
             if (
-                leftInterval.right == rightInterval.left
+                leftEnd == rightStart
                 and leftInterval.rightClosed
                 and rightInterval.leftClosed
             ):
@@ -193,7 +206,7 @@ class DiscreteRegion:
             for pointIndex, point in enumerate(self.points)
         )
 
-        if any(leftPoint >= rightPoint for leftPoint, rightPoint in pairwise(validatedPoints)):
+        if any(leftPoint >= rightPoint for leftPoint, rightPoint in pairwise(map(_ExactRealRatio, validatedPoints))):
             raise InvalidDomainError("discrete region points must be strictly increasing and distinct")
 
         object.__setattr__(self, "points", validatedPoints)
@@ -218,13 +231,14 @@ class DiscreteRegion:
             ValueError: If the coordinate is not finite.
         """
 
-        coordinate = _RequireFiniteReal(coordinate, "coordinate")
-        return coordinate in self.points
+        position = _ExactRealRatio(_RequireFiniteReal(coordinate, "coordinate"))
+
+        return position in map(_ExactRealRatio, self.points)
 
 
 @dataclass(frozen=True, slots=True)
 class ContinuousFuzzyProperties:
-    """Exact analytical derived properties on a continuous universe.
+    """Exact derived properties on a continuous universe.
 
     Attributes:
         universe: Continuous universe on which all regions are restricted.
@@ -232,7 +246,7 @@ class ContinuousFuzzyProperties:
         supportClosure: Closure of `positiveSupport` within the universe.
         core: Coordinates whose membership equals one.
         boundary: Coordinates whose membership lies strictly between zero and
-            one under the analytical family contract.
+            one under the declared membership geometry.
         height: Exact supremum of membership grades on the universe.
     """
 
@@ -267,7 +281,7 @@ class ContinuousFuzzyProperties:
 
     @property
     def isExact(self) -> bool:
-        """State that interval geometry came from an analytical family contract."""
+        """State that interval geometry came from an exact membership contract."""
 
         return True
 
@@ -298,7 +312,7 @@ class DiscreteFuzzyProperties:
         if not isinstance(self.universe, DiscreteUniverse):
             raise InvalidParameterTypeError("universe must be a DiscreteUniverse")
 
-        universePoints = set(self.universe.points)
+        universePoints = set(map(_ExactRealRatio, self.universe.points))
 
         for fieldName in ("positiveSupport", "supportClosure", "core", "boundary"):
             region = getattr(self, fieldName)
@@ -306,7 +320,7 @@ class DiscreteFuzzyProperties:
             if not isinstance(region, DiscreteRegion):
                 raise InvalidParameterTypeError(f"{fieldName} must be a DiscreteRegion")
 
-            if not set(region.points) <= universePoints:
+            if not set(map(_ExactRealRatio, region.points)) <= universePoints:
                 raise InvalidDomainError(f"{fieldName} must lie within the declared universe")
 
         height = _RequireFiniteReal(self.height, "height")
@@ -432,11 +446,11 @@ def _IntersectIntervals(
         left = rightInterval.left
         leftClosed = rightInterval.leftClosed
 
-    elif rightInterval.left is None or cast(float, leftInterval.left) > cast(float, rightInterval.left):
+    elif rightInterval.left is None or _ExactRealRatio(leftInterval.left) > _ExactRealRatio(rightInterval.left):
         left = leftInterval.left
         leftClosed = leftInterval.leftClosed
 
-    elif cast(float, rightInterval.left) > cast(float, leftInterval.left):
+    elif _ExactRealRatio(rightInterval.left) > _ExactRealRatio(leftInterval.left):
         left = rightInterval.left
         leftClosed = rightInterval.leftClosed
 
@@ -448,11 +462,11 @@ def _IntersectIntervals(
         right = rightInterval.right
         rightClosed = rightInterval.rightClosed
 
-    elif rightInterval.right is None or cast(float, leftInterval.right) < cast(float, rightInterval.right):
+    elif rightInterval.right is None or _ExactRealRatio(leftInterval.right) < _ExactRealRatio(rightInterval.right):
         right = leftInterval.right
         rightClosed = leftInterval.rightClosed
 
-    elif cast(float, rightInterval.right) < cast(float, leftInterval.right):
+    elif _ExactRealRatio(rightInterval.right) < _ExactRealRatio(leftInterval.right):
         right = rightInterval.right
         rightClosed = rightInterval.rightClosed
 
@@ -460,10 +474,11 @@ def _IntersectIntervals(
         right = leftInterval.right
         rightClosed = leftInterval.rightClosed and rightInterval.rightClosed
 
-    if left is not None and right is not None and (
-        cast(float, left) > cast(float, right) or (left == right and not (leftClosed and rightClosed))
-    ):
-        return None
+    if left is not None and right is not None:
+        start, end = _ExactRealRatio(left), _ExactRealRatio(right)
+
+        if start > end or (start == end and not (leftClosed and rightClosed)):
+            return None
 
     return ContinuousInterval(left, right, leftClosed, rightClosed)
 
@@ -497,7 +512,82 @@ def _ClosureWithin(region: ContinuousRegion, universe: ContinuousUniverse) -> Co
         )
         for interval in region.intervals
     )
-    return ContinuousRegion(closedIntervals)
+    return _CoalesceIntervals(closedIntervals)
+
+
+def _CoalesceIntervals(intervals: Iterable[ContinuousInterval]) -> ContinuousRegion:
+    """Join ordered intervals touching at an included endpoint."""
+
+    result: list[ContinuousInterval] = []
+
+    for interval in intervals:
+        previous = result[-1] if result else None
+
+        if (
+            previous is not None and previous.right is not None and interval.left is not None
+            and _ExactRealRatio(previous.right) == _ExactRealRatio(interval.left)
+            and (previous.rightClosed or interval.leftClosed)
+        ):
+            result[-1] = ContinuousInterval(previous.left, interval.right, previous.leftClosed, interval.rightClosed)
+
+        else:
+            result.append(interval)
+
+    return ContinuousRegion(tuple(result))
+
+
+def _PointBandInterval(
+    piece: _PointPiece, minimum: Fraction, maximum: Fraction, minimumClosed: bool, maximumClosed: bool,
+) -> ContinuousInterval | None:
+    """Invert a grade band on an affine piece without extrapolating beyond it."""
+
+    lower = max(minimum, min(piece.leftGrade, piece.rightGrade))
+    upper = min(maximum, max(piece.leftGrade, piece.rightGrade))
+    lowerClosed = (lower != minimum or minimumClosed) and (lower != maximum or maximumClosed)
+    upperClosed = (upper != minimum or minimumClosed) and (upper != maximum or maximumClosed)
+
+    if lower > upper or lower == upper and not (lowerClosed and upperClosed):
+        return None
+
+    interval = ContinuousInterval(piece.left, piece.right, piece.leftClosed, piece.rightClosed)
+
+    if piece.leftGrade == piece.rightGrade:
+        return interval
+
+    assert piece.left is not None and piece.right is not None
+    inverseSlope = (piece.right - piece.left) / (piece.rightGrade - piece.leftGrade)
+    start = piece.left + (lower - piece.leftGrade) * inverseSlope
+    end = piece.left + (upper - piece.leftGrade) * inverseSlope
+
+    if inverseSlope < 0:
+        start, end, lowerClosed, upperClosed = end, start, upperClosed, lowerClosed
+
+    return _IntersectIntervals(interval, ContinuousInterval(start, end, lowerClosed, upperClosed))
+
+
+def _PointGradeRegion(
+    pieces: tuple[_PointPiece, ...], minimum: Fraction, maximum: Fraction = Fraction(1),
+    *, minimumClosed: bool = True, maximumClosed: bool = True,
+) -> ContinuousRegion:
+    """Return the exact union of locations whose affine grades belong to a band."""
+
+    return _CoalesceIntervals(
+        interval for piece in pieces
+        if (interval := _PointBandInterval(piece, minimum, maximum, minimumClosed, maximumClosed)) is not None
+    )
+
+
+def _PointProperties(source: PiecewiseLinearMembership, universe: ContinuousUniverse) -> ContinuousFuzzyProperties:
+    """Derive support, core, boundary and supremum from complete point geometry."""
+
+    pieces = _PointPieces(source, universe)
+    support = _PointGradeRegion(pieces, Fraction(0), minimumClosed=False)
+
+    return ContinuousFuzzyProperties(
+        universe, support, _ClosureWithin(support, universe), _PointGradeRegion(pieces, Fraction(1)),
+        _PointGradeRegion(pieces, Fraction(0), minimumClosed=False, maximumClosed=False),
+        max(max(piece.leftGrade, piece.rightGrade) for piece in pieces),
+    )
 
 
 def _Region(*intervals: ContinuousInterval) -> ContinuousRegion:
@@ -674,9 +764,23 @@ def _EvaluateCoordinates(
     )
 
 
+def _DiscreteProperties(universe: DiscreteUniverse, grades: tuple[float, ...]) -> DiscreteFuzzyProperties:
+    """Classify the validated grade at each declared coordinate."""
+
+    positivePoints = tuple(point for point, grade in zip(universe.points, grades, strict=True) if grade > 0)
+    corePoints = tuple(point for point, grade in zip(universe.points, grades, strict=True) if grade == 1)
+    boundaryPoints = tuple(point for point, grade in zip(universe.points, grades, strict=True) if 0 < grade < 1)
+    support = DiscreteRegion(positivePoints)
+
+    return DiscreteFuzzyProperties(
+        universe, support, support, DiscreteRegion(corePoints), DiscreteRegion(boundaryPoints),
+        max(grades, key=_ExactRealRatio),
+    )
+
+
 @overload
 def DeriveProperties(
-    membershipFunction: MembershipFunction | _AnalyticalSource | _LegacyAnalyticalAdapter,
+    membershipFunction: _FormulaMembership | PiecewiseLinearMembership,
     universe: ContinuousUniverse,
 ) -> ContinuousFuzzyProperties:
     """Describe exact analytical evidence on a continuous universe."""
@@ -684,30 +788,27 @@ def DeriveProperties(
 
 @overload
 def DeriveProperties(
-    membershipFunction: MembershipFunction | _AnalyticalSource | _LegacyAnalyticalAdapter,
+    membershipFunction: _FormulaMembership | DiscreteMembershipTable | PiecewiseLinearMembership,
     universe: DiscreteUniverse,
 ) -> DiscreteFuzzyProperties:
     """Describe exhaustive evidence on a discrete universe."""
 
 
 def DeriveProperties(
-    membershipFunction: MembershipFunction | _AnalyticalSource | _LegacyAnalyticalAdapter,
+    membershipFunction: _FormulaMembership | DiscreteMembershipTable | PiecewiseLinearMembership,
     universe: ContinuousUniverse | DiscreteUniverse,
 ) -> ContinuousFuzzyProperties | DiscreteFuzzyProperties:
     """Derive exact fuzzy-set properties for a supported scalar universe.
 
-    Continuous results require a modern
-    [MembershipFunction][fuzzyroutines.membership.MembershipFunction] or a
-    historical [MFunction][fuzzyroutines.FuzzyRoutines.MFunction] adapter.
-    Exact analytical evidence is copied from a validated formula source; an
-    arbitrary callable does not prove continuous support or height.
+    Continuous results use a supported analytical family or the declared
+    geometry of a built-in `PiecewiseLinearMembership`.
     A discrete universe is exact because every declared coordinate is evaluated.
     Use [SampleProperties][fuzzyroutines.properties.SampleProperties] for an
     explicitly approximate continuous query.
 
     Args:
-        membershipFunction: Modern analytical family or supported historical
-            analytical adapter.
+        membershipFunction: Modern analytical family, supported historical
+            adapter, piecewise-linear evaluator, or discrete membership table.
         universe: Continuous or discrete scalar universe to analyze.
 
     Returns:
@@ -716,9 +817,18 @@ def DeriveProperties(
 
     Raises:
         TypeError: If either argument has an unsupported contract type.
-        ValueError: If the analytical family is unsupported or evaluation
-            produces an invalid membership grade.
+        ValueError: If the analytical family is unsupported, a point
+            evaluator is undefined within the universe, or a grade is invalid.
     """
+
+    if isinstance(universe, ContinuousUniverse) and type(membershipFunction) is PiecewiseLinearMembership:
+        return _PointProperties(membershipFunction, universe)
+
+    if isinstance(universe, DiscreteUniverse) and type(membershipFunction) in (DiscreteMembershipTable, PiecewiseLinearMembership):
+        pointSource = cast(DiscreteMembershipTable | PiecewiseLinearMembership, membershipFunction)
+        grades = tuple(_ValidateMembershipGrade(pointSource(point), point) for point in universe.points)
+
+        return _DiscreteProperties(universe, grades)
 
     source: _AnalyticalSource | _LegacyAnalyticalAdapter | None
 
@@ -765,21 +875,7 @@ def DeriveProperties(
         )
 
     if isinstance(universe, DiscreteUniverse):
-        grades = _EvaluateCoordinates(source, universe.points)
-        positivePoints = tuple(point for point, grade in zip(universe.points, grades) if grade > 0)
-        corePoints = tuple(point for point, grade in zip(universe.points, grades) if grade == 1)
-        boundaryPoints = tuple(
-            point for point, grade in zip(universe.points, grades) if 0 < grade < 1
-        )
-        discreteSupport = DiscreteRegion(positivePoints)
-        return DiscreteFuzzyProperties(
-            universe,
-            discreteSupport,
-            discreteSupport,
-            DiscreteRegion(corePoints),
-            DiscreteRegion(boundaryPoints),
-            max(grades),
-        )
+        return _DiscreteProperties(universe, _EvaluateCoordinates(source, universe.points))
 
     raise InvalidParameterTypeError("universe must be a ContinuousUniverse or DiscreteUniverse")
 

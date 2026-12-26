@@ -190,9 +190,9 @@ example remain part of that envelope.
 Each model has named scalar inputs and one scalar output. Supply exactly the
 declared input names and finite in-universe coordinates. All-zero firing raises
 `UndefinedResultError`; no previous result or default response is substituted.
-A zero-area Mamdani output cannot be defuzzified. The composed output is
-integrated numerically under `CentroidPolicy`; unresolved quadrature raises
-`CentroidConvergenceError`. Sampling arbitrary callbacks cannot certify the
+The centroid and bisector require positive area. Centroid evaluation integrates
+the aggregate under `CentroidPolicy` and raises `CentroidConvergenceError` if
+quadrature fails to converge. Sampling arbitrary callbacks cannot certify the
 absence of narrow features between evaluated coordinates.
 
 Every Sugeno consequence must be finite and belong to its output universe,
@@ -215,6 +215,8 @@ analytical fallback.
 These fixed rule models do not train parameters or preserve automatic
 differentiation graphs. A trained neuro-fuzzy system is a separate model.
 The [API reference](../api/modern/inference.md) documents the complete contracts.
+To calculate several outputs from a shared observation, use
+[named model composition](../api/modern/composition.md).
 
 ## Sources
 
@@ -223,3 +225,55 @@ The [API reference](../api/modern/inference.md) documents the complete contracts
 
 The small monitoring model and worked numbers above are independently authored
 teaching examples; they do not reproduce either paper's experimental plant.
+
+## Export rule traces and response plots
+
+Install `fuzzyroutines[config,plot]`. Run these commands from the repository root
+with the checked-in project fixture.
+
+```bash
+project=docs/schemas/config-v1/fixtures/valid-project.json
+fuzzyroutines plot --project "$project" --rules --evaluation quarter --mobile \
+  --output sugeno-rules.svg
+fuzzyroutines plot --project "$project" --model centroid --rules --input risk=0.25 \
+  --output mamdani-rules.png
+fuzzyroutines plot --project "$project" --model centroid --response --axis risk=-0.25:1:6 --mobile \
+  --output mamdani-response.jpeg --background '#151722'
+fuzzyroutines plot --project "$project" --model weighted --response --axis risk=0:1:5 \
+  --output sugeno-response.svg
+```
+
+| Plot             | Expected evidence                                                                                                                                                                              |
+|------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Sugeno rules     | At the stored `quarter` input, `risk=0.25`, rules `base` and `increase` fire at `0.875` and `0.125`. Their consequents `0.25` and `0.625` contribute `0.21875` and `0.078125`, for `0.296875`. |
+| Mamdani rules    | At the explicit fixed input `risk=0.25`, `respond` fires at `0.875`. Minimum activation clips the symmetric consequent and its centroid is `0.5`.                                              |
+| Mamdani response | Six samples include both limits and four valid responses of `0.5`. `-0.25` is outside the universe and `1` fires no rule. Both points are masked separately.                                   |
+| Sugeno response  | Five samples use the project's `normalized ratio` unit on both axes. The response at `0.25` is `0.296875`.                                                                                     |
+
+Both Mamdani plot modes use the method and integration interval configured in
+the project. The `centroid` block configures centroid evaluation.
+`defuzzification.method` selects `bisector`, `som`, `mom`, or `lom`. In the
+following example, the rule diagram marks `0.40625` and the response curve
+reaches that value at its middle sample, `load=0.5`.
+
+```bash
+project=examples/defuzzification_project.json
+fuzzyroutines plot --project "$project" --model bisector --rules --input load=0.5 \
+  --output bisector-rules.svg
+fuzzyroutines plot --project "$project" --model bisector --response --axis load=0.25:0.75:3 \
+  --output bisector-response.svg
+```
+
+With `ExportRulePlot` or `ExportResponsePlot`, choose a
+[non-centroid method](../api/modern/defuzzification.md#explicit-methods) by
+passing `defuzzificationMethod` and an explicit `integrationDomain` for a
+Mamdani model. Omit `centroidPolicy` when choosing an alternative method.
+
+Choose Mamdani when the output membership shapes and their aggregation are
+part of the explanation. Choose Sugeno when the model specifies a direct
+weighted result with constant or affine consequents. For a two-input heatmap,
+repeat `--axis` and bind every remaining input with `--input ID=NUMBER`.
+The figure records the grid, fixed inputs and masked failures. Sampled
+responses describe the evaluated coordinates. `--mobile` selects a narrow
+layout with larger labels for rule and response plots. SVG retains selectable
+text and can be enlarged for detail.
