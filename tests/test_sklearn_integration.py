@@ -6,7 +6,6 @@
 """Exercise the optional estimator through scikit-learn and scalar witnesses."""
 
 import pickle
-from types import SimpleNamespace
 
 import pytest
 
@@ -32,23 +31,12 @@ from fuzzyroutines.sklearn_integration import FuzzyTransformer
 LABELS = ("low", "high")
 
 
-class NamedColumn:
-    """A minimal dataframe-protocol input supplying one named numeric column."""
+def NamedColumn(featureName: str):
+    """Use a real named dataframe supported by both estimator validation protocols."""
 
-    def __init__(self, featureName: str) -> None:
-        """Set the input name to expose through scikit-learn's dataframe protocol."""
+    pandas = pytest.importorskip("pandas")
 
-        self.featureName = featureName
-
-    def __array__(self, dtype=None, copy=None):
-        """Provide the same two fitting samples as a dense NumPy matrix."""
-
-        return np.array([[0], [8]], dtype=dtype, copy=copy)
-
-    def __dataframe__(self):
-        """Return the dataframe protocol object with the input column name."""
-
-        return SimpleNamespace(column_names=lambda: (self.featureName,))
+    return pandas.DataFrame({featureName: [0, 8]})
 
 
 def _Learner(**options) -> FuzzyTransformer:
@@ -112,7 +100,7 @@ def test_NamedInputsUseRecordedMetadataAndRejectMismatches() -> None:
 
     estimator = _Learner().fit(NamedColumn("load"))
     assert estimator.n_features_in_ == 1, "A one-column fit must record its input width."
-    assert tuple(estimator.feature_names_in_) == ("load",), "Fit must consume scikit-learn's dataframe name protocol."
+    assert tuple(estimator.feature_names_in_) == ("load",), "Fit must consume the dataframe column name."
     assert tuple(estimator.get_feature_names_out(["load"])) == ("load__low", "load__high"), "Explicit names must match fitted metadata."
     assert np.array_equal(estimator.transform(NamedColumn("load")), ((1, 0), (0, 1))), "Same-name inputs must transform normally."
 
