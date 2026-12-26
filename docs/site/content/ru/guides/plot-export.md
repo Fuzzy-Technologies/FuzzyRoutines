@@ -80,6 +80,46 @@ with TemporaryDirectory() as temporaryDirectory:
 
 Контракт ошибок скалярного вычисления описан в [справочнике API](../api/modern/plotting.md).
 
+## Отметить наблюдение и порог альфа-среза {#observation-and-alpha}
+
+Параметр `observation` добавляет вертикальную отметку, точные скалярные
+степени принадлежности и по одному столбцу на терм в порядке объявления.
+Координата должна входить в видимый диапазон и универсумы всех термов.
+Параметр `observationPolicy` задаёт политику выбора. Столбцы и отметки на
+кривых используют те же цвета термов, включая заданные вручную.
+
+Параметр `alpha` добавляет линию слабого порога и выделяет подходящие точки.
+Дискретные отметки точны в пределах видимого диапазона, включая степени,
+равные `alpha`. Для непрерывных термов показаны отсчёты. Подпись указывает
+область анализа после ограничения видимым диапазоном и фактическое число
+вычисленных координат для каждого терма. По этим отсчётам и линии порога
+нельзя определить точные границы среза.
+
+Для наблюдения обе степени равны `0.5`. При равенстве порогу уверенности
+политика отказывается от выбора, а слабый альфа-срез включает такие степени.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fuzzyroutines import ContinuousUniverse, FuzzificationPolicy, LinguisticScale, LinguisticTerm, ScalarFuzzySet, Triangle
+from fuzzyroutines.plotting import ExportMembershipPlot
+
+universe = ContinuousUniverse(0.0, 40.0, True, True)
+scale = LinguisticScale((
+    LinguisticTerm("Cool", ScalarFuzzySet(universe, Triangle(0, 10, 30))),
+    LinguisticTerm("Warm", ScalarFuzzySet(universe, Triangle(10, 30, 40))),
+))
+policy = FuzzificationPolicy(tiePolicy="all", minimumConfidence=0.5)
+with TemporaryDirectory() as temporaryDirectory:
+    path = ExportMembershipPlot(
+        scale, Path(temporaryDirectory) / "observation.svg", observation=20, observationPolicy=policy,
+        alpha=0.5, sampleCount=5, coordinateLabel="Temperature (°C)",
+    )
+    svg = path.read_text(encoding="utf-8")
+    assert "No match" in svg and "Cool: sampled [0.0, 40.0], 5 samples" in svg
+```
+
 ## Графики вкладов правил {#rule-contributions}
 
 `ExportRulePlot` выполняет скалярный вывод Мамдани или Сугено для одного

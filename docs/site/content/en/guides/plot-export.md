@@ -76,6 +76,44 @@ with TemporaryDirectory() as temporaryDirectory:
 
 See the [API reference](../api/modern/plotting.md) for the scalar failure contract.
 
+## Observe a coordinate and show an alpha threshold {#observation-and-alpha}
+
+Pass `observation` to draw a vertical marker, the exact scalar grades and
+one bar per term in declaration order. The coordinate must belong to every
+term universe and the visible window. Use `observationPolicy` for selection.
+The bars and curve markers keep the same colors, including your overrides.
+
+Pass `alpha` to draw the weak threshold and highlight qualifying points.
+Discrete marks are exact within the window, including grades equal to
+`alpha`. Continuous marks are sampled. The caption records the clipped
+analysis domain and actual number of evaluated coordinates for each term.
+The threshold line and the samples do not locate exact region endpoints.
+
+Here both measured grades are `0.5`. The minimum-confidence policy abstains
+at equality while the inclusive alpha threshold includes equal grades.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fuzzyroutines import ContinuousUniverse, FuzzificationPolicy, LinguisticScale, LinguisticTerm, ScalarFuzzySet, Triangle
+from fuzzyroutines.plotting import ExportMembershipPlot
+
+universe = ContinuousUniverse(0.0, 40.0, True, True)
+scale = LinguisticScale((
+    LinguisticTerm("Cool", ScalarFuzzySet(universe, Triangle(0, 10, 30))),
+    LinguisticTerm("Warm", ScalarFuzzySet(universe, Triangle(10, 30, 40))),
+))
+policy = FuzzificationPolicy(tiePolicy="all", minimumConfidence=0.5)
+with TemporaryDirectory() as temporaryDirectory:
+    path = ExportMembershipPlot(
+        scale, Path(temporaryDirectory) / "observation.svg", observation=20, observationPolicy=policy,
+        alpha=0.5, sampleCount=5, coordinateLabel="Temperature (°C)",
+    )
+    svg = path.read_text(encoding="utf-8")
+    assert "No match" in svg and "Cool: sampled [0.0, 40.0], 5 samples" in svg
+```
+
 ## Plot rule contributions {#rule-contributions}
 
 `ExportRulePlot` evaluates a scalar Mamdani or Sugeno model for one observation.

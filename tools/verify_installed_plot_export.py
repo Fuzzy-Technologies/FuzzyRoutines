@@ -119,6 +119,7 @@ def _CheckArtifacts(artifactDirectory: Path) -> dict[str, object]:
     _CheckRasterArtifacts(exports)
     _CheckSvgArtifact(exports / "membership.svg", label)
     pointEvidence = _CheckPointDefinedArtifact(exports)
+    annotationEvidence = _CheckAnnotations(exports)
     fontManager = importlib.import_module("matplotlib.font_manager")
     freetype = importlib.import_module("matplotlib.ft2font")
     pillowFeatures = importlib.import_module("PIL.features")
@@ -128,6 +129,7 @@ def _CheckArtifacts(artifactDirectory: Path) -> dict[str, object]:
         "artifactSha256": digests,
         "minTailGrade": minTailGrade,
         "pointMembership": pointEvidence,
+        "annotations": annotationEvidence,
         "matplotlib": version("matplotlib"),
         "pillow": version("pillow"),
         "numpy": version("numpy"),
@@ -162,6 +164,48 @@ def _CheckPointDefinedArtifact(exports: Path) -> dict[str, object]:
     _Require(expected <= groups, "The installed SVG must retain three paths and the open limits.")
 
     return {"available": True, "apexGrade": 1, "artifactSha256": sha256(path.read_bytes()).hexdigest()}
+
+
+def _CheckAnnotations(exports: Path) -> dict[str, object]:
+    """Render exact observation bars and sampled alpha evidence from the installed API."""
+
+    scalar = importlib.import_module("fuzzyroutines")
+    exporter = importlib.import_module("fuzzyroutines.plotting")
+    image = importlib.import_module("PIL.Image")
+    universe = scalar.ContinuousUniverse(0.0, 40.0, True, True)
+    terms = (
+        scalar.LinguisticTerm("Cool", scalar.ScalarFuzzySet(universe, scalar.Triangle(0, 10, 30))),
+        scalar.LinguisticTerm("Warm", scalar.ScalarFuzzySet(universe, scalar.Triangle(10, 30, 40))),
+    )
+    scale = scalar.LinguisticScale(terms)
+    policy = scalar.FuzzificationPolicy(tiePolicy="all", minimumConfidence=0.5)
+    digests = {}
+
+    for suffix in ("svg", "png", "jpeg"):
+        path = exports / f"annotated.{suffix}"
+        exporter.ExportMembershipPlot(
+            scale, path, observation=20, observationPolicy=policy, alpha=0.5, sampleCount=5,
+            coordinateLabel="Temperature (°C)", background="#121829" if suffix == "jpeg" else None,
+        )
+        digests[suffix] = sha256(path.read_bytes()).hexdigest()
+
+        if suffix == "svg":
+            root = ElementTree.parse(path).getroot()
+            groups = {item.get("id") for item in root.findall(".//svg:g[@id]", _SVG_NS)}
+            labels = {item.text for item in root.findall(".//svg:text", _SVG_NS)}
+            _Require({"observation-line", "observation-bar-0", "observation-bar-1", "alpha-threshold",
+                      "series-0-alpha-samples", "series-1-alpha-samples"} <= groups,
+                     "Installed SVG must show the exact observation and sampled alpha artists.")
+            _Require({"No match", "Temperature (°C)", "Cool: sampled [0.0, 40.0], 5 samples"} <= labels,
+                     "Installed SVG must state selection, units and resolution.")
+
+        else:
+            with image.open(path) as raster:
+                _Require(raster.format == suffix.upper() and raster.width == 1840,
+                         f"Installed annotated {suffix} must decode with the curve-plus-bars canvas.")
+                raster.load()
+
+    return {"artifactSha256": digests, "observedGrades": [0.5, 0.5], "isMatch": False}
 
 
 def _CheckRasterArtifacts(exports: Path) -> None:

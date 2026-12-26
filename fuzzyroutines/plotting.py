@@ -7,35 +7,52 @@
 
 import re
 from collections.abc import Mapping
-from math import isfinite
+from dataclasses import dataclass
+from math import isfinite, ulp
 from os import PathLike
 from pathlib import Path
 from typing import cast
 
 from fuzzyroutines._plot_export import WritePlotExport, _PlotFormat
-from fuzzyroutines._plot_render import PlotSeries, RenderPlot
+from fuzzyroutines._plot_render import (
+    PlotAlpha,
+    PlotCut,
+    PlotObservation,
+    PlotSeries,
+    RenderPlot,
+)
 from fuzzyroutines._plot_sampling import (
     PlotSamplingError,
     SampleDiscretePlot,
     SampleSegmentedPlot,
     _CheckPlotSampleCount,
     _ClipPlotWindow,
+    _SamplePlotInterval,
+    _SamplePoints,
 )
-from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse
+from fuzzyroutines.alphacuts import AlphaCut, SampleAlphaCut, _RequireAlpha
+from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse, IntegrationDomain
 from fuzzyroutines.exceptions import (
     InvalidDomainError,
     InvalidParameterError,
     InvalidParameterTypeError,
 )
 from fuzzyroutines.fuzzysets import ScalarFuzzySet
-from fuzzyroutines.linguistic import LinguisticScale, LinguisticTerm
+from fuzzyroutines.linguistic import (
+    FuzzificationPolicy,
+    LinguisticScale,
+    LinguisticTerm,
+)
 from fuzzyroutines.membership import (
     MembershipCallable,
     MembershipScalar,
     _GetAnalyticalSource,
 )
 from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
-from fuzzyroutines.point_membership import PiecewiseLinearMembership
+from fuzzyroutines.point_membership import (
+    DiscreteMembershipTable,
+    PiecewiseLinearMembership,
+)
 
 __all__ = ["ExportMembershipPlot", "PlotSamplingError"]
 
@@ -68,6 +85,9 @@ def ExportMembershipPlot(
     overwrite: bool = False,
     svgTextAsPaths: bool = False,
     termColors: Mapping[str, str] | None = None,
+    observation: MembershipScalar | None = None,
+    observationPolicy: FuzzificationPolicy | None = None,
+    alpha: MembershipScalar | None = None,
 ) -> Path:
     """Export the scalar membership data as a headless scientific figure.
 
@@ -94,6 +114,13 @@ def ExportMembershipPlot(
         svgTextAsPaths: Export SVG labels as glyph outlines.
         termColors: Optional opaque `#RRGGBB` colors keyed by exact term
             name. Terms without overrides retain their palette slots.
+        observation: Optional exact coordinate in the display window and every
+            term universe. Show its scalar grades in term order and its selection.
+        observationPolicy: Tie and confidence settings for the observation.
+            Requires `observation`. The default uses ordinary scale fuzzification.
+        alpha: Optional weak threshold in $[0, 1]$. Highlight exact visible
+            discrete cut points and sampled continuous points with their
+            clipped domain and actual sample count.
 
     Returns:
         The absolute path of the published figure.
@@ -101,7 +128,8 @@ def ExportMembershipPlot(
     Raises:
         InvalidParameterTypeError: If the source, universe or coordinate types are unsuitable.
         InvalidParameterError: If the sample count, labels, colors or format options are invalid.
-        InvalidDomainError: If the display window or grid is invalid or has no samples.
+        InvalidDomainError: If the display window or grid is invalid or has no samples,
+            or the observation lies outside the visible common domain.
         PlotSamplingError: If the scalar source fails at a visible coordinate.
         ImportError: If the optional Matplotlib backend is unavailable.
         OSError: If the destination cannot be published, including a collision.
@@ -111,15 +139,23 @@ def ExportMembershipPlot(
     window = _PlotWindow(terms, displayWindow)
     _CheckPlotSampleCount(sampleCount)
     colors = _PlotTermColors(terms, termColors)
+    coordinate = _ObservationCoordinate(terms, window, observation, observationPolicy)
+    threshold = None if alpha is None else _RequireAlpha(alpha)
 
     def Encode(outputFormat: _PlotFormat) -> bytes:
         """Sample only after format and destination validation, then render to memory."""
 
-        series = tuple(_PreparePlotSeries(term, window, sampleCount) for term in terms)
+        observed = None if coordinate is None else _Observe(source, terms, coordinate, observationPolicy)
+        series = tuple(_PreparePlotSeries(term, window, sampleCount, coordinate) for term in terms)
+        cut = None if threshold is None else PlotAlpha(threshold, tuple(
+            _PreparePlotCut(term, item, window, sampleCount, threshold)
+            for term, item in zip(terms, series, strict=True)
+        ))
 
         return RenderPlot(
             series, window, outputFormat, title=title, coordinateLabel=coordinateLabel,
             background=background, transparent=transparent, svgTextAsPaths=svgTextAsPaths, termColors=colors,
+            observation=observed, alpha=cut,
         )
 
     return WritePlotExport(
@@ -202,7 +238,126 @@ def _PlotWindow(terms: tuple[LinguisticTerm, ...], displayWindow: _Window | None
     return left, right
 
 
-def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) -> PlotSeries:
+def _ObservationCoordinate(
+    terms: tuple[LinguisticTerm, ...], window: _Window, observation: MembershipScalar | None,
+    policy: FuzzificationPolicy | None,
+) -> MembershipScalar | None:
+    """Validate the observation against the display and all term domains."""
+
+    if policy is not None and not isinstance(policy, FuzzificationPolicy):
+        raise InvalidParameterTypeError("observationPolicy must be a FuzzificationPolicy.")
+
+    if observation is None:
+        if policy is not None:
+            raise InvalidParameterError("observationPolicy requires an observation.")
+
+        return None
+
+    coordinate = _RequireFiniteReal(observation, "observation")
+    left, position, right = map(_ExactRealRatio, (window[0], coordinate, window[1]))
+
+    if not left <= position <= right or not all(term.fuzzySet.universe.Contains(coordinate) for term in terms):
+        raise InvalidDomainError("The observation must belong to the visible common domain.")
+
+    return coordinate
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _ObservationSet(ScalarFuzzySet):
+    """Forward scalar membership without adding a second wrapper validation pass."""
+
+    original: ScalarFuzzySet
+    label: str
+
+    def Membership(self, coordinate: MembershipScalar) -> MembershipScalar:
+        """Keep the original evaluation and tag its series on failure."""
+
+        return _SamplePoints(self.original, self.label, (coordinate,))[0][1]
+
+
+def _ObservationTerm(term: LinguisticTerm) -> LinguisticTerm:
+    """Associate term identity and universe with its context-aware observation evaluator."""
+
+    fuzzySet = term.fuzzySet
+
+    return LinguisticTerm(term.name, _ObservationSet(fuzzySet.universe, fuzzySet.membershipFunction, fuzzySet, term.name))
+
+
+def _Observe(
+    source: ScalarFuzzySet | LinguisticScale | MembershipCallable, terms: tuple[LinguisticTerm, ...],
+    coordinate: MembershipScalar, policy: FuzzificationPolicy | None,
+) -> PlotObservation:
+    """Obtain the ordered grades and policy decision without replaying evaluations."""
+
+    if isinstance(source, LinguisticScale) and type(source).Fuzzify is not LinguisticScale.Fuzzify:
+        try:
+            return PlotObservation(coordinate, source.Fuzzify(coordinate, policy))
+
+        except PlotSamplingError:
+            raise
+
+        except Exception as error:
+            raise PlotSamplingError(f"Could not fuzzify the plot observation at {coordinate!r} with {type(source).__name__}.") from error
+
+    scale = LinguisticScale(tuple(_ObservationTerm(term) for term in terms))
+
+    return PlotObservation(coordinate, scale.Fuzzify(coordinate, policy))
+
+
+def _PreparePlotCut(
+    term: LinguisticTerm, series: PlotSeries, window: _Window, sampleCount: int, alpha: MembershipScalar,
+) -> PlotCut:
+    """Select visible weak-cut points and attach their exact or sampled provenance."""
+
+    fuzzySet = term.fuzzySet
+    universe = fuzzySet.universe
+
+    if isinstance(universe, DiscreteUniverse):
+        visible = series.markers
+
+        if not visible:
+            return PlotCut((), "exact discrete, 0 visible points", True)
+
+        table = DiscreteMembershipTable(visible)
+        coordinates = {_ExactRealRatio(point) for point in AlphaCut(ScalarFuzzySet(table.universe, table), alpha).points}
+        selected = tuple(sample for sample in visible if _ExactRealRatio(sample[0]) in coordinates)
+
+        return PlotCut(selected, f"exact discrete, {len(selected)}/{len(visible)} visible points", True)
+
+    interval = _ClipPlotWindow(universe, window)
+
+    if interval is None:
+        return PlotCut((), "sampled, no visible domain", False)
+
+    left, right = interval.left, interval.right
+    span = float(right) - float(left)
+    uniform = (
+        interval.leftClosed and interval.rightClosed and type(left) is float and type(right) is float
+        and isfinite(span) and span / (sampleCount - 1) > 2 * ulp(max(abs(left), abs(right)))
+    )
+
+    if uniform:
+        def MembershipAt(point: MembershipScalar, /) -> MembershipScalar:
+            """Add series context to errors from uniform alpha sampling."""
+
+            return _SamplePoints(fuzzySet, term.name, (point,))[0][1]
+
+        cut = SampleAlphaCut(ScalarFuzzySet(universe, MembershipAt), alpha, IntegrationDomain(left, right), sampleCount)
+        samples = tuple(zip(cut.coordinates, cut.grades, strict=True))
+
+    else:
+        samples = _SamplePlotInterval(fuzzySet, term.name, interval, sampleCount, (), allowSparseGrid=True).samples
+
+    level = _ExactRealRatio(alpha)
+    selected = tuple(sample for sample in samples if _ExactRealRatio(sample[1]) >= level)
+    first, last = "[" if interval.leftClosed else "(", "]" if interval.rightClosed else ")"
+
+    return PlotCut(selected, f"sampled {first}{left}, {right}{last}, {len(samples)} samples", False)
+
+
+def _PreparePlotSeries(
+    term: LinguisticTerm, window: _Window, sampleCount: int, observation: MembershipScalar | None = None,
+) -> PlotSeries:
     """Assign artists only where scalar or declared analytic geometry supports them."""
 
     fuzzySet = term.fuzzySet
@@ -216,12 +371,16 @@ def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) 
 
     if type(fuzzySet).Membership is ScalarFuzzySet.Membership:
         if type(function) is PiecewiseLinearMembership:
-            return _PreparePiecewiseSeries(term, universe, function, window, sampleCount)
+            return _PreparePiecewiseSeries(term, universe, function, window, sampleCount, observation)
 
         source = _GetAnalyticalSource(function)
 
     parameters = source.parameters if source is not None else {}
     knots = tuple(parameters[key] for key in _KNOT_KEYS.get(source.name, ())) if source is not None else ()
+
+    if observation is not None and source is not None:
+        knots = (*knots, observation)
+
     triangle = (parameters["a"], parameters["c"], parameters["b"]) if source is not None and source.name == "Triangle" else None
     breaks = (triangle[1],) if triangle is not None and _ExactRealRatio(triangle[1]) == _ExactRealRatio(triangle[2]) else ()
     sampled = SampleSegmentedPlot(
@@ -240,7 +399,7 @@ def _PreparePlotSeries(term: LinguisticTerm, window: _Window, sampleCount: int) 
 
 def _PreparePiecewiseSeries(
     term: LinguisticTerm, universe: ContinuousUniverse, geometry: PiecewiseLinearMembership,
-    window: _Window, sampleCount: int,
+    window: _Window, sampleCount: int, observation: MembershipScalar | None = None,
 ) -> PlotSeries:
     """Include exact knots and split paths at visible jumps under zero extension."""
 
@@ -270,9 +429,14 @@ def _PreparePiecewiseSeries(
         elif not included:
             limits.append((coordinate, grade))
 
+    knots = tuple(coordinate for coordinate, _ in geometry.knots)
+
+    if observation is not None:
+        knots = (*knots, observation)
+
     sampled = SampleSegmentedPlot(
         term.fuzzySet, term.name, window, breakCoordinates=tuple(breaks),
-        samplesPerSegment=sampleCount, extraCoordinates=tuple(coordinate for coordinate, _ in geometry.knots),
+        samplesPerSegment=sampleCount, extraCoordinates=knots,
         allowSparseGrid=True,
     )
     breakPositions = {_ExactRealRatio(coordinate) for coordinate in breaks}
