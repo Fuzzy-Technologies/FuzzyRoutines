@@ -92,7 +92,7 @@ def test_CanonicalRootExportsCannotSilentlyChangeTheirTarget(monkeypatch):
     monkeypatch.setattr(fuzzyroutines, "Triangle", object())
 
     with pytest.raises(RuntimeError, match="canonical root alias: Triangle"):
-        COVERAGE["PublicTargets"]()
+        COVERAGE["BuildReport"](examples={})
 
 
 def test_BuiltinExceptionCategoriesRequireConstructedInstances():
@@ -117,6 +117,15 @@ def test_AllPublishedPublicExamplesAndTheirIndexAreCurrent():
         "api/modern/configuration.md", "api/modern/sklearn.md", "api/modern/yaml.md", "guides/numpy-batches.md",
         "guides/plot-export.md", "guides/scale-fitting.md", "guides/sklearn.md", "guides/sugeno-batches.md",
     ]
+
+    transformerNames = {
+        name.removeprefix("fuzzyroutines.sklearn_integration.") for name in report["omittedOptionalSymbols"]
+        if name.startswith("fuzzyroutines.sklearn_integration.")
+    }
+    assert transformerNames == {
+        "FuzzyTransformer", "FuzzyTransformer.fit", "FuzzyTransformer.transform",
+        "FuzzyTransformer.get_feature_names_out", "FuzzyTransformer.set_params",
+    }
 
     grammarNames = {
         name.removeprefix("fuzzyroutines.rule_grammar.") for name in report["omittedOptionalSymbols"]
