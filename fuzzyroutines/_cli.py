@@ -217,8 +217,9 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
         if name == "infer":
             command.description = (
                 ruleHelp + " Use --project with a model file, or select a model from a project with --model."
-                " Pass numeric values with --input ID=NUMBER. For a term use --term-input ID=TERM"
-                " with --encoding representative-centroid."
+                " Pass numeric values with --input ID=NUMBER. To supply an exact term ID, use"
+                " --term-input ID=TERM with --encoding representative-centroid. The input scale"
+                " must declare representative windows and a centroid policy for term encoding."
             )
             command.add_argument("--evaluation")
             command.add_argument("--input", action="append", default=[])

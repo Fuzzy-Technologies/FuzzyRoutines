@@ -51,8 +51,10 @@ class StandaloneCalculatorTests(TestCase):
 
         self.assertEqual((code, stderr), (0, ""))
         message = " ".join(stdout.split()).replace("- ", "-")
-        for phrase in ("rules and numeric consequents", "--input ID=NUMBER", "--term-input ID=TERM",
-                       "--encoding representative-centroid"):
+        for phrase in (
+            "rules and numeric consequents", "--input ID=NUMBER", "exact term ID", "--term-input ID=TERM",
+            "--encoding representative-centroid", "representative windows and a centroid policy",
+        ):
             self.assertIn(phrase, message)
 
     def test_ValidationAndHistoricalScaleKeepWireIds(self) -> None:
