@@ -10,6 +10,8 @@ snapshot. It contains named inline models, optional defaults, display units,
 plot settings and evaluation scenarios. Use
 [`LoadModel` and `DumpModel`](configuration.md) for a standalone model.
 
+[Ten executable workflows](../../guides/which-method.md#ten-workflows).
+
 ## Convert documents without building a snapshot
 
 Install `fuzzyroutines[config,yaml]` to convert project documents.

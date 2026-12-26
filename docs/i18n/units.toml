@@ -6481,13 +6481,13 @@ evidence = "Independent review of historical preset b8f77c0, codec4f20bb9 and co
 id = "page:agent-quickstart"
 kind = "page"
 sourcePath = "docs/site/content/en/agent-quickstart.md"
-sourceHash = "sha256:6dc18f3273bd4f6e105c7d1519605858ea45eb3df0056ae26e6fc0129f7a8d6e"
+sourceHash = "sha256:4f791c8d0518ad82e24792dc454e5fd7fe7a1256506dcbc5c0facef2494531ec"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/agent-quickstart.md"
-sourceHash = "sha256:6dc18f3273bd4f6e105c7d1519605858ea45eb3df0056ae26e6fc0129f7a8d6e"
+sourceHash = "sha256:4f791c8d0518ad82e24792dc454e5fd7fe7a1256506dcbc5c0facef2494531ec"
 
 [[units]]
 id = "module:fuzzyroutines.encoding"
@@ -7846,14 +7846,14 @@ state = "missing"
 [[units]]
 id = "page:api.modern.yaml"
 kind = "page"
-sourceHash = "sha256:7f18639b20159beec494a277f17e9b8b1874213311084d9f122bd3dc2f70c1f8"
+sourceHash = "sha256:37a3b8b4ca0f81204e8f07be4c5a76b0edf21faabb1161fbf2b511305b8b3afa"
 sourcePath = "docs/site/content/en/api/modern/yaml.md"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/yaml.md"
-sourceHash = "sha256:7f18639b20159beec494a277f17e9b8b1874213311084d9f122bd3dc2f70c1f8"
+sourceHash = "sha256:37a3b8b4ca0f81204e8f07be4c5a76b0edf21faabb1161fbf2b511305b8b3afa"
 
 [[units]]
 id = "symbol:fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml"
@@ -8237,13 +8237,13 @@ state = "missing"
 id = "page:guides.which-method"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/which-method.md"
-sourceHash = "sha256:d07658b2bee8bb82014d4a94407685af19d1a614ac1f57bdb82779abdaba95d5"
+sourceHash = "sha256:cfbbcd54e26ecf7a2d5f4c95d8c7ff3bca87e371cd910b89a05305b9340e3ae9"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/which-method.md"
-sourceHash = "sha256:d07658b2bee8bb82014d4a94407685af19d1a614ac1f57bdb82779abdaba95d5"
+sourceHash = "sha256:cfbbcd54e26ecf7a2d5f4c95d8c7ff3bca87e371cd910b89a05305b9340e3ae9"
 
 [[units]]
 id = "symbol:fuzzyroutines.defuzzification.Defuzzify"

@@ -11,6 +11,8 @@ SPDX-License-Identifier: Apache-2.0
 вычислений. Для отдельной модели используйте
 [`LoadModel` и `DumpModel`](configuration.md).
 
+[Десять воспроизводимых сценариев](../../guides/which-method.md#ten-workflows).
+
 ## Преобразование документов с сохранением записи чисел
 
 Для преобразования проектных документов установите `fuzzyroutines[config,yaml]`.
