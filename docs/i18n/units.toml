@@ -8139,25 +8139,25 @@ sourceHash = "sha256:1b6e48c16f200e7455db61ce4ba2f14ae0d179005f9f546d80e7880a4f7
 id = "page:api.modern.sugeno-batches"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/sugeno-batches.md"
-sourceHash = "sha256:5696171a314b373a9b405c051ddb74b677e419ef9cea0ea18732685eec239a29"
+sourceHash = "sha256:74ad7fd489f1e870ac8935946c5f312322577e725bab3de30c924eb1e1dc5809"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/sugeno-batches.md"
-sourceHash = "sha256:5696171a314b373a9b405c051ddb74b677e419ef9cea0ea18732685eec239a29"
+sourceHash = "sha256:74ad7fd489f1e870ac8935946c5f312322577e725bab3de30c924eb1e1dc5809"
 
 [[units]]
 id = "page:guides.sugeno-batches"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/sugeno-batches.md"
-sourceHash = "sha256:836cee79ae566152115f8c3b7290ab23c72dd281b67ac8cebf8f8d2dacfe01b5"
+sourceHash = "sha256:fd940780628c45510e5542f515e42fc98a3e8bb0ffe4534d03f0206b64f6fd0b"
 reviewClass = "technical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/sugeno-batches.md"
-sourceHash = "sha256:836cee79ae566152115f8c3b7290ab23c72dd281b67ac8cebf8f8d2dacfe01b5"
+sourceHash = "sha256:fd940780628c45510e5542f515e42fc98a3e8bb0ffe4534d03f0206b64f6fd0b"
 
 [[units]]
 id = "symbol:fuzzyroutines.sugeno_batches.EvaluateSugenoBatch"

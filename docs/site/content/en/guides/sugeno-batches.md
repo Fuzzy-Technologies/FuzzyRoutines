@@ -58,3 +58,5 @@ With `onError="mask"`, use `validMask` to select predictions. Status 0 is valid,
 Keep `trace="off"` for values, statuses and model metadata. Choose `"summary"` for firing counts and maxima, or `"full"` to inspect term grades, rule firings and contributions. `chunkSize` limits work per chunk. Full traces retain arrays for every returned row, so their storage grows with the input.
 
 See the [Sugeno batch API](../api/modern/sugeno-batches.md) for the entry point and result records.
+
+For several models over the same observations, make one `EvaluateSugenoBatch` call per model. The reproducible synthetic comparison measures list conversion, trace costs and retained memory on small and large inputs. [Benchmark and commands](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/performance/sugeno-batch-baseline.md)
