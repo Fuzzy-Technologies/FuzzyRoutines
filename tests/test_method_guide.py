@@ -64,3 +64,29 @@ def test_MethodGuideInputsAndOutputs():
         namespace = {}
         exec(compile(code, "which-method.md", "exec"), namespace)
         assert tuple(round(value * 100) for value in namespace["actual"]) == (46, 20, 46)
+
+
+def test_MethodGuideSelectionLimits():
+    """Reproduce the two policy changes and geometric references in both languages."""
+
+    design = runpy.run_path(str(_ROOT / "examples/scale_design.py"))["Run"]()
+    policies = design["historicalPolicies"]
+    historical = policies["historical"]
+    assert historical["selectedTerms"] == ["Min"] and 0 < historical["confidence"] < 2 / 1000
+    assert policies["cutoff"]["memberships"] == historical["memberships"]
+    assert not policies["cutoff"]["isMatch"] and policies["cutoff"]["policy"]["minimumConfidence"] == 0.1
+    assert policies["toleranceTie"]["isTie"] and policies["toleranceTie"]["selectedTerms"] == ["Low"]
+    assert policies["toleranceTie"]["policy"]["tieTolerance"] == 0.001
+    geometry = runpy.run_path(str(_ROOT / "examples/defuzzification.py"))["Run"]()["asymmetric"]
+
+    for locale in ("en", "ru"):
+        root = _CONTENT / locale / "guides"
+        guide = (root / "which-method.md").read_text(encoding="utf-8")
+        assert f'`{design["weakScore"]}`' in guide
+        for anchor in ("scale-design.md#weak-winner", "centroid.md#defuzzification-choices"):
+            page, identifier = anchor.split("#")
+            assert f"({anchor})" in guide and "{#" + identifier + "}" in (root / page).read_text(encoding="utf-8")
+        for method, ratio in (("centroid", "37/88"), ("bisector", "13/32"), ("mom", "5/16")):
+            numerator, denominator = map(int, ratio.split("/"))
+            assert f"`{ratio}`" in guide
+            assert isclose(geometry[method], numerator / denominator, abs_tol=1e-12, rel_tol=0)

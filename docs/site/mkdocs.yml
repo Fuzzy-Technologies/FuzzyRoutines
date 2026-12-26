@@ -52,7 +52,9 @@ nav:
       - Scientific plot export: guides/plot-export.md
       - Scale audit: guides/scale-audit.md
       - Scale design comparison: guides/scale-design.md
+      - Quantile scale fitting: guides/scale-fitting.md
       - Mamdani and Sugeno inference: guides/inference.md
+      - Sampled rule audits: guides/rule-audit.md
       - Sugeno rule batches: guides/sugeno-batches.md
       - Neural inputs and outputs: guides/neural-integration.md
       - Learning Sugeno rules: guides/differentiable-sugeno.md
@@ -84,6 +86,8 @@ nav:
           - Exceptions: api/modern/exceptions.md
           - Fuzzy sets: api/modern/fuzzysets.md
           - Rule inference: api/modern/inference.md
+          - Quantile scale fitting: api/modern/scale-fitting.md
+          - Sampled rule audits: api/modern/rule-audits.md
           - Named model outputs: api/modern/composition.md
           - Readable rules: api/modern/rule-grammar.md
           - Affine input mapping: api/modern/input-mapping.md

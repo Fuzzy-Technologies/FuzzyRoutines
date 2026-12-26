@@ -525,12 +525,12 @@ def _EvaluateCondition(
     return result
 
 
-def _Firings(
+def _RuleStrengths(
     rules: tuple[MamdaniRule | SugenoRule, ...],
     grades: dict[tuple[str, str], float],
     policy: InferencePolicy,
 ) -> tuple[tuple[float, float], ...]:
-    """Return antecedent/firing pairs or explicitly reject no fired rules."""
+    """Return antecedent and weighted firing pairs, including all-zero firings."""
 
     antecedents = tuple(_EvaluateCondition(rule.antecedent, grades, policy) for rule in rules)
     result = tuple((grade, grade * cast(float, rule.weight)) for rule, grade in zip(rules, antecedents, strict=True))
@@ -538,10 +538,22 @@ def _Firings(
     if any(grade > 0 and cast(float, rule.weight) > 0 and strength == 0 for rule, (grade, strength) in zip(rules, result, strict=True)):
         raise NumericalError("positive rule firing strength underflowed to zero")
 
-    if not any(strength > 0 for _, strength in result):
+    return result
+
+
+def _Firings(
+    rules: tuple[MamdaniRule | SugenoRule, ...],
+    grades: dict[tuple[str, str], float],
+    policy: InferencePolicy,
+) -> tuple[tuple[float, float], ...]:
+    """Require at least one fired rule before producing an inference result."""
+
+    firings = _RuleStrengths(rules, grades, policy)
+
+    if not any(strength > 0 for _, strength in firings):
         raise UndefinedResultError("inference is undefined because no rule fires")
 
-    return result
+    return firings
 
 
 @dataclass(frozen=True, slots=True)
@@ -657,6 +669,20 @@ class MamdaniModel:
 
         _, inputGrades, grades = _PrepareInputs(self.inputs, inputs)
         firings = _Firings(self.rules, grades, self.policy)
+        traces, outputSet = self._Aggregate(firings)
+        value = None if integrationDomain is None else Centroid(outputSet, integrationDomain, centroidPolicy)
+
+        return MamdaniResult(
+            inputGrades, traces, outputSet, value, integrationDomain, centroidPolicy,
+            "fuzzy-set" if integrationDomain is None else "adaptive-simpson",
+        )
+
+    def _Aggregate(
+        self, firings: tuple[tuple[float, float], ...],
+    ) -> tuple[tuple[MamdaniRuleTrace, ...], ScalarFuzzySet]:
+        """Construct output contributions and their aggregate from validated firings."""
+
+        universe = cast(ContinuousUniverse, self.output.terms[0].fuzzySet.universe)
         terms = {term.name: term.fuzzySet for term in self.output.terms}
         traces = tuple(
             MamdaniRuleTrace(rule.name, antecedent, rule.weight, strength, ScalarFuzzySet(
@@ -671,12 +697,7 @@ class MamdaniModel:
         outputSet = ScalarFuzzySet(universe, _PartitionedMembership(
             _AggregatedMembership(tuple(trace.activatedSet for trace in traces), self.aggregation), points,
         ))
-        value = None if integrationDomain is None else Centroid(outputSet, integrationDomain, centroidPolicy)
-
-        return MamdaniResult(
-            inputGrades, traces, outputSet, value, integrationDomain, centroidPolicy,
-            "fuzzy-set" if integrationDomain is None else "adaptive-simpson",
-        )
+        return traces, outputSet
 
 
 def _FiniteSum(values: tuple[float, ...]) -> float:
@@ -785,6 +806,15 @@ class SugenoModel:
 
         coordinates, inputGrades, grades = _PrepareInputs(self.inputs, inputs)
         firings = _Firings(self.rules, grades, self.policy)
+
+        return self._EvaluateFired(coordinates, inputGrades, firings)
+
+    def _EvaluateFired(
+        self, coordinates: dict[str, float], inputGrades: tuple[InputGrade, ...],
+        firings: tuple[tuple[float, float], ...],
+    ) -> SugenoResult:
+        """Compute the weighted average once firing has been established."""
+
         maximum = max(strength for _, strength in firings)
         scaled = tuple(strength / maximum for _, strength in firings)
         denominator = _FiniteSum(scaled)

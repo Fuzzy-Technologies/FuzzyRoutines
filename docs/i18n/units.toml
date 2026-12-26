@@ -5581,13 +5581,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:6872b57ccb448fb163ddae80ee124d170973346466c90a04205d038fa24edf2a"
+sourceHash = "sha256:bc24001db0d0f7ef7e6d1009e6c10de87859e2b893c6db71e2d4d85e31035c52"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:6872b57ccb448fb163ddae80ee124d170973346466c90a04205d038fa24edf2a"
+sourceHash = "sha256:bc24001db0d0f7ef7e6d1009e6c10de87859e2b893c6db71e2d4d85e31035c52"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -7569,29 +7569,13 @@ evidence = "ci21 independently reviewed inference source 3b416cb and EN/RU/zh-CN
 id = "page:guides.differentiable-sugeno"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/differentiable-sugeno.md"
-sourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
+sourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/site/content/ru/guides/differentiable-sugeno.md"
-sourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
-reviewedTranslationHash = "sha256:b7ee03fe3b416f4e2fa4ef086d87e6fcb35ac307b81d728668f92653f9f624b4"
-reviewer = "AIna-Dev (AI; maintainer-requested affine terminology follow-through)"
-reviewedAt = "2026-10-16T13:23:52Z"
-evidence = "Reviewed the current Russian text against its canonical English source and the recorded academic sources. Restored the maintainer-requested affine terminology in the Sugeno guides and API fragments. Formulas, executable fences, public API names, intercept semantics and numerical limits are unchanged; preceding numerical acceptance remains separately source-bound."
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:a97459107f7cf53eef8f26d6fef17dc4d6b5e2602f4708ce22752f802ed11e10"
-reviewedTranslationHash = "sha256:b7ee03fe3b416f4e2fa4ef086d87e6fcb35ac307b81d728668f92653f9f624b4"
-reviewer = "AIna-Dev (AI; maintainer-requested affine terminology follow-through)"
-reviewedAt = "2026-10-16T13:23:52Z"
-evidence = "Reviewed the current Russian text against its canonical English source and the recorded academic sources. Restored the maintainer-requested affine terminology in the Sugeno guides and API fragments. Formulas, executable fences, public API names, intercept semantics and numerical limits are unchanged; preceding numerical acceptance remains separately source-bound."
+sourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
 
 [[units]]
 id = "page:guides.neural-integration"
@@ -8253,13 +8237,13 @@ state = "missing"
 id = "page:guides.which-method"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/which-method.md"
-sourceHash = "sha256:a01eb493af6bda259ec7d6b38f09c2ea7f8191534171839cd4f1ef95c86b8b0a"
+sourceHash = "sha256:d07658b2bee8bb82014d4a94407685af19d1a614ac1f57bdb82779abdaba95d5"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/which-method.md"
-sourceHash = "sha256:a01eb493af6bda259ec7d6b38f09c2ea7f8191534171839cd4f1ef95c86b8b0a"
+sourceHash = "sha256:d07658b2bee8bb82014d4a94407685af19d1a614ac1f57bdb82779abdaba95d5"
 
 [[units]]
 id = "symbol:fuzzyroutines.defuzzification.Defuzzify"
@@ -8692,3 +8676,159 @@ reviewClass = "technical"
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleTextError.md"
 sourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"
+
+[[units]]
+id = "module:fuzzyroutines.rule_audits"
+kind = "module"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d32327718482902"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.md"
+sourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d32327718482902"
+
+[[units]]
+id = "module:fuzzyroutines.scale_fitting"
+kind = "module"
+sourcePath = "fuzzyroutines/scale_fitting.py"
+sourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394ee4e3"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_fitting.md"
+sourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394ee4e3"
+
+[[units]]
+id = "page:api.modern.rule-audits"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/rule-audits.md"
+sourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c59b27a"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/api/modern/rule-audits.md"
+sourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c59b27a"
+
+[[units]]
+id = "page:api.modern.scale-fitting"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/scale-fitting.md"
+sourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f63782"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/api/modern/scale-fitting.md"
+sourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f63782"
+
+[[units]]
+id = "page:guides.rule-audit"
+kind = "page"
+sourcePath = "docs/site/content/en/guides/rule-audit.md"
+sourceHash = "sha256:6a3ff0b4abd22370315840bd9b20c64a46ed6662810c6566441255d1e34e03df"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/guides/rule-audit.md"
+sourceHash = "sha256:6a3ff0b4abd22370315840bd9b20c64a46ed6662810c6566441255d1e34e03df"
+
+[[units]]
+id = "page:guides.scale-fitting"
+kind = "page"
+sourcePath = "docs/site/content/en/guides/scale-fitting.md"
+sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/guides/scale-fitting.md"
+sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.AuditRules"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201a4dfe"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.AuditRules.md"
+sourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201a4dfe"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.InputSensitivity"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e8655a755"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.InputSensitivity.md"
+sourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e8655a755"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.MonotonicityWitness"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a827400a14c"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.MonotonicityWitness.md"
+sourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a827400a14c"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.RuleAudit"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c925e0b"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.RuleAudit.md"
+sourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c925e0b"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.RuleCoverage"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaefd6c4f"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.RuleCoverage.md"
+sourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaefd6c4f"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.SampleObservation"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0ee511d"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.SampleObservation.md"
+sourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0ee511d"
+
+[[units]]
+id = "symbol:fuzzyroutines.scale_fitting.FitQuantileScale"
+kind = "symbol"
+sourcePath = "fuzzyroutines/scale_fitting.py"
+sourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_fitting.FitQuantileScale.md"
+sourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"

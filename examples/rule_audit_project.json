@@ -1,0 +1,58 @@
+{
+  "kind": "project",
+  "schemaVersion": 1,
+  "models": {
+    "minimum": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {"kind": "continuous", "left": 0, "right": 1, "leftClosed": true, "rightClosed": true}
+      },
+      "memberships": {
+        "low": {"family": "piecewise_linear", "parameters": {"knots": [[0, 1], [1, 0]], "boundary": "clamp"}},
+        "high": {"family": "piecewise_linear", "parameters": {"knots": [[0, 0], [1, 1]], "boundary": "clamp"}}
+      },
+      "scales": {
+        "level": {"universe": "unit", "terms": [{"id": "low", "name": "Low", "membership": "low"}, {"id": "high", "name": "High", "membership": "high"}]}
+      },
+      "inference": {
+        "kind": "sugeno",
+        "inputs": [{"id": "x", "name": "First input", "scale": "level"}, {"id": "y", "name": "Second input", "scale": "level"}],
+        "outputUniverse": "unit",
+        "policy": {"conjunction": "logic", "disjunction": "logic", "negation": {"family": "standard"}},
+        "rules": [
+          {"id": "low-low", "name": "Low Low", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "low"}, {"kind": "term", "input": "y", "term": "low"}]}, "consequent": {"kind": "constant", "value": 1}, "weight": 1},
+          {"id": "low-high", "name": "Low High", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "low"}, {"kind": "term", "input": "y", "term": "high"}]}, "consequent": {"kind": "constant", "value": 0.125}, "weight": 1},
+          {"id": "high-low", "name": "High Low", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "high"}, {"kind": "term", "input": "y", "term": "low"}]}, "consequent": {"kind": "constant", "value": 0.875}, "weight": 1},
+          {"id": "high-high", "name": "High High", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "high"}, {"kind": "term", "input": "y", "term": "high"}]}, "consequent": {"kind": "constant", "value": 0}, "weight": 1}
+        ]
+      }
+    },
+    "product": {
+      "kind": "model",
+      "schemaVersion": 1,
+      "universes": {
+        "unit": {"kind": "continuous", "left": 0, "right": 1, "leftClosed": true, "rightClosed": true}
+      },
+      "memberships": {
+        "low": {"family": "piecewise_linear", "parameters": {"knots": [[0, 1], [1, 0]], "boundary": "clamp"}},
+        "high": {"family": "piecewise_linear", "parameters": {"knots": [[0, 0], [1, 1]], "boundary": "clamp"}}
+      },
+      "scales": {
+        "level": {"universe": "unit", "terms": [{"id": "low", "name": "Low", "membership": "low"}, {"id": "high", "name": "High", "membership": "high"}]}
+      },
+      "inference": {
+        "kind": "sugeno",
+        "inputs": [{"id": "x", "name": "First input", "scale": "level"}, {"id": "y", "name": "Second input", "scale": "level"}],
+        "outputUniverse": "unit",
+        "policy": {"conjunction": "algebraic", "disjunction": "logic", "negation": {"family": "standard"}},
+        "rules": [
+          {"id": "low-low", "name": "Low Low", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "low"}, {"kind": "term", "input": "y", "term": "low"}]}, "consequent": {"kind": "constant", "value": 1}, "weight": 1},
+          {"id": "low-high", "name": "Low High", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "low"}, {"kind": "term", "input": "y", "term": "high"}]}, "consequent": {"kind": "constant", "value": 0.125}, "weight": 1},
+          {"id": "high-low", "name": "High Low", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "high"}, {"kind": "term", "input": "y", "term": "low"}]}, "consequent": {"kind": "constant", "value": 0.875}, "weight": 1},
+          {"id": "high-high", "name": "High High", "antecedent": {"kind": "all", "operands": [{"kind": "term", "input": "x", "term": "high"}, {"kind": "term", "input": "y", "term": "high"}]}, "consequent": {"kind": "constant", "value": 0}, "weight": 1}
+        ]
+      }
+    }
+  }
+}

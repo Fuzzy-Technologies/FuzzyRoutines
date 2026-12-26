@@ -115,7 +115,7 @@ def test_AllPublishedPublicExamplesAndTheirIndexAreCurrent():
     COVERAGE["ValidateIndex"](report, COVERAGE["INDEX_PATH"].read_text())
     assert report["omittedOptionalPages"] == [
         "api/modern/configuration.md", "api/modern/yaml.md", "guides/numpy-batches.md",
-        "guides/plot-export.md", "guides/sugeno-batches.md",
+        "guides/plot-export.md", "guides/scale-fitting.md", "guides/sugeno-batches.md",
     ]
 
     grammarNames = {
