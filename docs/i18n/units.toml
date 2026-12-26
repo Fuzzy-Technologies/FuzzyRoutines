@@ -5581,13 +5581,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:bc24001db0d0f7ef7e6d1009e6c10de87859e2b893c6db71e2d4d85e31035c52"
+sourceHash = "sha256:225e70fec98682331e117fb6c36601039b5b12f3d6ef300530ce533ad53062b5"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:bc24001db0d0f7ef7e6d1009e6c10de87859e2b893c6db71e2d4d85e31035c52"
+sourceHash = "sha256:225e70fec98682331e117fb6c36601039b5b12f3d6ef300530ce533ad53062b5"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -8079,13 +8079,13 @@ state = "missing"
 id = "page:api.modern.scale-builders"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/scale-builders.md"
-sourceHash = "sha256:ab79a38ebc26561a1809bb88f32c925431c21088ec299c496fe6c3b972843ca9"
+sourceHash = "sha256:d603ed960dac601afcc10b8515e26136e644b1030608a5c7d25499b0feb0fb3c"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/api/modern/scale-builders.md"
-sourceHash = "sha256:ab79a38ebc26561a1809bb88f32c925431c21088ec299c496fe6c3b972843ca9"
+sourceHash = "sha256:d603ed960dac601afcc10b8515e26136e644b1030608a5c7d25499b0feb0fb3c"
 
 [[units]]
 id = "symbol:fuzzyroutines.scale_builders.BuildIntervalScale"
@@ -8832,3 +8832,15 @@ reviewClass = "technical"
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.scale_fitting.FitQuantileScale.md"
 sourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"
+
+[[units]]
+id = "symbol:fuzzyroutines.scale_builders.BuildTrapezoidalScale"
+kind = "symbol"
+sourcePath = "fuzzyroutines/scale_builders.py"
+sourceHash = "sha256:b38bbba3d4ca056fad8ad9332486dc09009ee834b8ef099745b6837a446122ad"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.BuildTrapezoidalScale.md"
+sourceHash = "sha256:b38bbba3d4ca056fad8ad9332486dc09009ee834b8ef099745b6837a446122ad"

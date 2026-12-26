@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 293 inventoried public symbols are linked to executed examples (55 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 294 inventoried public symbols are linked to executed examples (55 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -192,7 +192,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.linguistic.FuzzificationPolicy`                               | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.linguistic.FuzzificationResult`                               | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.linguistic.FuzzificationResult.isMatch`                       | [results, block 4](results.md); [risk, block 1](risk.md)                                                                     |
-| `fuzzyroutines.linguistic.FuzzificationResult.isTie`                         | [results, block 4](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
+| `fuzzyroutines.linguistic.FuzzificationResult.isTie`                         | [scale-builders, block 1](../api/modern/scale-builders.md); [results, block 4](results.md)                                   |
 | `fuzzyroutines.linguistic.LinguisticScale`                                   | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.linguistic.LinguisticScale.Diagnose`                          | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
 | `fuzzyroutines.linguistic.LinguisticScale.Fuzzify`                           | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
@@ -299,6 +299,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.rule_plots.ExportRulePlot`                                    | [plot-export, block 2](plot-export.md)                                                                                       |
 | `fuzzyroutines.scale_builders.BuildIntervalScale`                            | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
 | `fuzzyroutines.scale_builders.BuildLinearScale`                              | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
+| `fuzzyroutines.scale_builders.BuildTrapezoidalScale`                         | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
 | `fuzzyroutines.scale_fitting.FitQuantileScale`                               | [scale-fitting, block 1](../api/modern/scale-fitting.md); [scale-fitting, block 1](scale-fitting.md)                         |
 | `fuzzyroutines.sugeno_batches.EvaluateSugenoBatch`                           | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
 | `fuzzyroutines.sugeno_batches.SugenoBatchFullTrace`                          | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |

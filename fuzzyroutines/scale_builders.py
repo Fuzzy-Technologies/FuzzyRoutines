@@ -19,8 +19,9 @@ from fuzzyroutines.fuzzysets import ScalarFuzzySet
 from fuzzyroutines.linguistic import LinguisticScale, LinguisticTerm
 from fuzzyroutines.membership import MembershipScalar
 from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal
+from fuzzyroutines.point_membership import PiecewiseLinearMembership
 
-__all__ = ["BuildIntervalScale", "BuildLinearScale"]
+__all__ = ["BuildIntervalScale", "BuildLinearScale", "BuildTrapezoidalScale"]
 
 
 def _ValidateCoordinate(value: object, label: str) -> float:
@@ -195,3 +196,75 @@ def BuildIntervalScale(
         LinguisticTerm(name, ScalarFuzzySet(universe, _IntervalTerm(left, right, index == len(labels) - 1)))
         for index, (name, (left, right)) in enumerate(zip(labels, pairwise(positions), strict=True))
     ))
+
+
+def BuildTrapezoidalScale(
+    labels: tuple[str, ...],
+    lower: MembershipScalar,
+    upper: MembershipScalar,
+    *,
+    plateauFraction: MembershipScalar,
+) -> LinguisticScale:
+    """Place equally spaced trapezoids on a finite closed interval.
+
+    Centers include both endpoints. An interior plateau spans the specified
+    fraction of the center spacing. Each endpoint shoulder has half that
+    width. Complementary ramps fill the remaining space between plateaus.
+    The grades sum to one throughout the universe. A zero fraction gives
+    triangles and a single label has grade one on the whole interval.
+
+    Args:
+        labels: Nonempty tuple of nonblank names, unique under case folding.
+        lower: Included lower endpoint.
+        upper: Included upper endpoint strictly greater than the lower one.
+        plateauFraction: Finite fraction at least zero and strictly below one.
+
+    Returns:
+        An ordered scale with exact rational knots and linear interpolation.
+
+    Raises:
+        InvalidParameterTypeError: Invalid label, collection or coordinate type.
+        InvalidParameterError: Invalid names, nonfinite value or invalid fraction.
+        InvalidDomainError: Reversed or equal endpoints.
+    """
+
+    if not isinstance(labels, tuple):
+        raise InvalidParameterTypeError("labels must be an ordered tuple")
+
+    if not labels:
+        raise InvalidParameterError("labels must contain at least one name")
+
+    left = _ValidateCoordinate(lower, "lower")
+    right = _ValidateCoordinate(upper, "upper")
+    universe = ContinuousUniverse(left, right, leftClosed=True, rightClosed=True)
+    fraction = _ExactRealRatio(_ValidateCoordinate(plateauFraction, "plateauFraction"))
+
+    if not 0 <= fraction < 1:
+        raise InvalidParameterError("plateauFraction must be in [0, 1)")
+
+    start, end = _ExactRealRatio(left), _ExactRealRatio(right)
+    spacing = (end - start) / max(1, len(labels) - 1)
+    radius = fraction * spacing / 2
+    terms = []
+
+    for index, name in enumerate(labels):
+        center = start + index * spacing
+        first = start if index == 0 else center - radius
+        last = end if index == len(labels) - 1 else center + radius
+        knots: list[tuple[MembershipScalar, MembershipScalar]] = []
+
+        if index:
+            knots.append((center - spacing + radius, 0))
+
+        knots.append((first, 1))
+
+        if last > first:
+            knots.append((last, 1))
+
+        if index + 1 < len(labels):
+            knots.append((center + spacing - radius, 0))
+
+        shape = PiecewiseLinearMembership(tuple(knots), boundary="clamp")
+        terms.append(LinguisticTerm(name, ScalarFuzzySet(universe, shape)))
+
+    return LinguisticScale(tuple(terms))
