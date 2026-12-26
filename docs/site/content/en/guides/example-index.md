@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 293 inventoried public symbols are linked to executed examples (55 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 298 inventoried public symbols are linked to executed examples (57 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -298,8 +298,13 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.rule_grammar.RuleTextError`                                   | [rule-grammar, block 1](../api/modern/rule-grammar.md)                                                                       |
 | `fuzzyroutines.rule_plots.ExportRulePlot`                                    | [plot-export, block 2](plot-export.md)                                                                                       |
 | `fuzzyroutines.scale_builders.BuildIntervalScale`                            | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
-| `fuzzyroutines.scale_builders.BuildLinearScale`                              | [scale-builders, block 1](../api/modern/scale-builders.md)                                                                   |
+| `fuzzyroutines.scale_builders.BuildLinearScale`                              | [scale-builders, block 1](../api/modern/scale-builders.md); [sklearn, block 1](../api/modern/sklearn.md)                     |
 | `fuzzyroutines.scale_fitting.FitQuantileScale`                               | [scale-fitting, block 1](../api/modern/scale-fitting.md); [scale-fitting, block 1](scale-fitting.md)                         |
+| `fuzzyroutines.sklearn_integration.FuzzyTransformer`                         | [sklearn, block 1](../api/modern/sklearn.md); [sklearn, block 1](sklearn.md)                                                 |
+| `fuzzyroutines.sklearn_integration.FuzzyTransformer.fit`                     | [sklearn, block 1](../api/modern/sklearn.md); [sklearn, block 1](sklearn.md)                                                 |
+| `fuzzyroutines.sklearn_integration.FuzzyTransformer.get_feature_names_out`   | [sklearn, block 1](../api/modern/sklearn.md); [sklearn, block 1](sklearn.md)                                                 |
+| `fuzzyroutines.sklearn_integration.FuzzyTransformer.set_params`              | [sklearn, block 1](../api/modern/sklearn.md)                                                                                 |
+| `fuzzyroutines.sklearn_integration.FuzzyTransformer.transform`               | [sklearn, block 1](../api/modern/sklearn.md); [sklearn, block 1](sklearn.md)                                                 |
 | `fuzzyroutines.sugeno_batches.EvaluateSugenoBatch`                           | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
 | `fuzzyroutines.sugeno_batches.SugenoBatchFullTrace`                          | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
 | `fuzzyroutines.sugeno_batches.SugenoBatchResult`                             | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |

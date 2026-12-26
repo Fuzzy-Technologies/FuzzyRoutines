@@ -113,9 +113,9 @@ jobs:
             --require-installed --extra config --check-index \
             --output "$GITHUB_WORKSPACE/_build/documentation-gates/api-examples-config.json"
 
-          "$configPython" -m pip install --disable-pip-version-check "${wheelPaths[0]}[numpy,plot,yaml]"
+          "$configPython" -m pip install --disable-pip-version-check "${wheelPaths[0]}[numpy,plot,sklearn,yaml]"
           "$configPython" -I "$GITHUB_WORKSPACE/tools/guide_example_coverage.py" \
-            --require-installed --extra config --extra numpy --extra plot --extra yaml --check-index \
+            --require-installed --extra config --extra numpy --extra plot --extra sklearn --extra yaml --check-index \
             --output "$GITHUB_WORKSPACE/_build/documentation-gates/api-examples-all.json"
           cd "$GITHUB_WORKSPACE"
           python -m tools.build_api_discovery --check --execution _build/documentation-gates/api-examples-all.json

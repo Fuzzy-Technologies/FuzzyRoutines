@@ -33,6 +33,7 @@ keywords = ["fuzzy", "fuzzylogic", "fuzzyset", "logic", "math", "research", "sci
 config = ["jsonschema>=4.26,<5", "referencing>=0.37,<1"]
 numpy = ["numpy>=2.3.5,<3"]
 plot = ["matplotlib>=3.11.2,<4", "pillow>=12.3.0,<13"]
+sklearn = ["scikit-learn>=1.8,<2"]
 yaml = ["PyYAML>=6.0.3,<7"]
 
 [project.scripts]

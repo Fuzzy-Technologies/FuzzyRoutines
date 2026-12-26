@@ -38,8 +38,8 @@ TYPE_CONTRACT_NAMES = frozenset({
 })
 
 
-def PublicTargets():
-    """Resolve hash-bound public inventory and verify canonical root alias identity."""
+def PublicTargets(omittedModules=()):
+    """Record omitted symbols without importing their optional modules."""
 
     units = tomllib.loads((PROJECT_ROOT / "docs/i18n/units.toml").read_text())
     manifest = tomllib.loads((PROJECT_ROOT / "docs/site/api-coverage.toml").read_text())
@@ -51,6 +51,11 @@ def PublicTargets():
             continue
 
         name = unit["id"].removeprefix("symbol:")
+
+        if any(name == module or name.startswith(module + ".") for module in omittedModules):
+            targets[name] = None
+            continue
+
         moduleName = next(module for module in modules if name.startswith(module + "."))
         target = importlib.import_module(moduleName)
 
@@ -199,7 +204,7 @@ def BuildReport(examples=None, targets=None, extras=()):
         for page in scope["pages"]
     )
     examples = VERIFIER["LoadCanonicalGuideExamples"](extras=extras) if examples is None else examples
-    targets = PublicTargets() if targets is None else targets
+    targets = PublicTargets(omittedModules) if targets is None else targets
     omittedSymbols = sorted(
         name for name in targets if any(name == module or name.startswith(module + ".") for module in omittedModules)
     )
