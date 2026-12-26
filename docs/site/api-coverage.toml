@@ -345,3 +345,8 @@ mode = "exports"
 [[exclusions]]
 symbol = "fuzzyroutines._model_composition"
 reason = "Private execution of named scalar model compositions."
+
+[[surfaces]]
+module = "fuzzyroutines.rule_audits"
+source = "fuzzyroutines/rule_audits.py"
+mode = "exports"

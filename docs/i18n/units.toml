@@ -5581,13 +5581,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:6872b57ccb448fb163ddae80ee124d170973346466c90a04205d038fa24edf2a"
+sourceHash = "sha256:d9f7a3c6af9d9533650f4586a28e401af7fe2803bd0ecb45357b75ac0a66038c"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:6872b57ccb448fb163ddae80ee124d170973346466c90a04205d038fa24edf2a"
+sourceHash = "sha256:d9f7a3c6af9d9533650f4586a28e401af7fe2803bd0ecb45357b75ac0a66038c"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -8692,3 +8692,111 @@ reviewClass = "technical"
 state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleTextError.md"
 sourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"
+
+[[units]]
+id = "module:fuzzyroutines.rule_audits"
+kind = "module"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d32327718482902"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.md"
+sourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d32327718482902"
+
+[[units]]
+id = "page:api.modern.rule-audits"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/rule-audits.md"
+sourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c59b27a"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/api/modern/rule-audits.md"
+sourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c59b27a"
+
+[[units]]
+id = "page:guides.rule-audit"
+kind = "page"
+sourcePath = "docs/site/content/en/guides/rule-audit.md"
+sourceHash = "sha256:6a3ff0b4abd22370315840bd9b20c64a46ed6662810c6566441255d1e34e03df"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/site/content/ru/guides/rule-audit.md"
+sourceHash = "sha256:6a3ff0b4abd22370315840bd9b20c64a46ed6662810c6566441255d1e34e03df"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.AuditRules"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201a4dfe"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.AuditRules.md"
+sourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201a4dfe"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.InputSensitivity"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e8655a755"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.InputSensitivity.md"
+sourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e8655a755"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.MonotonicityWitness"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a827400a14c"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.MonotonicityWitness.md"
+sourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a827400a14c"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.RuleAudit"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c925e0b"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.RuleAudit.md"
+sourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c925e0b"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.RuleCoverage"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaefd6c4f"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.RuleCoverage.md"
+sourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaefd6c4f"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_audits.SampleObservation"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_audits.py"
+sourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0ee511d"
+reviewClass = "technical"
+
+[units.translations.ru]
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.SampleObservation.md"
+sourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0ee511d"
