@@ -17,6 +17,37 @@ focused modern API while preserving protected historical calls. The CPython
 floor and helper-import changes justify the
 [selected stable target](docs/release-version-decision.md).
 
+## Minor 2.2
+
+### Patch 0 — v2.2.0.dev0 — 2026-12-26
+
+#### Digest
+
+Prepared on 26 December for integrated testing. This development candidate
+combines portable projects, a command-line calculator, scientific plots,
+rule diagnostics and reusable batch workflows. See the
+[testing guide](docs/release-notes-2.2.0.md) for examples and limitations.
+The published stable release remains 2.1.0.
+
+#### Added
+
+- Define versioned JSON or YAML projects, validate readable rules and
+  replay saved evaluations with explanations. Compose named outputs in
+  a separate JSON document.
+- Build linear and trapezoidal scales or define membership curves by
+  points. Fit quantile partitions on training observations and reuse
+  them in optional scikit-learn pipelines.
+- Inspect rule conflicts, uncovered samples and directional reversals.
+  Export curves, observed grades, alpha cuts and response figures.
+- Evaluate Sugeno batches with explicit NumPy support. Use the bundled
+  English and Russian guides and the compact API lookup offline.
+
+#### Changed
+
+- Active guides and reference builds cover English and Russian.
+  The historical Universal Fuzzy Scale and its selection policy remain
+  available without migration.
+
 ## Minor 2.1
 
 ### Patch 0 — v2.1.0 — 2026-10-19
