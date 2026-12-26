@@ -13,6 +13,13 @@ unique winner can be weak. A threshold can leave the selection empty and
 preserve every grade. See the [historical scale](universal-fuzzy-scale.md)
 and [coverage audit](scale-audit.md).
 
+In the [weak-winner example](scale-design.md#weak-winner), the historical
+scale selects `Min` at `0.17136488563972438`. Its grade is below `0.002`.
+With a minimum confidence of `0.1` the same observation yields no match.
+At tie tolerance `0.001` with the original zero threshold the last eligible
+term is `Low`. Choose the threshold for coverage and the tie tolerance
+for separation.
+
 **You need a response.** Use the [same two ramps and unit rule weights](inference.md)
 on `[0, 1]`. Keeping the input at `0.25` isolates the effect of the consequences.
 
@@ -22,6 +29,10 @@ on `[0, 1]`. Keeping the input at `0.25` isolates the effect of the consequences
   under [CentroidPolicy](centroid.md). A zero area has no centroid.
   [Compare centroid, bisector and maximum-based methods](centroid.md#defuzzification-choices)
   on asymmetric and tied outputs.
+  On the same asymmetric trapezoid, the centroid is `37/88`, the area
+  bisector is `13/32` and the mean of maxima is `5/16`. For separated
+  equal peaks, the mean can land in a gap. Use the smallest or largest
+  maximum if the output must itself have maximal membership.
 - **Zero-order Sugeno** gives a direct scalar. With constants `0.2` and `0.8`
   the normalized weighted result is `0.35`.
 - **First-order Sugeno** lets each local response vary with the input. The

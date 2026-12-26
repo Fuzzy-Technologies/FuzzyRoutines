@@ -8253,13 +8253,13 @@ state = "missing"
 id = "page:guides.which-method"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/which-method.md"
-sourceHash = "sha256:a01eb493af6bda259ec7d6b38f09c2ea7f8191534171839cd4f1ef95c86b8b0a"
+sourceHash = "sha256:d07658b2bee8bb82014d4a94407685af19d1a614ac1f57bdb82779abdaba95d5"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "draft"
 path = "docs/site/content/ru/guides/which-method.md"
-sourceHash = "sha256:a01eb493af6bda259ec7d6b38f09c2ea7f8191534171839cd4f1ef95c86b8b0a"
+sourceHash = "sha256:d07658b2bee8bb82014d4a94407685af19d1a614ac1f57bdb82779abdaba95d5"
 
 [[units]]
 id = "symbol:fuzzyroutines.defuzzification.Defuzzify"
