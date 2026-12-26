@@ -40,6 +40,53 @@ def _CheckFailure(result: subprocess.CompletedProcess[bytes], code: int, categor
     return error
 
 
+def _CheckShellRecipes(executable: Path, work: Path, environment: dict[str, str], *, plot: bool) -> None:
+    """Verify the published POSIX and PowerShell commands in an isolated directory."""
+
+    base = Path(__file__).resolve().parents[1]
+    (work / "workflows.yaml").write_bytes((base / "examples/workflows.yaml").read_bytes())
+    commands = (
+        "fuzzyroutines fuzzify --project workflows.yaml --model measure --scale room --x 24",
+        "fuzzyroutines infer --project workflows.yaml --evaluation fan",
+        "fuzzyroutines infer --project workflows.yaml --evaluation score",
+        "fuzzyroutines plot --project workflows.yaml --rules --evaluation fan --output fan.svg",
+    )
+    for language in ("en", "ru"):
+        guide = base / "docs/site/drafts" / language / "guides/calculator-cli.md"
+        assert "\n".join(commands) in guide.read_text(encoding="utf-8"), "Keep both command sequences executable"
+
+    env = {**environment, "PATH": str(executable.parent) + os.pathsep + environment.get("PATH", ""), "MPLBACKEND": "Agg"}
+
+    def Shell(command: str) -> subprocess.CompletedProcess[bytes]:
+        """Run constant commands only and preserve the native program exit code."""
+
+        if os.name == "nt":
+            args = ["pwsh", "-NoProfile", "-NonInteractive", "-Command", command + "\nexit $LASTEXITCODE"]
+
+        else:
+            args = ["/bin/sh", "-c", command]
+
+        return subprocess.run(args, cwd=work, env=env, capture_output=True, timeout=60, check=False)
+
+    results = []
+    for command in commands[:4 if plot else 3]:
+        process = Shell(command)
+        assert process.returncode == 0 and not process.stderr, process.stderr
+        results.append(json.loads(process.stdout)["result"])
+    assert results[0]["selectedTerms"] == ["comfort"]
+    assert abs(results[0]["memberships"][0]["grade"] - 2 / 3) < 1e-12
+    assert abs(results[1]["value"] - 37 / 96) < 1e-10
+    assert abs(results[2]["value"] - 0.37) < 1e-12
+
+    if plot:
+        assert results[3]["format"] == "svg" and "<svg" in (work / "fan.svg").read_text(encoding="utf-8")
+
+    bad = Shell("fuzzyroutines infer --project workflows.yaml --model fan --input demand=oops")
+    assert bad.returncode == 2 and not bad.stdout
+    error = json.loads(bad.stderr)["error"]
+    assert error["category"] == "usage" and "oops" in error["message"]
+
+
 def Main(arguments: Sequence[str] | None = None) -> int:
     """Check one clean wheel environment with the declared configuration extras."""
 
@@ -159,6 +206,9 @@ def Main(arguments: Sequence[str] | None = None) -> int:
             yamlPath.write_bytes(b"---\nkind: project\n")
             error = _CheckFailure(Run("validate", "--project", yamlPath.name), 6, "capability")
             assert "fuzzyroutines[config,yaml]" in str(error.get("message")), "Missing YAML must have installation guidance."
+
+        if options.expectYaml:
+            _CheckShellRecipes(executable, work, environment, plot=options.expectPlot)
 
         if options.expectPlot:
             from xml.etree import ElementTree

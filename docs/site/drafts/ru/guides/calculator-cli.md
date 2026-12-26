@@ -26,6 +26,29 @@ fuzzyroutines --help
 fuzzyroutines --version
 ```
 
+## Четыре команды для POSIX-оболочки и PowerShell {#console-recipes}
+
+Установите соответствующий wheel версии 2.2 с дополнениями `[config,yaml,plot]`.
+Скачайте только [workflows.yaml](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/workflows.yaml)
+и выполните каждую строку из каталога с файлом. Для первых трёх команд
+дополнение для графиков не требуется.
+
+```sh
+fuzzyroutines fuzzify --project workflows.yaml --model measure --scale room --x 24
+fuzzyroutines infer --project workflows.yaml --evaluation fan
+fuzzyroutines infer --project workflows.yaml --evaluation score
+fuzzyroutines plot --project workflows.yaml --rules --evaluation fan --output fan.svg
+```
+
+1. Классифицируем 24 °C. Выбран `comfort` со степенью `2/3`, у `warm` степень `1/8`.
+2. Вычисляем долю мощности вентилятора по Мамдани. Ожидается `37/96` с допуском 1e-10.
+3. Проверяем оценку Сугено. Сумма двух вкладов равна `0.37` с допуском 1e-12.
+4. Сохраняем диаграмму правил вентилятора в новом файле `fan.svg` формата SVG.
+
+Попробуйте `fuzzyroutines infer --project workflows.yaml --model fan --input demand=oops`.
+Разбор аргументов завершится с кодом 2 и диагностикой `usage` в stderr.
+Замените `oops` на число JSON `0.25`, чтобы повторить второй расчёт.
+
 ## Файл модели {#model}
 
 Сохраните модель Сугено в POSIX-оболочке. Кавычки защищают имя файла с

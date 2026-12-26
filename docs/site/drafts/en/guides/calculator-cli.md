@@ -28,6 +28,29 @@ fuzzyroutines --help
 fuzzyroutines --version
 ```
 
+## Four commands in POSIX shells and PowerShell {#console-recipes}
+
+Install the matching 2.2 wheel with `[config,yaml,plot]`. Download just
+[workflows.yaml](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/workflows.yaml)
+and run each line from its directory. The first three commands also work
+without the plot extra.
+
+```sh
+fuzzyroutines fuzzify --project workflows.yaml --model measure --scale room --x 24
+fuzzyroutines infer --project workflows.yaml --evaluation fan
+fuzzyroutines infer --project workflows.yaml --evaluation score
+fuzzyroutines plot --project workflows.yaml --rules --evaluation fan --output fan.svg
+```
+
+1. Classify 24 °C. Expect `comfort` with grade `2/3` and `warm` at `1/8`.
+2. Compute the Mamdani fan duty. Expect `37/96` within 1e-10.
+3. Inspect the Sugeno score. The two contributions sum to `0.37` within 1e-12.
+4. Save the fan rule diagram. Expect SVG output in a fresh `fan.svg` file.
+
+Try `fuzzyroutines infer --project workflows.yaml --model fan --input demand=oops`.
+The parser reports `usage` on stderr and exits with code 2.
+Replace `oops` with the JSON number `0.25` to reproduce the second command.
+
 ## Create a model {#model}
 
 Save this Sugeno model from a POSIX shell. Keep the quotes around the Unicode
