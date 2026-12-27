@@ -7661,7 +7661,9 @@ sourceHash = "sha256:b783a6b9e947c28b9c3c19366803990de72a222ad6fe352530c35df304b
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.md"
+sourceHash = "sha256:b783a6b9e947c28b9c3c19366803990de72a222ad6fe352530c35df304bf53c9"
 
 [[units]]
 id = "page:api.modern.configuration"
@@ -7683,7 +7685,9 @@ sourceHash = "sha256:44736343f9317023091f23550c13f7437ac314fa17eac6c320db9de8cad
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.AssembleModel.md"
+sourceHash = "sha256:44736343f9317023091f23550c13f7437ac314fa17eac6c320db9de8cad853ad"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ConfigurationError"
@@ -7693,7 +7697,9 @@ sourceHash = "sha256:f023b29f92d20d8def1e452fb37d6c8db6619b4c8526fc392c24570b99e
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ConfigurationError.md"
+sourceHash = "sha256:f023b29f92d20d8def1e452fb37d6c8db6619b4c8526fc392c24570b99ee5dae"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.DumpModel"
@@ -7703,7 +7709,9 @@ sourceHash = "sha256:d5f4307d28566595896057d8238fea27bc23690471f9ea3116aa5e249e5
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.DumpModel.md"
+sourceHash = "sha256:d5f4307d28566595896057d8238fea27bc23690471f9ea3116aa5e249e50fa23"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.LoadModel"
@@ -7713,7 +7721,9 @@ sourceHash = "sha256:2be02873c89d8a88b9d54794d3a1d299c9136603416e9668cbe4cfb769f
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.LoadModel.md"
+sourceHash = "sha256:2be02873c89d8a88b9d54794d3a1d299c9136603416e9668cbe4cfb769f422c4"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.MamdaniBinding"
@@ -7735,7 +7745,9 @@ sourceHash = "sha256:c2123d3e7f316ffac3cea9e150f94060dd767c461f93d93a5ee0b6a66a5
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.MamdaniCentroid.md"
+sourceHash = "sha256:c2123d3e7f316ffac3cea9e150f94060dd767c461f93d93a5ee0b6a66a565d2a"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ModelConfiguration"
@@ -7745,7 +7757,9 @@ sourceHash = "sha256:4d94f358931c3ff6b853a67cb1c5a76cb66bb7866ad5c91d5b0ffed645a
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ModelConfiguration.md"
+sourceHash = "sha256:4d94f358931c3ff6b853a67cb1c5a76cb66bb7866ad5c91d5b0ffed645a49e09"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ScaleDefinition"
@@ -7755,7 +7769,9 @@ sourceHash = "sha256:6bec4810e4dfd72f88981ff41cc9ffaf955347434451ac20467b7604bc2
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ScaleDefinition.md"
+sourceHash = "sha256:6bec4810e4dfd72f88981ff41cc9ffaf955347434451ac20467b7604bc2f4df4"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ScaleRepresentatives"
@@ -7765,7 +7781,9 @@ sourceHash = "sha256:9900de08d951b97356dd8c0ea3dfd3a42d4febd71a9fc63456af3d02f7d
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ScaleRepresentatives.md"
+sourceHash = "sha256:9900de08d951b97356dd8c0ea3dfd3a42d4febd71a9fc63456af3d02f7daa02f"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.SugenoBinding"
@@ -7775,7 +7793,9 @@ sourceHash = "sha256:bce9682cfa337b8e5c6b9117789682adadae21e6656a79cc8ceb5296e1c
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.SugenoBinding.md"
+sourceHash = "sha256:bce9682cfa337b8e5c6b9117789682adadae21e6656a79cc8ceb5296e1c8c299"
 
 [[units]]
 id = "module:fuzzyroutines.yaml_configuration"
@@ -7785,7 +7805,9 @@ sourcePath = "fuzzyroutines/yaml_configuration.py"
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.yaml_configuration.md"
+sourceHash = "sha256:f0610856ddc0ef8bcd905506a3d8d2ce5a9becc36fadc51274a521576de94abe"
 
 [[units]]
 id = "page:api.modern.yaml"
@@ -7807,7 +7829,9 @@ sourcePath = "fuzzyroutines/yaml_configuration.py"
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml.md"
+sourceHash = "sha256:63a7b954c489b11d99134c9dad672ef37f6d27fc664a319c32595914012cf631"
 
 [[units]]
 id = "symbol:fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson"
@@ -7817,7 +7841,9 @@ sourcePath = "fuzzyroutines/yaml_configuration.py"
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson.md"
+sourceHash = "sha256:fe70da1c44de46feaa9d5646f77114bded381e15e070e904e6d8e52b19391d6e"
 
 [[units]]
 id = "module:fuzzyroutines.project_configuration"
@@ -7959,7 +7985,9 @@ sourceHash = "sha256:d3829bfecf89ee8ba8bc68c56cb5afda5befd3456e2675a6a76bc24b557
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.plotting.PlotSamplingError.md"
+sourceHash = "sha256:d3829bfecf89ee8ba8bc68c56cb5afda5befd3456e2675a6a76bc24b55738848"
 
 [[units]]
 id = "module:fuzzyroutines.point_membership"
@@ -8017,7 +8045,9 @@ sourceHash = "sha256:609ca30fe204cbbae77381e19d552a30fcc84c79f5bb5caf9238d0f08d1
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.md"
+sourceHash = "sha256:609ca30fe204cbbae77381e19d552a30fcc84c79f5bb5caf9238d0f08d18594e"
 
 [[units]]
 id = "page:api.modern.scale-builders"
@@ -8039,7 +8069,9 @@ sourceHash = "sha256:31eb734c7b5f461cf3312ed168d974f8d75d3099dd67a7d06d926a5ec5b
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.BuildIntervalScale.md"
+sourceHash = "sha256:31eb734c7b5f461cf3312ed168d974f8d75d3099dd67a7d06d926a5ec5b72f4e"
 
 [[units]]
 id = "symbol:fuzzyroutines.scale_builders.BuildLinearScale"
@@ -8049,7 +8081,9 @@ sourceHash = "sha256:907d8baba890986e7d24f092dc52f6fb113cdd03806c957a9667795f805
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.BuildLinearScale.md"
+sourceHash = "sha256:907d8baba890986e7d24f092dc52f6fb113cdd03806c957a9667795f8052cb47"
 
 [[units]]
 id = "module:fuzzyroutines.sugeno_batches"
@@ -8143,7 +8177,9 @@ sourceHash = "sha256:f12b6aa0dcd5c293a96d0c49cb66f36856e7af2648817dc0e927413f719
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_diagnostics.md"
+sourceHash = "sha256:f12b6aa0dcd5c293a96d0c49cb66f36856e7af2648817dc0e927413f719b7bb6"
 
 [[units]]
 id = "page:api.modern.rule-diagnostics"
@@ -8165,7 +8201,9 @@ sourceHash = "sha256:b2e0a153752e0cc75212b0249d685272c2d04384460f821265f35714cb3
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_diagnostics.InspectRules.md"
+sourceHash = "sha256:b2e0a153752e0cc75212b0249d685272c2d04384460f821265f35714cb3c0d16"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_diagnostics.RuleDiagnostic"
@@ -8175,7 +8213,9 @@ sourceHash = "sha256:cac3813ba2cb01f23b4291be90c20fdd97040e6c29f39c0e6ea40394410
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "missing"
+state = "draft"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_diagnostics.RuleDiagnostic.md"
+sourceHash = "sha256:cac3813ba2cb01f23b4291be90c20fdd97040e6c29f39c0e6ea4039441050729"
 
 [[units]]
 id = "page:guides.which-method"
