@@ -134,6 +134,15 @@ def test_TranslatedRealApiRetainsConstructorContracts(tmpPath):
     assert "**parameters:" in constructor.parent.docstring.value
     assert "ValueError:" in constructor.parent.docstring.value
     assert str(constructor.parameters["family"].annotation) == "str"
+    diagnostic = module["_config_json.ConfigurationError.__init__"]
+    translations = json.loads(translationMap.read_text(encoding="utf-8"))
+    assert diagnostic.docstring.value == "", "Only the duplicate constructor summary should disappear."
+    assert diagnostic.parent.docstring.value == translations["fuzzyroutines._config_json.ConfigurationError"]
+
+    for field in ("category", "pointer"):
+        assert f"{field}:" in diagnostic.parent.docstring.value
+        assert str(diagnostic.parameters[field].annotation) == "str"
+
     batch = module["sugeno_batches.EvaluateSugenoBatch"]
     assert "Вычисляет правила Сугено" in batch.docstring.value
     assert "featureNames" in batch.docstring.value
