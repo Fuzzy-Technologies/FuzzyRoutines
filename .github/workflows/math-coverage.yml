@@ -96,4 +96,22 @@ jobs:
         run: python -m pip install -r requirements.txt ".[config,numpy,plot,sklearn,yaml]" pandas
       - name: Test the source tree separately from installed distributions
         if: steps.scope.outputs.full == 'true'
-        run: python -m tools.test_runner --jobs 6
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: ${{ github.event_name == 'workflow_dispatch' && 'input' || 'false' }}
+        run: python -m tools.test_runner --jobs 6 --evidence-directory _build/windows-checkout/full
+      - name: Verify the synthetic wheel against Git with input normalization
+        if: steps.scope.outputs.full == 'true' && github.event_name != 'workflow_dispatch'
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: input
+        run: python -m pytest -q tests/test_installed_wheel_evidence.py --junitxml=_build/windows-checkout/autocrlf-input.xml
+      - name: Retain Windows checkout results
+        if: always() && steps.scope.outputs.full == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-checkout-python-${{ inputs.windows_python || '3.14' }}-${{ github.sha }}
+          path: _build/windows-checkout
+          if-no-files-found: error

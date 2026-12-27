@@ -106,33 +106,47 @@ def test_SourceArchiveDetectsActualContentChanges(tmpPath):
     assert firstArchive.read_bytes() != secondArchive.read_bytes()
 
 
-def test_SourceArchivePreservesInternalSymlinksAndLongNames(tmpPath):
-    """Safe symlink targets and extended tar filenames retain their source meaning."""
+def test_SourceArchivePreservesInternalSymlinksAndLongNames(tmpPath, createFileSymlink):
+    """A long link name must retain its internal target and normalized timestamp."""
 
-    sourceDirectory = SourceFixture(tmpPath / "source", EPOCH, 0o644)
-    (sourceDirectory / "metadata-link").symlink_to("PKG-INFO")
+    sourceDirectory = tmpPath / "source"
+    sourceDirectory.mkdir()
+    (sourceDirectory / "PKG-INFO").write_bytes(b"metadata\n")
+    linkName = "metadata-link-" + "x" * 90
+    createFileSymlink(sourceDirectory / linkName, "PKG-INFO")
+    archivePath = tmpPath / "source.tar.gz"
+    artifacts.WriteSourceArchive(sourceDirectory, archivePath, EPOCH)
+
+    with tarfile.open(archivePath) as archive:
+        link = archive.getmember(f"{sourceDirectory.name}/{linkName}")
+        assert link.issym()
+        assert link.linkname == "PKG-INFO"
+        assert link.mtime == EPOCH
+
+
+def test_SourceArchivePreservesLongNames(tmpPath):
+    """Extended tar filenames preserve their payloads independently of symlinks."""
+
+    sourceDirectory = tmpPath / "source"
+    sourceDirectory.mkdir()
     longName = "long-name-" + "x" * 110 + ".py"
     (sourceDirectory / longName).write_bytes(b"long filename payload\n")
     archivePath = tmpPath / "source.tar.gz"
     artifacts.WriteSourceArchive(sourceDirectory, archivePath, EPOCH)
 
     with tarfile.open(archivePath) as archive:
-        link = archive.getmember(f"{sourceDirectory.name}/metadata-link")
-        assert link.issym()
-        assert link.linkname == "PKG-INFO"
-        assert link.mtime == EPOCH
         payload = archive.extractfile(f"{sourceDirectory.name}/{longName}")
         assert payload is not None
         assert payload.read() == b"long filename payload\n"
 
 
-def test_SourceArchiveRejectsSymlinksOutsidePreparedSource(tmpPath):
+def test_SourceArchiveRejectsSymlinksOutsidePreparedSource(tmpPath, createFileSymlink):
     """A source archive cannot pull untracked host files through escaping links."""
 
     sourceDirectory = SourceFixture(tmpPath / "source", EPOCH, 0o644)
     hostFile = tmpPath / "host-only.txt"
     hostFile.write_bytes(b"not committed source\n")
-    (sourceDirectory / "host-link").symlink_to(hostFile)
+    createFileSymlink(sourceDirectory / "host-link", hostFile)
 
     with pytest.raises(ValueError, match="symlink escapes the prepared tree"):
         artifacts.WriteSourceArchive(sourceDirectory, tmpPath / "source.tar.gz", EPOCH)

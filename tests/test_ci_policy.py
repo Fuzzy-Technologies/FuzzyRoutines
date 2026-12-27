@@ -307,7 +307,7 @@ def test_MergeCheckoutUsesHeadTrailersAndRecordsBothRevisions(tmpPath):
 
 
 @pytest.mark.parametrize("kind", ["deleted", "symlink"])
-def test_TrackedButUnavailableScopeFailsAtTheCliBoundary(tmpPath, kind):
+def test_TrackedButUnavailableScopeFailsAtTheCliBoundary(tmpPath, kind, createFileSymlink):
     """Reject removed tests and symlinks even when Git history contains their names."""
 
     checkout = tmpPath / "invalid-scope"
@@ -317,7 +317,7 @@ def test_TrackedButUnavailableScopeFailsAtTheCliBoundary(tmpPath, kind):
     selected.unlink()
 
     if kind == "symlink":
-        selected.symlink_to("test_ci_policy.py")
+        createFileSymlink(selected, "test_ci_policy.py")
 
     Git("add", relativePath, projectRoot=checkout)
     Git("commit", "-qm", f"Change test\n\nCI-Tests: {relativePath}", projectRoot=checkout)
