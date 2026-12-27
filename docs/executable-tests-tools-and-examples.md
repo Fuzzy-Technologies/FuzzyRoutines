@@ -59,6 +59,13 @@ coverage fail. JSON evidence includes missing lines and branches for review;
 percentages do not establish mathematical correctness. These full runs belong
 to CI; routine development continues to use affected tests only.
 
+The full gate also runs the checkout on Windows with CPython 3.14 and all
+five extras. Use a UTF-8 environment and an LF checkout for byte comparisons.
+The offline workflow tests use Bash and utilities from Git for Windows.
+A thread timeout terminates its worker before pytest can write a failure.
+The runner counts the reported worker crash under `process_errors` and exits
+with a failure. A deadline reported by the signal timer counts under `timeout`.
+
 ## Worked user scenarios and figures
 
 The canonical [English quick start](site/content/en/quick-start.md) and

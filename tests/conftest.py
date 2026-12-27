@@ -7,7 +7,9 @@
 
 from __future__ import annotations
 
+import os
 import socket
+import subprocess
 import tempfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -27,6 +29,22 @@ class ReservedTcpPort:
         """Release the reservation exactly when the test is ready to bind it."""
 
         self.reservation.close()
+
+
+@pytest.fixture(name="workflowShell")
+def WorkflowShell(monkeypatch) -> str:
+    """Run offline workflow tests with Git for Windows Bash instead of the WSL launcher."""
+
+    if os.name != "nt":
+        return "bash"
+
+    gitCore = Path(subprocess.check_output(["git", "--exec-path"], text=True).strip())
+    utilities = gitCore.parents[2] / "usr" / "bin"
+    shell = utilities / "bash.exe"
+    assert shell.is_file(), f"Git for Windows Bash is required to exercise release scripts at {shell}"
+    monkeypatch.setenv("PATH", str(utilities), prepend=os.pathsep)
+
+    return str(shell)
 
 
 @pytest.fixture(name="tmpPath")

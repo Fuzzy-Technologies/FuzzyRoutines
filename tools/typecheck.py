@@ -182,7 +182,7 @@ def Main(arguments: Sequence[str] | None = None) -> int:
         for extra in options.extra:
             targets.extend(OPTIONAL_SOURCES[extra])
 
-        targets.extend(str(path.relative_to(PROJECT_ROOT)) for path in ConsumerPaths(extras=options.extra))
+        targets.extend(path.relative_to(PROJECT_ROOT).as_posix() for path in ConsumerPaths(extras=options.extra))
         command.extend(dict.fromkeys(targets))
 
     result = subprocess.run(

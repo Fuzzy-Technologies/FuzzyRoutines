@@ -37,7 +37,10 @@ from fuzzyroutines.membership import (
     _LegacyAnalyticalAdapter,
 )
 from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal, _RequireGrade
-from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
+from fuzzyroutines.point_membership import (
+    DiscreteMembershipTable,
+    PiecewiseLinearMembership,
+)
 
 type _FormulaMembership = MembershipFunction | _AnalyticalSource | _LegacyAnalyticalAdapter
 
@@ -45,6 +48,8 @@ type _FormulaMembership = MembershipFunction | _AnalyticalSource | _LegacyAnalyt
 @dataclass(frozen=True, slots=True)
 class ContinuousInterval:
     """One non-empty interval component of a continuous derived region.
+
+    Equality and hashing use exact endpoint values and closure flags.
 
     Attributes:
         left: Finite left endpoint, or `None` for negative infinity.
@@ -86,6 +91,30 @@ class ContinuousInterval:
 
             if left == right and not (self.leftClosed and self.rightClosed):
                 raise InvalidDomainError("a singleton interval must be closed at both endpoints")
+
+    def __eq__(self, other: object) -> bool:
+        """Compare exact endpoints and closure flags within the same interval type."""
+
+        if self is other:
+            return True
+
+        if type(self) is not type(other):
+            return NotImplemented
+
+        return self._ComparisonKey() == cast(ContinuousInterval, other)._ComparisonKey()
+
+    def __hash__(self) -> int:
+        """Hash the same exact endpoint representation used for equality."""
+
+        return hash(self._ComparisonKey())
+
+    def _ComparisonKey(self) -> tuple[Fraction | None, Fraction | None, bool, bool]:
+        """Represent finite endpoints exactly and retain unboundedness and closure."""
+
+        left = _ExactRealRatio(self.left) if self.left is not None else None
+        right = _ExactRealRatio(self.right) if self.right is not None else None
+
+        return left, right, self.leftClosed, self.rightClosed
 
     @property
     def isSingleton(self) -> bool:
@@ -189,6 +218,8 @@ class ContinuousRegion:
 class DiscreteRegion:
     """Ordered subset of a declared discrete universe.
 
+    Equality and hashing use the sequence of exact coordinate values.
+
     Attributes:
         points: Strictly increasing tuple of finite coordinates.
     """
@@ -210,6 +241,27 @@ class DiscreteRegion:
             raise InvalidDomainError("discrete region points must be strictly increasing and distinct")
 
         object.__setattr__(self, "points", validatedPoints)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare exact coordinate sequences within the same region type."""
+
+        if self is other:
+            return True
+
+        if type(self) is not type(other):
+            return NotImplemented
+
+        return self._ComparisonKey() == cast(DiscreteRegion, other)._ComparisonKey()
+
+    def __hash__(self) -> int:
+        """Hash the same exact coordinate sequence used for equality."""
+
+        return hash(self._ComparisonKey())
+
+    def _ComparisonKey(self) -> tuple[Fraction, ...]:
+        """Represent ordered coordinates independently of their scalar types."""
+
+        return tuple(map(_ExactRealRatio, self.points))
 
     @property
     def isEmpty(self) -> bool:

@@ -343,6 +343,7 @@ def test_InstalledGuardDoesNotImportPackageAndChecksAllFiles(installedCase):
     artifact, package = installedCase
     actual = evidence.VerifyInstalledPackage(artifact)
     assert actual["package_origin"] == str(package / "__init__.py")
+    assert actual["package_file_sha256"] == artifact["package_file_sha256"], "Installed evidence must retain wheel member names and digests."
     assert "fuzzyroutines" not in sys.modules
     (package / "__init__.py").write_text("tampered = True\n")
 

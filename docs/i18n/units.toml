@@ -547,27 +547,13 @@ sourceHash = "sha256:9ccfd71fadfd81cb938370a7124bdc4d20ae8db4859288bfa30e2f7da9b
 id = "symbol:fuzzyroutines.ContinuousInterval"
 kind = "symbol"
 sourcePath = "fuzzyroutines/properties.py"
-sourceHash = "sha256:f52028e7bb38995dff4cc850131ff94bc69ffef66f46540f11557bac934b54e3"
+sourceHash = "sha256:f4ed0e898e932e28bd32456ae7c19b38a8725e9f4e396feb508981fa1bfe507a"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.ContinuousInterval.md"
-sourceHash = "sha256:f52028e7bb38995dff4cc850131ff94bc69ffef66f46540f11557bac934b54e3"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:f52028e7bb38995dff4cc850131ff94bc69ffef66f46540f11557bac934b54e3"
-reviewedTranslationHash = "sha256:e54d583c9e158fe60253f78feba86263c149311f6816edd52abf13fb72f891ec"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:f52028e7bb38995dff4cc850131ff94bc69ffef66f46540f11557bac934b54e3"
-reviewedTranslationHash = "sha256:e54d583c9e158fe60253f78feba86263c149311f6816edd52abf13fb72f891ec"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
+sourceHash = "sha256:f4ed0e898e932e28bd32456ae7c19b38a8725e9f4e396feb508981fa1bfe507a"
 
 [[units]]
 id = "symbol:fuzzyroutines.ContinuousRegion"
@@ -689,27 +675,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "symbol:fuzzyroutines.DiscreteRegion"
 kind = "symbol"
 sourcePath = "fuzzyroutines/properties.py"
-sourceHash = "sha256:d7c4ffc796b5fbc24341f3c2e3edf9dd8631032ec2294e5918891ff5dbf794f9"
+sourceHash = "sha256:a34f50b569e54fa841a83ff908dfa8047ece1332c07c99073da3befa1da7e9b5"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.DiscreteRegion.md"
-sourceHash = "sha256:d7c4ffc796b5fbc24341f3c2e3edf9dd8631032ec2294e5918891ff5dbf794f9"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:d7c4ffc796b5fbc24341f3c2e3edf9dd8631032ec2294e5918891ff5dbf794f9"
-reviewedTranslationHash = "sha256:43226e051767cb69f7e16896b73bef9c71f31517fd0b19f5332d35436eef5439"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:d7c4ffc796b5fbc24341f3c2e3edf9dd8631032ec2294e5918891ff5dbf794f9"
-reviewedTranslationHash = "sha256:43226e051767cb69f7e16896b73bef9c71f31517fd0b19f5332d35436eef5439"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
+sourceHash = "sha256:a34f50b569e54fa841a83ff908dfa8047ece1332c07c99073da3befa1da7e9b5"
 
 [[units]]
 id = "symbol:fuzzyroutines.DiscreteUniverse"
@@ -4349,27 +4321,13 @@ sourceHash = "sha256:0f3da98f2cee7fd3956cb899381fafae032c6eafc69d3a5469957f74c5f
 id = "symbol:fuzzyroutines.properties.ContinuousInterval"
 kind = "symbol"
 sourcePath = "fuzzyroutines/properties.py"
-sourceHash = "sha256:c787d59943c739d5864ea60d0fd4fc6dd97ebc766fc5e8babdc645610b1b2355"
+sourceHash = "sha256:922c4f8548215119f414142c77e75e7c1223a62f80c33e002680542c48aa3efc"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.ContinuousInterval.md"
-sourceHash = "sha256:c787d59943c739d5864ea60d0fd4fc6dd97ebc766fc5e8babdc645610b1b2355"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:c787d59943c739d5864ea60d0fd4fc6dd97ebc766fc5e8babdc645610b1b2355"
-reviewedTranslationHash = "sha256:e54d583c9e158fe60253f78feba86263c149311f6816edd52abf13fb72f891ec"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:c787d59943c739d5864ea60d0fd4fc6dd97ebc766fc5e8babdc645610b1b2355"
-reviewedTranslationHash = "sha256:e54d583c9e158fe60253f78feba86263c149311f6816edd52abf13fb72f891ec"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
+sourceHash = "sha256:922c4f8548215119f414142c77e75e7c1223a62f80c33e002680542c48aa3efc"
 
 [[units]]
 id = "symbol:fuzzyroutines.properties.ContinuousInterval.Contains"
@@ -4569,27 +4527,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "symbol:fuzzyroutines.properties.DiscreteRegion"
 kind = "symbol"
 sourcePath = "fuzzyroutines/properties.py"
-sourceHash = "sha256:f0635b27e8505d4bf48ac84d302fb24799435e71a252381e0c13b1f4e69e4c7b"
+sourceHash = "sha256:87e087972a144fc3c3b03cf128f3aa55e64e44b793b1a4bee70845fc6441b736"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "draft"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.DiscreteRegion.md"
-sourceHash = "sha256:f0635b27e8505d4bf48ac84d302fb24799435e71a252381e0c13b1f4e69e4c7b"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:f0635b27e8505d4bf48ac84d302fb24799435e71a252381e0c13b1f4e69e4c7b"
-reviewedTranslationHash = "sha256:43226e051767cb69f7e16896b73bef9c71f31517fd0b19f5332d35436eef5439"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:f0635b27e8505d4bf48ac84d302fb24799435e71a252381e0c13b1f4e69e4c7b"
-reviewedTranslationHash = "sha256:43226e051767cb69f7e16896b73bef9c71f31517fd0b19f5332d35436eef5439"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
+sourceHash = "sha256:87e087972a144fc3c3b03cf128f3aa55e64e44b793b1a4bee70845fc6441b736"
 
 [[units]]
 id = "symbol:fuzzyroutines.properties.DiscreteRegion.Contains"

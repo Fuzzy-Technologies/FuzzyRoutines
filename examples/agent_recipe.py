@@ -286,7 +286,7 @@ def DrawPlot(report: dict[str, Any], outputPath: Path) -> dict[str, Any]:
         content = outputPath.read_text(encoding="utf-8")
         licenseText = "<!-- SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies\nSPDX-License-Identifier: Apache-2.0 -->\n"
         licensedContent = content.replace("<svg ", licenseText + "<svg ", 1)
-        outputPath.write_text("\n".join(line.rstrip() for line in licensedContent.splitlines()) + "\n", encoding="utf-8")
+        outputPath.write_text("\n".join(line.rstrip() for line in licensedContent.splitlines()) + "\n", encoding="utf-8", newline="\n")
 
     return {"path": str(outputPath), "format": outputPath.suffix[1:],
             "sha256": hashlib.sha256(outputPath.read_bytes()).hexdigest(), "matplotlib": matplotlib.__version__}

@@ -65,6 +65,7 @@ def test_SourceArchiveBytesIgnoreSourceMtimesModesAndOutputName(tmpPath):
     gzipHeader = firstArchive.read_bytes()[:10]
     assert int.from_bytes(gzipHeader[4:8], "little") == EPOCH
     assert gzipHeader[3] == 0, "gzip filename and comment must be absent"
+    runnerMode = 0o644 if os.name == "nt" else 0o755
 
     with tarfile.open(firstArchive) as archive:
         members = archive.getmembers()
@@ -73,7 +74,16 @@ def test_SourceArchiveBytesIgnoreSourceMtimesModesAndOutputName(tmpPath):
         for member in members:
             assert member.mtime == EPOCH
             assert (member.uid, member.gid, member.uname, member.gname) == (0, 0, "", "")
-            expectedMode = 0o755 if member.isdir() or member.name.endswith("/runner") else 0o644
+
+            if member.isdir():
+                expectedMode = 0o755
+
+            elif member.name.endswith("/runner"):
+                expectedMode = runnerMode
+
+            else:
+                expectedMode = 0o644
+
             assert member.mode == expectedMode
 
         payload = archive.extractfile("fuzzyroutines-2.0.0.dev0/PKG-INFO")
@@ -282,7 +292,8 @@ def test_CandidateSelectionRejectsExistingOutputBeforeRunningBuilds(tmpPath):
         artifacts.BuildReproducibleArtifacts(tmpPath, tmpPath)
 
 
-def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch):
+@pytest.mark.parametrize("forcePortableTimestamp", (False, True))
+def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch, forcePortableTimestamp):
     """Each candidate builds only its fresh export with a declared stable environment."""
 
     sourceFile = tmpPath / "pyproject.toml"
@@ -313,6 +324,17 @@ def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkey
     monkeypatch.setenv("PYTHONPATH", "/unexpected/source")
     monkeypatch.setenv("MYPYPATH", "/unexpected/types")
     monkeypatch.setattr(artifacts.subprocess, "run", ExportOrBuild)
+
+    if forcePortableTimestamp:
+        updateTimestamp = os.utime
+
+        def UpdateTimestampWithoutNoFollow(path, times):
+            """Model a host that only supports updating targets."""
+
+            updateTimestamp(path, times)
+
+        monkeypatch.setattr(artifacts.os, "utime", UpdateTimestampWithoutNoFollow)
+
     workspace = tmpPath / "isolated"
     result = artifacts.BuildIndependentCandidate(tmpPath, "abc123", workspace, EPOCH, 86400)
 

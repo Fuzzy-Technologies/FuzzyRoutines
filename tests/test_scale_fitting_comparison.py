@@ -8,6 +8,7 @@
 import json
 import subprocess
 import sys
+from io import BytesIO, StringIO, TextIOWrapper
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -65,6 +66,31 @@ def test_ComparisonWritesRepeatableHeldOutEvidenceToStdout(tmpPath) -> None:
         assert shifted["rows"][-1]["outcome"] == "outside" and shifted["rows"][-1]["grades"] is None, (
             "The shifted sensor value at 104 is outside domain and has no grades."
         )
+
+
+def test_ComparisonStillSupportsTextOnlyStreams(monkeypatch) -> None:
+    """Keep the example callable when stdout is a text-only capture stream."""
+
+    stream = StringIO()
+    monkeypatch.setattr(sys, "stdout", stream)
+    assert comparison.Main([]) == 0
+    expected = comparison.CompareScales(comparison.BuildScales())
+    assert stream.getvalue() == json.dumps(expected, indent=2, allow_nan=False) + "\n"
+
+
+def test_ComparisonWritesLfJsonWhenStdoutTranslatesNewlines(monkeypatch) -> None:
+    """Preserve the report bytes even with a CRLF-translating stdout text layer."""
+
+    buffer = BytesIO()
+
+    with TextIOWrapper(buffer, encoding="utf-8", newline="\r\n") as stdout, monkeypatch.context() as streamPatch:
+        streamPatch.setattr(sys, "stdout", stdout)
+        assert comparison.Main([]) == 0
+        stdout.flush()
+        encoded = buffer.getvalue()
+
+    assert encoded.endswith(b"\n") and b"\r" not in encoded, "The report must use LF on every platform."
+    assert json.loads(encoded)["settings"]["minimumConfidence"] == 0.45, "Stdout must contain the complete report."
 
 
 def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath) -> None:

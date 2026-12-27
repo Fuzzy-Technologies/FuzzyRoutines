@@ -223,14 +223,17 @@ def test_RejectMissingOutputDirectoryWithoutRendering(tmpPath, capsys):
     """Require the parent directory and surface the requested path on failure."""
 
     pytest.importorskip("jsonschema")
-    output = tmpPath / "missing directory" / "plot.svg"
+    # A backslash is escaped in the diagnostic on both POSIX and Windows.
+    output = tmpPath / r"missing directory\nested" / "plot.svg"
 
     with patch("fuzzyroutines.plotting.RenderPlot") as render:
         assert Main(("plot", "--project", str(_PROJECT), "--output", str(output))) == 5
 
     stdout, stderr = capsys.readouterr()
     assert stdout == ""
-    assert str(output) in json.loads(stderr)["error"]["message"]
+    error = json.loads(stderr)["error"]
+    assert error["category"] == "io"
+    assert repr(str(output)) in error["message"], "The OS diagnostic must quote the full requested path."
     render.assert_not_called()
     assert not output.parent.exists()
 

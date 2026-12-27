@@ -42,6 +42,16 @@ The published stable release remains 2.1.0.
 - Evaluate Sugeno batches with explicit NumPy support. Use the bundled
   English and Russian guides and the compact API lookup offline.
 
+#### Fixed
+
+- Continuous intervals, continuous regions and discrete regions now
+  compare and hash coordinates by exact value. A NumPy float at `2**53`
+  and the integer `2**53 + 1` remain distinct dictionary keys.
+- Windows checkouts preserve wheel member names, reproducible archive
+  ordering and LF output for the scale comparison and agent SVG. The
+  Sugeno benchmark reports unknown physical memory when the operating
+  system does not expose it.
+
 #### Changed
 
 - Active guides and reference builds cover English and Russian.

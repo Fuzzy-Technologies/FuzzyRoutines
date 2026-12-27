@@ -12,6 +12,11 @@ Use the candidate wheel and source from the same commit on CPython 3.13 or
 The [published baseline](https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.1.0)
 remains 2.1.0. No migration of existing scalar calls is required.
 
+When using regions as dictionary keys, compare exact coordinates. A singleton
+at `numpy.float64(2**53)` is distinct from one at `2**53 + 1`. A singleton at
+the integer `2**53` matches the first key. This applies to continuous and
+discrete regions.
+
 ## Try a project
 
 Start in a checkout of the verified commit. The repository contains

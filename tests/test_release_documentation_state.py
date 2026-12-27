@@ -8,6 +8,7 @@
 import importlib.metadata
 import re
 import shlex
+import tomllib
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -93,6 +94,17 @@ def test_MigrationLocalesPointToThePublishedBaseline(relativePath):
     canonical = (ROOT / MIGRATION_PATHS[0]).read_text(encoding="utf-8")
     assert ProtectedPageParts(text) == ProtectedPageParts(canonical), "Publication-status edits must preserve every protected mathematical and executable fragment"
     assert "{#migration-notes-103-to-the-planned-200-release}" in text, "Keep the historical explicit anchor stable for existing migration links"
+
+
+def test_CurrentStatusDistinguishesThePublishedBaselineFromTheCheckout():
+    """Tie the living status page to the published package and the actual source version."""
+
+    summary = (ROOT / "docs/current-status.md").read_text(encoding="utf-8").split("\n## ", 1)[0]
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+
+    assert f"https://pypi.org/project/fuzzyroutines/{PUBLISHED_VERSION}/" in summary, "Missing published baseline."
+    assert f"{PUBLISHED_VERSION} has not been published" not in summary, "The stable package is already available."
+    assert f"`{version}`" in summary, "The status page must identify the checkout version."
 
 
 def test_ReadinessSeparatesProductionEvidenceFromNewCandidateAcceptance():

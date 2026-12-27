@@ -6,19 +6,97 @@
 """Executable contracts for exact and sampled fuzzy-set properties."""
 
 import math
+from fractions import Fraction
 
 import pytest
 
 from fuzzyroutines import (
+    ContinuousFuzzyProperties,
     ContinuousInterval,
     ContinuousRegion,
     ContinuousUniverse,
     DeriveProperties,
+    DiscreteRegion,
     DiscreteUniverse,
     IntegrationDomain,
     SampleProperties,
 )
 from fuzzyroutines.FuzzyRoutines import MFunction
+
+
+def test_ContinuousRegionKeysDistinguishAdjacentMixedScalarSingletons():
+    """Use the same exact endpoint identity for containment and region keys."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    endpoint = np.float64(offset)
+    interval = ContinuousInterval(endpoint, endpoint, True, True)
+    adjacentInterval = ContinuousInterval(offset + 1, offset + 1, True, True)
+    equivalentInterval = ContinuousInterval(offset, offset, True, True)
+    region = ContinuousRegion((interval,))
+    adjacentRegion = ContinuousRegion((adjacentInterval,))
+    equivalentRegion = ContinuousRegion((equivalentInterval,))
+
+    assert region.Contains(offset) and not region.Contains(offset + 1), "The NumPy endpoint is exact."
+    assert adjacentRegion.Contains(offset + 1) and not adjacentRegion.Contains(offset), "The next integer is distinct."
+    assert interval.left is endpoint and interval.right is endpoint, "Endpoint values retain their original scalar type."
+    assert interval != adjacentInterval and adjacentInterval != interval, "Mixed scalar coercion merges distinct intervals."
+    assert region != adjacentRegion and adjacentRegion != region, "Distinct singleton regions compare equal."
+    assert interval == equivalentInterval and equivalentInterval == interval, "Equal endpoints depend on their value."
+    assert hash(interval) == hash(equivalentInterval), "Equal intervals need identical hashes."
+    assert region == equivalentRegion and equivalentRegion == region, "Region equality must follow its components."
+    assert hash(region) == hash(equivalentRegion), "Equal regions need identical hashes."
+    assert len({region, adjacentRegion, equivalentRegion}) == 2, "Only exactly equal keys should coalesce."
+    assert {region: "base", adjacentRegion: "next"}[equivalentRegion] == "base", "Equal region keys must be interchangeable."
+
+
+def test_ContinuousRegionKeyPreservesUnboundedSidesAndEndpointClosure():
+    """Compare exact finite values while retaining their orientation and closure."""
+
+    closed = ContinuousRegion((ContinuousInterval(Fraction(1, 2), None, leftClosed=True),))
+    equivalent = ContinuousRegion((ContinuousInterval(0.5, None, leftClosed=True),))
+    opened = ContinuousRegion((ContinuousInterval(0.5, None),))
+    lower = ContinuousRegion((ContinuousInterval(None, 0.5, rightClosed=True),))
+
+    assert closed == equivalent and hash(closed) == hash(equivalent), "The same rational coordinate has one key."
+    assert closed.Contains(0.5) and not opened.Contains(0.5), "Closure controls membership at the finite boundary."
+    assert closed != opened, "Region keys must retain closure flags."
+    assert closed != lower, "Region keys must retain which side is unbounded."
+
+
+def test_ContinuousPropertiesRejectRegionClippedAtAdjacentMixedScalarBoundary():
+    """Reject a region whose exact left endpoint lies outside its universe."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    region = ContinuousRegion((ContinuousInterval(np.float64(offset), offset + 2, True, True),))
+    universe = ContinuousUniverse(offset + 1, offset + 3, leftClosed=True, rightClosed=True)
+    empty = ContinuousRegion()
+
+    assert region.Contains(offset) and not universe.Contains(offset), "The region extends one unit beyond the universe."
+
+    with pytest.raises(ValueError, match="positiveSupport must lie within the declared universe"):
+        ContinuousFuzzyProperties(universe, region, region, empty, empty, 1)
+
+
+def test_DiscreteRegionKeysDistinguishAdjacentMixedScalarPoints():
+    """Use exact coordinate identity for containment, equality, and hashing."""
+
+    np = pytest.importorskip("numpy")
+    offset = 2**53
+    point = np.float64(offset)
+    region = DiscreteRegion((0, point))
+    adjacentRegion = DiscreteRegion((0, offset + 1))
+    equivalentRegion = DiscreteRegion((Fraction(0), offset))
+
+    assert region.points[1] is point, "The declared point retains its original scalar type."
+    assert region.Contains(offset) and not region.Contains(offset + 1), "The NumPy coordinate is exact."
+    assert adjacentRegion.Contains(offset + 1) and not adjacentRegion.Contains(offset), "The next integer is distinct."
+    assert region != adjacentRegion and adjacentRegion != region, "Mixed scalar coercion merges distinct regions."
+    assert region == equivalentRegion and equivalentRegion == region, "Region equality must compare exact point values."
+    assert hash(region) == hash(equivalentRegion), "Equal regions need identical hashes."
+    assert len({region, adjacentRegion, equivalentRegion}) == 2, "Only exactly equal keys should coalesce."
+    assert {region: "base", adjacentRegion: "next"}[equivalentRegion] == "base", "Equal region keys must be interchangeable."
 
 
 def test_TrianglePropertiesDistinguishSupportClosureCoreAndBoundary():
