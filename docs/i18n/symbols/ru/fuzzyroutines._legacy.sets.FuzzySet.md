@@ -16,5 +16,5 @@ Raises:
     ValueError: `supportSet` не содержит две конечные строго возрастающие границы.
 
 Notes:
-    Историческое имя `supportSet` обозначает границы интегрирования, а не точное математическое
-    множество поддержки. В новом коде используйте [ScalarFuzzySet][fuzzyroutines.ScalarFuzzySet].
+    В историческом API `supportSet` задаёт границы интегрирования. По этим границам нельзя
+    определить носитель нечёткого множества. В новом коде используйте [ScalarFuzzySet][fuzzyroutines.ScalarFuzzySet].

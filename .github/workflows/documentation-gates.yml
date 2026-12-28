@@ -50,6 +50,7 @@ jobs:
             tests/test_documentation_gates.py \
             tests/test_external_link_report.py \
             tests/test_locale_documentation.py \
+            tests/test_markdown_source_style.py \
             tests/test_guide_example_coverage.py \
             tests/test_guide_examples.py
 
