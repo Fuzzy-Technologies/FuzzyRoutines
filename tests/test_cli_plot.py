@@ -230,7 +230,10 @@ def test_RejectMissingOutputDirectoryWithoutRendering(tmpPath, capsys):
 
     stdout, stderr = capsys.readouterr()
     assert stdout == ""
-    assert str(output) in json.loads(stderr)["error"]["message"]
+    error = json.loads(stderr)["error"]
+    assert error["category"] == "io"
+    # The exporter attaches the Path object itself to OSError, including on Windows.
+    assert repr(output) in error["message"], "The diagnostic must identify the full requested path."
     render.assert_not_called()
     assert not output.parent.exists()
 

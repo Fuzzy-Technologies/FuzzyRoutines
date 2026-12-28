@@ -200,7 +200,11 @@ def VerifyInstalledPackage(artifact, requireNoNumpy=True):
         raise ValueError("scalar comparison must not install optional NumPy")
 
     fileHashes = artifact["package_file_sha256"]
-    installedNames = sorted(str(path.relative_to(packageDirectory.parent)) for path in packageDirectory.rglob("*") if path.is_file() and (path.suffix == ".py" or path.name == "py.typed"))
+    installedNames = sorted(
+        path.relative_to(packageDirectory.parent).as_posix()
+        for path in packageDirectory.rglob("*")
+        if path.is_file() and (path.suffix == ".py" or path.name == "py.typed")
+    )
 
     if installedNames != sorted(fileHashes):
         raise ValueError("installed and wheel package file sets differ")

@@ -7,6 +7,7 @@
 
 import argparse
 import json
+import sys
 from io import BytesIO
 from pathlib import Path
 from statistics import fmean
@@ -266,11 +267,11 @@ def Main(arguments: list[str] | None = None) -> int:
 
     scales = BuildScales()
     report = CompareScales(scales)
-    encoded = json.dumps(report, indent=2, allow_nan=False) + "\n"
+    encoded = (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
 
     if directory is not None:
         outputs = {
-            "load-scales.json": BuildProject(scales), "comparison.json": encoded.encode("utf-8"),
+            "load-scales.json": BuildProject(scales), "comparison.json": encoded,
             "memberships.svg": RenderMemberships(scales), "distribution-shift.svg": RenderShift(report),
         }
         directory.mkdir()
@@ -278,7 +279,13 @@ def Main(arguments: list[str] | None = None) -> int:
         for name, content in outputs.items():
             (directory / name).write_bytes(content)
 
-    print(encoded, end="")
+    stream = getattr(sys.stdout, "buffer", None)
+
+    if stream is None:
+        sys.stdout.write(encoded.decode("utf-8"))
+
+    else:
+        stream.write(encoded)
 
     return 0
 

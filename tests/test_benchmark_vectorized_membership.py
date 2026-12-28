@@ -121,7 +121,7 @@ def test_LinuxRssUsesCurrentAddressSpacePeak(monkeypatch):
     def ReadStatus(path):
         """Supply a deterministic Linux process-status fixture."""
 
-        assert str(path) == "/proc/self/status", "RSS must inspect its own current address space."
+        assert path.as_posix() == "/proc/self/status", "RSS must inspect its own current address space."
 
         return "Name: python\nVmHWM:\t1234 kB\nVmRSS:\t1000 kB\n"
 

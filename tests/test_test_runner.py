@@ -190,22 +190,38 @@ def test_RecordSerialProcess():
     }
 
 
-def test_TimeoutIsReportedSeparatelyAndFailsTheRun(tmpPath):
-    """Verify that timeout is reported separately and fails the run."""
+@pytest.mark.parametrize("method", ("default", "thread") if os.name == "posix" else ("default",))
+def test_TimeoutIsReportedSeparatelyAndFailsTheRun(tmpPath, method):
+    """Distinguish a reported deadline from a worker killed by the thread timer."""
+
+    marker = '@pytest.mark.timeout(0.1, method="thread")\n' if method == "thread" else ""
+    target = tmpPath / "suite"
+    reports = tmpPath / "evidence"
 
     completedProcess = RunSyntheticSuite(
-        tmpPath,
-        {"test_timeout.py": "import time\n\ndef test_Slow():\n    time.sleep(1)\n"},
+        target,
+        {"test_timeout.py": f"import time\nimport pytest\n\n{marker}def test_Slow():\n    time.sleep(2)\n"},
         "--jobs",
         "1",
         "--timeout",
-        "0.05",
+        "0.1",
+        "--evidence-directory",
+        str(reports),
     )
     summary = ParseSummary(completedProcess)
 
     assert completedProcess.returncode != 0
-    assert summary["timeout"] == 1
-    assert summary["failed"] == 0
+    assert summary["failed"] == summary["passed"] == 0
+    assert summary["total"] == 1
+
+    if os.name != "posix" or method == "thread":
+        # The thread timer exits the worker before pytest can emit a failure (ADR-0007).
+        report = (reports / "parallel.xml").read_text(encoding="utf-8")
+        assert "crashed while running" in report and "test_Slow" in report
+        assert (summary["timeout"], summary["process_errors"]) == (0, 1)
+
+    else:
+        assert (summary["timeout"], summary["process_errors"]) == (1, 0)
 
 
 def test_FailFastDoesNotRunTheLaterSerialPhase(tmpPath):

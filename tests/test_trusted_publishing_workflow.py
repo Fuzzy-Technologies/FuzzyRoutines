@@ -5,10 +5,10 @@
 
 """Security invariants for the PyPI Trusted Publishing workflow."""
 
-from pathlib import Path
 import os
 import subprocess
 import textwrap
+from pathlib import Path
 
 import pytest
 
@@ -66,7 +66,7 @@ def test_ReleaseTagAndPackageVersionAreFailClosed():
 
 
 @pytest.mark.parametrize("tagKind", ["annotated", "lightweight", "wrong-commit", "wrong-version"])
-def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tagKind):
+def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tagKind, workflowShell):
     """Repair a peeled local ref while rejecting invalid protected remote tags."""
 
     remotePath = tmpPath / "remote"
@@ -114,8 +114,8 @@ def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tag
         "GITHUB_SHA": eventCommit,
     }
     result = subprocess.run(
-        ["bash", "-c", script], cwd=checkoutPath, env=environment,
-        capture_output=True, text=True,
+        [workflowShell, "-c", script], cwd=checkoutPath, env=environment,
+        capture_output=True, text=True, check=False,
     )
     assert (result.returncode == 0) == (tagKind == "annotated"), result.stderr
     assert Git("rev-parse", tagRef) == remoteObject

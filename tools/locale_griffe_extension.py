@@ -11,6 +11,7 @@ from pathlib import Path
 from griffe import Extension
 
 REDUNDANTINITIALIZERS = {
+    "fuzzyroutines._config_json.ConfigurationError.__init__": "Store one diagnostic with its stable category and wire location.",
     "fuzzyroutines.sklearn_integration.FuzzyTransformer.__init__": "Store constructor parameters unchanged for cloning and parameter search.",
     "fuzzyroutines.rule_grammar.RuleTextError.__init__": "Create a diagnostic with its category, offset and explanation.",
     "fuzzyroutines._model_composition.CompositionEvaluationError.__init__": "Identify the first output that failed under the fail-fast policy.",

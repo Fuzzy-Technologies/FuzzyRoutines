@@ -84,7 +84,7 @@ def WriteSourceArchive(sourceDirectory: Path, archivePath: Path, epoch: int) -> 
         gzip.GzipFile(filename="", mode="wb", fileobj=rawArchive, mtime=epoch) as compressed,
         tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive,
     ):
-        sourcePaths = (sourceDirectory, *sorted(sourceDirectory.rglob("*")))
+        sourcePaths = (sourceDirectory, *sorted(sourceDirectory.rglob("*"), key=lambda path: path.parts))
 
         for sourcePath in sourcePaths:
             archive.dereference = not sourcePath.is_symlink()
@@ -179,12 +179,14 @@ def BuildIndependentCandidate(
     with tarfile.open(exportPath) as exportedSource:
         exportedSource.extractall(sourceDirectory, filter="data")
 
+    timestamp = epoch + timestampOffset
+
     for sourcePath in sourceDirectory.rglob("*"):
-        os.utime(
-            sourcePath,
-            (epoch + timestampOffset, epoch + timestampOffset),
-            follow_symlinks=False,
-        )
+        if os.utime in os.supports_follow_symlinks:
+            os.utime(sourcePath, (timestamp, timestamp), follow_symlinks=False)
+
+        elif not sourcePath.is_symlink():
+            os.utime(sourcePath, (timestamp, timestamp))
 
     environment = os.environ.copy()
     environment["SOURCE_DATE_EPOCH"] = str(epoch)

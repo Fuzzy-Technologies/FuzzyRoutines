@@ -318,7 +318,7 @@ def DependencyCost(repeats, wheel=None):
 
 
 def GetEnvironment():
-    """Record source hashes, exact runtime, resource limits, and host metadata."""
+    """Record runtime and source provenance, with null for unavailable physical memory."""
 
     paths = [Path(__file__), ROOT / "experiments/vectorized_membership.py",
              ROOT / "fuzzyroutines/FuzzyRoutines.py", ROOT / "fuzzyroutines/membership.py",
@@ -338,11 +338,17 @@ def GetEnvironment():
         path = Path("/sys/fs/cgroup") / name
         cgroup[name] = path.read_text().strip() if path.exists() else None
 
+    try:
+        physicalMemoryBytes = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+
+    except (AttributeError, OSError, ValueError):
+        physicalMemoryBytes = None
+
     return {"python": sys.version, "executable": sys.executable,
             "implementation": platform.python_implementation(), "platform": platform.platform(),
             "processor": cpuModel, "logical_cpu_count": os.cpu_count(),
             "affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
-            "physical_memory_bytes": os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"),
+            "physical_memory_bytes": physicalMemoryBytes,
             "cgroup": cgroup, "git_commit": commit, "git_dirty": bool(status.strip()),
             "package_version": tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"] + " (source tree)",
             "source_sha256": {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()

@@ -6,6 +6,7 @@
 """Protect the Sugeno comparison workload without enforcing timing thresholds."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -13,11 +14,16 @@ from unittest.mock import patch
 
 import pytest
 
-from experiments.benchmark_sugeno_batches import BuildCase, BuildCases, RunComparison
+from experiments.benchmark_sugeno_batches import (
+    BuildCase,
+    BuildCases,
+    RunComparison,
+    SourceMetadata,
+)
 
 np = pytest.importorskip("numpy")
 
-from experiments.sugeno_batch_workload import (  # noqa: E402
+from experiments.sugeno_batch_workload import (
     DEFAULT_SEED,
     VARIANT_IDS,
     BuildModel,
@@ -99,6 +105,15 @@ def TemporaryPath(request):
     return request.getfixturevalue("tmp_path")
 
 
+def test_SugenoEnvironmentReportsUnavailablePhysicalMemory(monkeypatch):
+    """Retain source provenance when the host does not provide sysconf."""
+
+    monkeypatch.delattr(os, "sysconf", raising=False)
+    environment = SourceMetadata(None)
+    assert environment["physical_memory_bytes"] is None, "Unavailable physical memory must be reported as unknown."
+    assert environment["engine_mode"] == "checkout", "The source engine must still be identified."
+
+
 def test_SugenoBenchmarkCliWritesReportWithRawMeasurements(tmpPath):
     """Exercise the stdout boundary while checking only deterministic evidence."""
 
@@ -132,7 +147,7 @@ def test_OptimizedPythonCannotWriteTimingEvidence(tmpPath):
     worker = subprocess.run(
         [sys.executable, "-O", "-m", "experiments.benchmark_sugeno_batches", "--profile", "smoke",
          "--case", "single-row-control", "--no-memory", "--output", str(output)],
-        cwd=ROOT, capture_output=True, text=True,
+        cwd=ROOT, capture_output=True, text=True, check=False,
     )
     assert worker.returncode != 0 and "parity requires unoptimized Python" in worker.stderr
     assert not output.exists(), "optimizing Python must not bypass a parity gate or publish a timing record"

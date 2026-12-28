@@ -65,6 +65,7 @@ def test_SourceArchiveBytesIgnoreSourceMtimesModesAndOutputName(tmpPath):
     gzipHeader = firstArchive.read_bytes()[:10]
     assert int.from_bytes(gzipHeader[4:8], "little") == EPOCH
     assert gzipHeader[3] == 0, "gzip filename and comment must be absent"
+    runnerMode = 0o644 if os.name == "nt" else 0o755
 
     with tarfile.open(firstArchive) as archive:
         members = archive.getmembers()
@@ -73,7 +74,16 @@ def test_SourceArchiveBytesIgnoreSourceMtimesModesAndOutputName(tmpPath):
         for member in members:
             assert member.mtime == EPOCH
             assert (member.uid, member.gid, member.uname, member.gname) == (0, 0, "", "")
-            expectedMode = 0o755 if member.isdir() or member.name.endswith("/runner") else 0o644
+
+            if member.isdir():
+                expectedMode = 0o755
+
+            elif member.name.endswith("/runner"):
+                expectedMode = runnerMode
+
+            else:
+                expectedMode = 0o644
+
             assert member.mode == expectedMode
 
         payload = archive.extractfile("fuzzyroutines-2.0.0.dev0/PKG-INFO")
@@ -96,33 +106,47 @@ def test_SourceArchiveDetectsActualContentChanges(tmpPath):
     assert firstArchive.read_bytes() != secondArchive.read_bytes()
 
 
-def test_SourceArchivePreservesInternalSymlinksAndLongNames(tmpPath):
-    """Safe symlink targets and extended tar filenames retain their source meaning."""
+def test_SourceArchivePreservesInternalSymlinksAndLongNames(tmpPath, createFileSymlink):
+    """A long link name must retain its internal target and normalized timestamp."""
 
-    sourceDirectory = SourceFixture(tmpPath / "source", EPOCH, 0o644)
-    (sourceDirectory / "metadata-link").symlink_to("PKG-INFO")
+    sourceDirectory = tmpPath / "source"
+    sourceDirectory.mkdir()
+    (sourceDirectory / "PKG-INFO").write_bytes(b"metadata\n")
+    linkName = "metadata-link-" + "x" * 90
+    createFileSymlink(sourceDirectory / linkName, "PKG-INFO")
+    archivePath = tmpPath / "source.tar.gz"
+    artifacts.WriteSourceArchive(sourceDirectory, archivePath, EPOCH)
+
+    with tarfile.open(archivePath) as archive:
+        link = archive.getmember(f"{sourceDirectory.name}/{linkName}")
+        assert link.issym()
+        assert link.linkname == "PKG-INFO"
+        assert link.mtime == EPOCH
+
+
+def test_SourceArchivePreservesLongNames(tmpPath):
+    """Extended tar filenames preserve their payloads independently of symlinks."""
+
+    sourceDirectory = tmpPath / "source"
+    sourceDirectory.mkdir()
     longName = "long-name-" + "x" * 110 + ".py"
     (sourceDirectory / longName).write_bytes(b"long filename payload\n")
     archivePath = tmpPath / "source.tar.gz"
     artifacts.WriteSourceArchive(sourceDirectory, archivePath, EPOCH)
 
     with tarfile.open(archivePath) as archive:
-        link = archive.getmember(f"{sourceDirectory.name}/metadata-link")
-        assert link.issym()
-        assert link.linkname == "PKG-INFO"
-        assert link.mtime == EPOCH
         payload = archive.extractfile(f"{sourceDirectory.name}/{longName}")
         assert payload is not None
         assert payload.read() == b"long filename payload\n"
 
 
-def test_SourceArchiveRejectsSymlinksOutsidePreparedSource(tmpPath):
+def test_SourceArchiveRejectsSymlinksOutsidePreparedSource(tmpPath, createFileSymlink):
     """A source archive cannot pull untracked host files through escaping links."""
 
     sourceDirectory = SourceFixture(tmpPath / "source", EPOCH, 0o644)
     hostFile = tmpPath / "host-only.txt"
     hostFile.write_bytes(b"not committed source\n")
-    (sourceDirectory / "host-link").symlink_to(hostFile)
+    createFileSymlink(sourceDirectory / "host-link", hostFile)
 
     with pytest.raises(ValueError, match="symlink escapes the prepared tree"):
         artifacts.WriteSourceArchive(sourceDirectory, tmpPath / "source.tar.gz", EPOCH)
@@ -282,7 +306,8 @@ def test_CandidateSelectionRejectsExistingOutputBeforeRunningBuilds(tmpPath):
         artifacts.BuildReproducibleArtifacts(tmpPath, tmpPath)
 
 
-def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch):
+@pytest.mark.parametrize("forcePortableTimestamp", (False, True))
+def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch, forcePortableTimestamp):
     """Each candidate builds only its fresh export with a declared stable environment."""
 
     sourceFile = tmpPath / "pyproject.toml"
@@ -313,6 +338,17 @@ def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkey
     monkeypatch.setenv("PYTHONPATH", "/unexpected/source")
     monkeypatch.setenv("MYPYPATH", "/unexpected/types")
     monkeypatch.setattr(artifacts.subprocess, "run", ExportOrBuild)
+
+    if forcePortableTimestamp:
+        updateTimestamp = os.utime
+
+        def UpdateTimestampWithoutNoFollow(path, times):
+            """Model a host that only supports updating targets."""
+
+            updateTimestamp(path, times)
+
+        monkeypatch.setattr(artifacts.os, "utime", UpdateTimestampWithoutNoFollow)
+
     workspace = tmpPath / "isolated"
     result = artifacts.BuildIndependentCandidate(tmpPath, "abc123", workspace, EPOCH, 86400)
 

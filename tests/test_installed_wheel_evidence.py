@@ -76,9 +76,10 @@ def ArtifactCase(tmpPath):
     repository = tmpPath / "repository"
     package = repository / "fuzzyroutines"
     package.mkdir(parents=True)
-    (package / "__init__.py").write_text("raise RuntimeError('must never import the fixture package')\n")
+    # Git may normalize the index while the synthetic wheel reads the working tree.
+    (package / "__init__.py").write_bytes(b"raise RuntimeError('must never import the fixture package')\n")
     (package / "py.typed").write_bytes(b"")
-    (repository / "pyproject.toml").write_text('[project]\nname = "fuzzyroutines"\nversion = "2.1.0.dev0"\n')
+    (repository / "pyproject.toml").write_bytes(b'[project]\nname = "fuzzyroutines"\nversion = "2.1.0.dev0"\n')
     subprocess.run(["git", "init", "-q", str(repository)], check=True)
     subprocess.run(["git", "-C", str(repository), "add", "."], check=True)
     subprocess.run(["git", "-C", str(repository), "-c", "user.name=Evidence Test", "-c", "user.email=evidence@example.invalid", "commit", "-qm", "Synthetic fixture"], check=True)
@@ -343,6 +344,7 @@ def test_InstalledGuardDoesNotImportPackageAndChecksAllFiles(installedCase):
     artifact, package = installedCase
     actual = evidence.VerifyInstalledPackage(artifact)
     assert actual["package_origin"] == str(package / "__init__.py")
+    assert actual["package_file_sha256"] == artifact["package_file_sha256"], "Installed evidence must retain wheel member names and digests."
     assert "fuzzyroutines" not in sys.modules
     (package / "__init__.py").write_text("tampered = True\n")
 

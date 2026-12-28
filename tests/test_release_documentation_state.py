@@ -8,6 +8,7 @@
 import importlib.metadata
 import re
 import shlex
+import tomllib
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -95,6 +96,17 @@ def test_MigrationLocalesPointToThePublishedBaseline(relativePath):
     assert "{#migration-notes-103-to-the-planned-200-release}" in text, "Keep the historical explicit anchor stable for existing migration links"
 
 
+def test_CurrentStatusDistinguishesThePublishedBaselineFromTheCheckout():
+    """Tie the living status page to the published package and the actual source version."""
+
+    summary = (ROOT / "docs/current-status.md").read_text(encoding="utf-8").split("\n## ", 1)[0]
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+
+    assert f"https://pypi.org/project/fuzzyroutines/{PUBLISHED_VERSION}/" in summary, "Missing published baseline."
+    assert f"{PUBLISHED_VERSION} has not been published" not in summary, "The stable package is already available."
+    assert f"`{version}`" in summary, "The status page must identify the checkout version."
+
+
 def test_ReadinessSeparatesProductionEvidenceFromNewCandidateAcceptance():
     """Retain immutable 2.0 publication evidence and an independent future gate."""
 
@@ -116,3 +128,29 @@ def test_PackagingRecipeSelectsTheWheelThatWasJustBuilt(tmpPath, version):
     distribution.parent.mkdir()
     distribution.touch()
     assert list(tmpPath.glob(operand)) == [distribution], "The clean-output recipe must select the actual candidate wheel rather than a hard-coded 2.0 filename"
+
+
+def test_CandidateGuidesInstallTheMatchingLocalWheel():
+    """Check that the current EN and RU examples install the candidate they describe."""
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    version = project["version"]
+    summary = (ROOT / "docs/current-status.md").read_text(encoding="utf-8").split("\n## ", 1)[0]
+    guides = re.findall(r"\]\((release-notes-[^()]+\.md)\)", summary)
+    wheel = f"dist/{project['name']}-{version}-py3-none-any.whl"
+    recipes = []
+
+    assert len(guides) == 2, "Link both candidate guides from the current status"
+    english, russian = sorted(guides)
+    assert russian == english.removesuffix(".md") + ".ru.md", "Link matching English and Russian guides"
+
+    for guide in guides:
+        text = (ROOT / "docs" / guide).read_text(encoding="utf-8")
+        commands = re.findall(r"^python -m pip install .+$", text, re.MULTILINE)
+        assert len(commands) == 1, f"{guide} must give an unambiguous local install command"
+        arguments = shlex.split(commands[0])[4:]
+        assert len(arguments) == 1 and arguments[0].partition("[")[0] == wheel, f"{guide} must install {wheel}"
+        assert f"`{version}`" in text, f"{guide} must identify the expected installed version"
+        recipes.append(ProtectedPageParts(text))
+
+    assert recipes[0] == recipes[1], "English and Russian qualification commands and formulas must agree"
