@@ -214,20 +214,14 @@ def test_ApiTranslationProtectsIndentedExamplesAndEveryDocumentedField():
 def test_RussianGlossaryUsesReviewedMathematicalTerminology():
     """Protect the reviewed Russian terminology."""
 
-    russianGlossary = (
-        PROJECTROOT / "docs" / "i18n" / "glossaries" / "ru.toml"
-    ).read_text(encoding="utf-8")
+    glossaryPath = PROJECTROOT / "docs" / "i18n" / "glossaries" / "ru.toml"
+    terms = tomllib.loads(glossaryPath.read_text(encoding="utf-8"))["terms"]
+    preferred = {term["id"]: term["preferred"] for term in terms}
 
-    for requiredTerm in (
-        'preferred = "универсальное множество"',
-        'preferred = "множество поддержки"',
-        'preferred = "ядро нечёткого множества"',
-        'preferred = "область интегрирования"',
-    ):
-        assert requiredTerm in russianGlossary, (
-            f"Russian glossary lost the reviewed term: {requiredTerm}"
-        )
-
+    assert preferred["concept:fuzzy-set.universe"] == "универсальное множество"
+    assert preferred["concept:fuzzy-set.positive-support"] == "носитель нечёткого множества"
+    assert preferred["concept:fuzzy-set.core"] == "ядро нечёткого множества"
+    assert preferred["concept:numerical.integration-domain"] == "область интегрирования"
 
 
 def test_MissingCanonicalUnitHasActionableCompletenessDiagnostic(tmpPath):

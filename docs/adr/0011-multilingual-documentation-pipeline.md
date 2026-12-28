@@ -159,8 +159,11 @@ original scope.
 On 2026-12-28 Timur Gilmullin delegated scientific, technical and editorial
 acceptance of the Russian adaptation to AIna-Dev for FuzzyRoutines 2.2.0
 ([release task #434](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/434)).
-This exception to human review applies only to the 135 `ru` source/translation
-pairs identified by the [acceptance record](../audits/2026-12-28-ru-2.2-acceptance.md).
+This exception to human review covers the 135 original `ru` pairs in the
+[acceptance record](../audits/2026-12-28-ru-2.2-acceptance.md) and the 31
+pairs reviewed afresh in its [terminology supplement](../audits/2026-12-28-ru-2.2-acceptance.md#terminology-supplement).
+The maintainer selected “носитель нечёткого множества” for `positiveSupport`.
+The supplement replaces five of the original pairs and 26 earlier approvals.
 AIna-Dev is recorded as AI in both required roles for each unit. These records
 do not assert personal review by the maintainer or two independent sign-offs.
 
