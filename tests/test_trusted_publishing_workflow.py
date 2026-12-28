@@ -5,12 +5,16 @@
 
 """Security invariants for the PyPI Trusted Publishing workflow."""
 
+import hashlib
+import json
 import os
 import subprocess
 import textwrap
 from pathlib import Path
 
 import pytest
+
+from tools.release_identity import BuildIdentity
 
 PROJECTROOT = Path(__file__).parents[1]
 WORKFLOWPATH = PROJECTROOT / ".github" / "workflows" / "release-pypi.yml"
@@ -55,17 +59,92 @@ def test_PublishCannotRunForPullRequestOrManualDispatch():
 
 
 def test_ReleaseTagAndPackageVersionAreFailClosed():
-    """Stable annotated tags must match the canonical package version."""
+    """Only stable annotated tags backed by the verified master artifact can publish."""
 
     workflowText = WorkflowText()
 
     assert "^refs/tags/v([0-9]+)" in workflowText
     assert 'git cat-file -t "$GITHUB_REF_NAME"' in workflowText
-    assert 'metadata["project"]["version"]' in workflowText
-    assert 'packageVersion" != "$tagVersion' in workflowText
+    assert "push:\n    branches:\n      - develop\n      - master" in workflowText
+    assert "actions/workflows/release-pypi.yml/runs?branch=master&head_sha=$GITHUB_SHA" in workflowText
+    assert "run-id: ${{ steps.identity.outputs.master_run }}" in workflowText
+    assert 'args=(--build-ref "$BUILD_REF" --build-number "$BUILD_NUMBER")' in workflowText
+    assert 'cmp dist/source-revision.txt approved-master/source-revision.txt' in workflowText
+    assert 'cmp dist/SHA256SUMS approved-master/SHA256SUMS' in workflowText
+    assert '(cd approved-master && sha256sum --check SHA256SUMS)' in workflowText
 
 
-@pytest.mark.parametrize("tagKind", ["annotated", "lightweight", "wrong-commit", "wrong-version"])
+def MasterBuild(sha):
+    """Represent a successful numbered build from the same GitHub repository."""
+
+    repository = {"full_name": "Fuzzy-Technologies/FuzzyRoutines"}
+
+    return {
+        "id": 73122, "run_number": 47, "head_sha": sha, "head_branch": "master",
+        "repository": repository, "head_repository": repository, "event": "push",
+        "path": ".github/workflows/release-pypi.yml", "status": "completed", "conclusion": "success",
+    }
+
+
+@pytest.mark.parametrize("event", ["push", "workflow_dispatch"])
+@pytest.mark.parametrize("branch, expected", [("develop", "2.2.dev47"), ("master", "2.2.47")])
+def test_NumberedBuildUsesOneRunNumberAcrossAttempts(event, branch, expected):
+    """The workflow number survives retries, regardless of run ID or attempt."""
+
+    ref = f"refs/heads/{branch}"
+    environment = {
+        "GITHUB_EVENT_NAME": event, "GITHUB_REF": ref, "GITHUB_RUN_NUMBER": "47",
+        "GITHUB_RUN_ID": "73122", "GITHUB_RUN_ATTEMPT": "3",
+    }
+
+    assert BuildIdentity("2.2.dev0", environment) == {
+        "version": expected, "build_ref": ref, "build_number": "47", "master_run": "",
+    }, "The package must use the release workflow number for its branch"
+
+
+def test_PullRequestsKeepTheUnnumberedVersion():
+    """A synthetic PR tree must not be mistaken for a release build."""
+
+    environment = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_REF": "refs/pull/42/merge", "GITHUB_RUN_NUMBER": "47"}
+    identity = BuildIdentity("2.2.dev0", environment)
+    assert identity == {"version": "2.2.dev0", "build_ref": "", "build_number": "", "master_run": ""}
+
+
+@pytest.mark.parametrize("event, ref", [
+    ("push", "refs/heads/topic"), ("workflow_dispatch", "refs/tags/v2.2.47"),
+    ("pull_request", "refs/heads/master"), ("push", "refs/tags/v2.2.dev47"),
+    ("push", "refs/tags/v2.2.047"), ("push", "refs/tags/v2.3.47"), ("push", "refs/tags/v2.2.0"),
+])
+def test_RejectUnnumberedOrMismatchedReleaseTargets(event, ref):
+    """A valid upstream run cannot authorize an unrelated event, tag or release line."""
+
+    environment = {"GITHUB_EVENT_NAME": event, "GITHUB_REF": ref, "GITHUB_RUN_NUMBER": "100"}
+
+    with pytest.raises(ValueError):
+        BuildIdentity("2.2.dev0", environment, [MasterBuild("a" * 40)])
+
+
+@pytest.mark.parametrize("defect", [
+    {"event": "pull_request"}, {"head_branch": "develop"}, {"conclusion": "failure"}, {"status": "in_progress"},
+    {"run_number": 48}, {"id": 0}, {"path": ".github/workflows/other.yml"}, {"head_sha": "b" * 40},
+    {"head_repository": {"full_name": "fork/other"}}, {"repository": {"full_name": "fork/other"}},
+])
+def test_TagRejectsUnrelatedMasterBuilds(defect):
+    """Require one unambiguous successful upstream identity before using any artifact."""
+
+    sha = "a" * 40
+    environment = {
+        "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/tags/v2.2.47", "GITHUB_SHA": sha,
+        "GITHUB_REPOSITORY": "Fuzzy-Technologies/FuzzyRoutines", "GITHUB_RUN_NUMBER": "100",
+    }
+    valid = MasterBuild(sha)
+
+    for runs in ([], [valid | defect], [valid, valid]):
+        with pytest.raises(ValueError, match="successful master build"):
+            BuildIdentity("2.2.dev0", environment, runs)
+
+
+@pytest.mark.parametrize("tagKind", ["annotated", "lightweight", "wrong-commit", "wrong-version", "unprotected"])
 def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tagKind, workflowShell):
     """Repair a peeled local ref while rejecting invalid protected remote tags."""
 
@@ -83,7 +162,7 @@ def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tag
     Git("init")
     Git("config", "user.name", "Release test")
     Git("config", "user.email", "release-test@example.invalid")
-    (remotePath / "pyproject.toml").write_text('[project]\nversion = "2.0.0"\n')
+    (remotePath / "pyproject.toml").write_text('[project]\nversion = "2.2.dev0"\n')
     Git("add", "pyproject.toml")
     Git("commit", "-m", "Release fixture")
     eventCommit = Git("rev-parse", "HEAD")
@@ -91,7 +170,7 @@ def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tag
     if tagKind == "wrong-commit":
         Git("commit", "--allow-empty", "-m", "Different commit")
 
-    tagName = "v2.0.1" if tagKind == "wrong-version" else "v2.0.0"
+    tagName = "v2.2.48" if tagKind == "wrong-version" else "v2.2.47"
     tagRef = f"refs/tags/{tagName}"
     if tagKind == "lightweight":
         Git("tag", tagName)
@@ -109,17 +188,67 @@ def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tag
         "      - name: Validate protected release tag and version", maxsplit=1,
     )[1].split("      - name:", maxsplit=1)[0]
     script = textwrap.dedent(validationText.split("        run: |\n", maxsplit=1)[1])
+    resolution = WorkflowText().split("      - name: Resolve the package version from the build run", 1)[1]
+    script += '\ngh() { printf "%s\\n" "$FIXTURE_RUNS"; }\n'
+    script += textwrap.dedent(resolution.split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+    output = tmpPath / "outputs"
     environment = {
         **os.environ, "GITHUB_REF": tagRef, "GITHUB_REF_NAME": tagName,
-        "GITHUB_SHA": eventCommit,
+        "GITHUB_REF_PROTECTED": "false" if tagKind == "unprotected" else "true",
+        "GITHUB_SHA": eventCommit, "GITHUB_EVENT_NAME": "push", "GITHUB_OUTPUT": str(output),
+        "GITHUB_REPOSITORY": "Fuzzy-Technologies/FuzzyRoutines", "GITHUB_RUN_NUMBER": "100",
+        "PYTHONPATH": str(PROJECTROOT),
+        "FIXTURE_RUNS": json.dumps(MasterBuild(eventCommit)),
     }
     result = subprocess.run(
         [workflowShell, "-c", script], cwd=checkoutPath, env=environment,
         capture_output=True, text=True, check=False,
     )
     assert (result.returncode == 0) == (tagKind == "annotated"), result.stderr
+
+    if tagKind == "annotated":
+        assert output.read_text().splitlines() == [
+            "version=2.2.47", "build_ref=refs/heads/master", "build_number=47", "master_run=73122",
+        ], "The tag must reuse the master build number even when the tag run has a different number"
+
+    else:
+        assert not output.exists(), "A rejected tag must not produce build arguments"
+
     assert Git("rev-parse", tagRef) == remoteObject
     assert Git("rev-parse", "HEAD", cwd=checkoutPath) == eventCommit
+
+
+@pytest.mark.parametrize("defect", [None, "source", "checksum", "payload"])
+def test_TagBuildMustMatchVerifiedMasterBytes(tmpPath, workflowShell, defect):
+    """Run the actual comparison before a tagged rebuild can reach the publisher."""
+
+    block = WorkflowText().split('          if [[ "$GITHUB_REF" == refs/tags/* ]]; then', 1)[1]
+    command = textwrap.dedent(block.split('          fi', 1)[0])
+    payload = b"tested package"
+    name = "fuzzyroutines-2.2.47.tar.gz"
+    digest = hashlib.sha256(payload).hexdigest()
+
+    for directory in (tmpPath / "dist", tmpPath / "approved-master"):
+        directory.mkdir()
+        (directory / name).write_bytes(payload)
+        (directory / "SHA256SUMS").write_bytes(f"{digest}  {name}\n".encode())
+        (directory / "source-revision.txt").write_text("a" * 40)
+
+    approved = tmpPath / "approved-master"
+
+    if defect == "source":
+        (approved / "source-revision.txt").write_text("b" * 40)
+
+    elif defect == "checksum":
+        (approved / "SHA256SUMS").write_bytes(b"")
+
+    elif defect == "payload":
+        (approved / name).write_bytes(b"different package")
+
+    result = subprocess.run(
+        [workflowShell, "-ec", command], cwd=tmpPath, capture_output=True, text=True, check=False,
+    )
+    assert (result.returncode == 0) == (defect is None), f"Invalid master comparison for {defect}: {result.stderr}"
 
 
 def test_BuildEvidencePrecedesPublishing():

@@ -12,10 +12,10 @@ to publish `fuzzyroutines`. It obtains a short-lived PyPI credential through
 GitHub OIDC. Do not create a `PYPI_TOKEN`, copy historical Travis credentials,
 or add a username or password to the workflow.
 
-Pull requests and manual dispatches are dry runs. They build, test, and
-clean-install the distributions but cannot reach either the provenance or
-publish jobs. Publication is possible only for an annotated stable tag whose
-name and `pyproject.toml` version both equal `vX.Y.Z` / `X.Y.Z`.
+Branch pushes, manual dispatches and pull requests run build and verification
+jobs only. The provenance and publish jobs require a tag push. A 2.2 release
+tag must be annotated as `v2.2.N` and point to the exact commit of a successful
+numbered `master` run that built and verified `2.2.N`.
 
 ## One-time GitHub configuration
 
@@ -37,7 +37,7 @@ controls in the GitHub web interface:
    variable absent until every other protection is verified.
 
 The workflow also rejects lightweight tags, prerelease spellings, mismatched
-package versions, and tag names other than the exact stable form `vX.Y.Z`.
+package versions, and invalid tag names.
 Before validation, it restores the local tag reference from `origin` because
 `actions/checkout` can replace an annotated local tag with its peeled event
 commit. This fetch changes no remote reference. The restored tag must be
@@ -65,17 +65,23 @@ After a successful production release, remove any obsolete project-scoped API
 tokens only after confirming they are not used by another approved workflow.
 Never copy an old token into GitHub as a fallback.
 
-## Pull-request and manual dry run
+## Branch builds and pull-request verification
 
-Every pull request to `develop` or `master` exercises the build and verification
-jobs without requesting a publishing identity. After the workflow is merged, a
-maintainer may also run **Trusted PyPI release → Run workflow** on an approved
-branch. A manual run cannot publish, even after environment approval, because
-both privileged jobs require a tag-push event.
-The publish job additionally requires the explicit repository activation
-variable described above.
+Pushes to `develop` or `master` build numbered artifacts. To start a build
+manually, select one of those branches under **Trusted PyPI release → Run
+workflow**. On either branch, `N` is the run’s `github.run_number` from
+`.github/workflows/release-pypi.yml`. `develop` builds `2.2.devN` and `master`
+builds `2.2.N`, without an offset. Local and pull-request builds keep
+`2.2.dev0`. Pull requests exercise the verification jobs for their configured
+scope. Re-running the same build keeps its number. A new dispatch gets
+a new number, even for the same commit.
 
-The dry run must show all of the following:
+Download `trusted-pypi-distributions` from the successful run. Match
+`source-revision.txt` to the checkout and verify `SHA256SUMS`. For numbered
+builds, `reproducibility.json` records the build ref, number and version.
+The separate PR installation matrix uses the checkout version.
+
+Numbered branch runs and full pull-request runs verify all of the following:
 
 - one wheel and one source distribution built from the same source revision;
 - strict package metadata checks;
@@ -85,21 +91,27 @@ The dry run must show all of the following:
 
 ## Production release
 
-1. Complete `docs/release-readiness.md` with immutable evidence links.
-2. Merge the reviewed release-version and release-note change through the
-   normal protected branch process.
-3. Confirm all required workflows are green for the exact release commit.
-4. Create and push an annotated tag on that commit, for example:
+1. Merge the reviewed release changes through the normal protected branch
+   process. Confirm all required workflows are green for the release commit.
+2. Select a successful `master` run for that commit and record its run link,
+   `N`, commit and distribution hashes in the release issue.
+   `master` run artifacts are retained for 90 days. If the artifact expired,
+   start a fresh `master` build and use its new number.
+3. After maintainer approval, check out the verified commit and push its
+   annotated tag. For example, use the following commands for a successful
+   `master` run numbered 123:
 
    ```bash
-   git tag -a v2.0.0 -m "Release FuzzyRoutines 2.0.0"
-   git push origin v2.0.0
+   git tag -a v2.2.123 -m "Release FuzzyRoutines 2.2.123" HEAD
+   git push origin v2.2.123
    ```
 
-5. Review the GitHub environment deployment. Approve it only when the tag,
-   package version, commit, changelog, test evidence, artifact names, and hashes
-   agree.
-6. After publication, record the immutable tag, workflow run, attestation,
+4. The tag run rebuilds `2.2.N` with the original `master` run number and
+   compares the wheel and source distribution bytes with that run’s
+   `trusted-pypi-distributions` artifact. Review the environment deployment.
+   Approve it only when the tag, package version, commit, changelog, test
+   evidence, artifact names, and hashes agree.
+5. After publication, record the immutable tag, workflow run, attestation,
    artifact hashes, and PyPI release URL in the release issue.
 
 The workflow's post-publication matrix verifies the published release on both
@@ -116,14 +128,14 @@ The existing installed-executable verifier checks package origin, compatibility
 examples, the canonical quick start, all guide snippets, nine scenarios and
 benchmark entry points. Evidence is retained in
 `published-pypi-verification-3.13` and `published-pypi-verification-3.14`.
-These jobs cannot run on PR/manual dry runs or when publishing is disabled.
+These jobs require successful publication from the protected tag.
 Publication is not accepted until the post-publication jobs also pass; a
 failure does not automatically retry uploads, replace files or publish another
 version.
 
-Never rerun publication for an existing PyPI version. Investigate a failed
-release, increment the version through a new reviewed change when required, and
-create a new protected annotated tag.
+Never rerun publication for an existing PyPI version. Investigate the failure
+and obtain maintainer approval for a new numbered `master` build and protected
+annotated tag when required.
 
 ## Incident response
 

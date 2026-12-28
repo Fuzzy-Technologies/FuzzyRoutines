@@ -41,12 +41,14 @@ def SourceFixture(directory: Path, timestamp: int, mode: int) -> Path:
     return sourceDirectory
 
 
-def CandidateFixture(directory: Path, wheel: bytes = b"wheel", sdistBytes: bytes = b"sdist") -> Path:
+def CandidateFixture(
+    directory: Path, wheel: bytes = b"wheel", sdistBytes: bytes = b"sdist", *, packageVersion="2.0.0"
+) -> Path:
     """Create synthetic artifact bytes for comparison rather than package builds."""
 
     directory.mkdir(parents=True)
-    (directory / "sample-2.0.0-py3-none-any.whl").write_bytes(wheel)
-    (directory / "sample-2.0.0.tar.gz").write_bytes(sdistBytes)
+    (directory / f"sample-{packageVersion}-py3-none-any.whl").write_bytes(wheel)
+    (directory / f"sample-{packageVersion}.tar.gz").write_bytes(sdistBytes)
 
     return directory
 
@@ -273,16 +275,19 @@ def test_CandidateSelectionPreservesComparedBytesAndSourceEvidence(tmpPath, monk
 
         return str(EPOCH) + "\n" if "show" in command else "abc123\n"
 
-    def SyntheticCandidate(sourceRoot, revision, workspace, epoch, timestampOffset):
+    def SyntheticCandidate(sourceRoot, revision, workspace, epoch, timestampOffset, *, packageVersion):
         """Stand in for build frontends while retaining candidate isolation evidence."""
 
         calls.append((revision, epoch, timestampOffset, workspace))
+        assert packageVersion is None, "A local build must keep the source version"
 
         return CandidateFixture(workspace / "dist")
 
     monkeypatch.setattr(artifacts.subprocess, "check_output", SourceEvidence)
     monkeypatch.setattr(artifacts, "BuildIndependentCandidate", SyntheticCandidate)
     monkeypatch.setattr(artifacts, "version", lambda name: "test-version")
+    monkeypatch.setenv("GITHUB_RUN_NUMBER", "321")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/master")
     outputDirectory = tmpPath / "dist"
     report = artifacts.BuildReproducibleArtifacts(tmpPath, outputDirectory)
 
@@ -296,7 +301,73 @@ def test_CandidateSelectionPreservesComparedBytesAndSourceEvidence(tmpPath, monk
     assert json.loads((outputDirectory / "reproducibility.json").read_text()) == report
     assert report["independent_builds"] == 2
     assert report["source_mtime_offsets"] == [1, 86400]
+    assert not {"package_version", "build_number", "build_ref"} & report.keys()
     assert len((outputDirectory / "SHA256SUMS").read_text().splitlines()) == 2
+
+
+@pytest.mark.parametrize(
+    "buildRef,expected", [("refs/heads/develop", "2.2.dev123"), ("refs/heads/master", "2.2.123")]
+)
+@pytest.mark.parametrize("incorrectNames", [False, True])
+def test_NumberedCandidatesUseTheCommittedSourceAndReportTheBuild(tmpPath, monkeypatch, buildRef, expected, incorrectNames):
+    """Both builds take the same version and must produce the exact expected package names."""
+
+    outputDirectory = tmpPath / "dist"
+    (tmpPath / "pyproject.toml").write_text('[project]\nname = "sample"\nversion = "8.9.dev0"\n')
+    versions = []
+
+    def SourceEvidence(command, **options):
+        """Return the committed metadata even when the working tree is different."""
+
+        assert options["cwd"] == tmpPath
+
+        if command[1] == "rev-parse":
+            return "abc123\n"
+
+        if command[2] == "abc123:pyproject.toml":
+            return '[project]\nname = "sample"\nversion = "2.2.dev0"\n'
+
+        assert command == ["git", "show", "-s", "--format=%ct", "abc123"]
+
+        return str(EPOCH) + "\n"
+
+    def SyntheticCandidate(sourceRoot, revision, workspace, epoch, offset, *, packageVersion):
+        """Model deterministic artifacts with and without the selected version."""
+
+        versions.append(packageVersion)
+
+        return CandidateFixture(workspace / "dist", packageVersion="2.2.dev0" if incorrectNames else packageVersion)
+
+    monkeypatch.setattr(artifacts.subprocess, "check_output", SourceEvidence)
+    monkeypatch.setattr(artifacts, "BuildIndependentCandidate", SyntheticCandidate)
+    monkeypatch.setattr(artifacts, "version", lambda name: "test-version")
+
+    if incorrectNames:
+        with pytest.raises(ValueError, match="Expected numbered artifacts"):
+            artifacts.Main(["--source-root", str(tmpPath), "--output-directory", str(outputDirectory),
+                            "--build-ref", buildRef, "--build-number", "123"])
+
+        assert not outputDirectory.exists()
+
+    else:
+        assert artifacts.Main(["--source-root", str(tmpPath), "--output-directory", str(outputDirectory),
+                               "--build-ref", buildRef, "--build-number", "123"]) == 0
+        report = json.loads((outputDirectory / "reproducibility.json").read_text())
+        assert report["package_version"] == expected
+        assert report["build_number"] == "123"
+        assert report["build_ref"] == buildRef
+        assert set(report["artifacts"]) == {f"sample-{expected}-py3-none-any.whl", f"sample-{expected}.tar.gz"}
+
+    assert versions == [expected, expected]
+    assert 'version = "8.9.dev0"' in (tmpPath / "pyproject.toml").read_text()
+
+
+@pytest.mark.parametrize("buildArguments", [{"buildRef": "refs/heads/develop"}, {"buildNumber": "15"}])
+def test_CandidateSelectionRejectsIncompleteBuildMetadata(tmpPath, buildArguments):
+    """A missing option fails before attempting a Git export."""
+
+    with pytest.raises(ValueError, match="must be provided together"):
+        artifacts.BuildReproducibleArtifacts(tmpPath, tmpPath / "dist", **buildArguments)
 
 
 def test_CandidateSelectionRejectsExistingOutputBeforeRunningBuilds(tmpPath):
@@ -307,11 +378,13 @@ def test_CandidateSelectionRejectsExistingOutputBeforeRunningBuilds(tmpPath):
 
 
 @pytest.mark.parametrize("forcePortableTimestamp", (False, True))
-def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch, forcePortableTimestamp):
+@pytest.mark.parametrize("packageVersion", [None, "2.2.dev123"])
+def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch, forcePortableTimestamp, packageVersion):
     """Each candidate builds only its fresh export with a declared stable environment."""
 
     sourceFile = tmpPath / "pyproject.toml"
-    sourceFile.write_bytes(b"synthetic committed source\n")
+    sourceText = b'[project]\nversion = "2.2.dev0"\n'
+    sourceFile.write_bytes(sourceText)
     calls = []
 
     def ExportOrBuild(command, **options):
@@ -327,7 +400,8 @@ def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkey
 
         else:
             exportedFile = Path(command[-1]) / "pyproject.toml"
-            assert exportedFile.read_bytes() == sourceFile.read_bytes()
+            expectedVersion = packageVersion or "2.2.dev0"
+            assert exportedFile.read_bytes() == f'[project]\nversion = "{expectedVersion}"\n'.encode()
             assert exportedFile.stat().st_mtime == EPOCH + 86400
             assert options["env"]["SOURCE_DATE_EPOCH"] == str(EPOCH)
             assert options["env"]["PYTHONHASHSEED"] == "0"
@@ -350,12 +424,15 @@ def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkey
         monkeypatch.setattr(artifacts.os, "utime", UpdateTimestampWithoutNoFollow)
 
     workspace = tmpPath / "isolated"
-    result = artifacts.BuildIndependentCandidate(tmpPath, "abc123", workspace, EPOCH, 86400)
+    result = artifacts.BuildIndependentCandidate(
+        tmpPath, "abc123", workspace, EPOCH, 86400, packageVersion=packageVersion
+    )
 
     assert result == workspace / "dist"
     assert calls[0][0][-1] == "abc123"
     assert calls[0][1]["cwd"] == tmpPath
     assert calls[1][1]["cwd"] == workspace
+    assert sourceFile.read_bytes() == sourceText
 
 
 def test_CandidateMismatchLeavesNoSelectedArtifacts(tmpPath, monkeypatch):
@@ -366,7 +443,7 @@ def test_CandidateMismatchLeavesNoSelectedArtifacts(tmpPath, monkeypatch):
 
         return str(EPOCH) + "\n" if "show" in command else "abc123\n"
 
-    def MismatchedCandidate(sourceRoot, revision, workspace, epoch, timestampOffset):
+    def MismatchedCandidate(sourceRoot, revision, workspace, epoch, timestampOffset, *, packageVersion):
         """Produce different wheel bytes in the second isolated candidate."""
 
         return CandidateFixture(

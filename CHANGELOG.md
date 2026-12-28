@@ -19,12 +19,12 @@ floor and helper-import changes justify the
 
 ## Minor 2.2
 
-### Patch 0 — v2.2.0 candidate — 2026-12-28
+### Patch 0 — v2.2.dev0 — 2026-12-28
 
 #### Digest
 
 Prepared on 28 December for final testing. The published stable release
-remains 2.1.0. The 2.2.0 candidate combines portable projects, a command-line
+remains 2.1.0. The 2.2 line combines portable projects, a command-line
 calculator, scientific plots, rule diagnostics and reusable batch workflows.
 See the [English](docs/release-notes-2.2.0.md) and
 [Russian](docs/release-notes-2.2.0.ru.md) testing guides for examples and limits.
@@ -54,6 +54,10 @@ See the [English](docs/release-notes-2.2.0.md) and
 
 #### Changed
 
+- Release workflow runs build `2.2.devN` from `develop` and `2.2.N` from
+  `master`, where `N` is the workflow run number. An annotated release tag
+  uses the version and commit from a successful `master` build. Local and
+  pull-request builds use `2.2.dev0`.
 - Active guides and reference builds cover English and Russian.
   The historical Universal Fuzzy Scale and its selection policy remain
   available without migration.
