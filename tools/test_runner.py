@@ -400,9 +400,14 @@ def Main(arguments: list[str] | None = None) -> int:
                 break
 
     summary = AggregateResults(tuple(results), time.monotonic() - startedAt)
+    # An empty phase is expected for an unused marker, but an empty aggregate cannot qualify a build.
+    if summary["total"] == 0 and not summary["process_errors"]:
+        summary["process_errors"] = 1
+        print("No test results were recorded across the selected phases.", file=sys.stderr)
+
     print("TEST_SUMMARY " + json.dumps(summary, sort_keys=True), flush=True)
 
-    return int(any(result.returnCode not in SUCCESSCODES for result in results))
+    return int(bool(summary["process_errors"]) or any(result.returnCode not in SUCCESSCODES for result in results))
 
 
 if __name__ == "__main__":

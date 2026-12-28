@@ -300,3 +300,14 @@ def test_ExistingEvidenceDirectoryIsNotOverwritten(tmpPath):
 
     assert result.returncode == 2 and "evidence directory error" in result.stderr
     assert sentinel.read_text() == "keep" and "TEST_PHASE" not in result.stdout
+
+
+@pytest.mark.parametrize("arguments", [("--serial",), ("--jobs", "1")])
+def test_EmptyAggregateCannotQualifyRelease(tmpPath, arguments):
+    """Reject an empty aggregate even if pytest reports only empty marker phases."""
+
+    result = RunSyntheticSuite(tmpPath / "suite", {"test_empty.py": "# No collected tests.\n"}, *arguments)
+    summary = ParseSummary(result)
+
+    assert result.returncode != 0, "Empty test evidence cannot pass a release check"
+    assert summary["total"] == 0 and summary["process_errors"] == 1, "The empty run must be visible in the report"
