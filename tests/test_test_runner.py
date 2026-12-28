@@ -311,3 +311,33 @@ def test_EmptyAggregateCannotQualifyRelease(tmpPath, arguments):
 
     assert result.returncode != 0, "Empty test evidence cannot pass a release check"
     assert summary["total"] == 0 and summary["process_errors"] == 1, "The empty run must be visible in the report"
+
+
+def test_CollectionWorkerLossCannotBeHiddenByPassingSerialTests(tmpPath):
+    """Distinguish a worker lost during collection from a genuinely unused marker phase."""
+
+    content = """
+import os
+import pytest
+
+if os.environ.get("FUZZYROUTINES_TEST_PHASE") == "parallel" and "PYTEST_XDIST_WORKER" in os.environ:
+    os._exit(47)
+
+
+def test_Required():
+    \"\"\"Represent work that should have been scheduled on the lost worker.\"\"\"
+
+    assert True
+
+
+@pytest.mark.serial
+def test_Independent():
+    \"\"\"Allow the independent serial phase to finish successfully.\"\"\"
+
+    assert True
+"""
+    result = RunSyntheticSuite(tmpPath / "suite", {"test_worker.py": content}, "--jobs", "1")
+    summary = ParseSummary(result)
+
+    assert result.returncode != 0, "One passing serial test must not mask a lost worker"
+    assert summary["process_errors"] == 1 and summary["passed"] == 1, "Retain the crash and the passing test"
