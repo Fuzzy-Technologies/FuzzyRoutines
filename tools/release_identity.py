@@ -21,10 +21,12 @@ WORKFLOW = ".github/workflows/release-pypi.yml"
 def MasterRun(runs, repository, sha, number):
     """Select the unique successful master build for this repository, revision and number."""
 
+    # The Actions API can qualify the workflow path with a ref. Reject unrelated refs.
+    paths = {WORKFLOW, f"{WORKFLOW}@master", f"{WORKFLOW}@{MASTER}", f"{WORKFLOW}@{sha}"}
     matches = [
-        run["id"]
+        (run["id"], run.get("run_attempt"))
         for run in runs
-        if run["path"] == WORKFLOW
+        if run["path"] in paths
         and run["repository"]["full_name"] == repository
         and run["head_repository"]["full_name"] == repository
         and run["head_branch"] == "master"
@@ -35,10 +37,12 @@ def MasterRun(runs, repository, sha, number):
         and str(run["run_number"]) == number
     ]
 
-    if len(matches) != 1 or type(matches[0]) is not int or matches[0] <= 0:
+    if len(matches) != 1 or any(type(value) is not int or value <= 0 for value in matches[0]):
         raise ValueError("Expected one successful master build for the tagged revision and number")
 
-    return str(matches[0])
+    identifier, attempt = matches[0]
+
+    return str(identifier), str(attempt)
 
 
 def BuildIdentity(sourceVersion, environment, runs=()):
@@ -48,9 +52,10 @@ def BuildIdentity(sourceVersion, environment, runs=()):
     ref = environment["GITHUB_REF"]
     number = environment["GITHUB_RUN_NUMBER"]
     masterRun = ""
+    masterAttempt = ""
 
     if event == "pull_request" and re.fullmatch(r"refs/pull/[1-9][0-9]*/merge", ref):
-        return {"version": sourceVersion, "build_ref": "", "build_number": "", "master_run": ""}
+        return {"version": sourceVersion, "build_ref": "", "build_number": "", "master_run": "", "master_attempt": ""}
 
     if event == "push" and ref.startswith("refs/tags/"):
         tag = ref.removeprefix("refs/tags/v")
@@ -60,7 +65,7 @@ def BuildIdentity(sourceVersion, environment, runs=()):
         if BuildVersion(sourceVersion, ref, number) != tag:
             raise ValueError("Tag does not match the current release line and master build number")
 
-        masterRun = MasterRun(runs, environment["GITHUB_REPOSITORY"], environment["GITHUB_SHA"], number)
+        masterRun, masterAttempt = MasterRun(runs, environment["GITHUB_REPOSITORY"], environment["GITHUB_SHA"], number)
 
     elif event not in {"push", "workflow_dispatch"}:
         raise ValueError("Unsupported package build event")
@@ -70,6 +75,7 @@ def BuildIdentity(sourceVersion, environment, runs=()):
         "build_ref": ref,
         "build_number": number,
         "master_run": masterRun,
+        "master_attempt": masterAttempt,
     }
 
 

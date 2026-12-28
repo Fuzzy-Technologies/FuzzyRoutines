@@ -106,7 +106,9 @@ Numbered branch runs and full pull-request runs verify all of the following:
    git push origin v2.2.123
    ```
 
-4. The tag run rebuilds `2.2.N` with the original `master` run number and
+4. The tag run checks that the same successful `master` attempt is still
+   current after the download. It stops if a retry intervened.
+   It rebuilds `2.2.N` with the original `master` run number and
    compares the wheel and source distribution bytes with that run’s
    `trusted-pypi-distributions` artifact. Review the environment deployment.
    Approve it only when the tag, package version, commit, changelog, test

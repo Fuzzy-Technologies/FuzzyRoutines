@@ -80,7 +80,7 @@ def MasterBuild(sha):
     repository = {"full_name": "Fuzzy-Technologies/FuzzyRoutines"}
 
     return {
-        "id": 73122, "run_number": 47, "head_sha": sha, "head_branch": "master",
+        "id": 73122, "run_number": 47, "run_attempt": 2, "head_sha": sha, "head_branch": "master",
         "repository": repository, "head_repository": repository, "event": "push",
         "path": ".github/workflows/release-pypi.yml", "status": "completed", "conclusion": "success",
     }
@@ -98,7 +98,7 @@ def test_NumberedBuildUsesOneRunNumberAcrossAttempts(event, branch, expected):
     }
 
     assert BuildIdentity("2.2.dev0", environment) == {
-        "version": expected, "build_ref": ref, "build_number": "47", "master_run": "",
+        "version": expected, "build_ref": ref, "build_number": "47", "master_run": "", "master_attempt": "",
     }, "The package must use the release workflow number for its branch"
 
 
@@ -107,7 +107,7 @@ def test_PullRequestsKeepTheUnnumberedVersion():
 
     environment = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_REF": "refs/pull/42/merge", "GITHUB_RUN_NUMBER": "47"}
     identity = BuildIdentity("2.2.dev0", environment)
-    assert identity == {"version": "2.2.dev0", "build_ref": "", "build_number": "", "master_run": ""}
+    assert identity == {"version": "2.2.dev0", "build_ref": "", "build_number": "", "master_run": "", "master_attempt": ""}
 
 
 @pytest.mark.parametrize("event, ref", [
@@ -124,9 +124,30 @@ def test_RejectUnnumberedOrMismatchedReleaseTargets(event, ref):
         BuildIdentity("2.2.dev0", environment, [MasterBuild("a" * 40)])
 
 
+@pytest.mark.parametrize("suffix", ["", "@master", "@refs/heads/master", "@" + "a" * 40])
+def test_TagAcceptsMatchingWorkflowReferences(suffix):
+    """Recognize the bare workflow path and references to this exact master build."""
+
+    sha = "a" * 40
+    environment = {
+        "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/tags/v2.2.47", "GITHUB_SHA": sha,
+        "GITHUB_REPOSITORY": "Fuzzy-Technologies/FuzzyRoutines", "GITHUB_RUN_NUMBER": "100",
+    }
+    run = MasterBuild(sha)
+    run["path"] += suffix
+    identity = BuildIdentity("2.2.dev0", environment, [run])
+
+    assert identity["master_run"] == "73122", "Resolve the exact successful workflow run"
+    assert identity["master_attempt"] == "2", "Bind the download to the verified master attempt"
+    assert identity["version"] == "2.2.47", "A tag must retain the master build number"
+
+
 @pytest.mark.parametrize("defect", [
     {"event": "pull_request"}, {"head_branch": "develop"}, {"conclusion": "failure"}, {"status": "in_progress"},
     {"run_number": 48}, {"id": 0}, {"path": ".github/workflows/other.yml"}, {"head_sha": "b" * 40},
+    {"path": ".github/workflows/other.yml@master"}, {"path": ".github/workflows/release-pypi.yml@develop"},
+    {"path": ".github/workflows/release-pypi.yml@" + "b" * 40}, {"path": ".github/workflows/release-pypi.yml@"},
+    {"run_attempt": None}, {"run_attempt": True}, {"run_attempt": 0},
     {"head_repository": {"full_name": "fork/other"}}, {"repository": {"full_name": "fork/other"}},
 ])
 def test_TagRejectsUnrelatedMasterBuilds(defect):
@@ -209,6 +230,7 @@ def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tag
     if tagKind == "annotated":
         assert output.read_text().splitlines() == [
             "version=2.2.47", "build_ref=refs/heads/master", "build_number=47", "master_run=73122",
+            "master_attempt=2",
         ], "The tag must reuse the master build number even when the tag run has a different number"
 
     else:
@@ -216,6 +238,26 @@ def test_ReleaseValidationRestoresCheckoutTagWithoutWeakeningChecks(tmpPath, tag
 
     assert Git("rev-parse", tagRef) == remoteObject
     assert Git("rev-parse", "HEAD", cwd=checkoutPath) == eventCommit
+
+
+@pytest.mark.parametrize("state", [
+    "2 completed success", "3 completed success", "2 in_progress null", "2 completed failure", "",
+])
+def test_TagRejectsMasterRerunsDuringDownload(workflowShell, state):
+    """Run the workflow guard with the original attempt and changed or incomplete API responses."""
+
+    workflow = WorkflowText()
+    step = "      - name: Confirm the master attempt after download"
+    assert workflow.index("uses: actions/download-artifact@") < workflow.index(step) < workflow.index("cmp dist/SHA256SUMS")
+    block = workflow.split(step, 1)[1].split("      - name:", 1)[0]
+    script = 'gh() { [[ "$2" == "repos/owner/repo/actions/runs/73122" ]] || return 1; printf "%s\\n" "$STATE"; }\n'
+    script += textwrap.dedent(block.split("        run: |\n", 1)[1])
+    environment = {
+        **os.environ, "GITHUB_REPOSITORY": "owner/repo", "MASTER_RUN": "73122", "MASTER_ATTEMPT": "2", "STATE": state,
+    }
+    result = subprocess.run([workflowShell, "-c", script], env=environment, capture_output=True, text=True, check=False)
+
+    assert (result.returncode == 0) == (state == "2 completed success"), "Only the original successful attempt qualifies"
 
 
 @pytest.mark.parametrize("defect", [None, "source", "checksum", "payload"])
