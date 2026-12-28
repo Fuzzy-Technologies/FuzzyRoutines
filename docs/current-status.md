@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 published stable release. The [production acceptance record](audits/2026-10-19-2.1-production-acceptance.md)
 covers the tagged source, package hashes and clean installations.
 
-The current development version is `2.2.0.dev0`. Use a matching wheel and
+The `2.2.0` release candidate is under review. Use a matching wheel and
 source revision to test the calculator, project files, plots, rule diagnostics
 and batch workflows. The testing guides in [English](release-notes-2.2.0.md)
 and [Russian](release-notes-2.2.0.ru.md) include a worked example.

@@ -19,15 +19,15 @@ floor and helper-import changes justify the
 
 ## Minor 2.2
 
-### Patch 0 — v2.2.0.dev0 — 2026-12-26
+### Patch 0 — v2.2.0 candidate — 2026-12-28
 
 #### Digest
 
-Prepared on 26 December for integrated testing. This development candidate
-combines portable projects, a command-line calculator, scientific plots,
-rule diagnostics and reusable batch workflows. See the
-[testing guide](docs/release-notes-2.2.0.md) for examples and limitations.
-The published stable release remains 2.1.0.
+Prepared on 28 December for final testing. The published stable release
+remains 2.1.0. The 2.2.0 candidate combines portable projects, a command-line
+calculator, scientific plots, rule diagnostics and reusable batch workflows.
+See the [English](docs/release-notes-2.2.0.md) and
+[Russian](docs/release-notes-2.2.0.ru.md) testing guides for examples and limits.
 
 #### Added
 
