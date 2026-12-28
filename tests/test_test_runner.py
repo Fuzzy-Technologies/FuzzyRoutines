@@ -303,14 +303,20 @@ def test_ExistingEvidenceDirectoryIsNotOverwritten(tmpPath):
 
 
 @pytest.mark.parametrize("arguments", [("--serial",), ("--jobs", "1")])
-def test_EmptyAggregateCannotQualifyRelease(tmpPath, arguments):
-    """Reject an empty aggregate even if pytest reports only empty marker phases."""
+@pytest.mark.parametrize(("content", "skips"), [
+    pytest.param("# No collected tests.\n", 0, id="empty"),
+    pytest.param("import pytest\npytest.skip('dependency missing', allow_module_level=True)\n", 1, id="collection"),
+    pytest.param("import pytest\n\ndef test_Optional():\n    pytest.skip('unavailable')\n", 1, id="runtime"),
+])
+def test_EmptyAggregateCannotQualifyRelease(tmpPath, arguments, content, skips):
+    """Reject empty and wholly skipped suites without losing the skipped case count."""
 
-    result = RunSyntheticSuite(tmpPath / "suite", {"test_empty.py": "# No collected tests.\n"}, *arguments)
+    result = RunSyntheticSuite(tmpPath / "suite", {"test_empty.py": content}, *arguments)
     summary = ParseSummary(result)
 
     assert result.returncode != 0, "Empty test evidence cannot pass a release check"
-    assert summary["total"] == 0 and summary["process_errors"] == 1, "The empty run must be visible in the report"
+    assert summary["total"] == summary["skipped"] == skips, "Retain each skipped case exactly once"
+    assert summary["process_errors"] == 1, "The empty run must be visible in the report"
 
 
 def test_CollectionWorkerLossCannotBeHiddenByPassingSerialTests(tmpPath):

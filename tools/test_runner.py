@@ -412,10 +412,11 @@ def Main(arguments: list[str] | None = None) -> int:
                 break
 
     summary = AggregateResults(tuple(results), time.monotonic() - startedAt)
-    # An empty phase is expected for an unused marker, but an empty aggregate cannot qualify a build.
-    if summary["total"] == 0 and not summary["process_errors"]:
+
+    # An unused marker may leave one phase empty. Collection skips are also JUnit cases.
+    if summary["total"] == summary["skipped"] and not summary["process_errors"]:
         summary["process_errors"] = 1
-        print("No test results were recorded across the selected phases.", file=sys.stderr)
+        print("No tests ran across the selected phases. The suite was empty or entirely skipped.", file=sys.stderr)
 
     print("TEST_SUMMARY " + json.dumps(summary, sort_keys=True), flush=True)
 
