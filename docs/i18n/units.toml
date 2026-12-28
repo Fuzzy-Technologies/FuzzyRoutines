@@ -6308,16 +6308,16 @@ sourceHash = "sha256:f42e5330774598e2e771473f047cc77c82aea2db207f82164270c6430d5
 [[units.translations.ru.reviews]]
 role = "editorial"
 reviewedSourceHash = "sha256:f42e5330774598e2e771473f047cc77c82aea2db207f82164270c6430d5b2360"
-reviewedTranslationHash = "sha256:04fdd358a5ee81f3a2413a04f5f12ab720fe38b8e52cdb78be3247e1371a27f7"
+reviewedTranslationHash = "sha256:5bac1e5b9a4ad91e3379ce8a728a26df8ade84386072a6292df76298ddc61592"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T12:33:23Z"
+reviewedAt = "2026-12-28T12:36:28Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
 reviewedSourceHash = "sha256:f42e5330774598e2e771473f047cc77c82aea2db207f82164270c6430d5b2360"
-reviewedTranslationHash = "sha256:04fdd358a5ee81f3a2413a04f5f12ab720fe38b8e52cdb78be3247e1371a27f7"
+reviewedTranslationHash = "sha256:5bac1e5b9a4ad91e3379ce8a728a26df8ade84386072a6292df76298ddc61592"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T12:33:23Z"
+reviewedAt = "2026-12-28T12:36:28Z"
 
 [[units]]
 id = "module:fuzzyroutines"
