@@ -164,6 +164,8 @@ This exception to human review covers the 135 original `ru` pairs in the
 pairs reviewed afresh in its [terminology supplement](../audits/2026-12-28-ru-2.2-acceptance.md#terminology-supplement).
 The maintainer selected “носитель нечёткого множества” for `positiveSupport`.
 The supplement replaces five of the original pairs and 26 earlier approvals.
+The [table alignment review](../audits/2026-12-28-ru-2.2-acceptance.md#table-alignment-review)
+covers only the three replacement pairs after Markdown formatting.
 AIna-Dev is recorded as AI in both required roles for each unit. These records
 do not assert personal review by the maintainer or two independent sign-offs.
 

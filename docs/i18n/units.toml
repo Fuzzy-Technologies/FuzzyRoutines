@@ -5528,16 +5528,16 @@ sourceHash = "sha256:7e0337ec43f11cc886cb98b680f4439445ea60b6d80fa0056ebefa07f62
 [[units.translations.ru.reviews]]
 role = "editorial"
 reviewedSourceHash = "sha256:7e0337ec43f11cc886cb98b680f4439445ea60b6d80fa0056ebefa07f622ef72"
-reviewedTranslationHash = "sha256:38faf77e3adfc05b19f8f656213aafe0ac399cf673511ec166bd0c96197b14f6"
+reviewedTranslationHash = "sha256:15e1cd4fba954eac809f687a071b165f2e6418dd9f624a91e5a803bc1f7562ae"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T12:33:23Z"
+reviewedAt = "2026-12-28T16:33:01Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
 reviewedSourceHash = "sha256:7e0337ec43f11cc886cb98b680f4439445ea60b6d80fa0056ebefa07f622ef72"
-reviewedTranslationHash = "sha256:38faf77e3adfc05b19f8f656213aafe0ac399cf673511ec166bd0c96197b14f6"
+reviewedTranslationHash = "sha256:15e1cd4fba954eac809f687a071b165f2e6418dd9f624a91e5a803bc1f7562ae"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T12:33:23Z"
+reviewedAt = "2026-12-28T16:33:01Z"
 
 [[units]]
 id = "page:guides.custom"
@@ -7840,16 +7840,16 @@ sourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e
 [[units.translations.ru.reviews]]
 role = "editorial"
 reviewedSourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
-reviewedTranslationHash = "sha256:425debb6b3d35e0cf877111fa5b85f9bae7e74db368b441173b9b1b65e1ac85b"
+reviewedTranslationHash = "sha256:7dbaea7f52bbc1ccca083496842c4fb5edcc80137714ab5e4ba890397353f01f"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedAt = "2026-12-28T16:33:01Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
 reviewedSourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
-reviewedTranslationHash = "sha256:425debb6b3d35e0cf877111fa5b85f9bae7e74db368b441173b9b1b65e1ac85b"
+reviewedTranslationHash = "sha256:7dbaea7f52bbc1ccca083496842c4fb5edcc80137714ab5e4ba890397353f01f"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedAt = "2026-12-28T16:33:01Z"
 
 [[units]]
 id = "page:guides.neural-integration"
@@ -9588,16 +9588,16 @@ sourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b8547
 [[units.translations.ru.reviews]]
 role = "editorial"
 reviewedSourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b85479f074"
-reviewedTranslationHash = "sha256:efae594caa90e7373d7e78c9d962c6dbf24295e21bb08ef70a8c756692b9a94a"
+reviewedTranslationHash = "sha256:2024b7643c8d3c79247531cb428beb3a13519ec2e8b583009be7d6bdfdb26fe2"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedAt = "2026-12-28T16:33:01Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
 reviewedSourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b85479f074"
-reviewedTranslationHash = "sha256:efae594caa90e7373d7e78c9d962c6dbf24295e21bb08ef70a8c756692b9a94a"
+reviewedTranslationHash = "sha256:2024b7643c8d3c79247531cb428beb3a13519ec2e8b583009be7d6bdfdb26fe2"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedAt = "2026-12-28T16:33:01Z"
 
 [[units]]
 id = "page:api.modern.rule-grammar"
