@@ -129,6 +129,14 @@ def BuildPhases(serialOnly: bool, workers: int) -> tuple[ExecutionPhase, ...]:
     )
 
 
+def pytest_testnodedown(node, error):
+    """Record xdist worker loss even when collection stops before JUnit sees a test."""
+
+    if error is not None:
+        phase = Path(os.environ["FUZZYROUTINES_TEST_SESSION_ROOT"]) / os.environ["FUZZYROUTINES_TEST_PHASE"]
+        (phase / "worker-error").touch()
+
+
 def BuildPytestCommand(
     phase: ExecutionPhase,
     reportPath: Path,
@@ -167,7 +175,7 @@ def BuildPytestCommand(
     ]
 
     if phase.workers:
-        command.extend(("--dist", "loadscope", "--max-worker-restart", "0"))
+        command.extend(("-p", "tools.test_runner", "--dist", "loadscope", "--max-worker-restart", "0"))
 
     if phase.markerExpression is not None:
         command.extend(("-m", phase.markerExpression))
@@ -287,9 +295,13 @@ def RunPhase(
 
     counters = ParseJunitReport(reportPath)
     processErrors = counters.pop("process_errors")
+    returnCode = completedProcess.returncode
+
+    if returnCode in SUCCESSCODES and (phaseRoot / "worker-error").exists():
+        returnCode = 1
 
     if (
-        completedProcess.returncode not in SUCCESSCODES
+        returnCode not in SUCCESSCODES
         and counters["failed"] == 0
         and counters["timeout"] == 0
         and processErrors == 0
@@ -298,7 +310,7 @@ def RunPhase(
 
     return PhaseResult(
         name=phase.name,
-        returnCode=completedProcess.returncode,
+        returnCode=returnCode,
         duration=duration,
         processErrors=processErrors,
         collectionSkips=CollectionSkipIds(reportPath),
@@ -400,9 +412,15 @@ def Main(arguments: list[str] | None = None) -> int:
                 break
 
     summary = AggregateResults(tuple(results), time.monotonic() - startedAt)
+
+    # An unused marker may leave one phase empty. Collection skips are also JUnit cases.
+    if summary["total"] == summary["skipped"] and not summary["process_errors"]:
+        summary["process_errors"] = 1
+        print("No tests ran across the selected phases. The suite was empty or entirely skipped.", file=sys.stderr)
+
     print("TEST_SUMMARY " + json.dumps(summary, sort_keys=True), flush=True)
 
-    return int(any(result.returnCode not in SUCCESSCODES for result in results))
+    return int(bool(summary["process_errors"]) or any(result.returnCode not in SUCCESSCODES for result in results))
 
 
 if __name__ == "__main__":

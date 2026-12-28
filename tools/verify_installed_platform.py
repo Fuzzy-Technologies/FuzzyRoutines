@@ -62,6 +62,40 @@ def VerifiedArtifacts(directory, revision):
     return artifacts
 
 
+def DistributionVersion(directory, revision, sourceVersion, artifacts):
+    """Validate numbered build evidence before using a version different from the checkout."""
+
+    report = json.loads((directory / "reproducibility.json").read_text(encoding="utf-8"))
+
+    if report["source_revision"] != revision:
+        raise ValueError("Build report and checkout revisions differ")
+
+    expected = sourceVersion
+    fields = {"build_ref", "build_number", "package_version"}
+
+    if fields.intersection(report):
+        if not fields.issubset(report):
+            raise ValueError("Incomplete numbered build evidence")
+
+        # The script can be invoked directly or as a module. Copied consumer probes need neither import.
+        if __package__:
+            from tools.build_version import BuildVersion
+
+        else:
+            from build_version import BuildVersion
+
+        expected = BuildVersion(sourceVersion, report["build_ref"], report["build_number"])
+
+        if report["package_version"] != expected:
+            raise ValueError("Build version differs from the branch and run number")
+
+    if (artifacts["wheel"][0].name != f"fuzzyroutines-{expected}-py3-none-any.whl"
+            or artifacts["sdist"][0].name != f"fuzzyroutines-{expected}.tar.gz"):
+        raise ValueError("Distribution filenames differ from the expected build version")
+
+    return expected
+
+
 def ProbeHistoricalScale():
     """Check all five historical winners and the modern-to-legacy confidence parity."""
 
@@ -196,7 +230,7 @@ def Probe(expected, extra):
     assert origin.is_relative_to(purelib) and purelib.is_relative_to(prefix), (
         "Core import escaped the installed site-packages"
     )
-    assert version("fuzzyroutines") == expected, "Installed metadata differs from pyproject.toml"
+    assert version("fuzzyroutines") == expected, "Installed metadata differs from the expected build version"
 
     return {
         "working_directory": str(workdir),
@@ -370,6 +404,7 @@ def Main():
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, encoding="ascii").strip()
     artifacts = VerifiedArtifacts(args.artifacts.resolve(), revision)
     project = tomllib.loads((checkout / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    expected = DistributionVersion(args.artifacts, revision, project["version"], artifacts)
     cases = {}
 
     with TemporaryDirectory(prefix="fuzzy install \N{GREEK CAPITAL LETTER OMEGA} ") as directory:
@@ -383,12 +418,12 @@ def Main():
         for case, kind, extra in scenarios:
             artifact, digest = artifacts[kind]
             print(f"Installed distribution smoke: {case}", flush=True)
-            result = InstallAndProbe(consumer / case, artifact, project["version"], extra)
+            result = InstallAndProbe(consumer / case, artifact, expected, extra)
             cases[case] = {"artifact": artifact.name, "sha256": digest, **result}
 
         directory = consumer / "wheel-numpy"
         interpreter = CheckProjectCommands(directory, artifacts["wheel"][0], checkout)
-        cases["wheel-numpy"]["workflow_replay"] = CheckWorkflowReplay(interpreter, directory, checkout, project["version"])
+        cases["wheel-numpy"]["workflow_replay"] = CheckWorkflowReplay(interpreter, directory, checkout, expected)
         cases["wheel-numpy"]["subsequent_project_checks"] = ["json", "yaml", "png", "jpeg", "svg"]
 
     report = json.dumps({

@@ -8,6 +8,8 @@
 import importlib.metadata
 import re
 import shlex
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -118,7 +120,7 @@ def test_ReadinessSeparatesProductionEvidenceFromNewCandidateAcceptance():
     assert "## Audit follow-ups" in text, "Existing audit-follow-up links must remain navigable"
 
 
-@pytest.mark.parametrize("version", ("2.0.0", "2.1.0.dev0", "2.1.0rc1"))
+@pytest.mark.parametrize("version", ("2.0.0", "2.1.0.dev0", "2.1.0rc1", "2.2.dev0", "2.2.dev123", "2.2.123"))
 def test_PackagingRecipeSelectsTheWheelThatWasJustBuilt(tmpPath, version):
     """Resolve the documented install operand against stable and candidate builds."""
 
@@ -130,11 +132,17 @@ def test_PackagingRecipeSelectsTheWheelThatWasJustBuilt(tmpPath, version):
     assert list(tmpPath.glob(operand)) == [distribution], "The clean-output recipe must select the actual candidate wheel rather than a hard-coded 2.0 filename"
 
 
-def test_CandidateGuidesInstallTheMatchingLocalWheel():
-    """Check that the current EN and RU examples install the candidate they describe."""
+@pytest.mark.parametrize(("version", "wheelCount"), (
+    ("2.2.dev0", 1),
+    ("2.2.dev123", 1),
+    ("2.2.123", 1),
+    ("2.2.123", 0),
+    ("2.2.123", 2),
+))
+def test_CandidateGuidesInstallTheMatchingLocalWheel(tmpPath, monkeypatch, version, wheelCount):
+    """Run both guides' wheel selection against local, numbered, and ambiguous outputs."""
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    version = project["version"]
     summary = (ROOT / "docs/current-status.md").read_text(encoding="utf-8").split("\n## ", 1)[0]
     guides = re.findall(r"\]\((release-notes-[^()]+\.md)\)", summary)
     wheel = f"dist/{project['name']}-{version}-py3-none-any.whl"
@@ -144,13 +152,37 @@ def test_CandidateGuidesInstallTheMatchingLocalWheel():
     english, russian = sorted(guides)
     assert russian == english.removesuffix(".md") + ".ru.md", "Link matching English and Russian guides"
 
+    (tmpPath / "dist").mkdir()
+
+    if wheelCount:
+        (tmpPath / wheel).touch()
+
+    if wheelCount == 2:
+        (tmpPath / f"dist/{project['name']}-2.2.456-py3-none-any.whl").touch()
+
+    monkeypatch.chdir(tmpPath)
+
     for guide in guides:
         text = (ROOT / "docs" / guide).read_text(encoding="utf-8")
-        commands = re.findall(r"^python -m pip install .+$", text, re.MULTILINE)
-        assert len(commands) == 1, f"{guide} must give an unambiguous local install command"
-        arguments = shlex.split(commands[0])[4:]
-        assert len(arguments) == 1 and arguments[0].partition("[")[0] == wheel, f"{guide} must install {wheel}"
-        assert f"`{version}`" in text, f"{guide} must identify the expected installed version"
-        recipes.append(ProtectedPageParts(text))
+        parts = ProtectedPageParts(text)
+        recipes.append(parts)
+        shellRecipes = [block for language, block in parts[0] if language == "sh"]
+        assert len(shellRecipes) == 1, f"{guide} must give an unambiguous local install recipe"
+        install, versionCheck, *_ = [shlex.split(line) for line in shellRecipes[0].splitlines()]
+        assert install[:2] == ["python", "-c"] and len(install) == 3, f"{guide} must select the wheel with portable Python"
+        assert versionCheck == ["python", "-I", "-m", "fuzzyroutines", "--version"], f"{guide} must check the installed version"
+        assert all(wrappedVersion in text for wrappedVersion in (f"`{project['version']}`", "`2.2.devN`", "`2.2.N`")), f"{guide} must identify the local and numbered versions"
+        invocations = []
+        monkeypatch.setattr(subprocess, "check_call", invocations.append)
+
+        if wheelCount == 1:
+            exec(install[2], {})  # noqa: S102 - Execute the reviewed local documentation fixture.
+            assert invocations == [[sys.executable, "-m", "pip", "install", f"{wheel}[config,yaml,plot,numpy]"]], f"{guide} must install the exact wheel with its extras"
+
+        else:
+            with pytest.raises(ValueError):
+                exec(install[2], {})  # noqa: S102 - Execute the reviewed local documentation fixture.
+
+            assert not invocations, f"{guide} must require exactly one wheel before installing"
 
     assert recipes[0] == recipes[1], "English and Russian qualification commands and formulas must agree"

@@ -34,8 +34,9 @@ the PEP 517 baseline lands.
 
 ### Version ownership
 
-The canonical package version is the PEP 621
-`[project].version` value in `pyproject.toml`.
+Builds read the package version from PEP 621 `[project].version` in the
+build tree’s `pyproject.toml`. The numbered build policy below defines the
+version in exported 2.2 source trees.
 
 - Versions comply with PEP 440.
 - The first modernization development line is `2.0.0.devN`.
@@ -83,6 +84,20 @@ release-note and version-policy review.
 6. Artifact hashes, tag, workflow run, and GitHub release URL are recorded.
 
 Publication is unavailable to ordinary pull-request workflows.
+
+### Numbered builds for the 2.2 line
+
+The checkout version is `2.2.dev0`. Pushes and manual runs on `develop` and
+`master` build and verify distributions without publication. The existing
+`.github/workflows/release-pypi.yml` workflow provides `github.run_number` as
+`N` without an offset. Reproducible builds stamp only the Git exports with
+`2.2.devN` for `develop` and `2.2.N` for `master`.
+
+After approval, an annotated `v2.2.N` tag must identify the exact commit of
+the successful `master` run numbered `N`. The tag run rebuilds using that
+original number and compares both distributions with the verified `master`
+artifacts. The protected tag and publishing approvals above still apply.
+See the [publishing runbook](../trusted-publishing-runbook.md).
 
 ### Credentials and legacy CI
 

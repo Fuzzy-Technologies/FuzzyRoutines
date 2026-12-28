@@ -22,6 +22,7 @@ SPHINX_SETTINGS = frozenset({
 })
 # These are upstream override points, never a blanket snake_case allowance.
 EXTERNAL_METHODS = {
+    "tools/test_runner.py": {"pytest_testnodedown"},
     "fuzzyroutines/sklearn_integration.py": {"fit", "transform", "get_feature_names_out", "set_params"},
     "tools/locale_griffe_extension.py": {"on_instance"},
     "tools/locale_site_hook.py": {"on_page_context", "on_page_markdown"},

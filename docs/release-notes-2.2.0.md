@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Testing the FuzzyRoutines 2.2.0 release candidate
+# Testing a FuzzyRoutines 2.2 build
 
 [Русский](release-notes-2.2.0.ru.md) · [Final qualification](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/434)
 
@@ -21,21 +21,23 @@ discrete regions.
 
 Start in a checkout of the verified commit. The repository contains
 [the example project](../examples/workflows.yaml). The wheel and the
-source distribution omit the examples. Place the verified wheel in `dist`
-at the repository root and use a fresh environment. Check the SHA-256
-against the handoff for this commit. The candidate uses the target version
-number. Install the local file until publication is confirmed.
+source distribution omit the examples. Use a fresh environment and put only
+the wheel for the verified commit in `dist` at the repository root. Check its
+filename and SHA-256 against the handoff before running the commands.
 
 ```sh
-python -m pip install "dist/fuzzyroutines-2.2.0-py3-none-any.whl[config,yaml,plot,numpy]"
+python -c "from pathlib import Path; import subprocess, sys; wheel, = Path('dist').glob('*.whl'); subprocess.check_call([sys.executable, '-m', 'pip', 'install', wheel.as_posix() + '[config,yaml,plot,numpy]'])"
 python -I -m fuzzyroutines --version
 python -I -m fuzzyroutines infer --project examples/workflows.yaml --evaluation fan
 python -I -m fuzzyroutines plot --project examples/workflows.yaml --rules --evaluation fan --output fan.svg
 ```
 
-Expect version `2.2.0`, a normalized fan request of `37/96` within
-`1e-10` and an SVG in a new file. The [ten workflows](recipes/workflow-scenario-map.md)
-cover constrained replay and sampled diagnostics. See also the separate
+Expect the version in the verified wheel filename. Local and pull-request
+builds use `2.2.dev0`, `develop` builds use `2.2.devN` and `master` builds use
+`2.2.N`. `N` is the value of `github.run_number` for the matching release
+workflow run. Expect a normalized fan request of `37/96` within `1e-10` and
+a new SVG file. The [ten workflows](recipes/workflow-scenario-map.md) cover
+constrained replay and sampled diagnostics. See also the separate
 [JSON example for named outputs](recipes/named-outputs.md).
 Use [NumPy](site/content/en/guides/sugeno-batches.md) for supported Sugeno
 batches. Add `sklearn` for the [fold-local pipeline](recipes/fuzzy-pipeline.md).
