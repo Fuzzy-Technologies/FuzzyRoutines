@@ -3,4 +3,4 @@ SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 SPDX-License-Identifier: Apache-2.0
 -->
 
-Обновить параметры конструктора и сбросить предыдущее состояние обучения.
+Обновляет переданные параметры конструктора и сбрасывает состояние, сохранённое при обучении.

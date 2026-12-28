@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 SPDX-License-Identifier: Apache-2.0
 -->
 
-Исключение при отклонении конфигурации со стабильной категорией и указателем JSON.
+Исключение при отклонении конфигурации. Содержит стабильную категорию ошибки и указатель JSON Pointer.
 
 Attributes:
     category: Причина отклонения документа или исходного объекта в машиночитаемом виде.

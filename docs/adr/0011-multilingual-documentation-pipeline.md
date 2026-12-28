@@ -125,7 +125,8 @@ translation is current only when:
 
 1. its recorded source hash equals the freshly computed English source hash;
 2. its state is `approved`;
-3. its required approval records name human reviewers and the same source hash;
+3. its required approval records identify the reviewers authorized below and bind
+   the same source and translation hashes;
 4. required terminology and executable-example checks pass.
 
 Any English change creates a hash mismatch and deterministically changes the
@@ -142,16 +143,36 @@ references.
 
 Allowed translation states are `missing`, `draft`, `review`, `approved`,
 `stale`, and `retired`. Automation may compute `missing` and `stale`, but it may
-not grant `approved` except for the explicitly scoped delegation below.
+not grant `approved`. The scoped delegations below require an actual review.
 
 Every approved translation requires editorial review. Units containing
 mathematical claims, formulas, numerical tolerances, parameter semantics, or
 executable examples additionally require a human mathematical/technical
-reviewer. Machine translation or AI assistance may produce a draft, but it is
-recorded as `draft` and never treated as review evidence.
+reviewer by default. Machine translation or AI drafting alone is never review
+evidence. A maintainer delegation is limited to the exact pairs, reviewer
+and roles in its release record. Earlier decisions, including the
+[2.1 acceptance](../audits/2026-10-19-release-acceptance.md), retain their
+original scope.
+
+### Scoped maintainer delegation for Russian 2.2.0
+
+On 2026-12-28 Timur Gilmullin delegated scientific, technical and editorial
+acceptance of the Russian adaptation to AIna-Dev for FuzzyRoutines 2.2.0
+([release task #434](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/434)).
+This exception to human review applies only to the 135 `ru` source/translation
+pairs identified by the [acceptance record](../audits/2026-12-28-ru-2.2-acceptance.md).
+AIna-Dev is recorded as AI in both required roles for each unit. These records
+do not assert personal review by the maintainer or two independent sign-offs.
+
+The English contract, role requirements, timestamps, both hashes, protected
+content and executable checks remain mandatory. Refer disputed wording or
+ambiguous technical meaning to the maintainer before accepting the unit.
+A change to either text requires fresh review. This grants no authority to
+merge, publish, accept future pairs or activate another locale.
 
 ### Scoped maintainer delegation for zh-CN 2.0.0
 
+This historical record concerns a retired locale.
 On 2026-10-10, maintainer Timur Gilmullin explicitly delegated the Chinese
 scientific and editorial acceptance of FuzzyRoutines 2.0.0 to AIna-Dev. For
 **only the 258 zh-CN source/translation hash pairs** in the

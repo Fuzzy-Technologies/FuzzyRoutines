@@ -115,9 +115,23 @@ sourceHash = "sha256:389b9e84d69e769b45498d03a94dcea22b8a9ed618fed6c08cf5b0dbbf6
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/defuzzification.md"
 sourceHash = "sha256:389b9e84d69e769b45498d03a94dcea22b8a9ed618fed6c08cf5b0dbbf64a6f6"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:389b9e84d69e769b45498d03a94dcea22b8a9ed618fed6c08cf5b0dbbf64a6f6"
+reviewedTranslationHash = "sha256:45175e057346ad5ecdccc4bc4b832b0e7421ca078d565d459e505e2586290355"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:389b9e84d69e769b45498d03a94dcea22b8a9ed618fed6c08cf5b0dbbf64a6f6"
+reviewedTranslationHash = "sha256:45175e057346ad5ecdccc4bc4b832b0e7421ca078d565d459e505e2586290355"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.domain"
@@ -385,9 +399,23 @@ sourceHash = "sha256:3e6335053219c3b85772342d24ee9437f7bb3f547af93faf0fb5dcc23f3
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.alphacuts.AlphaCut.md"
 sourceHash = "sha256:3e6335053219c3b85772342d24ee9437f7bb3f547af93faf0fb5dcc23f3e5d36"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:3e6335053219c3b85772342d24ee9437f7bb3f547af93faf0fb5dcc23f3e5d36"
+reviewedTranslationHash = "sha256:3483ac76774b34ed34c015ce96a417765a265ed81828f525d5b7dd00bc46f4fb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:3e6335053219c3b85772342d24ee9437f7bb3f547af93faf0fb5dcc23f3e5d36"
+reviewedTranslationHash = "sha256:3483ac76774b34ed34c015ce96a417765a265ed81828f525d5b7dd00bc46f4fb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.Centroid"
@@ -397,9 +425,23 @@ sourceHash = "sha256:a93a85cafa6a97a96be48aad7d097294de34a02b4305711adad4f9a72ba
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.defuzzification.Centroid.md"
 sourceHash = "sha256:a93a85cafa6a97a96be48aad7d097294de34a02b4305711adad4f9a72ba29fce"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a93a85cafa6a97a96be48aad7d097294de34a02b4305711adad4f9a72ba29fce"
+reviewedTranslationHash = "sha256:68f1d2f0c511aaf65aaeb9131096a7d75544e17b809a246e6ea3ab4a3f71da1d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:a93a85cafa6a97a96be48aad7d097294de34a02b4305711adad4f9a72ba29fce"
+reviewedTranslationHash = "sha256:68f1d2f0c511aaf65aaeb9131096a7d75544e17b809a246e6ea3ab4a3f71da1d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.CentroidConvergenceError"
@@ -539,9 +581,23 @@ sourceHash = "sha256:9ccfd71fadfd81cb938370a7124bdc4d20ae8db4859288bfa30e2f7da9b
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.ContinuousFuzzyProperties.md"
 sourceHash = "sha256:9ccfd71fadfd81cb938370a7124bdc4d20ae8db4859288bfa30e2f7da9b9920a"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9ccfd71fadfd81cb938370a7124bdc4d20ae8db4859288bfa30e2f7da9b9920a"
+reviewedTranslationHash = "sha256:ea172e4843cdf146a033bfa2897ba97f46ccbed1a3fa1b8bcdb11720faeb0933"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:9ccfd71fadfd81cb938370a7124bdc4d20ae8db4859288bfa30e2f7da9b9920a"
+reviewedTranslationHash = "sha256:ea172e4843cdf146a033bfa2897ba97f46ccbed1a3fa1b8bcdb11720faeb0933"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.ContinuousInterval"
@@ -551,9 +607,23 @@ sourceHash = "sha256:f4ed0e898e932e28bd32456ae7c19b38a8725e9f4e396feb508981fa1bf
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.ContinuousInterval.md"
 sourceHash = "sha256:f4ed0e898e932e28bd32456ae7c19b38a8725e9f4e396feb508981fa1bfe507a"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f4ed0e898e932e28bd32456ae7c19b38a8725e9f4e396feb508981fa1bfe507a"
+reviewedTranslationHash = "sha256:3a656c30121c1ca220cf849b6a6aea295ff71f60ccf9b0074a982cadff2a8590"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:f4ed0e898e932e28bd32456ae7c19b38a8725e9f4e396feb508981fa1bfe507a"
+reviewedTranslationHash = "sha256:3a656c30121c1ca220cf849b6a6aea295ff71f60ccf9b0074a982cadff2a8590"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.ContinuousRegion"
@@ -615,9 +685,23 @@ sourceHash = "sha256:5eca72e37cbd7717a03286b179100e64ac981cab33a4e0079f57bd58fd5
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.DeriveProperties.md"
 sourceHash = "sha256:5eca72e37cbd7717a03286b179100e64ac981cab33a4e0079f57bd58fd5fb062"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:5eca72e37cbd7717a03286b179100e64ac981cab33a4e0079f57bd58fd5fb062"
+reviewedTranslationHash = "sha256:7c365a94d9e36d7447510d2b92040a5dffb57a41b0ed55bee610fac39787692b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:5eca72e37cbd7717a03286b179100e64ac981cab33a4e0079f57bd58fd5fb062"
+reviewedTranslationHash = "sha256:7c365a94d9e36d7447510d2b92040a5dffb57a41b0ed55bee610fac39787692b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.Difference"
@@ -679,9 +763,23 @@ sourceHash = "sha256:a34f50b569e54fa841a83ff908dfa8047ece1332c07c99073da3befa1da
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.DiscreteRegion.md"
 sourceHash = "sha256:a34f50b569e54fa841a83ff908dfa8047ece1332c07c99073da3befa1da7e9b5"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a34f50b569e54fa841a83ff908dfa8047ece1332c07c99073da3befa1da7e9b5"
+reviewedTranslationHash = "sha256:6cc020da36a54a2ed68fe37da707b031cdfd8b4d2d3b9cce9bc870018416f4cc"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:a34f50b569e54fa841a83ff908dfa8047ece1332c07c99073da3befa1da7e9b5"
+reviewedTranslationHash = "sha256:6cc020da36a54a2ed68fe37da707b031cdfd8b4d2d3b9cce9bc870018416f4cc"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.DiscreteUniverse"
@@ -1757,9 +1855,23 @@ sourceHash = "sha256:d483f2b8f9731dc3db5d91afa790dc86b4ce3c2f20d280c2e1a9c7992af
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.fuzzysets.Height.md"
 sourceHash = "sha256:d483f2b8f9731dc3db5d91afa790dc86b4ce3c2f20d280c2e1a9c7992afd8c89"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:d483f2b8f9731dc3db5d91afa790dc86b4ce3c2f20d280c2e1a9c7992afd8c89"
+reviewedTranslationHash = "sha256:df8445b3197b45d19060f3107950a0a3f92d962906f9907c46876622e1bb2493"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:d483f2b8f9731dc3db5d91afa790dc86b4ce3c2f20d280c2e1a9c7992afd8c89"
+reviewedTranslationHash = "sha256:df8445b3197b45d19060f3107950a0a3f92d962906f9907c46876622e1bb2493"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.IncludedOnDomain"
@@ -2289,9 +2401,23 @@ sourceHash = "sha256:626505f13768812359805850550d0bd28f865f2c6327733f6e242dd33c5
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.alphacuts.AlphaCut.md"
 sourceHash = "sha256:626505f13768812359805850550d0bd28f865f2c6327733f6e242dd33c57605b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:626505f13768812359805850550d0bd28f865f2c6327733f6e242dd33c57605b"
+reviewedTranslationHash = "sha256:3483ac76774b34ed34c015ce96a417765a265ed81828f525d5b7dd00bc46f4fb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:626505f13768812359805850550d0bd28f865f2c6327733f6e242dd33c57605b"
+reviewedTranslationHash = "sha256:3483ac76774b34ed34c015ce96a417765a265ed81828f525d5b7dd00bc46f4fb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.alphacuts.SampleAlphaCut"
@@ -2379,9 +2505,23 @@ sourceHash = "sha256:040faae7c362c10fb92d8ecbb48ecd2d174ed73ef1a338921f8c67feac9
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.defuzzification.Centroid.md"
 sourceHash = "sha256:040faae7c362c10fb92d8ecbb48ecd2d174ed73ef1a338921f8c67feac9749dc"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:040faae7c362c10fb92d8ecbb48ecd2d174ed73ef1a338921f8c67feac9749dc"
+reviewedTranslationHash = "sha256:68f1d2f0c511aaf65aaeb9131096a7d75544e17b809a246e6ea3ab4a3f71da1d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:040faae7c362c10fb92d8ecbb48ecd2d174ed73ef1a338921f8c67feac9749dc"
+reviewedTranslationHash = "sha256:68f1d2f0c511aaf65aaeb9131096a7d75544e17b809a246e6ea3ab4a3f71da1d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.defuzzification.CentroidConvergenceError"
@@ -2911,9 +3051,23 @@ sourceHash = "sha256:bd4aa8bbc4d7294c05d7f76157fd15559054dac8bf13826b7aec82b4171
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.fuzzysets.Height.md"
 sourceHash = "sha256:bd4aa8bbc4d7294c05d7f76157fd15559054dac8bf13826b7aec82b41714acc7"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:bd4aa8bbc4d7294c05d7f76157fd15559054dac8bf13826b7aec82b41714acc7"
+reviewedTranslationHash = "sha256:df8445b3197b45d19060f3107950a0a3f92d962906f9907c46876622e1bb2493"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:bd4aa8bbc4d7294c05d7f76157fd15559054dac8bf13826b7aec82b41714acc7"
+reviewedTranslationHash = "sha256:df8445b3197b45d19060f3107950a0a3f92d962906f9907c46876622e1bb2493"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.fuzzysets.Intersection"
@@ -4301,9 +4455,23 @@ sourceHash = "sha256:7a0706bc34a82dc8427bd775af8312d784ff03783a5516d15d15a2482ed
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.ContinuousFuzzyProperties.md"
 sourceHash = "sha256:7a0706bc34a82dc8427bd775af8312d784ff03783a5516d15d15a2482ed3cdfd"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:7a0706bc34a82dc8427bd775af8312d784ff03783a5516d15d15a2482ed3cdfd"
+reviewedTranslationHash = "sha256:ea172e4843cdf146a033bfa2897ba97f46ccbed1a3fa1b8bcdb11720faeb0933"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:7a0706bc34a82dc8427bd775af8312d784ff03783a5516d15d15a2482ed3cdfd"
+reviewedTranslationHash = "sha256:ea172e4843cdf146a033bfa2897ba97f46ccbed1a3fa1b8bcdb11720faeb0933"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.properties.ContinuousFuzzyProperties.isExact"
@@ -4313,9 +4481,23 @@ sourceHash = "sha256:0f3da98f2cee7fd3956cb899381fafae032c6eafc69d3a5469957f74c5f
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.ContinuousFuzzyProperties.isExact.md"
 sourceHash = "sha256:0f3da98f2cee7fd3956cb899381fafae032c6eafc69d3a5469957f74c5f92c1e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:0f3da98f2cee7fd3956cb899381fafae032c6eafc69d3a5469957f74c5f92c1e"
+reviewedTranslationHash = "sha256:037b87a51dba0ebfe5ba58e7e0854318edda5bd3561773542e26a7bee576c3b6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:0f3da98f2cee7fd3956cb899381fafae032c6eafc69d3a5469957f74c5f92c1e"
+reviewedTranslationHash = "sha256:037b87a51dba0ebfe5ba58e7e0854318edda5bd3561773542e26a7bee576c3b6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.properties.ContinuousInterval"
@@ -4325,9 +4507,23 @@ sourceHash = "sha256:922c4f8548215119f414142c77e75e7c1223a62f80c33e002680542c48a
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.ContinuousInterval.md"
 sourceHash = "sha256:922c4f8548215119f414142c77e75e7c1223a62f80c33e002680542c48aa3efc"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:922c4f8548215119f414142c77e75e7c1223a62f80c33e002680542c48aa3efc"
+reviewedTranslationHash = "sha256:3a656c30121c1ca220cf849b6a6aea295ff71f60ccf9b0074a982cadff2a8590"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:922c4f8548215119f414142c77e75e7c1223a62f80c33e002680542c48aa3efc"
+reviewedTranslationHash = "sha256:3a656c30121c1ca220cf849b6a6aea295ff71f60ccf9b0074a982cadff2a8590"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.properties.ContinuousInterval.Contains"
@@ -4467,9 +4663,23 @@ sourceHash = "sha256:252674ba4217df68eb3761564703e60241f9c863c2c2a70f3726a3f209a
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.DeriveProperties.md"
 sourceHash = "sha256:252674ba4217df68eb3761564703e60241f9c863c2c2a70f3726a3f209a718b6"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:252674ba4217df68eb3761564703e60241f9c863c2c2a70f3726a3f209a718b6"
+reviewedTranslationHash = "sha256:7c365a94d9e36d7447510d2b92040a5dffb57a41b0ed55bee610fac39787692b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:252674ba4217df68eb3761564703e60241f9c863c2c2a70f3726a3f209a718b6"
+reviewedTranslationHash = "sha256:7c365a94d9e36d7447510d2b92040a5dffb57a41b0ed55bee610fac39787692b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.properties.DiscreteFuzzyProperties"
@@ -4531,9 +4741,23 @@ sourceHash = "sha256:87e087972a144fc3c3b03cf128f3aa55e64e44b793b1a4bee70845fc644
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.properties.DiscreteRegion.md"
 sourceHash = "sha256:87e087972a144fc3c3b03cf128f3aa55e64e44b793b1a4bee70845fc6441b736"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:87e087972a144fc3c3b03cf128f3aa55e64e44b793b1a4bee70845fc6441b736"
+reviewedTranslationHash = "sha256:6cc020da36a54a2ed68fe37da707b031cdfd8b4d2d3b9cce9bc870018416f4cc"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:87e087972a144fc3c3b03cf128f3aa55e64e44b793b1a4bee70845fc6441b736"
+reviewedTranslationHash = "sha256:6cc020da36a54a2ed68fe37da707b031cdfd8b4d2d3b9cce9bc870018416f4cc"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.properties.DiscreteRegion.Contains"
@@ -5297,9 +5521,23 @@ sourceHash = "sha256:7e0337ec43f11cc886cb98b680f4439445ea60b6d80fa0056ebefa07f62
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/centroid.md"
 sourceHash = "sha256:7e0337ec43f11cc886cb98b680f4439445ea60b6d80fa0056ebefa07f622ef72"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:7e0337ec43f11cc886cb98b680f4439445ea60b6d80fa0056ebefa07f622ef72"
+reviewedTranslationHash = "sha256:fdd104346394d9d0914bf1629a2cb113d998610e65928fe6a38bfb6ad52133e9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:7e0337ec43f11cc886cb98b680f4439445ea60b6d80fa0056ebefa07f622ef72"
+reviewedTranslationHash = "sha256:fdd104346394d9d0914bf1629a2cb113d998610e65928fe6a38bfb6ad52133e9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.custom"
@@ -5491,9 +5729,23 @@ sourceHash = "sha256:dd5652df538437f83059974b61b456850578f983aa0a1e0f083d0d14cbd
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/quick-start.md"
 sourceHash = "sha256:dd5652df538437f83059974b61b456850578f983aa0a1e0f083d0d14cbdd3c21"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:dd5652df538437f83059974b61b456850578f983aa0a1e0f083d0d14cbdd3c21"
+reviewedTranslationHash = "sha256:2933f5bca9d093c9478d2d1162a5aa63c3f2c0e8264ebe24d17689c933bc4df6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:dd5652df538437f83059974b61b456850578f983aa0a1e0f083d0d14cbdd3c21"
+reviewedTranslationHash = "sha256:2933f5bca9d093c9478d2d1162a5aa63c3f2c0e8264ebe24d17689c933bc4df6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.errors"
@@ -5529,9 +5781,23 @@ sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/example-index.md"
 sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -6063,23 +6329,23 @@ sourceHash = "sha256:489d238090a135d1c75707905517eec0f38689cade19ad7bbc54101e874
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.md"
 sourceHash = "sha256:489d238090a135d1c75707905517eec0f38689cade19ad7bbc54101e874831f4"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:7498f92d4ee713f0c6203cea02c65661d8d6e54a09a2c1b22544c527e8751ac8"
-reviewedTranslationHash = "sha256:355a21866b2f176aff5e2cbb11bc047ef58eecc7228b8c537f35881e43bc35a3"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
+reviewedSourceHash = "sha256:489d238090a135d1c75707905517eec0f38689cade19ad7bbc54101e874831f4"
+reviewedTranslationHash = "sha256:def9fecfe550caeae817fbdc9b6d795528d0466520147ee11b5e56153547488a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:7498f92d4ee713f0c6203cea02c65661d8d6e54a09a2c1b22544c527e8751ac8"
-reviewedTranslationHash = "sha256:355a21866b2f176aff5e2cbb11bc047ef58eecc7228b8c537f35881e43bc35a3"
-reviewer = "Tim55667757 (maintainer acceptance; AI comparison by AIna, not a personal line-by-line review)"
-reviewedAt = "2026-10-10T18:08:54Z"
+reviewedSourceHash = "sha256:489d238090a135d1c75707905517eec0f38689cade19ad7bbc54101e874831f4"
+reviewedTranslationHash = "sha256:def9fecfe550caeae817fbdc9b6d795528d0466520147ee11b5e56153547488a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.FuzzyRoutines"
@@ -6115,9 +6381,23 @@ sourceHash = "sha256:f7e38037687a2b4f8f8af5d2eaf6c9960499d903cb7ad7e7bcdd77bf809
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.alphacuts.md"
 sourceHash = "sha256:f7e38037687a2b4f8f8af5d2eaf6c9960499d903cb7ad7e7bcdd77bf8097ae65"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f7e38037687a2b4f8f8af5d2eaf6c9960499d903cb7ad7e7bcdd77bf8097ae65"
+reviewedTranslationHash = "sha256:fed03ff7194d327fbc1a7827cab9e2351019eb7ba543702c82627a9c33f7b592"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:f7e38037687a2b4f8f8af5d2eaf6c9960499d903cb7ad7e7bcdd77bf8097ae65"
+reviewedTranslationHash = "sha256:fed03ff7194d327fbc1a7827cab9e2351019eb7ba543702c82627a9c33f7b592"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.defuzzification"
@@ -6127,9 +6407,23 @@ sourceHash = "sha256:9637c41f86b6111eb3b6d39a06e35ba58b4dddf2646cd85e4bb7b03c90b
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.defuzzification.md"
 sourceHash = "sha256:9637c41f86b6111eb3b6d39a06e35ba58b4dddf2646cd85e4bb7b03c90beb18b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9637c41f86b6111eb3b6d39a06e35ba58b4dddf2646cd85e4bb7b03c90beb18b"
+reviewedTranslationHash = "sha256:aabd24f87a82a52d9fde05fc33c539640f401ef01dbc65882d61db0c2bebe8a7"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:9637c41f86b6111eb3b6d39a06e35ba58b4dddf2646cd85e4bb7b03c90beb18b"
+reviewedTranslationHash = "sha256:aabd24f87a82a52d9fde05fc33c539640f401ef01dbc65882d61db0c2bebe8a7"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.domain"
@@ -6429,9 +6723,23 @@ sourceHash = "sha256:4f791c8d0518ad82e24792dc454e5fd7fe7a1256506dcbc5c0facef2494
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/agent-quickstart.md"
 sourceHash = "sha256:4f791c8d0518ad82e24792dc454e5fd7fe7a1256506dcbc5c0facef2494531ec"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4f791c8d0518ad82e24792dc454e5fd7fe7a1256506dcbc5c0facef2494531ec"
+reviewedTranslationHash = "sha256:913876c82249319bcff7717e32fc7ae42b0c9322c972bd13c41227ec53f99338"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:4f791c8d0518ad82e24792dc454e5fd7fe7a1256506dcbc5c0facef2494531ec"
+reviewedTranslationHash = "sha256:913876c82249319bcff7717e32fc7ae42b0c9322c972bd13c41227ec53f99338"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.encoding"
@@ -6945,9 +7253,23 @@ sourceHash = "sha256:2c72ebff3ca3af921490bc59337ea91ed1ccff02f3cc016c82afdc363f6
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/inference.md"
 sourceHash = "sha256:2c72ebff3ca3af921490bc59337ea91ed1ccff02f3cc016c82afdc363f6ee00c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2c72ebff3ca3af921490bc59337ea91ed1ccff02f3cc016c82afdc363f6ee00c"
+reviewedTranslationHash = "sha256:fd768167af76e210f4f826ff7910767e4acf3a4662390216fd3b35e07c6339f5"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:2c72ebff3ca3af921490bc59337ea91ed1ccff02f3cc016c82afdc363f6ee00c"
+reviewedTranslationHash = "sha256:fd768167af76e210f4f826ff7910767e4acf3a4662390216fd3b35e07c6339f5"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.inference.AffineConsequent"
@@ -7517,9 +7839,23 @@ sourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/differentiable-sugeno.md"
 sourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
+reviewedTranslationHash = "sha256:425debb6b3d35e0cf877111fa5b85f9bae7e74db368b441173b9b1b65e1ac85b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:29d90fb4f9f249d2a30542d76fa5e9baf1885adfa628be98a5f0773476e6aefe"
+reviewedTranslationHash = "sha256:425debb6b3d35e0cf877111fa5b85f9bae7e74db368b441173b9b1b65e1ac85b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.neural-integration"
@@ -7557,9 +7893,23 @@ sourceHash = "sha256:8add49a8ec3dc71ee31d39600ad75c27a4425da54d43b78c259591fbce6
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.batches.md"
 sourceHash = "sha256:8add49a8ec3dc71ee31d39600ad75c27a4425da54d43b78c259591fbce667d28"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:8add49a8ec3dc71ee31d39600ad75c27a4425da54d43b78c259591fbce667d28"
+reviewedTranslationHash = "sha256:b766ecfaeb036bb0debfa6c9682d6069a7bf2a8169ab713eac0baffd5d8fea5b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:8add49a8ec3dc71ee31d39600ad75c27a4425da54d43b78c259591fbce667d28"
+reviewedTranslationHash = "sha256:b766ecfaeb036bb0debfa6c9682d6069a7bf2a8169ab713eac0baffd5d8fea5b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.batches"
@@ -7597,9 +7947,23 @@ sourceHash = "sha256:4701271f76fb08a6adc20b8d049696aec1a3687d373a0c74a232978705f
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/numpy-batches.md"
 sourceHash = "sha256:4701271f76fb08a6adc20b8d049696aec1a3687d373a0c74a232978705ff28f7"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4701271f76fb08a6adc20b8d049696aec1a3687d373a0c74a232978705ff28f7"
+reviewedTranslationHash = "sha256:5036cb9a7c93e54b082ec6fefb36ca92715ab3f59b1c3d99e9f9241df1c569d6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:4701271f76fb08a6adc20b8d049696aec1a3687d373a0c74a232978705ff28f7"
+reviewedTranslationHash = "sha256:5036cb9a7c93e54b082ec6fefb36ca92715ab3f59b1c3d99e9f9241df1c569d6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.batches.EvaluateMembershipBatch"
@@ -7609,9 +7973,23 @@ sourceHash = "sha256:7f9e009d303f50fe6f0f65203c51cdd3a361c33e7c38011a8eee73fb5aa
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.batches.EvaluateMembershipBatch.md"
 sourceHash = "sha256:7f9e009d303f50fe6f0f65203c51cdd3a361c33e7c38011a8eee73fb5aa0954e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:7f9e009d303f50fe6f0f65203c51cdd3a361c33e7c38011a8eee73fb5aa0954e"
+reviewedTranslationHash = "sha256:96c8ffb390cae5f61bfafbe85794e981e1754c23f7e5f37d70ce1cfda7582976"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:7f9e009d303f50fe6f0f65203c51cdd3a361c33e7c38011a8eee73fb5aa0954e"
+reviewedTranslationHash = "sha256:96c8ffb390cae5f61bfafbe85794e981e1754c23f7e5f37d70ce1cfda7582976"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.batches.FuzzifyBatch"
@@ -7621,9 +7999,23 @@ sourceHash = "sha256:4c9b6f2233f3bfc82c6a566f4d39aa1278c1bdb13648703d6307becdfac
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.batches.FuzzifyBatch.md"
 sourceHash = "sha256:4c9b6f2233f3bfc82c6a566f4d39aa1278c1bdb13648703d6307becdfac63f40"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4c9b6f2233f3bfc82c6a566f4d39aa1278c1bdb13648703d6307becdfac63f40"
+reviewedTranslationHash = "sha256:8810c802164dce9cfd8b1f25081f60a3c3055d8edf6aafc310d6e204835763db"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:4c9b6f2233f3bfc82c6a566f4d39aa1278c1bdb13648703d6307becdfac63f40"
+reviewedTranslationHash = "sha256:8810c802164dce9cfd8b1f25081f60a3c3055d8edf6aafc310d6e204835763db"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.batches.ScaleBatchResult"
@@ -7661,9 +8053,23 @@ sourceHash = "sha256:b783a6b9e947c28b9c3c19366803990de72a222ad6fe352530c35df304b
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.md"
 sourceHash = "sha256:b783a6b9e947c28b9c3c19366803990de72a222ad6fe352530c35df304bf53c9"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:b783a6b9e947c28b9c3c19366803990de72a222ad6fe352530c35df304bf53c9"
+reviewedTranslationHash = "sha256:7db956c34e610ee76ab82111123b72280a148e3cec2c27f3d6f47b282c7c2dda"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:b783a6b9e947c28b9c3c19366803990de72a222ad6fe352530c35df304bf53c9"
+reviewedTranslationHash = "sha256:7db956c34e610ee76ab82111123b72280a148e3cec2c27f3d6f47b282c7c2dda"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.configuration"
@@ -7673,9 +8079,23 @@ sourceHash = "sha256:6ca69d453dd0d49a4aedcc2428cfed61b352bd0e90d072eccdad3914344
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/configuration.md"
 sourceHash = "sha256:6ca69d453dd0d49a4aedcc2428cfed61b352bd0e90d072eccdad39143440998e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:6ca69d453dd0d49a4aedcc2428cfed61b352bd0e90d072eccdad39143440998e"
+reviewedTranslationHash = "sha256:424fcbaf56850842016db53d6cbe0ba969f869ea367db9a62390447f17d0f505"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:6ca69d453dd0d49a4aedcc2428cfed61b352bd0e90d072eccdad39143440998e"
+reviewedTranslationHash = "sha256:424fcbaf56850842016db53d6cbe0ba969f869ea367db9a62390447f17d0f505"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.AssembleModel"
@@ -7685,9 +8105,23 @@ sourceHash = "sha256:44736343f9317023091f23550c13f7437ac314fa17eac6c320db9de8cad
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.AssembleModel.md"
 sourceHash = "sha256:44736343f9317023091f23550c13f7437ac314fa17eac6c320db9de8cad853ad"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:44736343f9317023091f23550c13f7437ac314fa17eac6c320db9de8cad853ad"
+reviewedTranslationHash = "sha256:8ccc78eb45ab734ec921218d224d48bc354e0123194de5e35ba7b2b50b3319c4"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:44736343f9317023091f23550c13f7437ac314fa17eac6c320db9de8cad853ad"
+reviewedTranslationHash = "sha256:8ccc78eb45ab734ec921218d224d48bc354e0123194de5e35ba7b2b50b3319c4"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ConfigurationError"
@@ -7697,9 +8131,23 @@ sourceHash = "sha256:f023b29f92d20d8def1e452fb37d6c8db6619b4c8526fc392c24570b99e
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ConfigurationError.md"
 sourceHash = "sha256:f023b29f92d20d8def1e452fb37d6c8db6619b4c8526fc392c24570b99ee5dae"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f023b29f92d20d8def1e452fb37d6c8db6619b4c8526fc392c24570b99ee5dae"
+reviewedTranslationHash = "sha256:2d2251b184fbb257e6185fe02b163868686a79190e1ba97bb8401980f4d209e3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:f023b29f92d20d8def1e452fb37d6c8db6619b4c8526fc392c24570b99ee5dae"
+reviewedTranslationHash = "sha256:2d2251b184fbb257e6185fe02b163868686a79190e1ba97bb8401980f4d209e3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.DumpModel"
@@ -7709,9 +8157,23 @@ sourceHash = "sha256:d5f4307d28566595896057d8238fea27bc23690471f9ea3116aa5e249e5
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.DumpModel.md"
 sourceHash = "sha256:d5f4307d28566595896057d8238fea27bc23690471f9ea3116aa5e249e50fa23"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:d5f4307d28566595896057d8238fea27bc23690471f9ea3116aa5e249e50fa23"
+reviewedTranslationHash = "sha256:ae107732dd0214a62ba8d04efcb2cbc099b1ad40496c76af7bb9c9b8b1fd294d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:d5f4307d28566595896057d8238fea27bc23690471f9ea3116aa5e249e50fa23"
+reviewedTranslationHash = "sha256:ae107732dd0214a62ba8d04efcb2cbc099b1ad40496c76af7bb9c9b8b1fd294d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.LoadModel"
@@ -7721,9 +8183,23 @@ sourceHash = "sha256:2be02873c89d8a88b9d54794d3a1d299c9136603416e9668cbe4cfb769f
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.LoadModel.md"
 sourceHash = "sha256:2be02873c89d8a88b9d54794d3a1d299c9136603416e9668cbe4cfb769f422c4"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2be02873c89d8a88b9d54794d3a1d299c9136603416e9668cbe4cfb769f422c4"
+reviewedTranslationHash = "sha256:af38e961d94adf660d3556cf6f1cad0ad99e2f49fe6c4741bcff23b5f2099446"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:2be02873c89d8a88b9d54794d3a1d299c9136603416e9668cbe4cfb769f422c4"
+reviewedTranslationHash = "sha256:af38e961d94adf660d3556cf6f1cad0ad99e2f49fe6c4741bcff23b5f2099446"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.MamdaniBinding"
@@ -7733,9 +8209,23 @@ sourceHash = "sha256:5b285e122bda820bf094ec496b0796ee73207c258c30ed064b6c2f7bffc
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.MamdaniBinding.md"
 sourceHash = "sha256:5b285e122bda820bf094ec496b0796ee73207c258c30ed064b6c2f7bffc05783"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:5b285e122bda820bf094ec496b0796ee73207c258c30ed064b6c2f7bffc05783"
+reviewedTranslationHash = "sha256:9ce8266f9d371dd9cea72b70ab229b3411244db094be8e4239fbc45d3d4b2e21"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:5b285e122bda820bf094ec496b0796ee73207c258c30ed064b6c2f7bffc05783"
+reviewedTranslationHash = "sha256:9ce8266f9d371dd9cea72b70ab229b3411244db094be8e4239fbc45d3d4b2e21"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.MamdaniCentroid"
@@ -7745,9 +8235,23 @@ sourceHash = "sha256:c2123d3e7f316ffac3cea9e150f94060dd767c461f93d93a5ee0b6a66a5
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.MamdaniCentroid.md"
 sourceHash = "sha256:c2123d3e7f316ffac3cea9e150f94060dd767c461f93d93a5ee0b6a66a565d2a"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:c2123d3e7f316ffac3cea9e150f94060dd767c461f93d93a5ee0b6a66a565d2a"
+reviewedTranslationHash = "sha256:1a22cd1f83a67baa3e4c4584abeb99c602a7b4983669aa44c6aab417f7fa41ca"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:c2123d3e7f316ffac3cea9e150f94060dd767c461f93d93a5ee0b6a66a565d2a"
+reviewedTranslationHash = "sha256:1a22cd1f83a67baa3e4c4584abeb99c602a7b4983669aa44c6aab417f7fa41ca"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ModelConfiguration"
@@ -7757,9 +8261,23 @@ sourceHash = "sha256:4d94f358931c3ff6b853a67cb1c5a76cb66bb7866ad5c91d5b0ffed645a
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ModelConfiguration.md"
 sourceHash = "sha256:4d94f358931c3ff6b853a67cb1c5a76cb66bb7866ad5c91d5b0ffed645a49e09"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4d94f358931c3ff6b853a67cb1c5a76cb66bb7866ad5c91d5b0ffed645a49e09"
+reviewedTranslationHash = "sha256:2214a2171a87f52bc2c4c52f797145ffa055cf95c5b8062970fb5b087b815372"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:4d94f358931c3ff6b853a67cb1c5a76cb66bb7866ad5c91d5b0ffed645a49e09"
+reviewedTranslationHash = "sha256:2214a2171a87f52bc2c4c52f797145ffa055cf95c5b8062970fb5b087b815372"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ScaleDefinition"
@@ -7769,9 +8287,23 @@ sourceHash = "sha256:6bec4810e4dfd72f88981ff41cc9ffaf955347434451ac20467b7604bc2
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ScaleDefinition.md"
 sourceHash = "sha256:6bec4810e4dfd72f88981ff41cc9ffaf955347434451ac20467b7604bc2f4df4"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:6bec4810e4dfd72f88981ff41cc9ffaf955347434451ac20467b7604bc2f4df4"
+reviewedTranslationHash = "sha256:a230ca827fcbc4e9ba8e55c95691103b368ae2eb63f7985138ed29ced632c969"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:6bec4810e4dfd72f88981ff41cc9ffaf955347434451ac20467b7604bc2f4df4"
+reviewedTranslationHash = "sha256:a230ca827fcbc4e9ba8e55c95691103b368ae2eb63f7985138ed29ced632c969"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.ScaleRepresentatives"
@@ -7781,9 +8313,23 @@ sourceHash = "sha256:9900de08d951b97356dd8c0ea3dfd3a42d4febd71a9fc63456af3d02f7d
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.ScaleRepresentatives.md"
 sourceHash = "sha256:9900de08d951b97356dd8c0ea3dfd3a42d4febd71a9fc63456af3d02f7daa02f"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9900de08d951b97356dd8c0ea3dfd3a42d4febd71a9fc63456af3d02f7daa02f"
+reviewedTranslationHash = "sha256:58edfe9496f68ea437461c4b2fa336c54db319d72e9f16b8acb15eea2f612f6a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:9900de08d951b97356dd8c0ea3dfd3a42d4febd71a9fc63456af3d02f7daa02f"
+reviewedTranslationHash = "sha256:58edfe9496f68ea437461c4b2fa336c54db319d72e9f16b8acb15eea2f612f6a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.SugenoBinding"
@@ -7793,9 +8339,23 @@ sourceHash = "sha256:bce9682cfa337b8e5c6b9117789682adadae21e6656a79cc8ceb5296e1c
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.SugenoBinding.md"
 sourceHash = "sha256:bce9682cfa337b8e5c6b9117789682adadae21e6656a79cc8ceb5296e1c8c299"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:bce9682cfa337b8e5c6b9117789682adadae21e6656a79cc8ceb5296e1c8c299"
+reviewedTranslationHash = "sha256:f75042e3b540485e9e8a75ab7f73eccf3a08c51c9109f2b6a291315f13bc65bf"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:bce9682cfa337b8e5c6b9117789682adadae21e6656a79cc8ceb5296e1c8c299"
+reviewedTranslationHash = "sha256:f75042e3b540485e9e8a75ab7f73eccf3a08c51c9109f2b6a291315f13bc65bf"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.yaml_configuration"
@@ -7805,9 +8365,23 @@ sourcePath = "fuzzyroutines/yaml_configuration.py"
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.yaml_configuration.md"
 sourceHash = "sha256:f0610856ddc0ef8bcd905506a3d8d2ce5a9becc36fadc51274a521576de94abe"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f0610856ddc0ef8bcd905506a3d8d2ce5a9becc36fadc51274a521576de94abe"
+reviewedTranslationHash = "sha256:1cb78c9a0708bedfb8cc2ba040949f29ed44d45a37f86ee8ec666c5622c5b293"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:f0610856ddc0ef8bcd905506a3d8d2ce5a9becc36fadc51274a521576de94abe"
+reviewedTranslationHash = "sha256:1cb78c9a0708bedfb8cc2ba040949f29ed44d45a37f86ee8ec666c5622c5b293"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.yaml"
@@ -7817,9 +8391,23 @@ sourcePath = "docs/site/content/en/api/modern/yaml.md"
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/yaml.md"
 sourceHash = "sha256:37a3b8b4ca0f81204e8f07be4c5a76b0edf21faabb1161fbf2b511305b8b3afa"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:37a3b8b4ca0f81204e8f07be4c5a76b0edf21faabb1161fbf2b511305b8b3afa"
+reviewedTranslationHash = "sha256:bd11037dfeafedb95e3910aceef65a2f7a7ea123fee8ecd8ad9c5625dbb7b5ca"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:37a3b8b4ca0f81204e8f07be4c5a76b0edf21faabb1161fbf2b511305b8b3afa"
+reviewedTranslationHash = "sha256:bd11037dfeafedb95e3910aceef65a2f7a7ea123fee8ecd8ad9c5625dbb7b5ca"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml"
@@ -7829,9 +8417,23 @@ sourcePath = "fuzzyroutines/yaml_configuration.py"
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml.md"
 sourceHash = "sha256:63a7b954c489b11d99134c9dad672ef37f6d27fc664a319c32595914012cf631"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:63a7b954c489b11d99134c9dad672ef37f6d27fc664a319c32595914012cf631"
+reviewedTranslationHash = "sha256:dbf6ab2d1cba99967f91684a2b47a9418112ae4c9009310f30234f9630f0a4f2"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:63a7b954c489b11d99134c9dad672ef37f6d27fc664a319c32595914012cf631"
+reviewedTranslationHash = "sha256:dbf6ab2d1cba99967f91684a2b47a9418112ae4c9009310f30234f9630f0a4f2"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson"
@@ -7841,9 +8443,23 @@ sourcePath = "fuzzyroutines/yaml_configuration.py"
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson.md"
 sourceHash = "sha256:fe70da1c44de46feaa9d5646f77114bded381e15e070e904e6d8e52b19391d6e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:fe70da1c44de46feaa9d5646f77114bded381e15e070e904e6d8e52b19391d6e"
+reviewedTranslationHash = "sha256:d3a294d4cfd391ac04b276f5d5b2ded8842c65bb217f64347a2b55375f16c4c9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:fe70da1c44de46feaa9d5646f77114bded381e15e070e904e6d8e52b19391d6e"
+reviewedTranslationHash = "sha256:d3a294d4cfd391ac04b276f5d5b2ded8842c65bb217f64347a2b55375f16c4c9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.project_configuration"
@@ -7853,9 +8469,23 @@ sourceHash = "sha256:2967baa8357480419f35258eda7cd1d7bbf093215da4648236cdc32118e
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.md"
 sourceHash = "sha256:2967baa8357480419f35258eda7cd1d7bbf093215da4648236cdc32118e96fc5"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2967baa8357480419f35258eda7cd1d7bbf093215da4648236cdc32118e96fc5"
+reviewedTranslationHash = "sha256:47d7bcb88712b214b1d24781e9db2864ff696e578d8d5ad2c1a594e2365c9220"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:2967baa8357480419f35258eda7cd1d7bbf093215da4648236cdc32118e96fc5"
+reviewedTranslationHash = "sha256:47d7bcb88712b214b1d24781e9db2864ff696e578d8d5ad2c1a594e2365c9220"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.project_configuration.DumpProject"
@@ -7865,9 +8495,23 @@ sourceHash = "sha256:edb8f1120d75640916f984e1e1f6cd452131fb96c52f5d3740f392f4eaf
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.DumpProject.md"
 sourceHash = "sha256:edb8f1120d75640916f984e1e1f6cd452131fb96c52f5d3740f392f4eaf61cd7"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:edb8f1120d75640916f984e1e1f6cd452131fb96c52f5d3740f392f4eaf61cd7"
+reviewedTranslationHash = "sha256:b2a04dfb6bc377d4b247c0719fcf0e93fb1d5e56f06921585d2547367576b2e6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:edb8f1120d75640916f984e1e1f6cd452131fb96c52f5d3740f392f4eaf61cd7"
+reviewedTranslationHash = "sha256:b2a04dfb6bc377d4b247c0719fcf0e93fb1d5e56f06921585d2547367576b2e6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.project_configuration.LoadProject"
@@ -7877,9 +8521,23 @@ sourceHash = "sha256:384bde5e445e500afd5775124d8c0ba94160115d58b8de911df449aa13e
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.LoadProject.md"
 sourceHash = "sha256:384bde5e445e500afd5775124d8c0ba94160115d58b8de911df449aa13e54795"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:384bde5e445e500afd5775124d8c0ba94160115d58b8de911df449aa13e54795"
+reviewedTranslationHash = "sha256:485d3f9afc8165eda3318f3c03af50aa7da38e213492346f9ce57f83da19b650"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:384bde5e445e500afd5775124d8c0ba94160115d58b8de911df449aa13e54795"
+reviewedTranslationHash = "sha256:485d3f9afc8165eda3318f3c03af50aa7da38e213492346f9ce57f83da19b650"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.project_configuration.ProjectDefaults"
@@ -7889,9 +8547,23 @@ sourceHash = "sha256:ad0a6216b5cc11ff6164c714af6cfb8d4030b800060a24afc0b827d00d8
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.ProjectDefaults.md"
 sourceHash = "sha256:ad0a6216b5cc11ff6164c714af6cfb8d4030b800060a24afc0b827d00d8bbabb"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:ad0a6216b5cc11ff6164c714af6cfb8d4030b800060a24afc0b827d00d8bbabb"
+reviewedTranslationHash = "sha256:83be164ddfd6126e9233c6a58009c64a68a8ae58a7c45f92c0fceb53adfaba91"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:ad0a6216b5cc11ff6164c714af6cfb8d4030b800060a24afc0b827d00d8bbabb"
+reviewedTranslationHash = "sha256:83be164ddfd6126e9233c6a58009c64a68a8ae58a7c45f92c0fceb53adfaba91"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.project_configuration.ProjectEvaluation"
@@ -7901,9 +8573,23 @@ sourceHash = "sha256:bfeeca4ba19b60054a81f55d5ad6136d35312ed1bc6749c1ba6a87b8576
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.ProjectEvaluation.md"
 sourceHash = "sha256:bfeeca4ba19b60054a81f55d5ad6136d35312ed1bc6749c1ba6a87b85763b9ce"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:bfeeca4ba19b60054a81f55d5ad6136d35312ed1bc6749c1ba6a87b85763b9ce"
+reviewedTranslationHash = "sha256:5e99db5762afcfc810003eac40b1c0fcfbb57334ea18e1b8ed60621432ddef8f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:bfeeca4ba19b60054a81f55d5ad6136d35312ed1bc6749c1ba6a87b85763b9ce"
+reviewedTranslationHash = "sha256:5e99db5762afcfc810003eac40b1c0fcfbb57334ea18e1b8ed60621432ddef8f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.project_configuration.ProjectPlot"
@@ -7913,9 +8599,23 @@ sourceHash = "sha256:640b923aaf7d0ab8cd0e65a4e61eb03f7b8c2115327ab428a922c45e31f
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.ProjectPlot.md"
 sourceHash = "sha256:640b923aaf7d0ab8cd0e65a4e61eb03f7b8c2115327ab428a922c45e31f5b7e3"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:640b923aaf7d0ab8cd0e65a4e61eb03f7b8c2115327ab428a922c45e31f5b7e3"
+reviewedTranslationHash = "sha256:ab5b3c4c1182b9de654f9f9b85fcc1ae7f80a3ddaad6b909a04ffc8f07879031"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:640b923aaf7d0ab8cd0e65a4e61eb03f7b8c2115327ab428a922c45e31f5b7e3"
+reviewedTranslationHash = "sha256:ab5b3c4c1182b9de654f9f9b85fcc1ae7f80a3ddaad6b909a04ffc8f07879031"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.project_configuration.ProjectSnapshot"
@@ -7925,9 +8625,23 @@ sourceHash = "sha256:4c65e9f2452f73073814e28480c574b71c25bddf7b2a10adaaa5037b7a3
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.project_configuration.ProjectSnapshot.md"
 sourceHash = "sha256:4c65e9f2452f73073814e28480c574b71c25bddf7b2a10adaaa5037b7a366d46"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4c65e9f2452f73073814e28480c574b71c25bddf7b2a10adaaa5037b7a366d46"
+reviewedTranslationHash = "sha256:4398c4caaad82ba558841d4b0113677f210f33791cea04b7ac3da8a7d7dd8ab0"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:4c65e9f2452f73073814e28480c574b71c25bddf7b2a10adaaa5037b7a366d46"
+reviewedTranslationHash = "sha256:4398c4caaad82ba558841d4b0113677f210f33791cea04b7ac3da8a7d7dd8ab0"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.plotting"
@@ -7937,9 +8651,23 @@ sourceHash = "sha256:1fbb7a0c2c125359577149aa470d7a97b53ca5106f8afc37fd93c0cd087
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.plotting.md"
 sourceHash = "sha256:1fbb7a0c2c125359577149aa470d7a97b53ca5106f8afc37fd93c0cd08725b27"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:1fbb7a0c2c125359577149aa470d7a97b53ca5106f8afc37fd93c0cd08725b27"
+reviewedTranslationHash = "sha256:b04b569c9f1899b6faa2b1a326c39009854ee12b2254c70054991ef79fb46136"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:1fbb7a0c2c125359577149aa470d7a97b53ca5106f8afc37fd93c0cd08725b27"
+reviewedTranslationHash = "sha256:b04b569c9f1899b6faa2b1a326c39009854ee12b2254c70054991ef79fb46136"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.plotting"
@@ -7949,9 +8677,23 @@ sourceHash = "sha256:317ce7252cdbe62a679c4cd033098093010407f3ba385f14684c4faec67
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/plotting.md"
 sourceHash = "sha256:317ce7252cdbe62a679c4cd033098093010407f3ba385f14684c4faec6755438"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:317ce7252cdbe62a679c4cd033098093010407f3ba385f14684c4faec6755438"
+reviewedTranslationHash = "sha256:ed83af28b63cd342f2d2d3a94a8351fa1f57b3d4001b713d3d09b5307b1d3d8a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:317ce7252cdbe62a679c4cd033098093010407f3ba385f14684c4faec6755438"
+reviewedTranslationHash = "sha256:ed83af28b63cd342f2d2d3a94a8351fa1f57b3d4001b713d3d09b5307b1d3d8a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.plot-export"
@@ -7961,9 +8703,23 @@ sourceHash = "sha256:07555cd3817d5d37620741859006ddc99cc480d010ff7e47c2b9a2238e4
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/plot-export.md"
 sourceHash = "sha256:07555cd3817d5d37620741859006ddc99cc480d010ff7e47c2b9a2238e471dd7"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:07555cd3817d5d37620741859006ddc99cc480d010ff7e47c2b9a2238e471dd7"
+reviewedTranslationHash = "sha256:64d9865db74b779e8f5946d833305d9ce8c8553181e0bae4c78c6512054ee3fd"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:07555cd3817d5d37620741859006ddc99cc480d010ff7e47c2b9a2238e471dd7"
+reviewedTranslationHash = "sha256:64d9865db74b779e8f5946d833305d9ce8c8553181e0bae4c78c6512054ee3fd"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"
@@ -7973,9 +8729,23 @@ sourceHash = "sha256:e7f9e5a8ae5c0244473791e47440e5aed82eb497cdb2ac80eb0eaf6726c
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.plotting.ExportMembershipPlot.md"
 sourceHash = "sha256:e7f9e5a8ae5c0244473791e47440e5aed82eb497cdb2ac80eb0eaf6726c7d6bb"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:e7f9e5a8ae5c0244473791e47440e5aed82eb497cdb2ac80eb0eaf6726c7d6bb"
+reviewedTranslationHash = "sha256:211d4eaf97a00dc6e367e61df7f716eb0514910322bad71494d1bc6948b8d900"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:e7f9e5a8ae5c0244473791e47440e5aed82eb497cdb2ac80eb0eaf6726c7d6bb"
+reviewedTranslationHash = "sha256:211d4eaf97a00dc6e367e61df7f716eb0514910322bad71494d1bc6948b8d900"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.PlotSamplingError"
@@ -7985,9 +8755,23 @@ sourceHash = "sha256:d3829bfecf89ee8ba8bc68c56cb5afda5befd3456e2675a6a76bc24b557
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.plotting.PlotSamplingError.md"
 sourceHash = "sha256:d3829bfecf89ee8ba8bc68c56cb5afda5befd3456e2675a6a76bc24b55738848"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:d3829bfecf89ee8ba8bc68c56cb5afda5befd3456e2675a6a76bc24b55738848"
+reviewedTranslationHash = "sha256:3f849af216e39eb5f0cb18f57d5a0577dd126327d5d6a683ef9ff75e73f9e892"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:d3829bfecf89ee8ba8bc68c56cb5afda5befd3456e2675a6a76bc24b55738848"
+reviewedTranslationHash = "sha256:3f849af216e39eb5f0cb18f57d5a0577dd126327d5d6a683ef9ff75e73f9e892"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.point_membership"
@@ -7997,9 +8781,23 @@ sourceHash = "sha256:13d57713fd0d5ca4b4b7b558d2038cb4309ee6d1d809c95678867606be1
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.point_membership.md"
 sourceHash = "sha256:13d57713fd0d5ca4b4b7b558d2038cb4309ee6d1d809c95678867606be177f29"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:13d57713fd0d5ca4b4b7b558d2038cb4309ee6d1d809c95678867606be177f29"
+reviewedTranslationHash = "sha256:962e12ac0232e8aa21a669b91fccd6e0f9a1db0a2c1321a830ce3fced5b3c9c3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:13d57713fd0d5ca4b4b7b558d2038cb4309ee6d1d809c95678867606be177f29"
+reviewedTranslationHash = "sha256:962e12ac0232e8aa21a669b91fccd6e0f9a1db0a2c1321a830ce3fced5b3c9c3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.point-membership"
@@ -8009,9 +8807,23 @@ sourceHash = "sha256:da4532e94665ad00c50d7723953d89362a5b1ba6b156c2d1b5d3305f74d
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/point-membership.md"
 sourceHash = "sha256:da4532e94665ad00c50d7723953d89362a5b1ba6b156c2d1b5d3305f74d6ba71"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:da4532e94665ad00c50d7723953d89362a5b1ba6b156c2d1b5d3305f74d6ba71"
+reviewedTranslationHash = "sha256:5541711ce406e747ea57ab1f41478d93c72ab5710873de3a57d4e6cc1c19648e"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:da4532e94665ad00c50d7723953d89362a5b1ba6b156c2d1b5d3305f74d6ba71"
+reviewedTranslationHash = "sha256:5541711ce406e747ea57ab1f41478d93c72ab5710873de3a57d4e6cc1c19648e"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.point_membership.DiscreteMembershipTable"
@@ -8021,9 +8833,23 @@ sourceHash = "sha256:c4ead987c4f0a5228e7ec64ac822f6ce7576c3de2ad4ccfbbc526569eff
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.point_membership.DiscreteMembershipTable.md"
 sourceHash = "sha256:c4ead987c4f0a5228e7ec64ac822f6ce7576c3de2ad4ccfbbc526569effce65e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:c4ead987c4f0a5228e7ec64ac822f6ce7576c3de2ad4ccfbbc526569effce65e"
+reviewedTranslationHash = "sha256:c388be36756e3bf76b0383669165c035c28636e068f9477d4b583f9d3c4dc36b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:c4ead987c4f0a5228e7ec64ac822f6ce7576c3de2ad4ccfbbc526569effce65e"
+reviewedTranslationHash = "sha256:c388be36756e3bf76b0383669165c035c28636e068f9477d4b583f9d3c4dc36b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.point_membership.PiecewiseLinearMembership"
@@ -8033,9 +8859,23 @@ sourceHash = "sha256:f5b2f34d303d2349254a4fb844b63fdbcd176f03e3a57b0a6d9884061dd
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.point_membership.PiecewiseLinearMembership.md"
 sourceHash = "sha256:f5b2f34d303d2349254a4fb844b63fdbcd176f03e3a57b0a6d9884061dd230e3"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f5b2f34d303d2349254a4fb844b63fdbcd176f03e3a57b0a6d9884061dd230e3"
+reviewedTranslationHash = "sha256:40f7b2c5306054d039096f5bfda8b3f5a11fbfa403be0369d064340f8dd201a1"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:f5b2f34d303d2349254a4fb844b63fdbcd176f03e3a57b0a6d9884061dd230e3"
+reviewedTranslationHash = "sha256:40f7b2c5306054d039096f5bfda8b3f5a11fbfa403be0369d064340f8dd201a1"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.scale_builders"
@@ -8045,9 +8885,23 @@ sourceHash = "sha256:609ca30fe204cbbae77381e19d552a30fcc84c79f5bb5caf9238d0f08d1
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.md"
 sourceHash = "sha256:609ca30fe204cbbae77381e19d552a30fcc84c79f5bb5caf9238d0f08d18594e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:609ca30fe204cbbae77381e19d552a30fcc84c79f5bb5caf9238d0f08d18594e"
+reviewedTranslationHash = "sha256:8a5756f12534e95872b5f8543a9bbb6ccedd84a5fed9fd88da7de83edba96add"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:609ca30fe204cbbae77381e19d552a30fcc84c79f5bb5caf9238d0f08d18594e"
+reviewedTranslationHash = "sha256:8a5756f12534e95872b5f8543a9bbb6ccedd84a5fed9fd88da7de83edba96add"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.scale-builders"
@@ -8057,9 +8911,23 @@ sourceHash = "sha256:d603ed960dac601afcc10b8515e26136e644b1030608a5c7d25499b0feb
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/scale-builders.md"
 sourceHash = "sha256:d603ed960dac601afcc10b8515e26136e644b1030608a5c7d25499b0feb0fb3c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:d603ed960dac601afcc10b8515e26136e644b1030608a5c7d25499b0feb0fb3c"
+reviewedTranslationHash = "sha256:c4796f20e48d58a883c6138b6c1ccbc171b07d110e7b996cff348e6bdd65c092"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:d603ed960dac601afcc10b8515e26136e644b1030608a5c7d25499b0feb0fb3c"
+reviewedTranslationHash = "sha256:c4796f20e48d58a883c6138b6c1ccbc171b07d110e7b996cff348e6bdd65c092"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.scale_builders.BuildIntervalScale"
@@ -8069,9 +8937,23 @@ sourceHash = "sha256:31eb734c7b5f461cf3312ed168d974f8d75d3099dd67a7d06d926a5ec5b
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.BuildIntervalScale.md"
 sourceHash = "sha256:31eb734c7b5f461cf3312ed168d974f8d75d3099dd67a7d06d926a5ec5b72f4e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:31eb734c7b5f461cf3312ed168d974f8d75d3099dd67a7d06d926a5ec5b72f4e"
+reviewedTranslationHash = "sha256:80070791ac624763dcb7f8ef903ffac6ad09ae3d01da59807347db8823ac65f9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:31eb734c7b5f461cf3312ed168d974f8d75d3099dd67a7d06d926a5ec5b72f4e"
+reviewedTranslationHash = "sha256:80070791ac624763dcb7f8ef903ffac6ad09ae3d01da59807347db8823ac65f9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.scale_builders.BuildLinearScale"
@@ -8081,9 +8963,23 @@ sourceHash = "sha256:907d8baba890986e7d24f092dc52f6fb113cdd03806c957a9667795f805
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.BuildLinearScale.md"
 sourceHash = "sha256:907d8baba890986e7d24f092dc52f6fb113cdd03806c957a9667795f8052cb47"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:907d8baba890986e7d24f092dc52f6fb113cdd03806c957a9667795f8052cb47"
+reviewedTranslationHash = "sha256:68541d72e7c9df792b8e0615649889149447085e8cb034ae5bd523da2f2667f2"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:907d8baba890986e7d24f092dc52f6fb113cdd03806c957a9667795f8052cb47"
+reviewedTranslationHash = "sha256:68541d72e7c9df792b8e0615649889149447085e8cb034ae5bd523da2f2667f2"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.sugeno_batches"
@@ -8093,9 +8989,23 @@ sourceHash = "sha256:1b6e48c16f200e7455db61ce4ba2f14ae0d179005f9f546d80e7880a4f7
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sugeno_batches.md"
 sourceHash = "sha256:1b6e48c16f200e7455db61ce4ba2f14ae0d179005f9f546d80e7880a4f7806e4"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:1b6e48c16f200e7455db61ce4ba2f14ae0d179005f9f546d80e7880a4f7806e4"
+reviewedTranslationHash = "sha256:81ee7f8be36db3be1b34b3be07fc3ad416d1aee7bb7b17617849477ddfa0f2cb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:1b6e48c16f200e7455db61ce4ba2f14ae0d179005f9f546d80e7880a4f7806e4"
+reviewedTranslationHash = "sha256:81ee7f8be36db3be1b34b3be07fc3ad416d1aee7bb7b17617849477ddfa0f2cb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.sugeno-batches"
@@ -8105,9 +9015,23 @@ sourceHash = "sha256:74ad7fd489f1e870ac8935946c5f312322577e725bab3de30c924eb1e1d
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/sugeno-batches.md"
 sourceHash = "sha256:74ad7fd489f1e870ac8935946c5f312322577e725bab3de30c924eb1e1dc5809"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:74ad7fd489f1e870ac8935946c5f312322577e725bab3de30c924eb1e1dc5809"
+reviewedTranslationHash = "sha256:00f72ff579f8f37381f48e39273e54453db1739de52856a837ae393944501efa"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:74ad7fd489f1e870ac8935946c5f312322577e725bab3de30c924eb1e1dc5809"
+reviewedTranslationHash = "sha256:00f72ff579f8f37381f48e39273e54453db1739de52856a837ae393944501efa"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.sugeno-batches"
@@ -8117,9 +9041,23 @@ sourceHash = "sha256:fd940780628c45510e5542f515e42fc98a3e8bb0ffe4534d03f0206b64f
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/sugeno-batches.md"
 sourceHash = "sha256:fd940780628c45510e5542f515e42fc98a3e8bb0ffe4534d03f0206b64f6fd0b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:fd940780628c45510e5542f515e42fc98a3e8bb0ffe4534d03f0206b64f6fd0b"
+reviewedTranslationHash = "sha256:61976fce720308c570079b9fb134adaf7083762e48d9e0599bf867d2f308249f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:fd940780628c45510e5542f515e42fc98a3e8bb0ffe4534d03f0206b64f6fd0b"
+reviewedTranslationHash = "sha256:61976fce720308c570079b9fb134adaf7083762e48d9e0599bf867d2f308249f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sugeno_batches.EvaluateSugenoBatch"
@@ -8129,9 +9067,23 @@ sourceHash = "sha256:c971226dae424c879049eb3059a35324d409244eec83a8229e41eb77c55
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sugeno_batches.EvaluateSugenoBatch.md"
 sourceHash = "sha256:c971226dae424c879049eb3059a35324d409244eec83a8229e41eb77c55af990"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:c971226dae424c879049eb3059a35324d409244eec83a8229e41eb77c55af990"
+reviewedTranslationHash = "sha256:536bf7649961e9817449d94290796f14c9183abb2832f2e196b3c52f7872da6a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:c971226dae424c879049eb3059a35324d409244eec83a8229e41eb77c55af990"
+reviewedTranslationHash = "sha256:536bf7649961e9817449d94290796f14c9183abb2832f2e196b3c52f7872da6a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sugeno_batches.SugenoBatchFullTrace"
@@ -8141,9 +9093,23 @@ sourceHash = "sha256:ceb0f8044119548ce0709d3c6cf148b3c7eea3ac272e266f1e118e62286
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sugeno_batches.SugenoBatchFullTrace.md"
 sourceHash = "sha256:ceb0f8044119548ce0709d3c6cf148b3c7eea3ac272e266f1e118e622868afc0"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:ceb0f8044119548ce0709d3c6cf148b3c7eea3ac272e266f1e118e622868afc0"
+reviewedTranslationHash = "sha256:367a1ed51df241cdff607163d22463a1811cc9161abb255ed6f9c1b766eace69"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:ceb0f8044119548ce0709d3c6cf148b3c7eea3ac272e266f1e118e622868afc0"
+reviewedTranslationHash = "sha256:367a1ed51df241cdff607163d22463a1811cc9161abb255ed6f9c1b766eace69"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sugeno_batches.SugenoBatchResult"
@@ -8153,9 +9119,23 @@ sourceHash = "sha256:e8fe08440689f0ba310c20b609b2e65255b2f0591b60788ce2b9cce267f
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sugeno_batches.SugenoBatchResult.md"
 sourceHash = "sha256:e8fe08440689f0ba310c20b609b2e65255b2f0591b60788ce2b9cce267fe1f3b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:e8fe08440689f0ba310c20b609b2e65255b2f0591b60788ce2b9cce267fe1f3b"
+reviewedTranslationHash = "sha256:ca2a3418cf7021bb2137e0e4609c4d24ae5510a8296da783a743a08895f12917"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:e8fe08440689f0ba310c20b609b2e65255b2f0591b60788ce2b9cce267fe1f3b"
+reviewedTranslationHash = "sha256:ca2a3418cf7021bb2137e0e4609c4d24ae5510a8296da783a743a08895f12917"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sugeno_batches.SugenoBatchTrace"
@@ -8165,9 +9145,23 @@ sourceHash = "sha256:8c08aefdd5768839f905df64dcb67cc4443fa13d99a9fad61297415552c
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sugeno_batches.SugenoBatchTrace.md"
 sourceHash = "sha256:8c08aefdd5768839f905df64dcb67cc4443fa13d99a9fad61297415552c52b9c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:8c08aefdd5768839f905df64dcb67cc4443fa13d99a9fad61297415552c52b9c"
+reviewedTranslationHash = "sha256:5a923aaec05aa9b9bc51851f3254374ebde9cc4fd6df4fe88fe42cd58ffed0e3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:8c08aefdd5768839f905df64dcb67cc4443fa13d99a9fad61297415552c52b9c"
+reviewedTranslationHash = "sha256:5a923aaec05aa9b9bc51851f3254374ebde9cc4fd6df4fe88fe42cd58ffed0e3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.rule_diagnostics"
@@ -8177,9 +9171,23 @@ sourceHash = "sha256:f12b6aa0dcd5c293a96d0c49cb66f36856e7af2648817dc0e927413f719
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_diagnostics.md"
 sourceHash = "sha256:f12b6aa0dcd5c293a96d0c49cb66f36856e7af2648817dc0e927413f719b7bb6"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f12b6aa0dcd5c293a96d0c49cb66f36856e7af2648817dc0e927413f719b7bb6"
+reviewedTranslationHash = "sha256:21043362452d954a491913564fb40fe84ea075d8cd1fab660e6794041fdecaef"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:f12b6aa0dcd5c293a96d0c49cb66f36856e7af2648817dc0e927413f719b7bb6"
+reviewedTranslationHash = "sha256:21043362452d954a491913564fb40fe84ea075d8cd1fab660e6794041fdecaef"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.rule-diagnostics"
@@ -8189,9 +9197,23 @@ sourceHash = "sha256:a3c4d2087a7b67f5f10feb219d8f50aaf7aa5ed6bca53434bf6f4e6c8ce
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/rule-diagnostics.md"
 sourceHash = "sha256:a3c4d2087a7b67f5f10feb219d8f50aaf7aa5ed6bca53434bf6f4e6c8ce584bb"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a3c4d2087a7b67f5f10feb219d8f50aaf7aa5ed6bca53434bf6f4e6c8ce584bb"
+reviewedTranslationHash = "sha256:227732582f571da27a58cefe3228c89bbc82a3642f7321acef1662cd2200276c"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:a3c4d2087a7b67f5f10feb219d8f50aaf7aa5ed6bca53434bf6f4e6c8ce584bb"
+reviewedTranslationHash = "sha256:227732582f571da27a58cefe3228c89bbc82a3642f7321acef1662cd2200276c"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_diagnostics.InspectRules"
@@ -8201,9 +9223,23 @@ sourceHash = "sha256:b2e0a153752e0cc75212b0249d685272c2d04384460f821265f35714cb3
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_diagnostics.InspectRules.md"
 sourceHash = "sha256:b2e0a153752e0cc75212b0249d685272c2d04384460f821265f35714cb3c0d16"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:b2e0a153752e0cc75212b0249d685272c2d04384460f821265f35714cb3c0d16"
+reviewedTranslationHash = "sha256:56cc158022ca1d7a8086943eda0da38f844e2f8de253c61f9de4cf7cee0aa0bd"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:b2e0a153752e0cc75212b0249d685272c2d04384460f821265f35714cb3c0d16"
+reviewedTranslationHash = "sha256:56cc158022ca1d7a8086943eda0da38f844e2f8de253c61f9de4cf7cee0aa0bd"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_diagnostics.RuleDiagnostic"
@@ -8213,9 +9249,23 @@ sourceHash = "sha256:cac3813ba2cb01f23b4291be90c20fdd97040e6c29f39c0e6ea40394410
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_diagnostics.RuleDiagnostic.md"
 sourceHash = "sha256:cac3813ba2cb01f23b4291be90c20fdd97040e6c29f39c0e6ea4039441050729"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:cac3813ba2cb01f23b4291be90c20fdd97040e6c29f39c0e6ea4039441050729"
+reviewedTranslationHash = "sha256:399df5bde9e56b8e0740360a8b748d5e3fb1a4cb14c9412c7141ed77bed13d2d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:cac3813ba2cb01f23b4291be90c20fdd97040e6c29f39c0e6ea4039441050729"
+reviewedTranslationHash = "sha256:399df5bde9e56b8e0740360a8b748d5e3fb1a4cb14c9412c7141ed77bed13d2d"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.which-method"
@@ -8225,9 +9275,23 @@ sourceHash = "sha256:a2401ac70d87effd78cf68ddd6151e403e61ff402f9060372b3b7903686
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/which-method.md"
 sourceHash = "sha256:a2401ac70d87effd78cf68ddd6151e403e61ff402f9060372b3b79036869a80c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a2401ac70d87effd78cf68ddd6151e403e61ff402f9060372b3b79036869a80c"
+reviewedTranslationHash = "sha256:4d14daf9df69cd7cced68e228bfcfa2c3bb2a3e69353fba1cc668c6785d9726c"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:a2401ac70d87effd78cf68ddd6151e403e61ff402f9060372b3b79036869a80c"
+reviewedTranslationHash = "sha256:4d14daf9df69cd7cced68e228bfcfa2c3bb2a3e69353fba1cc668c6785d9726c"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.defuzzification.Defuzzify"
@@ -8237,9 +9301,23 @@ sourceHash = "sha256:16c591b169f3ae90ae6d211a6628cf7e01b1e9bc981d770da50a0ec7b86
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.defuzzification.Defuzzify.md"
 sourceHash = "sha256:16c591b169f3ae90ae6d211a6628cf7e01b1e9bc981d770da50a0ec7b8635e8a"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:16c591b169f3ae90ae6d211a6628cf7e01b1e9bc981d770da50a0ec7b8635e8a"
+reviewedTranslationHash = "sha256:317405739ba85ae6e3051fd0ba7fb3000c2ecb8ffb798127e0ace54ebb2a66ce"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:16c591b169f3ae90ae6d211a6628cf7e01b1e9bc981d770da50a0ec7b8635e8a"
+reviewedTranslationHash = "sha256:317405739ba85ae6e3051fd0ba7fb3000c2ecb8ffb798127e0ace54ebb2a66ce"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.configuration.MamdaniDefuzzification"
@@ -8249,9 +9327,23 @@ sourceHash = "sha256:16fee833dc510031bc82894176b8a994eefb0c3c7138d53cd6be636f2e2
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.configuration.MamdaniDefuzzification.md"
 sourceHash = "sha256:16fee833dc510031bc82894176b8a994eefb0c3c7138d53cd6be636f2e276c2b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:16fee833dc510031bc82894176b8a994eefb0c3c7138d53cd6be636f2e276c2b"
+reviewedTranslationHash = "sha256:f7a1d749cf1a6562f1e6333bf0c20ba10929189f97d2e500c71dbd6c68af78f3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:16fee833dc510031bc82894176b8a994eefb0c3c7138d53cd6be636f2e276c2b"
+reviewedTranslationHash = "sha256:f7a1d749cf1a6562f1e6333bf0c20ba10929189f97d2e500c71dbd6c68af78f3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.rule_plots"
@@ -8261,9 +9353,23 @@ sourceHash = "sha256:6f33319421995a3ff689a423ad4c24feea4ddfd72dc5d7ddba7bbadd136
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_plots.md"
 sourceHash = "sha256:6f33319421995a3ff689a423ad4c24feea4ddfd72dc5d7ddba7bbadd136cdf6b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:6f33319421995a3ff689a423ad4c24feea4ddfd72dc5d7ddba7bbadd136cdf6b"
+reviewedTranslationHash = "sha256:bc26a64a73ef7e187460a9bf21c1a4457fafe48c39173ca7d2f674ed86846242"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:6f33319421995a3ff689a423ad4c24feea4ddfd72dc5d7ddba7bbadd136cdf6b"
+reviewedTranslationHash = "sha256:bc26a64a73ef7e187460a9bf21c1a4457fafe48c39173ca7d2f674ed86846242"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_plots.ExportRulePlot"
@@ -8273,9 +9379,23 @@ sourceHash = "sha256:7dc9b664d150d95ebb2a43d4644d13873b6f364a1c56941b28f93d52447
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_plots.ExportRulePlot.md"
 sourceHash = "sha256:7dc9b664d150d95ebb2a43d4644d13873b6f364a1c56941b28f93d52447e4558"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:7dc9b664d150d95ebb2a43d4644d13873b6f364a1c56941b28f93d52447e4558"
+reviewedTranslationHash = "sha256:59b6e4572e6c2d3dfbb792aafd79dfe1b1d185c0c41163a436ef392354fd4da3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:7dc9b664d150d95ebb2a43d4644d13873b6f364a1c56941b28f93d52447e4558"
+reviewedTranslationHash = "sha256:59b6e4572e6c2d3dfbb792aafd79dfe1b1d185c0c41163a436ef392354fd4da3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.response_plots"
@@ -8285,9 +9405,23 @@ sourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4b
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.response_plots.md"
 sourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4bb0e2d"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4bb0e2d"
+reviewedTranslationHash = "sha256:b4c18665a4e1ea10e166721ba8a858471564b7fd8f4b2ea9d4acf8f68f031c72"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:875d33434408632fef1f8049813da8034f037b4a6b53f5a87e94523cb4bb0e2d"
+reviewedTranslationHash = "sha256:b4c18665a4e1ea10e166721ba8a858471564b7fd8f4b2ea9d4acf8f68f031c72"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.response_plots.ExportResponsePlot"
@@ -8297,9 +9431,23 @@ sourceHash = "sha256:ca75d44af119b7e8de0b00cc17e39ae42f1f8e2712e19ec8f94e9492dcb
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.response_plots.ExportResponsePlot.md"
 sourceHash = "sha256:ca75d44af119b7e8de0b00cc17e39ae42f1f8e2712e19ec8f94e9492dcbdf46e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:ca75d44af119b7e8de0b00cc17e39ae42f1f8e2712e19ec8f94e9492dcbdf46e"
+reviewedTranslationHash = "sha256:a0b225669b55e1ffee7250c57de8f7458fb2d3ad421f13ec9f0b9250dc5261ef"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:ca75d44af119b7e8de0b00cc17e39ae42f1f8e2712e19ec8f94e9492dcbdf46e"
+reviewedTranslationHash = "sha256:a0b225669b55e1ffee7250c57de8f7458fb2d3ad421f13ec9f0b9250dc5261ef"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.scale-design"
@@ -8309,9 +9457,23 @@ sourceHash = "sha256:25faa40390ddac5a4970008cb7aead392a453ec10a48e5e3bd6a7cbc673
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/scale-design.md"
 sourceHash = "sha256:25faa40390ddac5a4970008cb7aead392a453ec10a48e5e3bd6a7cbc6736753e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:25faa40390ddac5a4970008cb7aead392a453ec10a48e5e3bd6a7cbc6736753e"
+reviewedTranslationHash = "sha256:a5201fdb9a3329fbc0a81543c8aceb15b67c5145ea7b038292c17dfcd6f9cee9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:25faa40390ddac5a4970008cb7aead392a453ec10a48e5e3bd6a7cbc6736753e"
+reviewedTranslationHash = "sha256:a5201fdb9a3329fbc0a81543c8aceb15b67c5145ea7b038292c17dfcd6f9cee9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.composition"
@@ -8321,9 +9483,23 @@ sourceHash = "sha256:823fb6fcae3fd0a09e223e2b684154e08bf2d866229b75e8be8a1db0f59
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.md"
 sourceHash = "sha256:823fb6fcae3fd0a09e223e2b684154e08bf2d866229b75e8be8a1db0f59eaa4b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:823fb6fcae3fd0a09e223e2b684154e08bf2d866229b75e8be8a1db0f59eaa4b"
+reviewedTranslationHash = "sha256:2a3c631caf3afe2deb524d8f250a773798498f9ac78e2915d9b1d4b2985cf4f4"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:823fb6fcae3fd0a09e223e2b684154e08bf2d866229b75e8be8a1db0f59eaa4b"
+reviewedTranslationHash = "sha256:2a3c631caf3afe2deb524d8f250a773798498f9ac78e2915d9b1d4b2985cf4f4"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.input_mapping"
@@ -8333,9 +9509,23 @@ sourceHash = "sha256:9371301520c0d2f67eff17f2b4a30039f08ea7a817a5fafd99560dde424
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.md"
 sourceHash = "sha256:9371301520c0d2f67eff17f2b4a30039f08ea7a817a5fafd99560dde424089ae"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9371301520c0d2f67eff17f2b4a30039f08ea7a817a5fafd99560dde424089ae"
+reviewedTranslationHash = "sha256:9e249c93a1a4001ccf5b802e0cb3d6a8e1109cf35f4fb6f9effb4fdb7ca27754"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:9371301520c0d2f67eff17f2b4a30039f08ea7a817a5fafd99560dde424089ae"
+reviewedTranslationHash = "sha256:9e249c93a1a4001ccf5b802e0cb3d6a8e1109cf35f4fb6f9effb4fdb7ca27754"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.rule_grammar"
@@ -8345,9 +9535,23 @@ sourceHash = "sha256:ae6e5ebf4b49664809353fa84ffc57d299e4058a9caf87190018ce803da
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.md"
 sourceHash = "sha256:ae6e5ebf4b49664809353fa84ffc57d299e4058a9caf87190018ce803daa2336"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:ae6e5ebf4b49664809353fa84ffc57d299e4058a9caf87190018ce803daa2336"
+reviewedTranslationHash = "sha256:9d384edd1576a968216cf3ad21568a0419c2a082cfadb493a31603f6364c57f8"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:ae6e5ebf4b49664809353fa84ffc57d299e4058a9caf87190018ce803daa2336"
+reviewedTranslationHash = "sha256:9d384edd1576a968216cf3ad21568a0419c2a082cfadb493a31603f6364c57f8"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.composition"
@@ -8357,9 +9561,23 @@ sourceHash = "sha256:02e6d75e258b94355821c247b3259eedccda5c67f05a87c36081fb1eb10
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/composition.md"
 sourceHash = "sha256:02e6d75e258b94355821c247b3259eedccda5c67f05a87c36081fb1eb10caa84"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:02e6d75e258b94355821c247b3259eedccda5c67f05a87c36081fb1eb10caa84"
+reviewedTranslationHash = "sha256:4c3e08bd0e44c21e9c46f0655aa5e5ef45aa0b83d8cc2fdcfdaacc629c53d74f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:02e6d75e258b94355821c247b3259eedccda5c67f05a87c36081fb1eb10caa84"
+reviewedTranslationHash = "sha256:4c3e08bd0e44c21e9c46f0655aa5e5ef45aa0b83d8cc2fdcfdaacc629c53d74f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.input-mapping"
@@ -8369,9 +9587,23 @@ sourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b8547
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/input-mapping.md"
 sourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b85479f074"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b85479f074"
+reviewedTranslationHash = "sha256:efae594caa90e7373d7e78c9d962c6dbf24295e21bb08ef70a8c756692b9a94a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:4fe72dbd78a8f8471a5dea833bd05f91d51776874da88e6a780fb3b85479f074"
+reviewedTranslationHash = "sha256:efae594caa90e7373d7e78c9d962c6dbf24295e21bb08ef70a8c756692b9a94a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.rule-grammar"
@@ -8381,9 +9613,23 @@ sourceHash = "sha256:c823e606c474c6a6b0d77d3792d001adbf19551d836c6f449b918e6b97e
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/rule-grammar.md"
 sourceHash = "sha256:c823e606c474c6a6b0d77d3792d001adbf19551d836c6f449b918e6b97e19994"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:c823e606c474c6a6b0d77d3792d001adbf19551d836c6f449b918e6b97e19994"
+reviewedTranslationHash = "sha256:1b61f486903e131d85903004bad33747d6fd04735e5be6416652936feb3b0344"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:c823e606c474c6a6b0d77d3792d001adbf19551d836c6f449b918e6b97e19994"
+reviewedTranslationHash = "sha256:1b61f486903e131d85903004bad33747d6fd04735e5be6416652936feb3b0344"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.composition.CompositionEvaluationError"
@@ -8393,9 +9639,23 @@ sourceHash = "sha256:532c743b90b2c79e4933706ccddc20e50d6873901acc20d548d57afb675
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.CompositionEvaluationError.md"
 sourceHash = "sha256:532c743b90b2c79e4933706ccddc20e50d6873901acc20d548d57afb67545eba"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:532c743b90b2c79e4933706ccddc20e50d6873901acc20d548d57afb67545eba"
+reviewedTranslationHash = "sha256:3abc30b5f8a4fe496a2ddfadef4f5fd58a0c7c44cab41a60e928a6ae7650af19"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:532c743b90b2c79e4933706ccddc20e50d6873901acc20d548d57afb67545eba"
+reviewedTranslationHash = "sha256:3abc30b5f8a4fe496a2ddfadef4f5fd58a0c7c44cab41a60e928a6ae7650af19"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.composition.FailureCategory"
@@ -8405,9 +9665,23 @@ sourceHash = "sha256:ef8042a961b2814cd9fa67899c89cc19dbc90226c2e3eb5b20949807e8c
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.FailureCategory.md"
 sourceHash = "sha256:ef8042a961b2814cd9fa67899c89cc19dbc90226c2e3eb5b20949807e8ce0d80"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:ef8042a961b2814cd9fa67899c89cc19dbc90226c2e3eb5b20949807e8ce0d80"
+reviewedTranslationHash = "sha256:5cddffb87b245ca4f0c6d12a316d8086680b9731608f2fd8953c00283ad6eb14"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:ef8042a961b2814cd9fa67899c89cc19dbc90226c2e3eb5b20949807e8ce0d80"
+reviewedTranslationHash = "sha256:5cddffb87b245ca4f0c6d12a316d8086680b9731608f2fd8953c00283ad6eb14"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.composition.FailurePolicy"
@@ -8417,9 +9691,23 @@ sourceHash = "sha256:d7592a56d8b713e72bc8a6afe85cc51cd344cc3867f69168f558cedbdb1
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.FailurePolicy.md"
 sourceHash = "sha256:d7592a56d8b713e72bc8a6afe85cc51cd344cc3867f69168f558cedbdb175da5"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:d7592a56d8b713e72bc8a6afe85cc51cd344cc3867f69168f558cedbdb175da5"
+reviewedTranslationHash = "sha256:c6431a5da4ef39be4d8209eae996a83ac28b787c6c541b904c6e98aa94396b72"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:d7592a56d8b713e72bc8a6afe85cc51cd344cc3867f69168f558cedbdb175da5"
+reviewedTranslationHash = "sha256:c6431a5da4ef39be4d8209eae996a83ac28b787c6c541b904c6e98aa94396b72"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.composition.ModelComposition"
@@ -8429,9 +9717,23 @@ sourceHash = "sha256:6ea94f8a58875493bdbf7a760f915be520ea0317294cf225b8abb898cc8
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.ModelComposition.md"
 sourceHash = "sha256:6ea94f8a58875493bdbf7a760f915be520ea0317294cf225b8abb898cc88cac1"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:6ea94f8a58875493bdbf7a760f915be520ea0317294cf225b8abb898cc88cac1"
+reviewedTranslationHash = "sha256:6fb011a3aad504517aa8c5f75faf1e7555b98705bedbacd3aeecf7dcd55d34bb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:6ea94f8a58875493bdbf7a760f915be520ea0317294cf225b8abb898cc88cac1"
+reviewedTranslationHash = "sha256:6fb011a3aad504517aa8c5f75faf1e7555b98705bedbacd3aeecf7dcd55d34bb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.composition.OutputBinding"
@@ -8441,9 +9743,23 @@ sourceHash = "sha256:608c5e5928ab0ea8b50d1c5f4dba01ab5a79c158745296687eb722ac64a
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.OutputBinding.md"
 sourceHash = "sha256:608c5e5928ab0ea8b50d1c5f4dba01ab5a79c158745296687eb722ac64a60fdf"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:608c5e5928ab0ea8b50d1c5f4dba01ab5a79c158745296687eb722ac64a60fdf"
+reviewedTranslationHash = "sha256:d49726ea74afc7abe9376d3e31201deeaf5718e5c036031acb619ac8c19cfeb0"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:608c5e5928ab0ea8b50d1c5f4dba01ab5a79c158745296687eb722ac64a60fdf"
+reviewedTranslationHash = "sha256:d49726ea74afc7abe9376d3e31201deeaf5718e5c036031acb619ac8c19cfeb0"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.composition.OutputFailure"
@@ -8453,9 +9769,23 @@ sourceHash = "sha256:18f7702f6b8caeb15308a18364e61de6896af60107b018866c7be6b0fad
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.OutputFailure.md"
 sourceHash = "sha256:18f7702f6b8caeb15308a18364e61de6896af60107b018866c7be6b0fad3ac15"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:18f7702f6b8caeb15308a18364e61de6896af60107b018866c7be6b0fad3ac15"
+reviewedTranslationHash = "sha256:9597835b0fafedecb8974eb59f169a42eff197875cfbeac49c9a5d6b4c9db8f7"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:18f7702f6b8caeb15308a18364e61de6896af60107b018866c7be6b0fad3ac15"
+reviewedTranslationHash = "sha256:9597835b0fafedecb8974eb59f169a42eff197875cfbeac49c9a5d6b4c9db8f7"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.composition.OutputRecord"
@@ -8465,9 +9795,23 @@ sourceHash = "sha256:8e864fb236a97e2950d0d915e5cf8dde5fc753814abdaaf77ee4815d6ad
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.composition.OutputRecord.md"
 sourceHash = "sha256:8e864fb236a97e2950d0d915e5cf8dde5fc753814abdaaf77ee4815d6ade2ec8"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:8e864fb236a97e2950d0d915e5cf8dde5fc753814abdaaf77ee4815d6ade2ec8"
+reviewedTranslationHash = "sha256:d6ba9e074664da944e78927c9b1a808294d2d8b0c3ebb91719ec4e753badcf98"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:8e864fb236a97e2950d0d915e5cf8dde5fc753814abdaaf77ee4815d6ade2ec8"
+reviewedTranslationHash = "sha256:d6ba9e074664da944e78927c9b1a808294d2d8b0c3ebb91719ec4e753badcf98"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.input_mapping.AffineInputMapping"
@@ -8477,9 +9821,23 @@ sourceHash = "sha256:1da64d476705d9d5731bdb364c71b4f5948b56182e665f5fc13dbfd290b
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.AffineInputMapping.md"
 sourceHash = "sha256:1da64d476705d9d5731bdb364c71b4f5948b56182e665f5fc13dbfd290b04337"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:1da64d476705d9d5731bdb364c71b4f5948b56182e665f5fc13dbfd290b04337"
+reviewedTranslationHash = "sha256:67018036b6b7141a12794c4e3f52b9345eb3a8b1413a234a876dae9b0b42b45b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:1da64d476705d9d5731bdb364c71b4f5948b56182e665f5fc13dbfd290b04337"
+reviewedTranslationHash = "sha256:67018036b6b7141a12794c4e3f52b9345eb3a8b1413a234a876dae9b0b42b45b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.input_mapping.AffineInputMapping.Forward"
@@ -8489,9 +9847,23 @@ sourceHash = "sha256:9235ca1d5a30f053689beeb4516e777b5046cb8e9741e78ed87ad2ba9d5
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.AffineInputMapping.Forward.md"
 sourceHash = "sha256:9235ca1d5a30f053689beeb4516e777b5046cb8e9741e78ed87ad2ba9d5f5948"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9235ca1d5a30f053689beeb4516e777b5046cb8e9741e78ed87ad2ba9d5f5948"
+reviewedTranslationHash = "sha256:5ed61654ba9036ca2012271c0f48e69cb849b4421e888c9860c3ab27714bb26f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:9235ca1d5a30f053689beeb4516e777b5046cb8e9741e78ed87ad2ba9d5f5948"
+reviewedTranslationHash = "sha256:5ed61654ba9036ca2012271c0f48e69cb849b4421e888c9860c3ab27714bb26f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.input_mapping.AffineInputMapping.Inverse"
@@ -8501,9 +9873,23 @@ sourceHash = "sha256:61ba33f4bc87ab072697366e4228de36106d6531298aab7f19898683859
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.AffineInputMapping.Inverse.md"
 sourceHash = "sha256:61ba33f4bc87ab072697366e4228de36106d6531298aab7f1989868385971c98"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:61ba33f4bc87ab072697366e4228de36106d6531298aab7f1989868385971c98"
+reviewedTranslationHash = "sha256:63d549ed87e104d3a85c803a7bb7723322cf50e2fae879f03ce0a5949beedde1"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:61ba33f4bc87ab072697366e4228de36106d6531298aab7f1989868385971c98"
+reviewedTranslationHash = "sha256:63d549ed87e104d3a85c803a7bb7723322cf50e2fae879f03ce0a5949beedde1"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.input_mapping.MissingObservationError"
@@ -8513,9 +9899,23 @@ sourceHash = "sha256:4856343f15cf4ed8953cf0b02b9a1f49a21d74aaf338baf633afc21be4a
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.input_mapping.MissingObservationError.md"
 sourceHash = "sha256:4856343f15cf4ed8953cf0b02b9a1f49a21d74aaf338baf633afc21be4ad1d3a"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4856343f15cf4ed8953cf0b02b9a1f49a21d74aaf338baf633afc21be4ad1d3a"
+reviewedTranslationHash = "sha256:133f3490d774c31308069673302800280fc330617f9bb4d03f681c9230ed3026"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:4856343f15cf4ed8953cf0b02b9a1f49a21d74aaf338baf633afc21be4ad1d3a"
+reviewedTranslationHash = "sha256:133f3490d774c31308069673302800280fc330617f9bb4d03f681c9230ed3026"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.BindRule"
@@ -8525,9 +9925,23 @@ sourceHash = "sha256:12e94abeffe6a4febf763322f1319a3818690e5ad5574202471e85e38ac
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.BindRule.md"
 sourceHash = "sha256:12e94abeffe6a4febf763322f1319a3818690e5ad5574202471e85e38ac75ca6"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:12e94abeffe6a4febf763322f1319a3818690e5ad5574202471e85e38ac75ca6"
+reviewedTranslationHash = "sha256:dbc9f3e363537022947d509cd69cfdd5e8705859c4bf79b00e8fe01940844334"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:12e94abeffe6a4febf763322f1319a3818690e5ad5574202471e85e38ac75ca6"
+reviewedTranslationHash = "sha256:dbc9f3e363537022947d509cd69cfdd5e8705859c4bf79b00e8fe01940844334"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.BoundRule"
@@ -8537,9 +9951,23 @@ sourceHash = "sha256:65b8d190b934b02589acdaa248bc97f38a86f76bd14a02cfc14f2583c5e
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.BoundRule.md"
 sourceHash = "sha256:65b8d190b934b02589acdaa248bc97f38a86f76bd14a02cfc14f2583c5edf431"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:65b8d190b934b02589acdaa248bc97f38a86f76bd14a02cfc14f2583c5edf431"
+reviewedTranslationHash = "sha256:b8fcec3d4e534e686cd75bbecbb06944f324263e305ef6c87b9a91056c3384fb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:65b8d190b934b02589acdaa248bc97f38a86f76bd14a02cfc14f2583c5edf431"
+reviewedTranslationHash = "sha256:b8fcec3d4e534e686cd75bbecbb06944f324263e305ef6c87b9a91056c3384fb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.BoundRule.ToWire"
@@ -8549,9 +9977,23 @@ sourceHash = "sha256:328b160fd5df31c350025a3d2ae262f96f379133a71e5b8c87b40942009
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.BoundRule.ToWire.md"
 sourceHash = "sha256:328b160fd5df31c350025a3d2ae262f96f379133a71e5b8c87b40942009de1a2"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:328b160fd5df31c350025a3d2ae262f96f379133a71e5b8c87b40942009de1a2"
+reviewedTranslationHash = "sha256:8587aa1cbbc141213d1330a726ad5be8b652262bd3d7d449299a144a8b1a970f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:328b160fd5df31c350025a3d2ae262f96f379133a71e5b8c87b40942009de1a2"
+reviewedTranslationHash = "sha256:8587aa1cbbc141213d1330a726ad5be8b652262bd3d7d449299a144a8b1a970f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.FormatConfiguredRule"
@@ -8561,9 +10003,23 @@ sourceHash = "sha256:4e24e57ea2e1cb8fb22ec58868fee6f1f3522d52185479fb84e707b4b21
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.FormatConfiguredRule.md"
 sourceHash = "sha256:4e24e57ea2e1cb8fb22ec58868fee6f1f3522d52185479fb84e707b4b21b907f"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:4e24e57ea2e1cb8fb22ec58868fee6f1f3522d52185479fb84e707b4b21b907f"
+reviewedTranslationHash = "sha256:3038c8d566e9b2f1c035430555814c18a88c39fc826105cc186285466103d9fd"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:4e24e57ea2e1cb8fb22ec58868fee6f1f3522d52185479fb84e707b4b21b907f"
+reviewedTranslationHash = "sha256:3038c8d566e9b2f1c035430555814c18a88c39fc826105cc186285466103d9fd"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.FormatRule"
@@ -8573,9 +10029,23 @@ sourceHash = "sha256:61a0a1bdf9029ab4d2ddccf2fe65bff4c31a82f77b1d739a5423f7b25c3
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.FormatRule.md"
 sourceHash = "sha256:61a0a1bdf9029ab4d2ddccf2fe65bff4c31a82f77b1d739a5423f7b25c3e384b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:61a0a1bdf9029ab4d2ddccf2fe65bff4c31a82f77b1d739a5423f7b25c3e384b"
+reviewedTranslationHash = "sha256:c782edc7e459a3667ddc6746dced47970862f80a83e55db7afcf014e312b82ad"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:61a0a1bdf9029ab4d2ddccf2fe65bff4c31a82f77b1d739a5423f7b25c3e384b"
+reviewedTranslationHash = "sha256:c782edc7e459a3667ddc6746dced47970862f80a83e55db7afcf014e312b82ad"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.ParseRule"
@@ -8585,9 +10055,23 @@ sourceHash = "sha256:2298082e2837cbe98b3c39fe29d46bd185c976cd79009fdb43aac30d661
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.ParseRule.md"
 sourceHash = "sha256:2298082e2837cbe98b3c39fe29d46bd185c976cd79009fdb43aac30d661f30c6"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2298082e2837cbe98b3c39fe29d46bd185c976cd79009fdb43aac30d661f30c6"
+reviewedTranslationHash = "sha256:35d030f4672c31fce296e6b7c733190b67b318ba1cc328f35a315633e07c311f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:2298082e2837cbe98b3c39fe29d46bd185c976cd79009fdb43aac30d661f30c6"
+reviewedTranslationHash = "sha256:35d030f4672c31fce296e6b7c733190b67b318ba1cc328f35a315633e07c311f"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.RuleDraft"
@@ -8597,9 +10081,23 @@ sourceHash = "sha256:91f236e75cd04425731a5f93ac27a0573128144eb3e063efbfe5722e536
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.md"
 sourceHash = "sha256:91f236e75cd04425731a5f93ac27a0573128144eb3e063efbfe5722e5366ce72"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:91f236e75cd04425731a5f93ac27a0573128144eb3e063efbfe5722e5366ce72"
+reviewedTranslationHash = "sha256:a247de3cc571b4af959b12f25cf5648847cf6de7cecc218c61f88845c0203786"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:91f236e75cd04425731a5f93ac27a0573128144eb3e063efbfe5722e5366ce72"
+reviewedTranslationHash = "sha256:a247de3cc571b4af959b12f25cf5648847cf6de7cecc218c61f88845c0203786"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.identifier"
@@ -8609,9 +10107,23 @@ sourceHash = "sha256:966327f88a22c6d8f34615fe800fede2454eda8b028b324f5c305d77611
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.identifier.md"
 sourceHash = "sha256:966327f88a22c6d8f34615fe800fede2454eda8b028b324f5c305d776115c10b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:966327f88a22c6d8f34615fe800fede2454eda8b028b324f5c305d776115c10b"
+reviewedTranslationHash = "sha256:587f3f5009d057db829a520544ee0b0f9503a23080cf12f1ee4abd852cb3c8e8"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:966327f88a22c6d8f34615fe800fede2454eda8b028b324f5c305d776115c10b"
+reviewedTranslationHash = "sha256:587f3f5009d057db829a520544ee0b0f9503a23080cf12f1ee4abd852cb3c8e8"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.identifierSpan"
@@ -8621,9 +10133,23 @@ sourceHash = "sha256:8b31f8bde64d950904dbe924673adde43fa9d78cb1f29e6c2945c993114
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.identifierSpan.md"
 sourceHash = "sha256:8b31f8bde64d950904dbe924673adde43fa9d78cb1f29e6c2945c99311429642"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:8b31f8bde64d950904dbe924673adde43fa9d78cb1f29e6c2945c99311429642"
+reviewedTranslationHash = "sha256:cdae8ea1a795a980245bfc97e54d4d90ffbc0f319441213c058d47efaeedc3c9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:8b31f8bde64d950904dbe924673adde43fa9d78cb1f29e6c2945c99311429642"
+reviewedTranslationHash = "sha256:cdae8ea1a795a980245bfc97e54d4d90ffbc0f319441213c058d47efaeedc3c9"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.name"
@@ -8633,9 +10159,23 @@ sourceHash = "sha256:1a02cb5a2ad63fbdcd25d8445a62e22d843baf5722dda11ed77f0b4a555
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.name.md"
 sourceHash = "sha256:1a02cb5a2ad63fbdcd25d8445a62e22d843baf5722dda11ed77f0b4a555de34d"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:1a02cb5a2ad63fbdcd25d8445a62e22d843baf5722dda11ed77f0b4a555de34d"
+reviewedTranslationHash = "sha256:a339b9d8c7db3a55bcd665440616f28809040884e71db03ec5d00a2f25df91a1"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:1a02cb5a2ad63fbdcd25d8445a62e22d843baf5722dda11ed77f0b4a555de34d"
+reviewedTranslationHash = "sha256:a339b9d8c7db3a55bcd665440616f28809040884e71db03ec5d00a2f25df91a1"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.RuleDraft.nameSpan"
@@ -8645,9 +10185,23 @@ sourceHash = "sha256:14e7c46acab1a966318afc341cf79b571b7646f5e63b2e53ccda1860a6b
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleDraft.nameSpan.md"
 sourceHash = "sha256:14e7c46acab1a966318afc341cf79b571b7646f5e63b2e53ccda1860a6bca66c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:14e7c46acab1a966318afc341cf79b571b7646f5e63b2e53ccda1860a6bca66c"
+reviewedTranslationHash = "sha256:92c2af69a85445b10968203c915b362db7df9d04500c63fc8a5d1aee7a0b7dbb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:14e7c46acab1a966318afc341cf79b571b7646f5e63b2e53ccda1860a6bca66c"
+reviewedTranslationHash = "sha256:92c2af69a85445b10968203c915b362db7df9d04500c63fc8a5d1aee7a0b7dbb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_grammar.RuleTextError"
@@ -8657,9 +10211,23 @@ sourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_grammar.RuleTextError.md"
 sourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"
+reviewedTranslationHash = "sha256:0c7a294e3dd15587719db8cf5ae5b3e198c562899adcce1167407a5ac79e69aa"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:f6ca38032d8705a3af23f89f9081136c43c91378cbbac32da95f4b28806d2c20"
+reviewedTranslationHash = "sha256:0c7a294e3dd15587719db8cf5ae5b3e198c562899adcce1167407a5ac79e69aa"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.rule_audits"
@@ -8669,9 +10237,23 @@ sourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d323277184
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.md"
 sourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d32327718482902"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d32327718482902"
+reviewedTranslationHash = "sha256:28cbb2b9dd9ca8a69d76f62ce39984fc169a34b7d444f13e6eb09d4c287769a2"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d32327718482902"
+reviewedTranslationHash = "sha256:28cbb2b9dd9ca8a69d76f62ce39984fc169a34b7d444f13e6eb09d4c287769a2"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.scale_fitting"
@@ -8681,9 +10263,23 @@ sourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.scale_fitting.md"
 sourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394ee4e3"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394ee4e3"
+reviewedTranslationHash = "sha256:f7f7903fceed80c3cbb9be00be3eb0aa6057c2db94514a23613cf072514380c5"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:98280d7c7922dbba788ecab810f3f76f5a6a7e3a9411db1cea5e27c7394ee4e3"
+reviewedTranslationHash = "sha256:f7f7903fceed80c3cbb9be00be3eb0aa6057c2db94514a23613cf072514380c5"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.rule-audits"
@@ -8693,9 +10289,23 @@ sourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c5
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/rule-audits.md"
 sourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c59b27a"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c59b27a"
+reviewedTranslationHash = "sha256:2235178ccf3e79ef3e9e79b446fc7be517778fef43b754034620d26ca10f04eb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:2872c18a3e9fb9815f0f37d4dc09b19a28a1bd4019f98993899312e01c59b27a"
+reviewedTranslationHash = "sha256:2235178ccf3e79ef3e9e79b446fc7be517778fef43b754034620d26ca10f04eb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.scale-fitting"
@@ -8705,9 +10315,23 @@ sourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/scale-fitting.md"
 sourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f63782"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f63782"
+reviewedTranslationHash = "sha256:dd0c4d09f2717f3e8896ad02a1231351ec20027dc1ef0704fa927987ed4775eb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:0d9d1ee48dcb89f06964a786fdf200233748e514e032a3bfd178d60370f63782"
+reviewedTranslationHash = "sha256:dd0c4d09f2717f3e8896ad02a1231351ec20027dc1ef0704fa927987ed4775eb"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.rule-audit"
@@ -8717,9 +10341,23 @@ sourceHash = "sha256:209537ebdea5f0a23589e71fa739d376bd1ce4dc3eaf7375a9d0bc37197
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/rule-audit.md"
 sourceHash = "sha256:209537ebdea5f0a23589e71fa739d376bd1ce4dc3eaf7375a9d0bc37197c9eff"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:209537ebdea5f0a23589e71fa739d376bd1ce4dc3eaf7375a9d0bc37197c9eff"
+reviewedTranslationHash = "sha256:c6c3881fb9e2c5000663a25039a63e6b722d824054ad9384a7303bfd21489f88"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:209537ebdea5f0a23589e71fa739d376bd1ce4dc3eaf7375a9d0bc37197c9eff"
+reviewedTranslationHash = "sha256:c6c3881fb9e2c5000663a25039a63e6b722d824054ad9384a7303bfd21489f88"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.scale-fitting"
@@ -8729,9 +10367,23 @@ sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf405
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/scale-fitting.md"
 sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
+reviewedTranslationHash = "sha256:a07fbf1dfa3a0cbb9dc7daaf52a53ff5ac081bde9017d368f32b7b8742d3da51"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
+reviewedTranslationHash = "sha256:a07fbf1dfa3a0cbb9dc7daaf52a53ff5ac081bde9017d368f32b7b8742d3da51"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.AuditRules"
@@ -8741,9 +10393,23 @@ sourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.AuditRules.md"
 sourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201a4dfe"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201a4dfe"
+reviewedTranslationHash = "sha256:e3eb6819e96f50b548e8b252df190eab90291044e16b8758c2156a17124cddb8"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:f58cfbbf0c3d98df620d21dde8c0842706705377599968bb4317d7eb201a4dfe"
+reviewedTranslationHash = "sha256:e3eb6819e96f50b548e8b252df190eab90291044e16b8758c2156a17124cddb8"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.InputSensitivity"
@@ -8753,9 +10419,23 @@ sourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e865
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.InputSensitivity.md"
 sourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e8655a755"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e8655a755"
+reviewedTranslationHash = "sha256:b738bcc97422484cb9370e8d5cabf8e1bf5c10c0c397fbd419a9376d9fd8d14b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:25cce6607d6ec7a35a239eaa2ee5fc8e46f07a87b2756171340e6b6e8655a755"
+reviewedTranslationHash = "sha256:b738bcc97422484cb9370e8d5cabf8e1bf5c10c0c397fbd419a9376d9fd8d14b"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.MonotonicityWitness"
@@ -8765,9 +10445,23 @@ sourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a82740
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.MonotonicityWitness.md"
 sourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a827400a14c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a827400a14c"
+reviewedTranslationHash = "sha256:a77a98fa31bf4746f7ab0a5af7faeb80490a37838800d57ebd3b9a75a1dc0773"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:0bc839d0c2f0e8d16abc88c3ac88e7149d525070f195c86397061a827400a14c"
+reviewedTranslationHash = "sha256:a77a98fa31bf4746f7ab0a5af7faeb80490a37838800d57ebd3b9a75a1dc0773"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.RuleAudit"
@@ -8777,9 +10471,23 @@ sourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c9
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.RuleAudit.md"
 sourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c925e0b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c925e0b"
+reviewedTranslationHash = "sha256:8bbb0b882fe8cdc0a6dab866f517b807732bd924a44ad3ed09e6db551da706a0"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:c18b41841f93970f405ce088cce9be3df1ddbd3f01b8c23b3a1c96624c925e0b"
+reviewedTranslationHash = "sha256:8bbb0b882fe8cdc0a6dab866f517b807732bd924a44ad3ed09e6db551da706a0"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.RuleCoverage"
@@ -8789,9 +10497,23 @@ sourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaef
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.RuleCoverage.md"
 sourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaefd6c4f"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaefd6c4f"
+reviewedTranslationHash = "sha256:b8dc6097669bd8e56fbc24e9841922033c91d162d0be30bf84d4083bae795069"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:092793a8d6a2c53a0b068a43e0115e5b3f59d8a07be37f04e3ecebffaefd6c4f"
+reviewedTranslationHash = "sha256:b8dc6097669bd8e56fbc24e9841922033c91d162d0be30bf84d4083bae795069"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.SampleObservation"
@@ -8801,9 +10523,23 @@ sourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0e
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.rule_audits.SampleObservation.md"
 sourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0ee511d"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0ee511d"
+reviewedTranslationHash = "sha256:cad4db0d7968ba5223f622d0b6a5bf9115e8577d2dee7478530fad0e2443144e"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:07a45de62b3bd34a6b210067823bcf20bb3d00c6ab9ae72a7c7284e9c0ee511d"
+reviewedTranslationHash = "sha256:cad4db0d7968ba5223f622d0b6a5bf9115e8577d2dee7478530fad0e2443144e"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.scale_fitting.FitQuantileScale"
@@ -8813,9 +10549,23 @@ sourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f7
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.scale_fitting.FitQuantileScale.md"
 sourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"
+reviewedTranslationHash = "sha256:62896e9192fbf244d9f541c3b87fa97cc20d06d49b5e16d6ee2bb5c148ec50e6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:be66de9854467aad779666dc2934ff2db8a668866e481829fe4157069f742b41"
+reviewedTranslationHash = "sha256:62896e9192fbf244d9f541c3b87fa97cc20d06d49b5e16d6ee2bb5c148ec50e6"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.sklearn_integration"
@@ -8825,9 +10575,23 @@ sourceHash = "sha256:40686b990a20191011a83f240e168cee5a5cd70e3a1f6e18a493385321f
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sklearn_integration.md"
 sourceHash = "sha256:40686b990a20191011a83f240e168cee5a5cd70e3a1f6e18a493385321fca86d"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:40686b990a20191011a83f240e168cee5a5cd70e3a1f6e18a493385321fca86d"
+reviewedTranslationHash = "sha256:9fe55a208c5eaf6a77890c2e9f666805f22498bb31f2ac340784039e13bd102a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:40686b990a20191011a83f240e168cee5a5cd70e3a1f6e18a493385321fca86d"
+reviewedTranslationHash = "sha256:9fe55a208c5eaf6a77890c2e9f666805f22498bb31f2ac340784039e13bd102a"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:api.modern.sklearn"
@@ -8837,9 +10601,23 @@ sourceHash = "sha256:27e955acb50e2926c84d2a58e3a85371f9613af031c4cdcf7a7a8c1003d
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/api/modern/sklearn.md"
 sourceHash = "sha256:27e955acb50e2926c84d2a58e3a85371f9613af031c4cdcf7a7a8c1003dd9a37"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:27e955acb50e2926c84d2a58e3a85371f9613af031c4cdcf7a7a8c1003dd9a37"
+reviewedTranslationHash = "sha256:f56c76d274f2a7d1f07a03cdde03cf9592ce2117552b793fdf677af8e0c7e3f3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:27e955acb50e2926c84d2a58e3a85371f9613af031c4cdcf7a7a8c1003dd9a37"
+reviewedTranslationHash = "sha256:f56c76d274f2a7d1f07a03cdde03cf9592ce2117552b793fdf677af8e0c7e3f3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "page:guides.sklearn"
@@ -8849,9 +10627,23 @@ sourceHash = "sha256:56b54d3ed9175de010c14fe4766afeb9ef08198bc7ac95d75471f0a3b74
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/site/content/ru/guides/sklearn.md"
 sourceHash = "sha256:56b54d3ed9175de010c14fe4766afeb9ef08198bc7ac95d75471f0a3b7403055"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:56b54d3ed9175de010c14fe4766afeb9ef08198bc7ac95d75471f0a3b7403055"
+reviewedTranslationHash = "sha256:5128d1797fd66acbce0771d341e903f27e36c8813349b9a336753caa1ddb2ebc"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:56b54d3ed9175de010c14fe4766afeb9ef08198bc7ac95d75471f0a3b7403055"
+reviewedTranslationHash = "sha256:5128d1797fd66acbce0771d341e903f27e36c8813349b9a336753caa1ddb2ebc"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sklearn_integration.FuzzyTransformer"
@@ -8861,9 +10653,23 @@ sourceHash = "sha256:73e0e4e89d1178fb56acada08452bc0a6ceea07cbb5cdb143a2f5ec01f7
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sklearn_integration.FuzzyTransformer.md"
 sourceHash = "sha256:73e0e4e89d1178fb56acada08452bc0a6ceea07cbb5cdb143a2f5ec01f7d6908"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:73e0e4e89d1178fb56acada08452bc0a6ceea07cbb5cdb143a2f5ec01f7d6908"
+reviewedTranslationHash = "sha256:883ef633c2be914b86edffbb7805aadaf1c3959b8e377e5cab430bff10157292"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:73e0e4e89d1178fb56acada08452bc0a6ceea07cbb5cdb143a2f5ec01f7d6908"
+reviewedTranslationHash = "sha256:883ef633c2be914b86edffbb7805aadaf1c3959b8e377e5cab430bff10157292"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sklearn_integration.FuzzyTransformer.fit"
@@ -8873,9 +10679,23 @@ sourceHash = "sha256:dcdef81a2f52f71cbf62fa90926f7f7b79649d780fcbc4edb6e52ef7f1c
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sklearn_integration.FuzzyTransformer.fit.md"
 sourceHash = "sha256:dcdef81a2f52f71cbf62fa90926f7f7b79649d780fcbc4edb6e52ef7f1c54e70"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:dcdef81a2f52f71cbf62fa90926f7f7b79649d780fcbc4edb6e52ef7f1c54e70"
+reviewedTranslationHash = "sha256:5789071d70ef209b8bb9930bdba9422d3b3ba9803c9d9807b3cb98987d2c531c"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:dcdef81a2f52f71cbf62fa90926f7f7b79649d780fcbc4edb6e52ef7f1c54e70"
+reviewedTranslationHash = "sha256:5789071d70ef209b8bb9930bdba9422d3b3ba9803c9d9807b3cb98987d2c531c"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sklearn_integration.FuzzyTransformer.get_feature_names_out"
@@ -8885,9 +10705,23 @@ sourceHash = "sha256:170138d6ebff25c0d8f98c3238806f6d795583f97c4c5e653b05f056c20
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sklearn_integration.FuzzyTransformer.get_feature_names_out.md"
 sourceHash = "sha256:170138d6ebff25c0d8f98c3238806f6d795583f97c4c5e653b05f056c2011c6b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:170138d6ebff25c0d8f98c3238806f6d795583f97c4c5e653b05f056c2011c6b"
+reviewedTranslationHash = "sha256:8be7f9de33d871708a954356d303606e73bb2a6934f11bdc0f9b9a608519a818"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:170138d6ebff25c0d8f98c3238806f6d795583f97c4c5e653b05f056c2011c6b"
+reviewedTranslationHash = "sha256:8be7f9de33d871708a954356d303606e73bb2a6934f11bdc0f9b9a608519a818"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sklearn_integration.FuzzyTransformer.set_params"
@@ -8897,9 +10731,23 @@ sourceHash = "sha256:0bed315018c8930929c2a2cc7857c53f3e1414dd0a2b6efbe9f7005a5d0
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sklearn_integration.FuzzyTransformer.set_params.md"
 sourceHash = "sha256:0bed315018c8930929c2a2cc7857c53f3e1414dd0a2b6efbe9f7005a5d062b58"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:0bed315018c8930929c2a2cc7857c53f3e1414dd0a2b6efbe9f7005a5d062b58"
+reviewedTranslationHash = "sha256:4ffac5ba32a0cb6645cb8ec05c3b20c53c7a2c890059ecef174f63e9c4dcdeb3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:0bed315018c8930929c2a2cc7857c53f3e1414dd0a2b6efbe9f7005a5d062b58"
+reviewedTranslationHash = "sha256:4ffac5ba32a0cb6645cb8ec05c3b20c53c7a2c890059ecef174f63e9c4dcdeb3"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.sklearn_integration.FuzzyTransformer.transform"
@@ -8909,9 +10757,23 @@ sourceHash = "sha256:88e306fe8305062ad60440f84600de62e7b8c6fd5760752b9d26b706e8c
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.sklearn_integration.FuzzyTransformer.transform.md"
 sourceHash = "sha256:88e306fe8305062ad60440f84600de62e7b8c6fd5760752b9d26b706e8c3fbbc"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:88e306fe8305062ad60440f84600de62e7b8c6fd5760752b9d26b706e8c3fbbc"
+reviewedTranslationHash = "sha256:2a99aa61bd984c0e789a6899fe2fedb90f1c54b93c504be3852de2a661a02405"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:88e306fe8305062ad60440f84600de62e7b8c6fd5760752b9d26b706e8c3fbbc"
+reviewedTranslationHash = "sha256:2a99aa61bd984c0e789a6899fe2fedb90f1c54b93c504be3852de2a661a02405"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.scale_builders.BuildTrapezoidalScale"
@@ -8921,6 +10783,20 @@ sourceHash = "sha256:b38bbba3d4ca056fad8ad9332486dc09009ee834b8ef099745b6837a446
 reviewClass = "technical"
 
 [units.translations.ru]
-state = "draft"
+state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.scale_builders.BuildTrapezoidalScale.md"
 sourceHash = "sha256:b38bbba3d4ca056fad8ad9332486dc09009ee834b8ef099745b6837a446122ad"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:b38bbba3d4ca056fad8ad9332486dc09009ee834b8ef099745b6837a446122ad"
+reviewedTranslationHash = "sha256:36ebe2047d7be0801552d943560529cd879845c2ea5a918564057054c7738394"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units.translations.ru.reviews]]
+role = "technical"
+reviewedSourceHash = "sha256:b38bbba3d4ca056fad8ad9332486dc09009ee834b8ef099745b6837a446122ad"
+reviewedTranslationHash = "sha256:36ebe2047d7be0801552d943560529cd879845c2ea5a918564057054c7738394"
+reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
+reviewedAt = "2026-12-28T11:45:14Z"

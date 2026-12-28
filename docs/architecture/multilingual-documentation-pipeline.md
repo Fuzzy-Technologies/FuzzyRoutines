@@ -278,14 +278,14 @@ The illustrative digests above must be replaced with actual source and
 translation digests during human review. AI-assisted passes remain draft
 preparation and do not populate human reviewer records.
 
-The sole release-specific exception is the maintainer-delegated **zh-CN 2.0.0**
-AI acceptance in [ADR-0011](../adr/0011-multilingual-documentation-pipeline.md)
-and its [258-unit hash record](../audits/2026-10-10-chinese-delegated-acceptance.md).
-Existing `reviewer` fields identify AIna-Dev explicitly as AI; all required roles
-and both hash bindings are retained. The human-only wording and state descriptions
-below describe the default policy; this scoped exception takes precedence only
-for its recorded source/translation pairs. It does not grant Russian approval or
-authorize future automatic reviews.
+For the [Russian 2.2.0 acceptance](../audits/2026-12-28-ru-2.2-acceptance.md),
+[ADR-0011](../adr/0011-multilingual-documentation-pipeline.md) authorizes
+AIna-Dev, explicitly identified as AI, to perform both required roles only
+for the recorded pairs. This exception takes precedence over the default
+human review requirement below. Unresolved wording or technical meaning
+goes to the maintainer before approval. The [2.1 acceptance](../audits/2026-10-19-release-acceptance.md)
+and [historical 2.0.0 decision for a retired locale](../audits/2026-10-10-chinese-delegated-acceptance.md)
+retain their original scope. No decision approves changed text automatically.
 
 ## Translation states
 
@@ -298,7 +298,7 @@ authorize future automatic reviews.
 | `stale`     | English source hash changed after translation/review          | no                     |
 | `retired`   | Canonical unit was deliberately removed, split, or superseded | no                     |
 
-Only a human review action may move `review` to `approved`. Drift automation
+Only an authorized reviewer may move `review` to `approved`. Drift automation
 may move `approved` to `stale`, and inventory automation may identify
 `missing`. No tool adds a review record or updates `reviewedSourceHash` merely
 because a file exists.
@@ -394,9 +394,10 @@ meaning, domains, boundary behavior, tolerances, examples, and glossary usage.
 Executable examples must also pass the language-independent clean-install test
 gate; translated prose cannot override executable results.
 
-Automated or AI-assisted translation is permitted only as draft provenance.
-It cannot populate `reviewedBy`, advance state to `approved`, or waive a
-mathematical reviewer.
+Automated or AI-assisted translation alone is draft provenance. It cannot
+populate `reviews`, advance state to `approved`, or waive a mathematical
+review. A delegated review must identify the AI reviewer and cover both
+current hashes within the exact scope of the decision in ADR-0011.
 
 ## Transfer to other Fuzzy Technologies projects
 

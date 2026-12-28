@@ -7,6 +7,7 @@
 
 import json
 import os
+import re
 import runpy
 import shutil
 import subprocess
@@ -293,3 +294,30 @@ def test_TheReaderIndexCannotConcealAnUnexplainedGap():
 
     with pytest.raises(RuntimeError, match="incomplete public example index"):
         COVERAGE["RenderIndex"]({"missing": ["fuzzyroutines.NewFunction"]})
+
+
+def test_RussianExampleIndexMatchesCanonicalUsage():
+    """Keep translated counts, symbol names, targets and example numbers in sync."""
+
+    english = COVERAGE["INDEX_PATH"]
+    russian = english.parents[2] / "ru" / "guides" / english.name
+
+    def IndexEntries(path):
+        """Compare reader-visible numbers and links independently of prose and spacing."""
+
+        intro, table = path.read_text(encoding="utf-8").split("\n|", 1)
+        counts = re.findall(r"\b[0-9]+\b", intro.split("\n# ", 1)[1].split("\n\n")[1])
+        rows = []
+
+        for line in table.splitlines():
+            if line.startswith("| `"):
+                _, symbol, examples, _ = line.split("|")
+                links = re.findall(r", [^\d\]]+ (\d+)\]\(([^)]+)\)", examples)
+                assert links and len(links) == examples.count("]("), line
+                rows.append((symbol.strip(), links))
+
+        assert len(counts) == 2 and int(counts[0]) == len(rows)
+
+        return counts, rows
+
+    assert IndexEntries(russian) == IndexEntries(english)
