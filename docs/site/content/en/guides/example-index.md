@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 299 inventoried public symbols are linked to executed examples (58 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 305 inventoried public symbols are linked to executed examples (59 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -284,6 +284,12 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.rule_audits.SampleObservation`                                | [rule-audits, block 1](../api/modern/rule-audits.md)                                                                         |
 | `fuzzyroutines.rule_diagnostics.InspectRules`                                | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)                                                               |
 | `fuzzyroutines.rule_diagnostics.RuleDiagnostic`                              | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)                                                               |
+| `fuzzyroutines.rule_evidence.CompareRuleEvidence`                            | [rule-evidence, block 1](../api/modern/rule-evidence.md)                                                                     |
+| `fuzzyroutines.rule_evidence.ObserveRuleEvidence`                            | [rule-evidence, block 1](../api/modern/rule-evidence.md)                                                                     |
+| `fuzzyroutines.rule_evidence.RuleEvidence`                                   | [rule-evidence, block 1](../api/modern/rule-evidence.md)                                                                     |
+| `fuzzyroutines.rule_evidence.RuleEvidenceComparison`                         | [rule-evidence, block 1](../api/modern/rule-evidence.md)                                                                     |
+| `fuzzyroutines.rule_evidence.RuleObservation`                                | [rule-evidence, block 1](../api/modern/rule-evidence.md)                                                                     |
+| `fuzzyroutines.rule_evidence.RuleSupport`                                    | [rule-evidence, block 1](../api/modern/rule-evidence.md)                                                                     |
 | `fuzzyroutines.rule_grammar.BindRule`                                        | [configuration, block 1](../api/modern/configuration.md)                                                                     |
 | `fuzzyroutines.rule_grammar.BoundRule`                                       | [configuration, block 1](../api/modern/configuration.md)                                                                     |
 | `fuzzyroutines.rule_grammar.BoundRule.ToWire`                                | [configuration, block 1](../api/modern/configuration.md)                                                                     |

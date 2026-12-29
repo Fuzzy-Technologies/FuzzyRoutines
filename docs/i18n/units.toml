@@ -5777,27 +5777,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+sourceHash = "sha256:6cea484bb2fef11b98941980e617131536653348cf1307f5bae17a6ccb86c249"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "review"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+sourceHash = "sha256:6cea484bb2fef11b98941980e617131536653348cf1307f5bae17a6ccb86c249"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -9150,6 +9136,102 @@ reviewedSourceHash = "sha256:8c08aefdd5768839f905df64dcb67cc4443fa13d99a9fad6129
 reviewedTranslationHash = "sha256:5a923aaec05aa9b9bc51851f3254374ebde9cc4fd6df4fe88fe42cd58ffed0e3"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
 reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units]]
+id = "module:fuzzyroutines.rule_evidence"
+kind = "module"
+sourcePath = "fuzzyroutines/rule_evidence.py"
+sourceHash = "sha256:a2439f48d4c2f1b24d38bac8d178bd4937876c64cf92963d485646b734b2d07c"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_evidence.md"
+sourceHash = "sha256:a2439f48d4c2f1b24d38bac8d178bd4937876c64cf92963d485646b734b2d07c"
+
+[[units]]
+id = "page:api.modern.rule-evidence"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/rule-evidence.md"
+sourceHash = "sha256:61125f6b66a061b01382a79bae67d9ad1dcec21fb87e1442ab46b00d1738fe0e"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/site/content/ru/api/modern/rule-evidence.md"
+sourceHash = "sha256:61125f6b66a061b01382a79bae67d9ad1dcec21fb87e1442ab46b00d1738fe0e"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_evidence.CompareRuleEvidence"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_evidence.py"
+sourceHash = "sha256:eae10fc1fe789eb433db1a2aec65ff328b89613111ab0eba1e1faacd9ea42ca4"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_evidence.CompareRuleEvidence.md"
+sourceHash = "sha256:eae10fc1fe789eb433db1a2aec65ff328b89613111ab0eba1e1faacd9ea42ca4"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_evidence.ObserveRuleEvidence"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_evidence.py"
+sourceHash = "sha256:83983fbd8ddb9675c279ee55d21cabbf08a924b3d0791ec4fdf0bff19c4fefb5"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_evidence.ObserveRuleEvidence.md"
+sourceHash = "sha256:83983fbd8ddb9675c279ee55d21cabbf08a924b3d0791ec4fdf0bff19c4fefb5"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_evidence.RuleEvidence"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_evidence.py"
+sourceHash = "sha256:95f6460de93ec19754d62cf21a03af11556a3a2310ff23b3269293374cd15f96"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_evidence.RuleEvidence.md"
+sourceHash = "sha256:95f6460de93ec19754d62cf21a03af11556a3a2310ff23b3269293374cd15f96"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_evidence.RuleEvidenceComparison"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_evidence.py"
+sourceHash = "sha256:28ff3cc7e9d3823168bbf90c244c929c8a0f6e3d89271faa869ddf4b8c61bc12"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_evidence.RuleEvidenceComparison.md"
+sourceHash = "sha256:28ff3cc7e9d3823168bbf90c244c929c8a0f6e3d89271faa869ddf4b8c61bc12"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_evidence.RuleObservation"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_evidence.py"
+sourceHash = "sha256:1b886e6f99abe0e6fc9bf9f1b0df6d0433e7950989f3bb20c4c7ed552c0d488c"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_evidence.RuleObservation.md"
+sourceHash = "sha256:1b886e6f99abe0e6fc9bf9f1b0df6d0433e7950989f3bb20c4c7ed552c0d488c"
+
+[[units]]
+id = "symbol:fuzzyroutines.rule_evidence.RuleSupport"
+kind = "symbol"
+sourcePath = "fuzzyroutines/rule_evidence.py"
+sourceHash = "sha256:c13bbc7588f346e0685bf732558ca6eccf8fb9250a52b102f611f4d1916141e9"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.rule_evidence.RuleSupport.md"
+sourceHash = "sha256:c13bbc7588f346e0685bf732558ca6eccf8fb9250a52b102f611f4d1916141e9"
 
 [[units]]
 id = "module:fuzzyroutines.rule_diagnostics"
