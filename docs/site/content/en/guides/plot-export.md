@@ -5,13 +5,12 @@ SPDX-License-Identifier: Apache-2.0
 
 # Scientific plot export {#scientific-plot-export}
 
-Use the `plot` extra with a reviewed FuzzyRoutines 2.2 wheel that contains
-`fuzzyroutines.plotting`. Set `FUZZYROUTINES_WHEEL` to its absolute path.
-Ordinary scalar calculations use the base installation.
+Install FuzzyRoutines 2.2.339 from PyPI with the `plot` extra to use
+`fuzzyroutines.plotting`. The base installation supports ordinary scalar
+calculations.
 
 ```bash
-: "${FUZZYROUTINES_WHEEL:?Set the absolute path to the reviewed wheel}"
-python -m pip install "${FUZZYROUTINES_WHEEL}[plot]"
+python -m pip install 'fuzzyroutines[plot]==2.2.339'
 ```
 
 Export a scale to SVG with an explicit dimensionless axis label. The temporary

@@ -23,15 +23,15 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
 
-Install [FuzzyRoutines 2.1.0 from PyPI](https://pypi.org/project/fuzzyroutines/2.1.0/)
+Install [FuzzyRoutines 2.2.339 from PyPI](https://pypi.org/project/fuzzyroutines/2.2.339/)
 and verify the version before running the example:
 
 ```bash
-python -m pip install fuzzyroutines==2.1.0
-python -I -c "from importlib.metadata import version; print(version('fuzzyroutines'))"
+python -m pip install fuzzyroutines==2.2.339
+python -I -c "from importlib.metadata import version; installed = version('fuzzyroutines'); print(installed); raise SystemExit(0 if installed == '2.2.339' else 1)"
 ```
 
-The version check prints `2.1.0`. The hosted `/latest/` documentation can
+The version check prints `2.2.339`. The hosted `/latest/` documentation can
 change; for a specific release, consult the [documentation version guide](https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/).
 The [published 2.0.0 baseline](https://pypi.org/project/fuzzyroutines/2.0.0/)
 and its [tagged documentation](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.0.0/docs/site/content/en/quick-start.md)
@@ -88,7 +88,7 @@ self-contained code, expected numbers, and a figure. The
 [membership gallery](guides/membership-families.md) helps choose a curve.
 
 The script
-[`examples/guide.py` at `v2.1.0`](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/examples/guide.py)
+[`examples/guide.py` at `v2.2.339`](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/guide.py)
 runs all nine scenarios and checks independent numerical expectations. From a
 checkout of that tag with the matching package installed:
 

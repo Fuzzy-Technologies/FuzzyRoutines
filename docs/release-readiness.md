@@ -5,22 +5,22 @@ SPDX-License-Identifier: Apache-2.0
 
 # Stable release readiness checklist
 
-## 2.2 candidate
+## Published 2.2.339
 
-[Task #434](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/434)
-tracks final qualification and the maintainer decision. Use a successful
-numbered `master` build of `2.2.N` as the publication candidate. Publication
-is pending.
+[PyPI](https://pypi.org/project/fuzzyroutines/2.2.339/) and the
+[GitHub Release](https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.2.339)
+identify the same [source revision](https://github.com/Fuzzy-Technologies/FuzzyRoutines/commit/7591405b3717c94519d4f0feda89a143e97be9a4).
+The annotated tag `v2.2.339` selects [master build 339](https://github.com/Fuzzy-Technologies/FuzzyRoutines/actions/runs/52484839217).
+See the [independent acceptance](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/434#issuecomment-8193127233)
+and [production verification](https://github.com/Fuzzy-Technologies/FuzzyRoutines/actions/runs/52619094962)
+for the distribution checks and clean installations on CPython 3.13 and 3.14.
 
-- Record the release workflow run, run number, commit and hashes. Verify both
-  distributions on CPython 3.13 and 3.14. Follow the [English](release-notes-2.2.0.md) or
-  [Russian](release-notes-2.2.0.ru.md) guide from the matching checkout.
-- Check the [Russian review](audits/2026-12-28-ru-2.2-acceptance.md) against
-  the final tree with `python -m tools.locale_documentation validate --require-approved`.
-- Obtain maintainer approval before promotion to master, tagging or publication.
-  The annotated `v2.2.N` tag must identify the successful numbered `master`
-  build and its commit. Follow the [publishing runbook](trusted-publishing-runbook.md)
-  and verify the published files before updating the [citation](release-citation.md).
+Use the [English](release-notes-2.2.0.md) or [Russian](release-notes-2.2.0.ru.md)
+walkthrough for the published version. The PyPI description, Agent Quick Start metadata and
+citation embedded in the source archive preserve the 2.1.0 references from
+the approved build. Use the [current guide](https://fuzzy-technologies.com/FuzzyRoutines/api/latest/en/agent-quickstart/)
+and [updated citation](release-citation.md) for 2.2.339.
+Follow the [publishing runbook](trusted-publishing-runbook.md) for future builds.
 
 ## Published 2.1.0 baseline
 

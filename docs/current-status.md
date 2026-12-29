@@ -5,12 +5,12 @@ SPDX-License-Identifier: Apache-2.0
 
 # Current implementation status
 
-[FuzzyRoutines 2.1.0](https://pypi.org/project/fuzzyroutines/2.1.0/) is the
-published stable release. The [production acceptance record](audits/2026-10-19-2.1-production-acceptance.md)
-covers the tagged source, package hashes and clean installations.
+[FuzzyRoutines 2.2.339](https://pypi.org/project/fuzzyroutines/2.2.339/) is the
+published stable release. The [release record](release-readiness.md) links
+the numbered build, approved source and production verification.
 
-FuzzyRoutines 2.2 is under review. The checkout uses `2.2.dev0`. CI builds
-from `develop` use `2.2.devN`, and CI builds from `master` use `2.2.N`. Use a
+The checkout uses `2.2.dev0`. CI builds from `develop` use `2.2.devN`,
+and CI builds from `master` use `2.2.N`. Use a
 matching wheel and source revision to test the calculator, project files,
 plots, rule diagnostics and batch workflows. The testing guides in
 [English](release-notes-2.2.0.md) and [Russian](release-notes-2.2.0.ru.md)

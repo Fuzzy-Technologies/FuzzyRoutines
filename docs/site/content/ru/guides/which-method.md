@@ -98,12 +98,17 @@ for factors, expected in (
 
 ## Десять воспроизводимых сценариев {#ten-workflows}
 
-Откройте [карту сценариев](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/workflow-scenario-map.ru.md) и используйте исходники и пакет одной
-версии из кандидата 2.2. Для JSON установите дополнение `config`, для YAML
-добавьте `yaml`, для рисунков — `plot`.
+Откройте [карту сценариев](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/recipes/workflow-scenario-map.ru.md) и запустите сценарии из рабочей копии тега `v2.2.339` с пакетом той же
+версии из PyPI. В рецептах из тега сохранились дорелизные формулировки.
+Для JSON установите `config`, для YAML — `yaml`, для графиков — `plot`,
+для пакетной обработки — `numpy`.
 
-[Сценарии 1–6](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/portable-workflows.ru.md) начинаются с измерения и заканчиваются сравнением датчиков.
-[Сценарии 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.ru.md) используют те же данные и проект.
+```bash
+python -m pip install 'fuzzyroutines[config,yaml,plot,numpy]==2.2.339'
+```
+
+[Сценарии 1–6](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/recipes/portable-workflows.ru.md) начинаются с измерения и заканчиваются сравнением датчиков.
+[Сценарии 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/recipes/advanced-workflows.ru.md) используют те же данные и проект.
 
 1. При 24 °C степень принадлежности к терму `Comfort` равна `2/3`.
 2. При 65 из 100 максимум `0.4` ниже порога `0.45`. Сохраните все степени и оставьте наблюдение без метки.

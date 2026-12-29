@@ -9,7 +9,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLISHED_VERSION = "2.1.0"
+PUBLISHED_VERSION = "2.2.339"
 
 
 def test_OnlineDiscoveryAndCitationFollowThePublishedVersion():
@@ -19,7 +19,7 @@ def test_OnlineDiscoveryAndCitationFollowThePublishedVersion():
     version = PUBLISHED_VERSION
     urls = project["urls"]
     guide = "docs/site/content/en/agent-quickstart.md"
-    assert urls["Agent Quick Start"] == f"{urls['Repository']}/blob/v{version}/{guide}"
+    assert urls["Agent Quick Start"] == f"{urls['Documentation']}agent-quickstart/"
     assert (ROOT / guide).is_file()
     assert urls["Documentation"] == f"{urls['Homepage']}api/latest/en/"
     assert urls["Issues"] == f"{urls['Repository']}/issues"

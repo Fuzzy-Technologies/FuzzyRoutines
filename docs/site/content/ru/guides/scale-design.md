@@ -69,8 +69,8 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Воспроизведение сравнения {#reproduce}
 
-Запустите [исполняемый пример](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/scale_design.py)
-из корня репозитория с установленным проверенным пакетом 2.2. Команда
+Запустите [исполняемый пример](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/scale_design.py)
+из корня рабочей копии тега `v2.2.339` с установленным пакетом FuzzyRoutines 2.2.339. Команда
 выводит исходную координату, степени принадлежности в порядке термов и результат выбора
 в JSON. Установите дополнение `plot`, чтобы построить три SVG в существующем
 каталоге.
@@ -87,13 +87,13 @@ python -I examples/scale_design.py --figures .
 [![Точечная шкала с пробелом между Low и Med](../../en/assets/figures/scale-design-points.svg)](../../en/assets/figures/scale-design-points.svg)
 
 Все три рисунка построены через `ExportMembershipPlot` с одинаковым окном
-и разрешением сетки. [Проект v1](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/scale_design_project.json)
+и разрешением сетки. [Проект v1](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/scale_design_project.json)
 содержит историческую шкалу, аналитическое представление линейного
 разбиения и три терма, заданных точками. За пределами своих узлов
 каждый из этих термов имеет нулевую степень принадлежности. В точке
 `0.17136488563972438` все три степени равны нулю, поэтому шкала
 не выбирает ни одного терма. Для воспроизведения графиков используйте
-разрабатываемую версию калькулятора с дополнениями `config` и `plot`.
+дополнения `config` и `plot`.
 
 ```bash
 fuzzyroutines plot --project examples/scale_design_project.json --plot historical --output historical.svg

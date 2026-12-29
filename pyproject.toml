@@ -42,7 +42,7 @@ fuzzyroutines = "fuzzyroutines._cli:Main"
 [project.urls]
 Homepage = "https://fuzzy-technologies.com/FuzzyRoutines/"
 Documentation = "https://fuzzy-technologies.com/FuzzyRoutines/api/latest/en/"
-"Agent Quick Start" = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/agent-quickstart.md"
+"Agent Quick Start" = "https://fuzzy-technologies.com/FuzzyRoutines/api/latest/en/agent-quickstart/"
 Repository = "https://github.com/Fuzzy-Technologies/FuzzyRoutines"
 Issues = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues"
 

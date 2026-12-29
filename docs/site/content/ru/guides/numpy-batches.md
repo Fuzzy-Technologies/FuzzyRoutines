@@ -8,12 +8,12 @@ SPDX-License-Identifier: Apache-2.0
 Пакетный API вычисляет значения функции принадлежности или степени принадлежности
 к термам шкалы сразу для множества координат. Обычные скалярные вызовы сохраняют
 независимость от NumPy. Пакетный API появился в 2.1.0. В новом окружении
-CPython 3.13 или 3.14 установите [опубликованную версию 2.1.0](https://pypi.org/project/fuzzyroutines/2.1.0/)
+CPython 3.13 или 3.14 установите [опубликованную версию 2.2.339](https://pypi.org/project/fuzzyroutines/2.2.339/)
 с необязательным дополнением NumPy:
 
 ```bash
-python -m pip install 'fuzzyroutines[numpy]==2.1.0'
-python -I -c "from importlib.metadata import version; raise SystemExit(0 if version('fuzzyroutines') == '2.1.0' else 1)"
+python -m pip install 'fuzzyroutines[numpy]==2.2.339'
+python -I -c "from importlib.metadata import version; raise SystemExit(0 if version('fuzzyroutines') == '2.2.339' else 1)"
 ```
 
 ```python
@@ -55,7 +55,7 @@ assert result.selected.argmax(axis=-1).tolist() == [0, 1, 2, 3, 4]
 множеству каждого терма. Автоматического выбора способа вычислений, обрезки координат,
 нормализации степеней или преобразования их в вероятности нет.
 
-Версия в разработке также принимает `DiscreteMembershipTable` и
+Пакетный API также принимает `DiscreteMembershipTable` и
 `PiecewiseLinearMembership` из `fuzzyroutines.point_membership`. Заданные в
 модели координаты и степени принадлежности должны быть числами int/float,
 точно представимыми в float64. После преобразования входа таблица принимает

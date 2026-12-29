@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Linguistic inputs and numeric predictions
 
 A linguistic label, a membership vector and a numeric representative carry
-different information. The 2.1 `LinguisticCodec` makes those conversions explicit
+different information. `LinguisticCodec`, introduced in 2.1, makes those conversions explicit
 without requiring a neural-network framework. It operates on one sample at a
 time; convert tuples to your framework's arrays or tensors outside the core.
 
@@ -124,12 +124,12 @@ rules or preserve automatic-differentiation gradients.
 
 ## Reproduce the figure
 
-Install the pinned `docs/requirements-plots.txt` toolchain and the matching
-2.1 package, then run:
+From a checkout of `v2.2.339`, install FuzzyRoutines 2.2.339 and the pinned
+dependencies in `docs/requirements-plots.txt`. Then run the generator.
 
 ```bash
-python -m tools.generate_encoding_figure --output-directory docs/site/content/en/assets/figures
-python -m tools.generate_encoding_figure --output-directory docs/site/content/en/assets/figures --check
+python -I tools/generate_encoding_figure.py --output-directory docs/site/content/en/assets/figures
+python -I tools/generate_encoding_figure.py --output-directory docs/site/content/en/assets/figures --check
 ```
 
 The curve coordinates come from the public scalar API; the two reported centres

@@ -111,6 +111,8 @@ def test_PagesVersionIndexDoesNotInventAnUnreleasedVersion(tmpPath, monkeypatch,
     ).read_text(encoding="utf-8")
 
     assert candidateVersion in versionText
+    assert "../latest/en/quick-start/" in versionText
+    assert "https://pypi.org/project/fuzzyroutines/" in versionText
     assert "../latest/en/" in versionText
     assert "Separately hosted documentation snapshots for individual releases" in versionText
     assert "are not currently provided" in versionText

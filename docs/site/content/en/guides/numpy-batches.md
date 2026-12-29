@@ -8,12 +8,12 @@ SPDX-License-Identifier: Apache-2.0
 Use batches when many coordinates share one membership function or linguistic
 scale. Ordinary scalar calls remain dependency-free. The batch API was
 introduced in 2.1.0. In a fresh CPython 3.13 or 3.14 environment, install the
-[published 2.1.0 package](https://pypi.org/project/fuzzyroutines/2.1.0/) with its
+[published 2.2.339 package](https://pypi.org/project/fuzzyroutines/2.2.339/) with its
 optional NumPy extra:
 
 ```bash
-python -m pip install 'fuzzyroutines[numpy]==2.1.0'
-python -I -c "from importlib.metadata import version; raise SystemExit(0 if version('fuzzyroutines') == '2.1.0' else 1)"
+python -m pip install 'fuzzyroutines[numpy]==2.2.339'
+python -I -c "from importlib.metadata import version; raise SystemExit(0 if version('fuzzyroutines') == '2.2.339' else 1)"
 ```
 
 ```python
@@ -48,7 +48,7 @@ rejected. Custom, normalized and composed membership callables remain scalar.
 Coordinates must belong to every term universe. There is no clipping, automatic
 backend selection, normalization or probability conversion.
 
-The development version also accepts `DiscreteMembershipTable` and
+The batch API also accepts `DiscreteMembershipTable` and
 `PiecewiseLinearMembership` from `fuzzyroutines.point_membership`. Stored
 coordinates and grades must be int/float values exactly representable in
 float64. A table accepts only its declared coordinates after input conversion.

@@ -175,6 +175,14 @@ ambiguous technical meaning to the maintainer before accepting the unit.
 A change to either text requires fresh review. This grants no authority to
 merge, publish, accept future pairs or activate another locale.
 
+### Scoped review of Russian installation changes for 2.2.339
+
+Timur Gilmullin authorized AIna-Dev (AI) to review the 11 changed EN/RU
+guide pairs for publication of 2.2.339. The [publication supplement](../audits/2026-12-28-ru-2.2-acceptance.md#publication-of-22339)
+identifies the exact pairs and records the editorial and mathematical/technical
+checks. The same reviewer performed both roles. Any subsequent change to a
+pair requires fresh review. This exception grants no future approval.
+
 ### Scoped maintainer delegation for zh-CN 2.0.0
 
 This historical record concerns a retired locale.

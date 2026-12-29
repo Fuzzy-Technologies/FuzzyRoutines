@@ -110,11 +110,11 @@ Use `ConstantConsequent(value)` or
 `SugenoModel` requires a declared `outputUniverse`. Its trace includes
 `consequentValue`, `normalizedStrength` and `contribution` for every rule.
 
-Run the complete [monitoring example](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/inference.py)
-after installing the matching 2.1 package containing this API:
+Run the complete [monitoring example](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/inference.py)
+from a `v2.2.339` checkout with FuzzyRoutines 2.2.339 installed.
 
 ```bash
-python examples/inference.py
+python -I examples/inference.py
 ```
 
 It asserts the three independent reference values and prints JSON with inputs,

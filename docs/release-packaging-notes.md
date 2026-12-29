@@ -7,8 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Published baseline and development builds
 
-The published stable package is [FuzzyRoutines 2.1.0](https://pypi.org/project/fuzzyroutines/2.1.0/).
-The [production record](audits/2026-10-19-2.1-production-acceptance.md)
+The published stable package is [FuzzyRoutines 2.2.339](https://pypi.org/project/fuzzyroutines/2.2.339/).
+The [production record](release-readiness.md)
 identifies its tag, distribution hashes and clean-install checks.
 Local and pull-request builds read `2.2.dev0` from `pyproject.toml`.
 The [release workflow](trusted-publishing-runbook.md) stamps `2.2.devN` for

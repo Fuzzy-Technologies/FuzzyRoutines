@@ -17,12 +17,12 @@ No local PC, Docker, GPU, model provider or agent framework is required.
 
 ## Copyable request
 
-> Read https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/ . Check Python first, install exactly FuzzyRoutines 2.1.0 from PyPI, and run the recipes from the `v2.1.0` source tag to construct the historical Universal Fuzzy Scale and classify illustrative risk scores. Return the package version, inputs, five membership grades, selected label or no match, and numerical checks. If plotting is available, produce a headless graph. Explain the weak coverage near 0.17 and why membership grades are not probabilities. If execution is unavailable, give the commands and label the results as expected.
+> Read <https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/>. Check Python first, install exactly FuzzyRoutines 2.2.339 from PyPI, and run the recipes from the `v2.2.339` source tag to construct the historical Universal Fuzzy Scale and classify illustrative risk scores. Return the package version, inputs, five membership grades, selected label or no match, and numerical checks. If plotting is available, produce a headless graph. Explain the weak coverage near 0.17 and why membership grades are not probabilities. If execution is unavailable, give the commands and label the results as expected.
 
 ## Version and capability map
 
-This guide uses the [published 2.1.0 package](https://pypi.org/project/fuzzyroutines/2.1.0/)
-on CPython **3.13 or 3.14**. The standalone recipe comes from the `v2.1.0`
+This guide uses the [published 2.2.339 package](https://pypi.org/project/fuzzyroutines/2.2.339/)
+on CPython **3.13 or 3.14**. The standalone recipe comes from the `v2.2.339`
 source tag and imports no repository modules. The JSON `environment` record
 identifies the installed version. The hosted `/latest/` guide can change;
 see the [documentation version guide](https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/)
@@ -35,18 +35,18 @@ when reproducing an earlier release.
 | Fuzzy logic primitives    | `TNormPolicy`, `SNormPolicy`, `NegationPolicy`, set operations  | [Operators](guides/operators.md)                                   |
 | Cuts and numeric output   | `AlphaCut`, `SampleAlphaCut`, `Centroid`                        | [Alpha cuts](guides/alpha-cuts.md), [centroid](guides/centroid.md) |
 
-**Additional 2.1 capabilities:** use the matching package for the APIs below.
+The APIs below are also available with FuzzyRoutines 2.2.339.
 The default scalar package has no external runtime dependencies.
 
-| Capability                     | 2.1 entry point or scope                                                                                                                                         | Guide                                                                                                                                                                                                |
-| ---                            | ---                                                                                                                                                              | ---                                                                                                                                                                                                  |
-| Preserved historical preset    | `CreateUniversalFuzzyScale`, `UniversalFuzzyScalePolicy`, `UniversalFuzzyScaleDomains`: original terms, coefficients, exact-last tie policy and centroid windows | [Universal Fuzzy Scale](guides/universal-fuzzy-scale.md)                                                                                                                                             |
-| Explicit linguistic encoding   | `LinguisticCodec`: label centroids, ordered membership vectors, scalar decoding and weighted representative averages                                             | [Encoding contracts](guides/linguistic-encoding.md)                                                                                                                                                  |
-| Explainable rule inference     | `fuzzyroutines.inference`: `MamdaniModel` and zero/first-order `SugenoModel`, explicit operators, domains, failures and rule traces                              | [Rules, formulas and stage diagrams](guides/inference.md)                                                                                                                                            |
-| Optional NumPy batches         | `fuzzyroutines.batches.EvaluateMembershipBatch` and `FuzzifyBatch`, selected explicitly with `backend="numpy"`; optional `numpy` extra                           | [Batch shapes and limits](guides/numpy-batches.md)                                                                                                                                                   |
-| Neural inputs and outputs      | Repository CPU PyTorch example compares raw coordinates, label centroids and full membership vectors; a separate output head predicts membership grades          | [Example and ablations](guides/neural-integration.md)                                                                                                                                                |
-| Differentiable Sugeno research | Repository-only zero/first-order prototype, gradient checks and held-out comparisons; **no public tensor backend in 2.1**                                        | [Experiment and decision](guides/differentiable-sugeno.md)                                                                                                                                           |
-| Project homepage languages     | Website entry points, independent of the installed package                                                                                                       | [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/)                                                                    |
+| Capability                     | Entry point or scope                                                                                                                                             | Guide                                                                                                                             |
+|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| Preserved historical preset    | `CreateUniversalFuzzyScale`, `UniversalFuzzyScalePolicy`, `UniversalFuzzyScaleDomains`: original terms, coefficients, exact-last tie policy and centroid windows | [Universal Fuzzy Scale](guides/universal-fuzzy-scale.md)                                                                          |
+| Explicit linguistic encoding   | `LinguisticCodec`: label centroids, ordered membership vectors, scalar decoding and weighted representative averages                                             | [Encoding contracts](guides/linguistic-encoding.md)                                                                               |
+| Explainable rule inference     | `fuzzyroutines.inference`: `MamdaniModel` and zero/first-order `SugenoModel`, explicit operators, domains, failures and rule traces                              | [Rules, formulas and stage diagrams](guides/inference.md)                                                                         |
+| Optional NumPy batches         | `fuzzyroutines.batches.EvaluateMembershipBatch` and `FuzzifyBatch`, selected explicitly with `backend="numpy"`; optional `numpy` extra                           | [Batch shapes and limits](guides/numpy-batches.md)                                                                                |
+| Neural inputs and outputs      | Repository CPU PyTorch example compares raw coordinates, label centroids and full membership vectors; a separate output head predicts membership grades          | [Example and ablations](guides/neural-integration.md)                                                                             |
+| Differentiable Sugeno research | Repository-only zero/first-order prototype, gradient checks and held-out comparisons; **no public tensor backend in this release**                               | [Experiment and decision](guides/differentiable-sugeno.md)                                                                        |
+| Project homepage languages     | Website entry points, independent of the installed package                                                                                                       | [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/) |
 
 Membership grades are not probabilities. A term centroid is a representative
 coordinate, not a learned neural weight. `LinguisticCodec.AverageRepresentatives`
@@ -66,15 +66,16 @@ matches the installed artifact.
 
 In a fresh environment, run these commands in Bash. The preflight stops the
 command chain before installation on unsupported Python. The recipe verifies
-the exact installed package version before calculating grades.
+the exact installed package version before calculating grades. Pass
+`--expect-version 2.2.339` to select this release explicitly.
 
 ```bash
 python -c "import platform, sys; sys.exit(0 if platform.python_implementation() == 'CPython' and sys.version_info[:2] in ((3, 13), (3, 14)) else 'Use CPython 3.13 or 3.14.')" &&
-python -m pip install fuzzyroutines==2.1.0 &&
-curl -fLo agent_recipe.py https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.1.0/examples/agent_recipe.py &&
-python -I agent_recipe.py --expect-version 2.1.0 --output scale.json > scale.stdout.json &&
-python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --output risk.json > risk.stdout.json &&
-python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --output weak.json > weak.stdout.json
+python -m pip install fuzzyroutines==2.2.339 &&
+curl -fLo agent_recipe.py https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.2.339/examples/agent_recipe.py &&
+python -I agent_recipe.py --expect-version 2.2.339 --output scale.json > scale.stdout.json &&
+python -I agent_recipe.py --expect-version 2.2.339 --scenario risk --output risk.json > risk.stdout.json &&
+python -I agent_recipe.py --expect-version 2.2.339 --scenario risk --value 17 --output weak.json > weak.stdout.json
 ```
 
 The first run evaluates `x=0.2`: **Low ≈ 0.5**, with the original small positive
@@ -83,7 +84,7 @@ Min tail; the selected label is **Low**. The risk example declares an illustrati
 the largest membership is only about **0.00212959**, so the risk threshold `0.1`
 produces **no match**, not a confident Min decision.
 
-The development [scale comparison](guides/scale-design.md#weak-winner) also checks a nearby weak winner, a tie and a gap in coverage.
+The [scale comparison](guides/scale-design.md#weak-winner) also checks a nearby weak winner, a tie and a gap in coverage.
 
 Each command writes valid JSON to stdout and, with `--output`, the same JSON to
 a file. The evidence contains package/Python versions, input normalization,
@@ -108,9 +109,9 @@ The JSON adds the figure hash and Matplotlib version. Repeated runs with the sam
 pinned toolchain and inputs produce identical image bytes.
 
 ```bash
-curl -fLo requirements-plots.txt https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.1.0/docs/requirements-plots.txt &&
+curl -fLo requirements-plots.txt https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.2.339/docs/requirements-plots.txt &&
 python -m pip install -r requirements-plots.txt &&
-python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --plot risk.svg > plot.stdout.json
+python -I agent_recipe.py --expect-version 2.2.339 --scenario risk --value 17 --plot risk.svg > plot.stdout.json
 ```
 
 [![Historical curves beside the five memberships at 0.17; all grades fall below the 0.1 decision threshold.](assets/figures/agent-risk.svg)](assets/figures/agent-risk.svg)

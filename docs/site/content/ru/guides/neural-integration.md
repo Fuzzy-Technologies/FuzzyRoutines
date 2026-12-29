@@ -49,25 +49,25 @@ FuzzyRoutines переводит координаты в названия уро
 
 ## Запуск полного эксперимента
 
-Используйте рабочую копию репозитория с примером для версии 2.1. Установите
-пакет из этой копии в отдельное окружение: скрипт проверит, что импортируется
-именно установленный пакет. Команды рассчитаны на Linux и CPU:
+Переключите рабочую копию репозитория на тег `v2.2.339` и установите пакет
+той же версии из PyPI в отдельное окружение. Скрипт проверяет, что импортируется
+установленный пакет. Команды рассчитаны на Linux и CPU.
 
 ```bash
 python -m venv .venv-neural
 . .venv-neural/bin/activate
-python -m pip install .
+python -m pip install fuzzyroutines==2.2.339
 python -m pip install --index-url https://download.pytorch.org/whl/cpu -r examples/neural/requirements.txt
 python -I examples/neural/run.py --verify-installed --output neural-report.json
 ```
 
-[Полный исходный код](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/neural/run.py)
+[Полный исходный код](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/neural/run.py)
 создаёт наблюдения, обучает четыре сети и выводит JSON в stdout и указанный
 файл. Docker, GPU, внешние наборы данных и предобученные модели не нужны.
 PyTorch — отдельная необязательная зависимость примера, закреплённая на версии
-2.14.1; импорт FuzzyRoutines не загружает её. Зафиксированный запуск выполнен
-на CPython 3.14.8, PyTorch 2.14.1+cpu, Linux x86_64, с float64 и одним потоком
-CPU. Повторный запуск занял около 21 секунды на машине разработки, первый
+2.14.1; импорт FuzzyRoutines не загружает её. Эталонный отчёт получен
+с FuzzyRoutines из исходников на CPython 3.14.8 и PyTorch 2.14.1+cpu
+в Linux x86_64 с float64 и одним потоком CPU. Повторный запуск занял около 21 секунды на машине разработки, первый
 холодный — 86 секунд. Установка в это время не входит; это измерение, а не
 гарантия быстродействия.
 
@@ -154,7 +154,7 @@ $$
 
 JSON содержит индексы разбиения, SHA-256 данных и исходного кода примера,
 окружение, кривые обучения, выбранные эпохи и прогнозы на тестовых данных.
-[Эталонный отчёт](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/neural/reference.json)
+[Эталонный отчёт](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/neural/reference.json)
 даёт следующие результаты одного фиксированного эксперимента:
 
 | Представление входа                        | RMSE относительно целевого центроида | RMSE относительно непрерывной оценки | Точность декодированных меток |

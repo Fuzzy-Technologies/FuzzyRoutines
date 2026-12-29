@@ -5,14 +5,12 @@ SPDX-License-Identifier: Apache-2.0
 
 # Экспорт научных графиков {#scientific-plot-export}
 
-Используйте дополнение `plot` с проверенным wheel FuzzyRoutines 2.2,
-в котором есть модуль `fuzzyroutines.plotting`. Задайте абсолютный путь к
-wheel в `FUZZYROUTINES_WHEEL`. Для обычных скалярных вычислений достаточно
+Чтобы использовать `fuzzyroutines.plotting`, установите FuzzyRoutines 2.2.339
+из PyPI с дополнением `plot`. Для обычных скалярных вычислений достаточно
 базовой установки.
 
 ```bash
-: "${FUZZYROUTINES_WHEEL:?Set the absolute path to the reviewed wheel}"
-python -m pip install "${FUZZYROUTINES_WHEEL}[plot]"
+python -m pip install 'fuzzyroutines[plot]==2.2.339'
 ```
 
 Сохраните график шкалы в SVG с подписью безразмерной оси. Временный каталог
