@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 299 inventoried public symbols are linked to executed examples (58 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 304 inventoried public symbols are linked to executed examples (59 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -112,6 +112,11 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.batches.EvaluateMembershipBatch`                              | [numpy-batches, block 1](numpy-batches.md)                                                                                   |
 | `fuzzyroutines.batches.FuzzifyBatch`                                         | [numpy-batches, block 1](numpy-batches.md)                                                                                   |
 | `fuzzyroutines.batches.ScaleBatchResult`                                     | [numpy-batches, block 1](numpy-batches.md)                                                                                   |
+| `fuzzyroutines.capacities.ExplicitCapacity`                                  | [capacities, block 1](../api/modern/capacities.md)                                                                           |
+| `fuzzyroutines.capacities.ExplicitCapacity.Value`                            | [capacities, block 1](../api/modern/capacities.md)                                                                           |
+| `fuzzyroutines.capacities.TwoAdditiveCapacity`                               | [capacities, block 1](../api/modern/capacities.md)                                                                           |
+| `fuzzyroutines.capacities.TwoAdditiveCapacity.ToExplicit`                    | [capacities, block 1](../api/modern/capacities.md)                                                                           |
+| `fuzzyroutines.capacities.TwoAdditiveCapacity.Value`                         | [capacities, block 1](../api/modern/capacities.md)                                                                           |
 | `fuzzyroutines.composition.CompositionEvaluationError`                       | [composition, block 1](../api/modern/composition.md)                                                                         |
 | `fuzzyroutines.composition.FailureCategory`                                  | [composition, block 1](../api/modern/composition.md)                                                                         |
 | `fuzzyroutines.composition.FailurePolicy`                                    | [composition, block 1](../api/modern/composition.md)                                                                         |
