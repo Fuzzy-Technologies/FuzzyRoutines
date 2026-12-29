@@ -5777,13 +5777,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:74b4954ea84d842d151a13a2e7809e9a4d8a577dd1740ae6f9da33124bff72cf"
+sourceHash = "sha256:aeafa8767d4ac6161ec16170c5241a8155c1d8ec0322eb2566bae25ad3f1354d"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "review"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:74b4954ea84d842d151a13a2e7809e9a4d8a577dd1740ae6f9da33124bff72cf"
+sourceHash = "sha256:aeafa8767d4ac6161ec16170c5241a8155c1d8ec0322eb2566bae25ad3f1354d"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -10336,6 +10336,42 @@ reviewClass = "mathematical"
 state = "review"
 path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.TemporalQuantifierResult.sampleCoverage.md"
 sourceHash = "sha256:343a6be63fd4f1f4ab2eca7b644a760a4bec10fbe538355d25378b7e14a196fe"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.GradeObservation.__init__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:11040203e129d5fd4536b02f574b9d547d7a8cebfa4ca6dc3c12f06fab9bd5aa"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.GradeObservation.__init__.md"
+sourceHash = "sha256:11040203e129d5fd4536b02f574b9d547d7a8cebfa4ca6dc3c12f06fab9bd5aa"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.RelativeQuantifier.__call__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:893fe38abb259989df8073e1e44e9d0420a88c2ec06ccc6356b3a9c3f77e101a"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.RelativeQuantifier.__call__.md"
+sourceHash = "sha256:893fe38abb259989df8073e1e44e9d0420a88c2ec06ccc6356b3a9c3f77e101a"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.RelativeQuantifier.__init__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:1a9c3a35e5ee09a77676983eeb49c3d5021c662774c5dbdd9ddfc1ed1ba2221f"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.RelativeQuantifier.__init__.md"
+sourceHash = "sha256:1a9c3a35e5ee09a77676983eeb49c3d5021c662774c5dbdd9ddfc1ed1ba2221f"
 
 [[units]]
 id = "module:fuzzyroutines.scale_fitting"

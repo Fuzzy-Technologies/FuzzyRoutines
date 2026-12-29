@@ -363,6 +363,8 @@ def _AuthoredUnits(
     moduleName: str,
     sourcePath: Path,
     projectRoot: Path,
+    *,
+    includeSpecialMethods: bool = False,
 ) -> tuple[CanonicalUnit, ...]:
     """Return public authored definitions and class members as symbol units."""
 
@@ -391,8 +393,10 @@ def _AuthoredUnits(
             if not isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
 
+            special = includeSpecialMethods and member.name in ("__init__", "__call__")
+
             if (
-                member.name.startswith("_")
+                (member.name.startswith("_") and not special)
                 or member.name in seenMembers
                 or _IsPropertySetter(member)
                 or _IsOverload(member)
@@ -618,7 +622,10 @@ def DiscoverCanonicalUnits(
                 ))
 
         if mode == "authored":
-            surfaceUnits = _AuthoredUnits(moduleName, sourcePath, projectRoot)
+            surfaceUnits = _AuthoredUnits(
+                moduleName, sourcePath, projectRoot,
+                includeSpecialMethods=surface.get("includeSpecialMethods") is True,
+            )
 
         elif mode == "exports":
             surfaceUnits = _ExportUnits(moduleName, sourcePath, projectRoot)

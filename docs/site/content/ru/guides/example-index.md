@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Указатель примеров публичного API {#public-api-example-index}
 
-В указателе собраны примеры для всех 306 публичных имён API. Проверка охватывает 59 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
+В указателе собраны примеры для всех 309 публичных имён API. Проверка охватывает 59 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
 
 Чтобы пример попал в указатель, он должен вызвать функцию, конструктор или метод либо обратиться к свойству. Одного импорта недостаточно. Вызов конструктора результата учитывается и тогда, когда объект создаётся внутри функции. Как воссоздать его явно, показано в [руководстве по результатам](results.md). Для типов проверяется использование в аннотациях, для классов исключений — создание экземпляров. В указатель не входят внутренние вспомогательные объекты и автоматически созданные методы классов данных.
 
@@ -312,7 +312,10 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.sugeno_batches.SugenoBatchTrace`                              | [sugeno-batches, блок 1](sugeno-batches.md)                                                                                |
 | `fuzzyroutines.temporal.EvaluateRelativeQuantifier`                          | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
 | `fuzzyroutines.temporal.GradeObservation`                                    | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
+| `fuzzyroutines.temporal.GradeObservation.__init__`                           | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
 | `fuzzyroutines.temporal.RelativeQuantifier`                                  | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
+| `fuzzyroutines.temporal.RelativeQuantifier.__call__`                         | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
+| `fuzzyroutines.temporal.RelativeQuantifier.__init__`                         | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
 | `fuzzyroutines.temporal.TemporalQuantifierResult`                            | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
 | `fuzzyroutines.temporal.TemporalQuantifierResult.durationCoverage`           | [temporal, блок 1](../api/modern/temporal.md)                                                                              |
 | `fuzzyroutines.temporal.TemporalQuantifierResult.eligibleFraction`           | [temporal, блок 1](../api/modern/temporal.md)                                                                              |

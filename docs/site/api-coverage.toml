@@ -368,6 +368,7 @@ mode = "exports"
 module = "fuzzyroutines.temporal"
 source = "fuzzyroutines/temporal.py"
 mode = "authored"
+includeSpecialMethods = true
 
 [[surfaces]]
 module = "fuzzyroutines.scale_fitting"
