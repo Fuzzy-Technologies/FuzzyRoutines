@@ -6,6 +6,7 @@
 """Analytical and boundary contracts for scalar temporal relative quantification."""
 
 import sys
+from collections import UserString
 from fractions import Fraction
 
 import pytest
@@ -250,3 +251,6 @@ def test_InvalidStructuredInputsAreRejected():
 
     with pytest.raises(InvalidParameterError, match="interpolation"):
         RelativeQuantifier(((0, 0), (1, 1)), interpolation="nearest")
+
+    with pytest.raises(InvalidParameterError, match="interpolation"):
+        RelativeQuantifier(((0, 0), (1, 1)), interpolation=UserString("linear"))

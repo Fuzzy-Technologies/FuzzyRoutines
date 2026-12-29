@@ -94,7 +94,7 @@ class RelativeQuantifier:
 
         _CheckSequence(knots, "knots")
 
-        if interpolation not in ("linear", "step"):
+        if type(interpolation) is not str or interpolation not in ("linear", "step"):
             raise InvalidParameterError("interpolation must be 'linear' or 'step'")
 
         pairs: list[tuple[Fraction, Fraction]] = []
