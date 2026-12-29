@@ -115,16 +115,26 @@ def test_PagesSiteKeepsInteractionsLocal(locale):
     assert "http://" not in pageText.lower()
 
 
-def test_PagesSiteSeparatesImplementedBehaviorFromRoadmap():
-    """Verify that pages site separates implemented behavior from roadmap."""
+@pytest.mark.parametrize("locale", LOCALES)
+def test_LandingInstallationPointsOnlyToThePinnedRelease(locale):
+    """Keep both installation steps focused on the package users will install."""
 
-    pageText = (SITE_ROOT / "index.html").read_text(encoding="utf-8")
+    markup = LandingPath(locale).read_text(encoding="utf-8")
+    start = markup.split('<section id="start"', 1)[1]
+    intro, command = start.split('<code id="install-command">', 1)
+    pin = re.match(r"python -m pip install fuzzyroutines==(\d+\.\d+\.\d+)</code>", command)
+    assert pin, "The installation command must pin a stable FuzzyRoutines release"
+    version = pin.group(1)
+    install = PageParser()
+    install.feed(intro)
 
-    assert 'data-status="implemented"' in pageText
-    assert 'data-status="roadmap"' in pageText
-    assert "Implemented in 2.0" in pageText
-    assert "Future work" in pageText
-    assert "current-status.md" in pageText
+    assert install.links == [f"https://pypi.org/project/fuzzyroutines/{version}/"]
+    assert f"FuzzyRoutines {version}" in intro
+    assert "/latest/" not in intro
+    assert 'data-status="implemented"' in markup
+    assert 'data-status="roadmap"' not in markup
+    assert "/api/versions/" not in markup
+    assert "current-status.md" not in markup
 
 
 @pytest.mark.parametrize("locale", LOCALES)
