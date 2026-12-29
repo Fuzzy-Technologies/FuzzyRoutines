@@ -5777,27 +5777,13 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+sourceHash = "sha256:478041c30dc552753c8f7a2e5e619b2ee323570fd3abe561720916d5a574b205"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "review"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+sourceHash = "sha256:478041c30dc552753c8f7a2e5e619b2ee323570fd3abe561720916d5a574b205"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -9462,6 +9448,78 @@ reviewedSourceHash = "sha256:1705e67376da7194ab5fb2114160f4f1791bb32d13cb3452558
 reviewedTranslationHash = "sha256:17e64147c166ab1a1e3368e57191d61c15674834470b295a7abca697944c9f87"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.339 publication review)"
 reviewedAt = "2026-12-29T21:37:53Z"
+
+[[units]]
+id = "module:fuzzyroutines.factor_evidence"
+kind = "module"
+sourcePath = "fuzzyroutines/factor_evidence.py"
+sourceHash = "sha256:193fd001e893803cbe740074457efb87c668a0e0940c966727485063b5eb1b82"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.factor_evidence.md"
+sourceHash = "sha256:193fd001e893803cbe740074457efb87c668a0e0940c966727485063b5eb1b82"
+
+[[units]]
+id = "page:api.modern.factor-evidence"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/factor-evidence.md"
+sourceHash = "sha256:e7961da7246bc9eabdcf4757c438e818816fc729653dcc7b10d258f30c3bb79f"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/site/content/ru/api/modern/factor-evidence.md"
+sourceHash = "sha256:e7961da7246bc9eabdcf4757c438e818816fc729653dcc7b10d258f30c3bb79f"
+
+[[units]]
+id = "symbol:fuzzyroutines.factor_evidence.FactorContribution"
+kind = "symbol"
+sourcePath = "fuzzyroutines/factor_evidence.py"
+sourceHash = "sha256:7d150f0e0ffd5acba20441bca7e6a0fdac321f2e177ffecabcfce5111a6b9cd8"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.factor_evidence.FactorContribution.md"
+sourceHash = "sha256:7d150f0e0ffd5acba20441bca7e6a0fdac321f2e177ffecabcfce5111a6b9cd8"
+
+[[units]]
+id = "symbol:fuzzyroutines.factor_evidence.FactorEvidence"
+kind = "symbol"
+sourcePath = "fuzzyroutines/factor_evidence.py"
+sourceHash = "sha256:6992adccd002de279eb592be7bb8452554ae630b1eda5d35c2a29748a9326565"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.factor_evidence.FactorEvidence.md"
+sourceHash = "sha256:6992adccd002de279eb592be7bb8452554ae630b1eda5d35c2a29748a9326565"
+
+[[units]]
+id = "symbol:fuzzyroutines.factor_evidence.FactorSummary"
+kind = "symbol"
+sourcePath = "fuzzyroutines/factor_evidence.py"
+sourceHash = "sha256:9b338f8ee0051779f287c9296b6ffce6c5b3fa8ff637a29b007b3644d7084cd4"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.factor_evidence.FactorSummary.md"
+sourceHash = "sha256:9b338f8ee0051779f287c9296b6ffce6c5b3fa8ff637a29b007b3644d7084cd4"
+
+[[units]]
+id = "symbol:fuzzyroutines.factor_evidence.SummarizeFactors"
+kind = "symbol"
+sourcePath = "fuzzyroutines/factor_evidence.py"
+sourceHash = "sha256:74ba5f78e26060ecd6b9f22818cfac787c1f10302ee34ddbb0c5ab040a86f694"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "review"
+path = "docs/i18n/symbols/ru/fuzzyroutines.factor_evidence.SummarizeFactors.md"
+sourceHash = "sha256:74ba5f78e26060ecd6b9f22818cfac787c1f10302ee34ddbb0c5ab040a86f694"
 
 [[units]]
 id = "module:fuzzyroutines.composition"
