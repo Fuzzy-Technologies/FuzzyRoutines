@@ -51,7 +51,7 @@ SPDX-License-Identifier: Apache-2.0
     <p class="eyebrow">Python · Fuzzy mathematics · Open source</p>
     <p class="hero-lead"><strong>Turn measurements into interpretable grades</strong> with membership functions, fuzzy sets and linguistic scales. Build models for expert systems, risk assessment and engineering decisions.</p>
     <p class="quiet">CPython 3.13–3.14 · Typed scalar API · No mandatory NumPy dependency · Apache-2.0</p>
-    <p class="release-note" data-status="implemented"><strong>FuzzyRoutines 2.1.0</strong> includes the historical scale factory, linguistic encoding, Mamdani/Sugeno inference, optional NumPy batches and neural examples. <a href="https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/">Current agent guide and examples →</a></p>
+    <p class="release-note" data-status="implemented"><strong>FuzzyRoutines 2.2.339</strong> adds portable JSON and YAML projects, command-line inference, rule diagnostics, plots and NumPy batches for Sugeno models. <a href="https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/">Current agent guide and examples →</a></p>
     <div class="hero-actions">
       <a class="button-neon" href="#start">Try an example</a>
       <a class="button-neon" href="https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/">Explore the latest API docs</a>
@@ -64,10 +64,10 @@ SPDX-License-Identifier: Apache-2.0
     <p>How well does a room temperature of <strong>24 °C</strong> fit the idea of “comfortable”? Define full comfort at 22 °C, decreasing to zero at 16 and 28 °C, then evaluate the measurement.</p>
     <h3>1 · Install</h3>
     <p>Use Python 3.13 or 3.14 in your project environment.</p>
-    <p class="release-note">Install <strong><a href="https://pypi.org/project/fuzzyroutines/2.1.0/">FuzzyRoutines 2.1.0 from PyPI</a></strong> to reproduce this example. The hosted <code>/latest/</code> guides can change; see the <a href="https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/">documentation version guide</a> for matching tagged sources.</p>
+    <p class="release-note">Install <strong><a href="https://pypi.org/project/fuzzyroutines/2.2.339/">FuzzyRoutines 2.2.339 from PyPI</a></strong> to reproduce this example. The hosted <code>/latest/</code> guides can change; see the <a href="https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/">documentation version guide</a> for matching tagged sources.</p>
     <div class="code-block">
       <div class="code-toolbar"><span>Terminal</span><button class="copy-button" type="button" data-copy-target="install-command" aria-label="Copy installation command" hidden>Copy</button></div>
-      <pre tabindex="0" aria-label="Installation command"><code id="install-command">python -m pip install fuzzyroutines==2.1.0</code></pre>
+      <pre tabindex="0" aria-label="Installation command"><code id="install-command">python -m pip install fuzzyroutines==2.2.339</code></pre>
     </div>
     <h3>2 · Run the example</h3>
     <p>Save this as <code>comfort.py</code> and run <code>python comfort.py</code>.</p>
@@ -160,7 +160,7 @@ Comfort membership: 0.667</code></pre>
     <details id="status">
       <summary>Scope and compatibility</summary>
       <p data-status="implemented"><strong>Implemented in 2.0</strong>: the modern scalar API and historical compatibility facade, with explicit validation and documented numerical corrections.</p>
-      <p data-status="roadmap"><strong>Future work</strong>: additional defuzzification methods, executable convexity queries, symmetric difference and free-threaded Python support remain outside the 2.1 scope.</p>
+      <p data-status="roadmap"><strong>Future work</strong>: executable convexity queries, symmetric difference and free-threaded Python support remain outside the 2.2 scope.</p>
     </details>
   </section>
   <footer class="site-footer">

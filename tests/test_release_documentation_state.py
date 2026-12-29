@@ -25,7 +25,7 @@ MIGRATION_PATHS = (
 )
 PYPI_RELEASE = "https://pypi.org/project/fuzzyroutines/2.0.0/"
 GITHUB_RELEASE = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.0.0"
-PUBLISHED_VERSION = "2.1.0"
+PUBLISHED_VERSION = "2.2.339"
 
 
 def test_ReadmeLinksRemainUsableFromThePackageIndex():
@@ -53,17 +53,30 @@ def test_ProductEntryPointsInstallThePublishedVersion(relativePath):
 
 
 @pytest.mark.parametrize("relativePath", ("README.md", "docs/llms.txt"))
-def test_AgentDiscoveryMatchesReleaseTag(relativePath):
-    """Link to the exact guide and executable even when the hosted site moves."""
+def test_AgentDiscoveryLinksCurrentGuideAndTaggedRecipe(relativePath):
+    """Keep live installation guidance separate from the reproducible executable."""
 
     text = (ROOT / relativePath).read_text(encoding="utf-8")
-    prefix = f"https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v{PUBLISHED_VERSION}/"
-    for target in ("docs/site/content/en/agent-quickstart.md", "examples/agent_recipe.py"):
-        assert f"]({prefix}{target})" in text and (ROOT / target).is_file()
+    guide = "https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/"
+    recipe = f"https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v{PUBLISHED_VERSION}/examples/agent_recipe.py"
+    assert f"]({guide})" in text and (ROOT / "docs/site/content/en/agent-quickstart.md").is_file()
+    assert f"]({recipe})" in text and (ROOT / "examples/agent_recipe.py").is_file()
+
+
+def test_ProjectArtworkIsReusableAcrossVersions():
+    """Keep the original wide and square artwork discoverable from the README."""
+
+    directory = ROOT / "docs/assets/promo"
+    names = {f"FTech-card-FuzzyRoutines-{shape}.{extension}" for shape in ("4", "4a") for extension in ("gif", "png", "mp4")}
+    assert names <= {item.name for item in directory.iterdir() if item.is_file()}
+    assert not list(directory.glob("*.zip"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert 'src="https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/master/docs/assets/promo/FTech-card-FuzzyRoutines-4.gif"' in readme
+    assert "https://github.com/Fuzzy-Technologies/FuzzyRoutines/tree/master/docs/assets/promo" in readme
 
 
 @pytest.mark.parametrize("locale", ("en", "ru"))
-@pytest.mark.parametrize("installedVersion", ("2.1.0", "2.0.0", "2.1.0rc1"))
+@pytest.mark.parametrize("installedVersion", (PUBLISHED_VERSION, "2.1.0", "2.2.dev339", "2.2.339rc1"))
 def test_BatchGuideChecksTheInstalledCandidateBeforeUsingItsApi(locale, installedVersion, monkeypatch):
     """Exercise the copyable version guard against the candidate and wrong versions."""
 
@@ -74,12 +87,12 @@ def test_BatchGuideChecksTheInstalledCandidateBeforeUsingItsApi(locale, installe
     guardIndex = commands.index(guard)
     installIndex = next(index for index, command in enumerate(commands) if command[:4] == ["python", "-m", "pip", "install"])
     assert installIndex < guardIndex, "Check the package that was just installed"
-    assert commands[installIndex][4:] == ["fuzzyroutines[numpy]==2.1.0"]
+    assert commands[installIndex][4:] == [f"fuzzyroutines[numpy]=={PUBLISHED_VERSION}"]
     assert "-I" in guard, "A checkout must not shadow the installed candidate"
     monkeypatch.setattr(importlib.metadata, "version", lambda package: installedVersion)
     with pytest.raises(SystemExit) as outcome:
         exec(guard[guard.index("-c") + 1], {})  # noqa: S102 - Execute the reviewed local documentation fixture.
-    assert (outcome.value.code == 0) == (installedVersion == "2.1.0"), "Only the documented exact candidate may proceed"
+    assert (outcome.value.code == 0) == (installedVersion == PUBLISHED_VERSION), "Only the documented exact candidate may proceed"
     canonical = (ROOT / "docs/site/content/en/guides/numpy-batches.md").read_text(encoding="utf-8")
     assert ProtectedPageParts(text) == ProtectedPageParts(canonical), "Translations must preserve executable and mathematical fragments"
 

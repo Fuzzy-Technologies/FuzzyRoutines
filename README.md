@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/master/docs/site/content/en/assets/brand/fuzzyroutines-alice.png" alt="Alice in the Fuzzy Technologies research laboratory" width="640">
+  <img src="https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/master/docs/assets/promo/FTech-card-FuzzyRoutines-4.gif" alt="FuzzyRoutines laboratory with a Sugeno response surface" width="800">
 </p>
 
 # FuzzyRoutines
@@ -18,7 +18,7 @@ Classify measurements, combine fuzzy criteria, inspect sets and explain results.
 [Latest English documentation](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/) ·
 [Актуальная документация](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/)
 
-The 2.2 candidate supports CPython 3.13 and 3.14. CPython 3.15 remains experimental.
+FuzzyRoutines 2.2.339 supports CPython 3.13 and 3.14. CPython 3.15 remains experimental.
 
 ## Find the guide for your installation
 
@@ -27,15 +27,15 @@ open `fuzzyroutines/offline/quick-start.en.md` or `quick-start.ru.md` with
 `importlib.resources`. These guides, API lookup and runnable scalar examples
 match the installed version, including candidates. The hosted `/latest/`
 documentation can change. The PyPI instructions below reproduce the published
-2.1.0 release.
+2.2.339 release.
 
 ## Try it: is 24 °C comfortable or warm?
 
-Install [FuzzyRoutines 2.1.0 from PyPI](https://pypi.org/project/fuzzyroutines/2.1.0/)
+Install [FuzzyRoutines 2.2.339 from PyPI](https://pypi.org/project/fuzzyroutines/2.2.339/)
 to reproduce this example:
 
 ```console
-python -m pip install fuzzyroutines==2.1.0
+python -m pip install fuzzyroutines==2.2.339
 ```
 
 ```python
@@ -63,52 +63,54 @@ These illustrative thresholds define the model. Membership grades describe how
 well the measurement fits each concept; they are not probabilities and need not
 sum to one. The two terms do not cover every temperature.
 
-![Comfort and Warm at 24 °C](https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.1.0/docs/site/content/en/assets/figures/temperature.svg)
+![Comfort and Warm at 24 °C](https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.2.339/docs/site/content/en/assets/figures/temperature.svg)
 
 ## Use with your AI assistant
 
 Copy this request:
 
-> Use FuzzyRoutines 2.1.0 and its modern Python API to classify a 24 °C
-> measurement. Verify Python, install exactly 2.1.0 from PyPI, and check the
+> Use FuzzyRoutines 2.2.339 and its modern Python API to classify a 24 °C
+> measurement. Verify Python, install exactly 2.2.339 from PyPI, and check the
 > installed package version. Run the example and check Comfort = 2/3, Warm = 0.125,
 > selected label = Comfort. Return the code and observed values. Explain the
 > chosen thresholds and distinguish membership grades from probabilities.
 > If Python execution is unavailable, label the output as expected.
 
-[Agent Quick Start for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/agent-quickstart.md) · [Example for 2.1.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/examples/agent_recipe.py)
+[Current Agent Quick Start](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/) · [Example for 2.2.339](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/agent_recipe.py)
 
 [Current quick start](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/quick-start/) ·
 [Current agent guide and capability map](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/)
 
 ## Explore a useful scenario
 
-These guides and the compatibility notes come from the `v2.1.0` tag.
+These guides and the compatibility notes come from the `v2.2.339` tag.
 
-| Goal                              | Start here                                                                                                                               |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Classify a measurement            | [Temperature example](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/guides/temperature.md)        |
-| Choose membership curves          | [Membership gallery](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/guides/membership-families.md) |
-| Combine criteria, inspect results | [Worked examples](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/site/content/en/guides/index.md)                  |
-| Maintain existing 1.x software    | [Compatibility and migration](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/COMPATIBILITY.md)                     |
+| Goal                              | Start here                                                                                                                                 |
+|-----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Classify a measurement            | [Temperature example](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/site/content/en/guides/temperature.md)        |
+| Choose membership curves          | [Membership gallery](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/site/content/en/guides/membership-families.md) |
+| Combine criteria, inspect results | [Worked examples](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/site/content/en/guides/index.md)                  |
+| Maintain existing 1.x software    | [Compatibility and migration](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/COMPATIBILITY.md)                     |
 
-## Explore 2.1 features
+## Explore 2.2 workflows
 
-FuzzyRoutines 2.1 adds the historical Universal Fuzzy Scale factory,
-linguistic encodings, traced Mamdani and Sugeno inference, explicit NumPy
-batches and optional CPU neural examples. The scalar core keeps zero mandatory
-runtime dependencies.
+Save a model and its inputs in JSON or YAML, run an inference from the
+command line and plot the rules that contributed to the result. Inspect rule
+coverage, compare named outputs or evaluate supported Sugeno models in
+NumPy batches. The scalar core has no mandatory runtime dependencies.
 
-See the [2.1.0 release notes](https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.1.0)
-and the [documentation sources tagged `v2.1.0`](https://github.com/Fuzzy-Technologies/FuzzyRoutines/tree/v2.1.0/docs/site/content)
-for material tied to this release.
+Try the [fan controller](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/workflows.yaml)
+with the [step-by-step guide](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/master/docs/release-notes-2.2.0.md).
+See the [2.2.339 release](https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.2.339)
+for the verified distributions and checksums.
 
 ## Learn more
 
 - [Latest API reference](https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/api/)
-- [2.1.0 mathematical contracts](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/MATHEMATICAL_MODEL.md)
+- [2.2.339 mathematical contracts](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/MATHEMATICAL_MODEL.md)
 - [2.1.0 benchmarks and their limits](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/docs/performance/installed-batch-results.md)
-- [Changelog at `v2.1.0`](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/CHANGELOG.md)
+- [Changelog](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/master/CHANGELOG.md)
+- [Project artwork in PNG, GIF and MP4](https://github.com/Fuzzy-Technologies/FuzzyRoutines/tree/master/docs/assets/promo)
 
 The hosted `/latest/` reference follows the approved default branch and can
 change. Use the [documentation version guide](https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/)
@@ -121,4 +123,4 @@ For work on the development branch, follow the
 
 ## License
 
-[Apache-2.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/LICENSE). Preserve the license and [NOTICE](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/NOTICE).
+[Apache-2.0](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/LICENSE). Preserve the license and [NOTICE](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/NOTICE).

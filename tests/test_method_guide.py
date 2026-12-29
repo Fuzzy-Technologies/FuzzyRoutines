@@ -110,4 +110,4 @@ def test_WorkflowRoutes():
         for name in ("workflow-scenario-map", "portable-workflows", "advanced-workflows"):
             recipe = "docs/recipes/" + name + suffix
             assert (_ROOT / recipe).is_file()
-            assert "/blob/develop/" + recipe + ")" in page
+            assert "/blob/v2.2.339/" + recipe + ")" in page

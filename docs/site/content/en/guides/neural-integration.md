@@ -45,24 +45,25 @@ levels on held-out data; they do not establish that fuzzy inputs improve accurac
 
 ## Run the complete experiment
 
-Use a checkout containing the 2.1 example. Install the matching 2.1 package into
-an isolated environment; the script verifies that it imports the installed
-package. The following commands target a Linux CPU environment:
+Use a checkout of `v2.2.339` and install the matching PyPI package into an
+isolated environment. The script verifies that it imports the installed package.
+These commands target a Linux CPU environment.
 
 ```bash
 python -m venv .venv-neural
 . .venv-neural/bin/activate
-python -m pip install .
+python -m pip install fuzzyroutines==2.2.339
 python -m pip install --index-url https://download.pytorch.org/whl/cpu -r examples/neural/requirements.txt
 python -I examples/neural/run.py --verify-installed --output neural-report.json
 ```
 
-[The complete source](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/neural/run.py)
+[The complete source](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/neural/run.py)
 generates observations, trains four networks and writes JSON to stdout and the
 requested file. It needs no Docker, GPU, downloaded dataset or pretrained model.
 PyTorch is an optional example dependency, pinned to 2.14.1; importing
-FuzzyRoutines does not import it. The recorded run used CPython 3.14.8,
-PyTorch 2.14.1+cpu, Linux x86_64, float64 and one CPU thread. A repeat took
+FuzzyRoutines does not import it. The reference report was recorded using
+FuzzyRoutines from source with CPython 3.14.8, PyTorch 2.14.1+cpu,
+Linux x86_64, float64 and one CPU thread. A repeat took
 about 21 seconds on the development host; the first cold run took 86 seconds.
 These timings exclude installation and are not performance guarantees.
 
@@ -145,7 +146,7 @@ raw and centroid networks have 337 parameters and the full-grade network has 465
 
 The JSON records split identities, a dataset SHA-256, example-source SHA-256,
 environment, learning curves, checkpoints and held-out predictions. The
-[reference report](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/neural/reference.json)
+[reference report](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/neural/reference.json)
 gives the following results for this one fixed experiment:
 
 | Input representation    | Centroid-target RMSE | Continuous-score RMSE | Decoded label accuracy |

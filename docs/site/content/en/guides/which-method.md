@@ -94,12 +94,17 @@ combining partial means.
 
 ## Ten executable workflows {#ten-workflows}
 
-Open the [workflow map](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/workflow-scenario-map.md) with matching 2.2 candidate source and
-package. Use the `config` extra for JSON, add `yaml` for YAML and `plot`
-for figures.
+Open the [workflow map](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/recipes/workflow-scenario-map.md) and run the workflows from a checkout of `v2.2.339` with the matching
+PyPI package installed. The tagged recipe pages retain their pre-release
+wording. Use `config` for JSON, `yaml` for YAML, `plot` for figures and
+`numpy` for batch processing.
 
-[Workflows 1–6](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/portable-workflows.md) start with a measurement and end with a sensor comparison.
-[Workflows 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.md) reuse the observations and project.
+```bash
+python -m pip install 'fuzzyroutines[config,yaml,plot,numpy]==2.2.339'
+```
+
+[Workflows 1–6](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/recipes/portable-workflows.md) start with a measurement and end with a sensor comparison.
+[Workflows 7–10](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/docs/recipes/advanced-workflows.md) reuse the observations and project.
 
 1. At 24 °C the grade for `Comfort` is `2/3`.
 2. At 65 out of 100 the maximum `0.4` falls below `0.45`. Retain the grades and leave the observation unlabelled.

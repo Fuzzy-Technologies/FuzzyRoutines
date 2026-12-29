@@ -110,8 +110,8 @@ python -I examples/guide.py --scenario centroid
 соответствующий результат не определён. Методы максимумов требуют, чтобы
 положительный максимум достигался.
 
-Запустите [сравнение через публичный API](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/defuzzification.py)
-с установленным пакетом из соответствующей разрабатываемой версии.
+Запустите [сравнение через публичный API](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/defuzzification.py)
+из рабочей копии тега `v2.2.339` с установленным пакетом FuzzyRoutines 2.2.339.
 Дополнение `plot` позволяет пересоздать SVG в существующем каталоге.
 
 ```bash
@@ -120,10 +120,10 @@ python -I examples/defuzzification.py --figures docs/site/content/en/assets/figu
   --project examples/defuzzification_project.json --overwrite
 ```
 
-В [переносимом проекте](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/defuzzification_project.json)
+В [переносимом проекте](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/defuzzification_project.json)
 тот же асимметричный профиль задаёт одно правило. При `load = 0.5`
-степень его активации равна единице. Используйте разрабатываемую версию калькулятора с
-дополнением `config`. Для первого профиля выберите модель `centroid`,
+степень его активации равна единице. Для запуска калькулятора с этим проектом установите
+дополнение `config`. Для первого профиля выберите модель `centroid`,
 `bisector`, `som`, `mom` или `lom`. Модель `tied-mom` возвращает середину
 промежутка с нулевой степенью принадлежности. Для метода центра тяжести интервал
 и параметры интегрирования хранятся в `centroid`. У альтернативных

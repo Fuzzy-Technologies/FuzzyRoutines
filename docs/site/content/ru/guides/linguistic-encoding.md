@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Лингвистические входы и численные прогнозы {#linguistic-inputs-and-numeric-predictions}
 
 Лингвистический уровень, вектор степеней принадлежности и численный представитель
-содержат разную информацию. `LinguisticCodec` из API 2.1 явно задаёт эти
+содержат разную информацию. `LinguisticCodec`, добавленный в API 2.1, явно задаёт эти
 преобразования и не требует библиотеки нейросетей. Он обрабатывает по одному
 наблюдению; преобразование кортежей в массивы или тензоры выполняет приложение.
 
@@ -129,12 +129,12 @@ print(representative, aggregateCentroid)
 
 ## Воспроизведение графика {#reproduce-the-figure}
 
-Установите пакет соответствующей версии 2.1 и фиксированные зависимости из
-`docs/requirements-plots.txt`, затем выполните:
+В рабочей копии тега `v2.2.339` установите FuzzyRoutines 2.2.339 и зависимости,
+версии которых указаны в `docs/requirements-plots.txt`. Затем запустите генератор.
 
 ```bash
-python -m tools.generate_encoding_figure --output-directory docs/site/content/en/assets/figures
-python -m tools.generate_encoding_figure --output-directory docs/site/content/en/assets/figures --check
+python -I tools/generate_encoding_figure.py --output-directory docs/site/content/en/assets/figures
+python -I tools/generate_encoding_figure.py --output-directory docs/site/content/en/assets/figures --check
 ```
 
 Координаты кривых вычисляются публичным скалярным API. Оба итоговых значения

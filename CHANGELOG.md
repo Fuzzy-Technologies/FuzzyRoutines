@@ -19,6 +19,26 @@ floor and helper-import changes justify the
 
 ## Minor 2.2
 
+### Patch 339 — v2.2.339 — 2026-12-29
+
+#### Digest
+
+Published [FuzzyRoutines 2.2.339](https://pypi.org/project/fuzzyroutines/2.2.339/)
+from [build 339](https://github.com/Fuzzy-Technologies/FuzzyRoutines/actions/runs/52484839217).
+This release brings project files, CLI evaluation, scientific plots, rule
+diagnostics and Sugeno batches to CPython 3.13 and 3.14.
+
+#### Fixed
+
+- Run the Git Bash tests with the selected Python interpreter and keep
+  archive test paths within the Windows path limit.
+
+#### Changed
+
+- Updated online installation commands and citation metadata after
+  [qualification](docs/release-readiness.md). The published files retain
+  their verified hashes.
+
 ### Patch 0 — v2.2.dev0 — 2026-12-28
 
 #### Digest

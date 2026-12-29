@@ -124,11 +124,12 @@ $0.75\cdot0.125+0.25\cdot0.625=0.25$. Контурные столбцы пока
 В трассировке каждого правила доступны `consequentValue`,
 `normalizedStrength` и `contribution`.
 
-Полный [пример мониторинга](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/inference.py)
-запускается после установки пакета соответствующей версии 2.1 с этим API:
+Полный [пример мониторинга](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/inference.py)
+запускается из рабочей копии тега `v2.2.339` с установленным пакетом
+FuzzyRoutines 2.2.339.
 
 ```bash
-python examples/inference.py
+python -I examples/inference.py
 ```
 
 Он проверяет три независимо рассчитанных эталонных значения и печатает JSON

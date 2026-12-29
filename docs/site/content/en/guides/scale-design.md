@@ -59,8 +59,8 @@ can also miss a narrow weak-coverage region between adjacent samples.
 
 ## Reproduce the comparison {#reproduce}
 
-Run the [executable comparison](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/scale_design.py)
-from the repository root with the reviewed 2.2 package installed. The command
+Run the [executable comparison](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/scale_design.py)
+from the root of a `v2.2.339` checkout with FuzzyRoutines 2.2.339 installed. The command
 prints the original score, the ordered grades and the policy decisions as JSON.
 Add the `plot` extra to regenerate the three figures in an existing directory.
 
@@ -76,12 +76,12 @@ python -I examples/scale_design.py --figures .
 [![Point-defined memberships with a gap between Low and Med](../assets/figures/scale-design-points.svg)](../assets/figures/scale-design-points.svg)
 
 All three figures use `ExportMembershipPlot` with the same window and sample
-count. The [v1 project](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/scale_design_project.json)
+count. The [v1 project](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/scale_design_project.json)
 contains the historical scale, an analytical representation of the linear
 partition and the three point-defined terms. The latter use zero extension
 outside their knots. At `0.17136488563972438` the point-defined scale has
-no match because all three grades are zero. Use the development calculator
-with the `config` and `plot` extras to reproduce the three designs.
+no match because all three grades are zero. Use the `config` and `plot` extras
+to reproduce the three designs.
 
 ```bash
 fuzzyroutines plot --project examples/scale_design_project.json --plot historical --output historical.svg

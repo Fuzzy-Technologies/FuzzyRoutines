@@ -17,12 +17,12 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Запрос для помощника
 
-> Прочитай <https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/agent-quickstart/>. Сначала проверь версию Python, установи именно FuzzyRoutines 2.1.0 из PyPI и запусти примеры из тега `v2.1.0`: создай историческую Универсальную нечёткую шкалу и классифицируй условные оценки риска. Покажи версию пакета, входные данные, пять степеней принадлежности, выбранную метку или факт отказа от классификации и результаты численных проверок. Если доступно построение графиков, сохрани график без графического интерфейса. Объясни слабое покрытие около 0.17 и отличие степеней принадлежности от вероятностей. Если выполнить код негде, приведи команды и пометь результаты как ожидаемые.
+> Прочитай <https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/ru/agent-quickstart/>. Сначала проверь версию Python, установи именно FuzzyRoutines 2.2.339 из PyPI и запусти примеры из тега `v2.2.339`: создай историческую Универсальную нечёткую шкалу и классифицируй условные оценки риска. Покажи версию пакета, входные данные, пять степеней принадлежности, выбранную метку или факт отказа от классификации и результаты численных проверок. Если доступно построение графиков, сохрани график без графического интерфейса. Объясни слабое покрытие около 0.17 и отличие степеней принадлежности от вероятностей. Если выполнить код негде, приведи команды и пометь результаты как ожидаемые.
 
 ## Версии и возможности
 
-Руководство использует [опубликованную версию 2.1.0](https://pypi.org/project/fuzzyroutines/2.1.0/)
-на CPython **3.13 или 3.14**. Автономный скрипт из тега `v2.1.0` не импортирует
+Руководство использует [опубликованную версию 2.2.339](https://pypi.org/project/fuzzyroutines/2.2.339/)
+на CPython **3.13 или 3.14**. Автономный скрипт из тега `v2.2.339` не импортирует
 модули из репозитория. Установленная версия записывается в поле `environment`
 в JSON. Содержимое `/latest/` может обновляться; для воспроизведения прежних
 результатов используйте [указатель версий документации](https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/).
@@ -34,18 +34,18 @@ SPDX-License-Identifier: Apache-2.0
 | Операции нечёткой логики    | `TNormPolicy`, `SNormPolicy`, `NegationPolicy`, операции над множествами | [Операторы](guides/operators.md)                                    |
 | Срезы и численный результат | `AlphaCut`, `SampleAlphaCut`, `Centroid`                                 | [Альфа-срезы](guides/alpha-cuts.md), [центроид](guides/centroid.md) |
 
-**Дополнительные возможности 2.1:** для перечисленных API нужен пакет
-соответствующей версии. Скалярное ядро не требует внешних зависимостей.
+Перечисленные ниже API доступны в FuzzyRoutines 2.2.339.
+Скалярное ядро не требует внешних зависимостей.
 
-| Возможность                              | Интерфейс или область применения в 2.1                                                                                                                                                       | Руководство                                                                                                                                                                                          |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Готовая историческая шкала               | `CreateUniversalFuzzyScale`, `UniversalFuzzyScalePolicy`, `UniversalFuzzyScaleDomains`: исходные термы, коэффициенты, выбор последнего точного максимума и области интегрирования центроидов | [Универсальная нечёткая шкала](guides/universal-fuzzy-scale.md)                                                                                                                                      |
-| Явное лингвистическое кодирование        | `LinguisticCodec`: центроиды термов, упорядоченные векторы принадлежности, декодирование числа и взвешенное среднее представителей                                                           | [Контракты кодирования](guides/linguistic-encoding.md)                                                                                                                                               |
-| Объяснимый вывод по правилам             | `fuzzyroutines.inference`: `MamdaniModel` и `SugenoModel` нулевого/первого порядка, явные операторы, области, ошибки и трассировка правил                                                    | [Правила, формулы и схемы этапов](guides/inference.md)                                                                                                                                               |
-| Необязательные пакетные вычисления NumPy | `fuzzyroutines.batches.EvaluateMembershipBatch` и `FuzzifyBatch`, явный выбор `backend="numpy"`; дополнительная зависимость `numpy`                                                          | [Формы массивов и ограничения](guides/numpy-batches.md)                                                                                                                                              |
-| Входы и выходы нейросети                 | Пример на PyTorch для CPU в репозитории: сравнение исходных координат, центроидов термов и полных векторов принадлежности; отдельный выходной блок предсказывает степени принадлежности      | [Пример и сравнение представлений](guides/neural-integration.md)                                                                                                                                     |
-| Дифференцируемая модель Сугено           | Прототип нулевого/первого порядка в репозитории, проверка градиентов и сравнение на отложенной выборке; **публичного API для тензорных вычислений в 2.1 нет**                                | [Эксперимент и решение](guides/differentiable-sugeno.md)                                                                                                                                             |
-| Языки главной страницы проекта           | Страницы сайта, не зависящие от установленного пакета                                                                                                                                        | [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/)                                                                    |
+| Возможность                              | Интерфейс или область применения                                                                                                                                                             | Руководство                                                                                                                       |
+|------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| Готовая историческая шкала               | `CreateUniversalFuzzyScale`, `UniversalFuzzyScalePolicy`, `UniversalFuzzyScaleDomains`: исходные термы, коэффициенты, выбор последнего точного максимума и области интегрирования центроидов | [Универсальная нечёткая шкала](guides/universal-fuzzy-scale.md)                                                                   |
+| Явное лингвистическое кодирование        | `LinguisticCodec`: центроиды термов, упорядоченные векторы принадлежности, декодирование числа и взвешенное среднее представителей                                                           | [Контракты кодирования](guides/linguistic-encoding.md)                                                                            |
+| Объяснимый вывод по правилам             | `fuzzyroutines.inference`: `MamdaniModel` и `SugenoModel` нулевого/первого порядка, явные операторы, области, ошибки и трассировка правил                                                    | [Правила, формулы и схемы этапов](guides/inference.md)                                                                            |
+| Необязательные пакетные вычисления NumPy | `fuzzyroutines.batches.EvaluateMembershipBatch` и `FuzzifyBatch`, явный выбор `backend="numpy"`; дополнительная зависимость `numpy`                                                          | [Формы массивов и ограничения](guides/numpy-batches.md)                                                                           |
+| Входы и выходы нейросети                 | Пример на PyTorch для CPU в репозитории: сравнение исходных координат, центроидов термов и полных векторов принадлежности; отдельный выходной блок предсказывает степени принадлежности      | [Пример и сравнение представлений](guides/neural-integration.md)                                                                  |
+| Дифференцируемая модель Сугено           | Прототип нулевого/первого порядка в репозитории, проверка градиентов и сравнение на отложенной выборке; **публичного API для тензорных вычислений в этой версии нет**                        | [Эксперимент и решение](guides/differentiable-sugeno.md)                                                                          |
+| Языки главной страницы проекта           | Страницы сайта, не зависящие от установленного пакета                                                                                                                                        | [English](https://fuzzy-technologies.github.io/FuzzyRoutines/), [Русский](https://fuzzy-technologies.github.io/FuzzyRoutines/ru/) |
 
 Степени принадлежности — не вероятности. Центроид терма — числовой представитель,
 а не обучаемый вес нейросети. `LinguisticCodec.AverageRepresentatives` усредняет
@@ -66,14 +66,15 @@ SPDX-License-Identifier: Apache-2.0
 В новом окружении выполните эти команды в Bash. Если версия Python не
 поддерживается, первая команда остановит цепочку до установки пакета. Перед
 вычислением степеней принадлежности скрипт проверит точную версию пакета.
+Передайте `--expect-version 2.2.339`, чтобы явно указать эту версию.
 
 ```bash
 python -c "import platform, sys; sys.exit(0 if platform.python_implementation() == 'CPython' and sys.version_info[:2] in ((3, 13), (3, 14)) else 'Use CPython 3.13 or 3.14.')" &&
-python -m pip install fuzzyroutines==2.1.0 &&
-curl -fLo agent_recipe.py https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.1.0/examples/agent_recipe.py &&
-python -I agent_recipe.py --expect-version 2.1.0 --output scale.json > scale.stdout.json &&
-python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --output risk.json > risk.stdout.json &&
-python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --output weak.json > weak.stdout.json
+python -m pip install fuzzyroutines==2.2.339 &&
+curl -fLo agent_recipe.py https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.2.339/examples/agent_recipe.py &&
+python -I agent_recipe.py --expect-version 2.2.339 --output scale.json > scale.stdout.json &&
+python -I agent_recipe.py --expect-version 2.2.339 --scenario risk --output risk.json > risk.stdout.json &&
+python -I agent_recipe.py --expect-version 2.2.339 --scenario risk --value 17 --output weak.json > weak.stdout.json
 ```
 
 При первом запуске для `x=0.2` степень принадлежности к терму **Low**
@@ -84,7 +85,7 @@ python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --ou
 составляет лишь около **0.00212959**, поэтому при пороге `0.1` шкала
 **не выбирает метку**.
 
-В [сравнении шкал для разрабатываемой версии](guides/scale-design.md#weak-winner) рассмотрены соседняя точка с малой максимальной степенью принадлежности, равенство степеней и разрыв покрытия.
+В [сравнении шкал](guides/scale-design.md#weak-winner) рассмотрены соседняя точка с малой максимальной степенью принадлежности, равенство степеней и разрыв покрытия.
 
 Команда выводит JSON в stdout, а с `--output` записывает тот же JSON в файл.
 В отчёте есть версии Python и пакета, нормализация, исходные коэффициенты,
@@ -111,9 +112,9 @@ python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --ou
 инструментов повторный запуск создаёт побайтово одинаковое изображение.
 
 ```bash
-curl -fLo requirements-plots.txt https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.1.0/docs/requirements-plots.txt &&
+curl -fLo requirements-plots.txt https://raw.githubusercontent.com/Fuzzy-Technologies/FuzzyRoutines/v2.2.339/docs/requirements-plots.txt &&
 python -m pip install -r requirements-plots.txt &&
-python -I agent_recipe.py --expect-version 2.1.0 --scenario risk --value 17 --plot risk.svg > plot.stdout.json
+python -I agent_recipe.py --expect-version 2.2.339 --scenario risk --value 17 --plot risk.svg > plot.stdout.json
 ```
 
 [![Исторические кривые и пять степеней принадлежности при 0.17: все значения ниже порога 0.1.](../en/assets/figures/agent-risk.svg)](../en/assets/figures/agent-risk.svg)

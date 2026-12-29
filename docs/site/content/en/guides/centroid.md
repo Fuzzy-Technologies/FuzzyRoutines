@@ -124,8 +124,8 @@ spacing supplies no interval widths. The atoms at `(0, 2, 10)` with grades
 Zero total mass or area leaves the corresponding result undefined. The
 maximum methods require an attained positive maximum.
 
-Run the [public API comparison](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/defuzzification.py)
-with the matching development package installed. The optional `plot` extra
+Run the [public API comparison](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/defuzzification.py)
+from a `v2.2.339` checkout with FuzzyRoutines 2.2.339 installed. The optional `plot` extra
 regenerates the SVGs in an existing directory.
 
 ```bash
@@ -134,9 +134,9 @@ python -I examples/defuzzification.py --figures docs/site/content/en/assets/figu
   --project examples/defuzzification_project.json --overwrite
 ```
 
-The [portable project](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/defuzzification_project.json)
+The [portable project](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/defuzzification_project.json)
 holds the same asymmetric output behind a rule that fires at strength one
-when `load = 0.5`. Use the development calculator with the `config` extra.
+when `load = 0.5`. Install the `config` extra to run the calculator with this project.
 Select `centroid`, `bisector`, `som`, `mom` or `lom` for the first profile,
 or `tied-mom` to reproduce the zero-membership midpoint. The centroid
 model stores its integration window and numerical policy under `centroid`.

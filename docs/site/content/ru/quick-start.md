@@ -19,15 +19,15 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
 
-Установите [FuzzyRoutines 2.1.0 из PyPI](https://pypi.org/project/fuzzyroutines/2.1.0/)
+Установите [FuzzyRoutines 2.2.339 из PyPI](https://pypi.org/project/fuzzyroutines/2.2.339/)
 и проверьте версию перед запуском примера:
 
 ```bash
-python -m pip install fuzzyroutines==2.1.0
-python -I -c "from importlib.metadata import version; print(version('fuzzyroutines'))"
+python -m pip install fuzzyroutines==2.2.339
+python -I -c "from importlib.metadata import version; installed = version('fuzzyroutines'); print(installed); raise SystemExit(0 if installed == '2.2.339' else 1)"
 ```
 
-Проверка должна вывести `2.1.0`. Содержимое `/latest/` может обновляться;
+Проверка должна вывести `2.2.339`. Содержимое `/latest/` может обновляться;
 для конкретного релиза используйте [указатель версий документации](https://fuzzy-technologies.github.io/FuzzyRoutines/api/versions/).
 [Опубликованная версия 2.0.0](https://pypi.org/project/fuzzyroutines/2.0.0/)
 и её [документация в теге](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.0.0/docs/site/content/ru/quick-start.md)
@@ -69,7 +69,7 @@ print(grades, result.selectedTerms[0].name)
 
 Перейдите к [девяти практическим сценариям](guides/index.md). Они показывают работу с физическими измерениями, выбор политик вычисления, отказ от классификации, направленную нечёткую разность, альфа-срезы, центроиды, диагностику шкалы и пользовательские модели. Каждый содержит самостоятельный код, ожидаемые числа и график. [Галерея функций принадлежности](guides/membership-families.md) поможет выбрать кривую.
 
-Скрипт [`examples/guide.py` из тега `v2.1.0`](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.1.0/examples/guide.py) выполняет все девять сценариев и сравнивает результаты с независимо рассчитанными эталонными значениями. Переключите локальную копию на этот тег, установите соответствующую версию пакета и выполните:
+Скрипт [`examples/guide.py` из тега `v2.2.339`](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v2.2.339/examples/guide.py) выполняет все девять сценариев и сравнивает результаты с независимо рассчитанными эталонными значениями. Переключите локальную копию на этот тег, установите соответствующую версию пакета и выполните:
 
 ```bash
 python -I examples/guide.py

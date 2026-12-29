@@ -224,8 +224,10 @@ SPDX-License-Identifier: Apache-2.0
           <h1 id="versions-title">Documentation versions</h1>
           <p class="hero-lead">
             <a href="../latest/en/">Latest English documentation</a> tracks the approved
-            default branch and currently describes package version
-            <code>{html.escape(packageVersion)}</code>.
+            default branch. Its source checkout reports
+            <code>{html.escape(packageVersion)}</code>. For the published version
+            and installation commands, see the <a href="../latest/en/quick-start/">Quick Start</a>
+            and <a href="https://pypi.org/project/fuzzyroutines/">PyPI</a>.
           </p>
           <p>
             Separately hosted documentation snapshots for individual releases
