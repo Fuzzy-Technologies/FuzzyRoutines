@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 from importlib.metadata import version
 from pathlib import Path
 
@@ -84,7 +85,7 @@ def WriteSourceArchive(sourceDirectory: Path, archivePath: Path, epoch: int) -> 
         gzip.GzipFile(filename="", mode="wb", fileobj=rawArchive, mtime=epoch) as compressed,
         tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive,
     ):
-        sourcePaths = (sourceDirectory, *sorted(sourceDirectory.rglob("*")))
+        sourcePaths = (sourceDirectory, *sorted(sourceDirectory.rglob("*"), key=lambda path: path.parts))
 
         for sourcePath in sourcePaths:
             archive.dereference = not sourcePath.is_symlink()
@@ -163,6 +164,8 @@ def BuildIndependentCandidate(
     workspace: Path,
     epoch: int,
     timestampOffset: int,
+    *,
+    packageVersion: str | None = None,
 ) -> Path:
     """Build an isolated Git export with deliberately different source mtimes."""
 
@@ -179,12 +182,19 @@ def BuildIndependentCandidate(
     with tarfile.open(exportPath) as exportedSource:
         exportedSource.extractall(sourceDirectory, filter="data")
 
+    if packageVersion is not None:
+        from tools.build_version import StampProjectVersion
+
+        StampProjectVersion(sourceDirectory / "pyproject.toml", packageVersion)
+
+    timestamp = epoch + timestampOffset
+
     for sourcePath in sourceDirectory.rglob("*"):
-        os.utime(
-            sourcePath,
-            (epoch + timestampOffset, epoch + timestampOffset),
-            follow_symlinks=False,
-        )
+        if os.utime in os.supports_follow_symlinks:
+            os.utime(sourcePath, (timestamp, timestamp), follow_symlinks=False)
+
+        elif not sourcePath.is_symlink():
+            os.utime(sourcePath, (timestamp, timestamp))
 
     environment = os.environ.copy()
     environment["SOURCE_DATE_EPOCH"] = str(epoch)
@@ -210,7 +220,13 @@ def BuildIndependentCandidate(
     return artifactDirectory
 
 
-def BuildReproducibleArtifacts(sourceRoot: Path, outputDirectory: Path) -> dict:
+def BuildReproducibleArtifacts(
+    sourceRoot: Path,
+    outputDirectory: Path,
+    *,
+    buildNumber: str | None = None,
+    buildRef: str | None = None,
+) -> dict:
     """Build, compare, and preserve verified candidates and their source evidence."""
 
     sourceRoot = sourceRoot.resolve()
@@ -219,9 +235,36 @@ def BuildReproducibleArtifacts(sourceRoot: Path, outputDirectory: Path) -> dict:
     if outputDirectory.exists():
         raise ValueError(f"Artifact output must be a new directory: {outputDirectory}")
 
+    if (buildNumber is None) != (buildRef is None):
+        raise ValueError("--build-number and --build-ref must be provided together")
+
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=sourceRoot, text=True
     ).strip()
+    packageVersion = None
+    expectedNames = None
+    buildMetadata = {}
+
+    if buildNumber is not None and buildRef is not None:
+        from packaging.utils import canonicalize_name as CanonicalizeName
+
+        from tools.build_version import BuildVersion
+
+        project = tomllib.loads(subprocess.check_output(
+            ["git", "show", f"{revision}:pyproject.toml"], cwd=sourceRoot, encoding="utf-8"
+        ))["project"]
+        packageVersion = BuildVersion(project["version"], buildRef, buildNumber)
+        distributionName = CanonicalizeName(project["name"]).replace("-", "_")
+        expectedNames = {
+            f"{distributionName}-{packageVersion}-py3-none-any.whl",
+            f"{distributionName}-{packageVersion}.tar.gz",
+        }
+        buildMetadata = {
+            "package_version": packageVersion,
+            "build_number": buildNumber,
+            "build_ref": buildRef,
+        }
+
     epoch = int(
         subprocess.check_output(
             ["git", "show", "-s", "--format=%ct", revision], cwd=sourceRoot, text=True
@@ -231,9 +274,17 @@ def BuildReproducibleArtifacts(sourceRoot: Path, outputDirectory: Path) -> dict:
 
     with tempfile.TemporaryDirectory(prefix="fuzzyroutines-reproducibility-") as temporary:
         workspace = Path(temporary)
-        firstDirectory = BuildIndependentCandidate(sourceRoot, revision, workspace / "first", epoch, 1)
-        secondDirectory = BuildIndependentCandidate(sourceRoot, revision, workspace / "second", epoch, 86400)
+        firstDirectory = BuildIndependentCandidate(
+            sourceRoot, revision, workspace / "first", epoch, 1, packageVersion=packageVersion
+        )
+        secondDirectory = BuildIndependentCandidate(
+            sourceRoot, revision, workspace / "second", epoch, 86400, packageVersion=packageVersion
+        )
         hashes = CompareArtifacts(firstDirectory, secondDirectory)
+
+        if expectedNames is not None and hashes.keys() != expectedNames:
+            raise ValueError(f"Expected numbered artifacts {sorted(expectedNames)}, got {sorted(hashes)}")
+
         report = {
             "source_revision": revision,
             "source_date_epoch": epoch,
@@ -242,6 +293,7 @@ def BuildReproducibleArtifacts(sourceRoot: Path, outputDirectory: Path) -> dict:
             "build_tools": {name: version(name) for name in BUILD_TOOLS},
             "source_mtime_offsets": [1, 86400],
             "independent_builds": 2,
+            **buildMetadata,
             "artifacts": {
                 name: {"first_sha256": digest, "second_sha256": digest}
                 for name, digest in hashes.items()
@@ -269,9 +321,14 @@ def Main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, default=Path.cwd(), dest = 'sourceRoot')
     parser.add_argument("--output-directory", type=Path, required=True, dest = 'outputDirectory')
+    parser.add_argument("--build-number", dest="buildNumber")
+    parser.add_argument("--build-ref", dest="buildRef")
     parsedArguments = parser.parse_args(arguments)
     report = BuildReproducibleArtifacts(
-        parsedArguments.sourceRoot, parsedArguments.outputDirectory
+        parsedArguments.sourceRoot,
+        parsedArguments.outputDirectory,
+        buildNumber=parsedArguments.buildNumber,
+        buildRef=parsedArguments.buildRef,
     )
     print(json.dumps(report, indent=2, sort_keys=True))
 

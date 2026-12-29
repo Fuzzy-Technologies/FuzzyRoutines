@@ -14,7 +14,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Context
 
-FuzzyRoutines requires English, Russian, and Simplified Chinese documentation
+FuzzyRoutines publishes English documentation and a reviewed Russian adaptation
 without placing translated docstrings in Python source or allowing translations
 to remain silently current after the English contract changes. The selected
 MkDocs, Material, mkdocstrings-python, and Griffe stack in ADR-0010 provides the
@@ -42,18 +42,21 @@ layout reserved for Task #206.
 
 ### Canonical language and locale keys
 
-English is the canonical source language. The only initial publication locale
-keys are:
+English is the canonical source and default publication language. The active
+publication locales are:
 
 | Locale  | Language             | Role                         |
 |---------|----------------------|------------------------------|
 | `en`    | English              | Canonical source             |
 | `ru`    | Russian              | Reviewed native translation  |
-| `zh-CN` | Simplified Chinese   | Reviewed native translation  |
 
 Locale keys are stable identifiers used in paths, manifests, navigation, and
 search indexes. A future locale requires an explicit manifest and glossary; it
 must not reuse or silently alias one of these keys.
+
+Starting with 2.2, publication generates routes for English and Russian. A
+locale removed from the inventory has no generated pages or redirects. Tagged
+release sources preserve the documentation published with those releases.
 
 ### Source and translation ownership
 
@@ -65,15 +68,15 @@ Canonical inputs remain:
 - stable identifiers, manifests, locale glossaries, and reviewed translations;
 - MkDocs configuration, theme assets, and pinned documentation dependencies.
 
-Russian and Simplified Chinese text lives outside Python source. Generated HTML,
+The Russian adaptation lives outside Python source. Generated HTML,
 generated search indexes, and generated fallback pages remain disposable build
 outputs under `_build/` and are never edited or committed.
 
 ### Shared scientific figures
 
 Scientific figures use one canonical SVG set with English text inside the
-images: titles, axis labels, legends, annotations, and units. English, Russian,
-and Simplified Chinese documentation reuse these same bytes. There are no
+images: titles, axis labels, legends, annotations, and units. English and Russian
+documentation reuse these same bytes. There are no
 translated SVG variants or separate generation runs per locale.
 
 Captions, surrounding explanations, and descriptive Markdown alternatives are
@@ -122,7 +125,8 @@ translation is current only when:
 
 1. its recorded source hash equals the freshly computed English source hash;
 2. its state is `approved`;
-3. its required approval records name human reviewers and the same source hash;
+3. its required approval records identify the reviewers authorized below and bind
+   the same source and translation hashes;
 4. required terminology and executable-example checks pass.
 
 Any English change creates a hash mismatch and deterministically changes the
@@ -139,16 +143,41 @@ references.
 
 Allowed translation states are `missing`, `draft`, `review`, `approved`,
 `stale`, and `retired`. Automation may compute `missing` and `stale`, but it may
-not grant `approved` except for the explicitly scoped delegation below.
+not grant `approved`. The scoped delegations below require an actual review.
 
 Every approved translation requires editorial review. Units containing
 mathematical claims, formulas, numerical tolerances, parameter semantics, or
 executable examples additionally require a human mathematical/technical
-reviewer. Machine translation or AI assistance may produce a draft, but it is
-recorded as `draft` and never treated as review evidence.
+reviewer by default. Machine translation or AI drafting alone is never review
+evidence. A maintainer delegation is limited to the exact pairs, reviewer
+and roles in its release record. Earlier decisions, including the
+[2.1 acceptance](../audits/2026-10-19-release-acceptance.md), retain their
+original scope.
+
+### Scoped maintainer delegation for Russian 2.2.0
+
+On 2026-12-28 Timur Gilmullin delegated scientific, technical and editorial
+acceptance of the Russian adaptation to AIna-Dev for FuzzyRoutines 2.2.0
+([release task #434](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/434)).
+This exception to human review covers the 135 original `ru` pairs in the
+[acceptance record](../audits/2026-12-28-ru-2.2-acceptance.md) and the 31
+pairs reviewed afresh in its [terminology supplement](../audits/2026-12-28-ru-2.2-acceptance.md#terminology-supplement).
+The maintainer selected “носитель нечёткого множества” for `positiveSupport`.
+The supplement replaces five of the original pairs and 26 earlier approvals.
+The [table alignment review](../audits/2026-12-28-ru-2.2-acceptance.md#table-alignment-review)
+covers only the three replacement pairs after Markdown formatting.
+AIna-Dev is recorded as AI in both required roles for each unit. These records
+do not assert personal review by the maintainer or two independent sign-offs.
+
+The English contract, role requirements, timestamps, both hashes, protected
+content and executable checks remain mandatory. Refer disputed wording or
+ambiguous technical meaning to the maintainer before accepting the unit.
+A change to either text requires fresh review. This grants no authority to
+merge, publish, accept future pairs or activate another locale.
 
 ### Scoped maintainer delegation for zh-CN 2.0.0
 
+This historical record concerns a retired locale.
 On 2026-10-10, maintainer Timur Gilmullin explicitly delegated the Chinese
 scientific and editorial acceptance of FuzzyRoutines 2.0.0 to AIna-Dev. For
 **only the 258 zh-CN source/translation hash pairs** in the
@@ -198,7 +227,7 @@ pipeline has passed its own build and drift gates.
 - Hash mismatches make translation debt measurable and fail closed.
 - Stable IDs allow file moves and localized titles without breaking locale
   relationships.
-- Separate locale indexes prevent Russian, Chinese, and English search results
+- Separate locale indexes prevent Russian and English search results
   from becoming one ambiguous corpus.
 - Human mathematical review adds deliberate latency but prevents fluent text
   from being mistaken for validated mathematics.

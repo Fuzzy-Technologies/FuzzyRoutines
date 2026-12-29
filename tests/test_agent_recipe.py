@@ -134,19 +134,17 @@ def test_AgentInstructionsPreserveCommandsAcrossLocales():
 
     english = (PROJECT_ROOT / "docs/site/content/en/agent-quickstart.md").read_text(encoding="utf-8")
 
-    for locale in ("ru", "zh-CN"):
-        translated = (PROJECT_ROOT / f"docs/site/content/{locale}/agent-quickstart.md").read_text(encoding="utf-8")
-        assert ProtectedPageParts(translated) == ProtectedPageParts(english)
+    russian = (PROJECT_ROOT / "docs/site/content/ru/agent-quickstart.md").read_text(encoding="utf-8")
+    assert ProtectedPageParts(russian) == ProtectedPageParts(english)
 
-    for locale in ("en", "ru", "zh-CN"):
+    for locale in ("en", "ru"):
         index = (PROJECT_ROOT / f"docs/site/content/{locale}/index.md").read_text(encoding="utf-8")
         assert "agent-quickstart.md" in index
 
-    # README uses the matching source route until new live pages are published.
-    assert "docs/site/content/en/agent-quickstart.md" in (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    guideUrl = "https://fuzzy-technologies.github.io/FuzzyRoutines/api/latest/en/agent-quickstart/"
 
-    for path in ("docs/index.html", "docs/llms.txt"):
-        assert "/agent-quickstart/" in (PROJECT_ROOT / path).read_text(encoding="utf-8")
+    for path in ("README.md", "docs/index.html", "docs/llms.txt"):
+        assert guideUrl in (PROJECT_ROOT / path).read_text(encoding="utf-8")
 
 
 def test_PreflightCannotOptIntoHistoricalApiByChangingExpectedVersion(monkeypatch):

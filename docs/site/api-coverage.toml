@@ -5,8 +5,34 @@ schemaVersion = 1
 
 [[optionalExamples]]
 extra = "numpy"
-pages = ["guides/numpy-batches.md"]
-modules = ["fuzzyroutines.batches"]
+pages = ["guides/numpy-batches.md", "guides/sugeno-batches.md"]
+modules = ["fuzzyroutines.batches", "fuzzyroutines.sugeno_batches"]
+
+[[optionalExamples]]
+extra = "config"
+pages = ["api/modern/configuration.md", "guides/scale-fitting.md"]
+# Binding an authored rule uses an already validated configuration in the example.
+modules = [
+    "fuzzyroutines.configuration",
+    "fuzzyroutines.rule_grammar.BindRule",
+    "fuzzyroutines.rule_grammar.BoundRule",
+    "fuzzyroutines.rule_grammar.FormatConfiguredRule",
+]
+
+[[optionalExamples]]
+extra = "yaml"
+pages = ["api/modern/yaml.md"]
+modules = ["fuzzyroutines.yaml_configuration", "fuzzyroutines.project_configuration"]
+
+[[optionalExamples]]
+extra = "plot"
+pages = ["guides/plot-export.md"]
+modules = ["fuzzyroutines.plotting", "fuzzyroutines.response_plots", "fuzzyroutines.rule_plots"]
+
+[[optionalExamples]]
+extra = "sklearn"
+pages = ["api/modern/sklearn.md", "guides/sklearn.md"]
+modules = ["fuzzyroutines.sklearn_integration"]
 
 [[surfaces]]
 module = "fuzzyroutines"
@@ -59,6 +85,11 @@ source = "fuzzyroutines/operators.py"
 mode = "authored"
 
 [[surfaces]]
+module = "fuzzyroutines.point_membership"
+source = "fuzzyroutines/point_membership.py"
+mode = "authored"
+
+[[surfaces]]
 module = "fuzzyroutines.properties"
 source = "fuzzyroutines/properties.py"
 mode = "authored"
@@ -66,6 +97,21 @@ mode = "authored"
 [[surfaces]]
 module = "fuzzyroutines.relations"
 source = "fuzzyroutines/relations.py"
+mode = "authored"
+
+[[surfaces]]
+module = "fuzzyroutines.plotting"
+source = "fuzzyroutines/plotting.py"
+mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.scale_builders"
+source = "fuzzyroutines/scale_builders.py"
+mode = "authored"
+
+[[surfaces]]
+module = "fuzzyroutines.rule_diagnostics"
+source = "fuzzyroutines/rule_diagnostics.py"
 mode = "authored"
 
 [[surfaces]]
@@ -78,8 +124,44 @@ symbol = "fuzzyroutines.numeric"
 reason = "Internal scalar validation helpers; public validation contracts are documented at the consuming API boundaries."
 
 [[exclusions]]
+symbol = "fuzzyroutines._plot_export"
+reason = "Private format validation and atomic publication helpers used through the public plotting module."
+
+[[exclusions]]
+symbol = "fuzzyroutines._plot_render"
+reason = "Private backend integration and figure artist data used through the public plotting module."
+
+[[exclusions]]
+symbol = "fuzzyroutines._plot_sampling"
+reason = "Private scalar sampling and path segmentation helpers; PlotSamplingError is re-exported by plotting."
+
+[[exclusions]]
 symbol = "fuzzyroutines.Examples"
 reason = "Executable demonstration module validated as documentation, not a reusable public API surface."
+
+[[exclusions]]
+symbol = "fuzzyroutines._sugeno_antecedents"
+reason = "Private evaluator for prepared Sugeno antecedents."
+
+[[exclusions]]
+symbol = "fuzzyroutines._sugeno_batch"
+reason = "Private Sugeno firing and weighted reduction kernels."
+
+[[exclusions]]
+symbol = "fuzzyroutines._sugeno_chunk"
+reason = "Private ordered Sugeno chunk execution and row classification."
+
+[[exclusions]]
+symbol = "fuzzyroutines._sugeno_consequents"
+reason = "Private constant and affine Sugeno consequent evaluation."
+
+[[exclusions]]
+symbol = "fuzzyroutines._sugeno_model"
+reason = "Private preparation and validation of eligible Sugeno models."
+
+[[exclusions]]
+symbol = "fuzzyroutines._sugeno_runner"
+reason = "Private Sugeno chunk orchestration and trace buffer assembly."
 
 [[exclusions]]
 symbol = "fuzzyroutines._legacy"
@@ -118,4 +200,176 @@ mode = "authored"
 [[surfaces]]
 module = "fuzzyroutines.inference"
 source = "fuzzyroutines/inference.py"
+mode = "authored"
+
+[[surfaces]]
+module = "fuzzyroutines.sugeno_batches"
+source = "fuzzyroutines/sugeno_batches.py"
+mode = "authored"
+
+[[surfaces]]
+module = "fuzzyroutines.configuration"
+source = "fuzzyroutines/configuration.py"
+mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.yaml_configuration"
+source = "fuzzyroutines/yaml_configuration.py"
+mode = "authored"
+
+[[surfaces]]
+module = "fuzzyroutines.project_configuration"
+source = "fuzzyroutines/project_configuration.py"
+mode = "exports"
+
+[[exclusions]]
+symbol = "fuzzyroutines.__main__"
+reason = "Interpreter entry point forwarding to the installed calculator."
+
+[[exclusions]]
+symbol = "fuzzyroutines._cli"
+reason = "Private Python dispatcher behind the installed fuzzyroutines command; the supported interface is the command contract in ADR-0025."
+
+[[exclusions]]
+symbol = "fuzzyroutines._cli_numpy"
+reason = "Private NumPy adapter for explicitly selected calculator batches."
+
+[[exclusions]]
+symbol = "fuzzyroutines._cli_batch"
+reason = "Private batch input and result handling behind the installed calculator command."
+
+[[exclusions]]
+symbol = "fuzzyroutines._cli_diagnostics"
+reason = "Private sampling and report serialization for the diagnose command in ADR-0040."
+
+[[exclusions]]
+symbol = "fuzzyroutines._cli_plot"
+reason = "Internal selection and presentation binding for the plot command in ADR-0025."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_composition"
+reason = "Private JSON composition codec behind the opt-in compose command in ADR-0042."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_envelope"
+reason = "Internal version and kind dispatch behind the public configuration codec."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_export"
+reason = "Internal v1 serialization behind the public DumpModel and AssembleModel functions."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_inference"
+reason = "Internal reconstruction helpers shared by the two scalar inference model kinds."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_json"
+reason = "Internal bounded JSON reader and diagnostics used by the public configuration codec."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_mamdani_model"
+reason = "Internal Mamdani reconstruction with public settings re-exported by configuration."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_project"
+reason = "Internal project validation and reconstruction for a separately scoped public project API."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_scale_model"
+reason = "Internal scale reconstruction with public definitions re-exported by configuration."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_schema"
+reason = "Internal accessor for the bundled, offline v1 schema resource."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_structure"
+reason = "Internal schema validator used by the public configuration codec."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_sugeno_model"
+reason = "Internal Sugeno reconstruction used by the public configuration codec."
+
+[[exclusions]]
+symbol = "fuzzyroutines._config_yaml"
+reason = "Internal bounded YAML reader for the separately scoped project API."
+
+[[exclusions]]
+symbol = "fuzzyroutines._project_snapshot"
+reason = "Internal typed snapshot reconstruction for the separately scoped public project API."
+
+[[exclusions]]
+symbol = "fuzzyroutines._point_geometry"
+reason = "Shared private affine partition for point-based analysis."
+
+[[exclusions]]
+symbol = "fuzzyroutines._defuzzifiers"
+reason = "Private segment calculations for Defuzzify."
+
+[[surfaces]]
+module = "fuzzyroutines.rule_plots"
+source = "fuzzyroutines/rule_plots.py"
+mode = "exports"
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_plot_render"
+reason = "Private figure artists for the public rule plot exporter."
+
+[[surfaces]]
+module = "fuzzyroutines.response_plots"
+source = "fuzzyroutines/response_plots.py"
+mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.input_mapping"
+source = "fuzzyroutines/input_mapping.py"
+mode = "authored"
+
+[[exclusions]]
+symbol = "fuzzyroutines._input_mapping"
+reason = "Exact arithmetic for reversible input normalization."
+
+[[surfaces]]
+module = "fuzzyroutines.rule_grammar"
+source = "fuzzyroutines/rule_grammar.py"
+mode = "authored"
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_binding"
+reason = "Bind readable rule drafts to validated model definitions."
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_formatter"
+reason = "Format validated readable rule drafts."
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_lexer"
+reason = "Bounded UTF-8 tokenization for readable rules."
+
+[[exclusions]]
+symbol = "fuzzyroutines._rule_parser"
+reason = "Parse inert rule drafts before model binding."
+
+[[surfaces]]
+module = "fuzzyroutines.composition"
+source = "fuzzyroutines/composition.py"
+mode = "exports"
+
+[[exclusions]]
+symbol = "fuzzyroutines._model_composition"
+reason = "Private execution of named scalar model compositions."
+
+[[surfaces]]
+module = "fuzzyroutines.rule_audits"
+source = "fuzzyroutines/rule_audits.py"
+mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.scale_fitting"
+source = "fuzzyroutines/scale_fitting.py"
+mode = "exports"
+
+[[surfaces]]
+module = "fuzzyroutines.sklearn_integration"
+source = "fuzzyroutines/sklearn_integration.py"
 mode = "authored"

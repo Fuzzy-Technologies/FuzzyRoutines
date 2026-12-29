@@ -1,0 +1,754 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "seeds": [
+      428,
+      1428,
+      2428
+    ],
+    "epochs": 160,
+    "split": "shuffled 60/20/20",
+    "threads": 1,
+    "dtype": "float64",
+    "device": "cpu",
+    "learningRate": 0.01,
+    "scalarParityTolerance": 1e-12,
+    "featureMap": "0.5 + atan((x - trainingMean) / trainingStd) / pi",
+    "outputPolicy": "finite unconstrained; count predictions outside normalized training target range [0,1]"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "torch": "2.14.1+cpu",
+    "scikitLearn": "1.8.0",
+    "numpy": "2.5.5"
+  },
+  "sourceSha256": {
+    "research/run_sugeno_benchmarks.py": "cb110025b757881b8fa6c6b96cc572fbc4a765ae864b7fbec1c2f25900075e04",
+    "research/differentiable_sugeno.py": "522a701b529a421555b61a3fe875dd2ba1e66887558be20cfa85637feac9b4d2",
+    "examples/neural/run.py": "df878d7d8f0403b0df0b0d097a1295a95e6e0f7137252e586206ae663f33718c",
+    "fuzzyroutines/inference.py": "0ed19f7dda9d5334697b38ebbef2bdbe2d8ad650884f4ea2f254a60566f0d2b7"
+  },
+  "datasets": {
+    "diabetes": {
+      "loader": "sklearn.datasets.load_diabetes(scaled=False)",
+      "source": "https://scikit-learn.org/1.8/modules/generated/sklearn.datasets.load_diabetes.html",
+      "features": [
+        "bmi",
+        "bp"
+      ],
+      "target": "one-year progression score",
+      "rows": 442,
+      "selectedColumnsSha256": "917a94c64a197d1d01be29c506cd987a25dd3bff30c02dd9bdfeec6f138bc7ed"
+    },
+    "linnerud": {
+      "loader": "sklearn.datasets.load_linnerud()",
+      "source": "https://scikit-learn.org/1.8/modules/generated/sklearn.datasets.load_linnerud.html",
+      "features": [
+        "Chins",
+        "Situps"
+      ],
+      "target": "Pulse",
+      "rows": 20,
+      "selectedColumnsSha256": "aaf9d2fb087cb9aeb896470d3d73f4cd393c49fb3ce63fb1e4b89ea0addf58da"
+    }
+  },
+  "gradcheck": {
+    "order0-dense": true,
+    "order1-dense": true,
+    "order1-sparse": true
+  },
+  "trials": [
+    {
+      "dataset": "diabetes",
+      "seed": 428,
+      "splitSizes": {
+        "train": 265,
+        "validation": 88,
+        "heldOut": 89
+      },
+      "splitSha256": "002fd418c9443194df49ea5d78719ea4fdcefac76c18474a2a1f7091e59f3864",
+      "testTargetsOutsideTrainingRange": 0,
+      "models": {
+        "trainingMean": {
+          "mae": 67.83981344074624,
+          "rmse": 77.82987731379762,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 0
+        },
+        "fixedRules": {
+          "mae": 46.94345469930807,
+          "rmse": 58.34525670347628,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": null,
+          "validationMseNormalized": 0.036779056505726125,
+          "activeRules": 4,
+          "trainableParameters": 0,
+          "trainingSeconds": 0.0006674870091956109,
+          "predictionSeconds": 0.0003677320055430755,
+          "scalarParityMaxAbsoluteNormalizedError": 1.6653345369377348e-16
+        },
+        "membershipOnly": {
+          "mae": 46.81595867993252,
+          "rmse": 59.1171090076143,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 44,
+          "validationMseNormalized": 0.025165373477463667,
+          "activeRules": 4,
+          "trainableParameters": 10,
+          "trainingSeconds": 0.3715582180011552,
+          "predictionSeconds": 0.00025048899988178164,
+          "scalarParityMaxAbsoluteNormalizedError": 1.6653345369377348e-16
+        },
+        "zeroConsequencesOnly": {
+          "mae": 47.20597868201766,
+          "rmse": 58.423335255714825,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 50,
+          "validationMseNormalized": 0.025265170496478494,
+          "activeRules": 4,
+          "trainableParameters": 4,
+          "trainingSeconds": 0.26810674399894197,
+          "predictionSeconds": 0.0001765589986462146,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "jointZero": {
+          "mae": 47.08016855232889,
+          "rmse": 58.60543717285283,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 45,
+          "validationMseNormalized": 0.025050869072964835,
+          "activeRules": 4,
+          "trainableParameters": 14,
+          "trainingSeconds": 0.3581902950099902,
+          "predictionSeconds": 0.00020774899167008698,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "affineConsequencesOnly": {
+          "mae": 46.86549639993499,
+          "rmse": 58.96314027695232,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 34,
+          "validationMseNormalized": 0.025304642141491696,
+          "activeRules": 4,
+          "trainableParameters": 12,
+          "trainingSeconds": 0.2943088379979599,
+          "predictionSeconds": 0.00031135200697463006,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "jointAffine": {
+          "mae": 47.03130882586216,
+          "rmse": 58.821721542392666,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 160,
+          "validationMseNormalized": 0.02508778064047005,
+          "activeRules": 4,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.41017556498991325,
+          "predictionSeconds": 0.00019604500266723335,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "sparseJointAffine": {
+          "mae": 47.8592495968027,
+          "rmse": 59.16783918285275,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 160,
+          "validationMseNormalized": 0.024551200630587425,
+          "activeRules": 2,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.4715905049961293,
+          "predictionSeconds": 0.00037020099989604205,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "rawMlp": {
+          "mae": 47.30235518948013,
+          "rmse": 59.34893040981119,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 337,
+          "bestEpoch": 33,
+          "validationMseNormalized": 0.02529539068610119,
+          "trainingSeconds": 0.28783889098849613,
+          "predictionSeconds": 0.00012829100887756795
+        }
+      }
+    },
+    {
+      "dataset": "diabetes",
+      "seed": 1428,
+      "splitSizes": {
+        "train": 265,
+        "validation": 88,
+        "heldOut": 89
+      },
+      "splitSha256": "b0168921b47df30b4c62227f98b6007fe14f8a2b43d19bc58e609c93cb66e8e3",
+      "testTargetsOutsideTrainingRange": 0,
+      "models": {
+        "trainingMean": {
+          "mae": 69.33983464066145,
+          "rmse": 81.37708472954978,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 0
+        },
+        "fixedRules": {
+          "mae": 54.46355933593277,
+          "rmse": 68.50726425649384,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": null,
+          "validationMseNormalized": 0.05466538768691243,
+          "activeRules": 4,
+          "trainableParameters": 0,
+          "trainingSeconds": 0.0005971500067971647,
+          "predictionSeconds": 0.00014768600522074848,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "membershipOnly": {
+          "mae": 45.90042998805487,
+          "rmse": 57.086365542753825,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 57,
+          "validationMseNormalized": 0.03224890585124924,
+          "activeRules": 4,
+          "trainableParameters": 10,
+          "trainingSeconds": 0.2677202789927833,
+          "predictionSeconds": 0.00020573000074364245,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "zeroConsequencesOnly": {
+          "mae": 47.399025124753486,
+          "rmse": 58.297820669783206,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 25,
+          "validationMseNormalized": 0.031137860336876523,
+          "activeRules": 4,
+          "trainableParameters": 4,
+          "trainingSeconds": 0.19749456200224813,
+          "predictionSeconds": 0.0002005380083573982,
+          "scalarParityMaxAbsoluteNormalizedError": 1.6653345369377348e-16
+        },
+        "jointZero": {
+          "mae": 47.008035097948515,
+          "rmse": 57.80109554166322,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 19,
+          "validationMseNormalized": 0.030760068018779615,
+          "activeRules": 4,
+          "trainableParameters": 14,
+          "trainingSeconds": 0.2681972339923959,
+          "predictionSeconds": 0.00014986100723035634,
+          "scalarParityMaxAbsoluteNormalizedError": 2.220446049250313e-16
+        },
+        "affineConsequencesOnly": {
+          "mae": 47.4814197218893,
+          "rmse": 58.60488444207099,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 13,
+          "validationMseNormalized": 0.030435255940822834,
+          "activeRules": 4,
+          "trainableParameters": 12,
+          "trainingSeconds": 0.23062014199967962,
+          "predictionSeconds": 0.00021667599503416568,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "jointAffine": {
+          "mae": 47.4658126303541,
+          "rmse": 58.46523317364829,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 12,
+          "validationMseNormalized": 0.03027438292200212,
+          "activeRules": 4,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.43114368700480554,
+          "predictionSeconds": 0.00032053800532594323,
+          "scalarParityMaxAbsoluteNormalizedError": 2.220446049250313e-16
+        },
+        "sparseJointAffine": {
+          "mae": 50.39480573235212,
+          "rmse": 61.03940766896053,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 23,
+          "validationMseNormalized": 0.03250375274509049,
+          "activeRules": 2,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.1903603259997908,
+          "predictionSeconds": 0.00015297099889721721,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "rawMlp": {
+          "mae": 49.27155464242354,
+          "rmse": 60.46368327462181,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 337,
+          "bestEpoch": 18,
+          "validationMseNormalized": 0.03103808570444776,
+          "trainingSeconds": 0.1294698959973175,
+          "predictionSeconds": 5.429900193121284e-05
+        }
+      }
+    },
+    {
+      "dataset": "diabetes",
+      "seed": 2428,
+      "splitSizes": {
+        "train": 265,
+        "validation": 88,
+        "heldOut": 89
+      },
+      "splitSha256": "90552440c32dad054fe3130b3b8dd5e693f0f916abadc7534de98be4426d085c",
+      "testTargetsOutsideTrainingRange": 0,
+      "models": {
+        "trainingMean": {
+          "mae": 58.29238923044308,
+          "rmse": 72.26225330355392,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 0
+        },
+        "fixedRules": {
+          "mae": 53.027556278491275,
+          "rmse": 64.14580613729255,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": null,
+          "validationMseNormalized": 0.04763627255043379,
+          "activeRules": 4,
+          "trainableParameters": 0,
+          "trainingSeconds": 0.0004562009999062866,
+          "predictionSeconds": 0.0022260830010054633,
+          "scalarParityMaxAbsoluteNormalizedError": 2.220446049250313e-16
+        },
+        "membershipOnly": {
+          "mae": 47.34533407581661,
+          "rmse": 57.568029654686924,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 160,
+          "validationMseNormalized": 0.03731539502201715,
+          "activeRules": 4,
+          "trainableParameters": 10,
+          "trainingSeconds": 0.18262145000335295,
+          "predictionSeconds": 0.00014855699555482715,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "zeroConsequencesOnly": {
+          "mae": 48.15817891746486,
+          "rmse": 58.00107988005162,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 16,
+          "validationMseNormalized": 0.03832080149510529,
+          "activeRules": 4,
+          "trainableParameters": 4,
+          "trainingSeconds": 0.12576515600085258,
+          "predictionSeconds": 0.00019137500203214586,
+          "scalarParityMaxAbsoluteNormalizedError": 1.6653345369377348e-16
+        },
+        "jointZero": {
+          "mae": 48.21594372585517,
+          "rmse": 58.1246715348152,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 14,
+          "validationMseNormalized": 0.038158092027819994,
+          "activeRules": 4,
+          "trainableParameters": 14,
+          "trainingSeconds": 0.18875263699737843,
+          "predictionSeconds": 0.00015211201389320195,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "affineConsequencesOnly": {
+          "mae": 48.81852209241699,
+          "rmse": 58.74693163963365,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 6,
+          "validationMseNormalized": 0.03829017897358231,
+          "activeRules": 4,
+          "trainableParameters": 12,
+          "trainingSeconds": 0.1500819880020572,
+          "predictionSeconds": 0.00039118199492804706,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "jointAffine": {
+          "mae": 48.65982689842193,
+          "rmse": 58.71545147277152,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 5,
+          "validationMseNormalized": 0.03820345841410898,
+          "activeRules": 4,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.1854917309974553,
+          "predictionSeconds": 0.0001564559934195131,
+          "scalarParityMaxAbsoluteNormalizedError": 2.220446049250313e-16
+        },
+        "sparseJointAffine": {
+          "mae": 46.26795467060437,
+          "rmse": 56.5814836893786,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 160,
+          "validationMseNormalized": 0.038922111284944154,
+          "activeRules": 2,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.1900697960081743,
+          "predictionSeconds": 0.0007461629866156727,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "rawMlp": {
+          "mae": 48.67162831915685,
+          "rmse": 58.520445807921675,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 337,
+          "bestEpoch": 25,
+          "validationMseNormalized": 0.03677877716342643,
+          "trainingSeconds": 0.11626425200665835,
+          "predictionSeconds": 5.0467002438381314e-05
+        }
+      }
+    },
+    {
+      "dataset": "linnerud",
+      "seed": 428,
+      "splitSizes": {
+        "train": 12,
+        "validation": 4,
+        "heldOut": 4
+      },
+      "splitSha256": "f263fd9e60c1ac8c150c7d4e95bac799ae4cc4bb36031f8b8b1bef0283553fba",
+      "testTargetsOutsideTrainingRange": 2,
+      "models": {
+        "trainingMean": {
+          "mae": 8.833333333333332,
+          "rmse": 10.525102269231294,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 0
+        },
+        "fixedRules": {
+          "mae": 5.273430588673056,
+          "rmse": 6.759595785052648,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": null,
+          "validationMseNormalized": 0.350215329148517,
+          "activeRules": 4,
+          "trainableParameters": 0,
+          "trainingSeconds": 0.0004143269907217473,
+          "predictionSeconds": 0.00014987800386734307,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "membershipOnly": {
+          "mae": 8.04060420115369,
+          "rmse": 9.52575160309955,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 160,
+          "validationMseNormalized": 0.1663662834190046,
+          "activeRules": 4,
+          "trainableParameters": 10,
+          "trainingSeconds": 0.15378025799873285,
+          "predictionSeconds": 0.00013458299508783966,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "zeroConsequencesOnly": {
+          "mae": 9.512115810361099,
+          "rmse": 10.718462285749741,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 59,
+          "validationMseNormalized": 0.13738122628262706,
+          "activeRules": 4,
+          "trainableParameters": 4,
+          "trainingSeconds": 0.11063650700089056,
+          "predictionSeconds": 0.00015687399718444794,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "jointZero": {
+          "mae": 9.476879943063029,
+          "rmse": 10.779737199118275,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 53,
+          "validationMseNormalized": 0.12218688682951946,
+          "activeRules": 4,
+          "trainableParameters": 14,
+          "trainingSeconds": 0.1585974169865949,
+          "predictionSeconds": 0.0001291570079047233,
+          "scalarParityMaxAbsoluteNormalizedError": 1.6653345369377348e-16
+        },
+        "affineConsequencesOnly": {
+          "mae": 9.76763042458419,
+          "rmse": 11.20265031168989,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 26,
+          "validationMseNormalized": 0.11746855859317781,
+          "activeRules": 4,
+          "trainableParameters": 12,
+          "trainingSeconds": 0.37486081301176455,
+          "predictionSeconds": 0.00014538400864694268,
+          "scalarParityMaxAbsoluteNormalizedError": 0.0
+        },
+        "jointAffine": {
+          "mae": 9.809237612493135,
+          "rmse": 11.260939063491676,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 25,
+          "validationMseNormalized": 0.1122666829830069,
+          "activeRules": 4,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.6391221119993133,
+          "predictionSeconds": 0.0028075640002498403,
+          "scalarParityMaxAbsoluteNormalizedError": 0.0
+        },
+        "sparseJointAffine": {
+          "mae": 8.553624832063353,
+          "rmse": 10.590916449937522,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 33,
+          "validationMseNormalized": 0.12853780616171653,
+          "activeRules": 2,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.6012064919923432,
+          "predictionSeconds": 0.0013920330093242228,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "rawMlp": {
+          "mae": 7.4825977693216235,
+          "rmse": 10.488233648395322,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 337,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.10372700415108105,
+          "trainingSeconds": 0.38349697199009825,
+          "predictionSeconds": 0.00011404399992898107
+        }
+      }
+    },
+    {
+      "dataset": "linnerud",
+      "seed": 1428,
+      "splitSizes": {
+        "train": 12,
+        "validation": 4,
+        "heldOut": 4
+      },
+      "splitSha256": "9ce7a5802d0bb9da5d142dba0ae54fa4efbd7425827e718b6260977023e01e48",
+      "testTargetsOutsideTrainingRange": 1,
+      "models": {
+        "trainingMean": {
+          "mae": 4.500000000000001,
+          "rmse": 6.70820393249937,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 0
+        },
+        "fixedRules": {
+          "mae": 8.242543141499103,
+          "rmse": 9.924932017161012,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": null,
+          "validationMseNormalized": 0.21860764869748595,
+          "activeRules": 4,
+          "trainableParameters": 0,
+          "trainingSeconds": 0.00041968299774453044,
+          "predictionSeconds": 0.0025543899973854423,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "membershipOnly": {
+          "mae": 8.197179026551739,
+          "rmse": 9.88593650633267,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.21903235249020536,
+          "activeRules": 4,
+          "trainableParameters": 10,
+          "trainingSeconds": 0.23687538100057282,
+          "predictionSeconds": 0.00018651298887562007,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "zeroConsequencesOnly": {
+          "mae": 8.125944335809617,
+          "rmse": 9.8167235899009,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.22046665204132,
+          "activeRules": 4,
+          "trainableParameters": 4,
+          "trainingSeconds": 0.10019545000977814,
+          "predictionSeconds": 0.0002889909956138581,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "jointZero": {
+          "mae": 8.081734597020949,
+          "rmse": 9.778891521643489,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.2209055266116892,
+          "activeRules": 4,
+          "trainableParameters": 14,
+          "trainingSeconds": 0.14002333200187422,
+          "predictionSeconds": 0.00019411099492572248,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "affineConsequencesOnly": {
+          "mae": 8.065624868122992,
+          "rmse": 9.760613526260538,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.22347742035165796,
+          "activeRules": 4,
+          "trainableParameters": 12,
+          "trainingSeconds": 0.11890835799567867,
+          "predictionSeconds": 0.00015086299390532076,
+          "scalarParityMaxAbsoluteNormalizedError": 2.7755575615628914e-17
+        },
+        "jointAffine": {
+          "mae": 8.022051575444427,
+          "rmse": 9.723396242971313,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.22391894486043862,
+          "activeRules": 4,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.17067831600434147,
+          "predictionSeconds": 0.00015344700659625232,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "sparseJointAffine": {
+          "mae": 9.612101062134494,
+          "rmse": 11.023916243001617,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.22530670825327712,
+          "activeRules": 2,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.18967129300290253,
+          "predictionSeconds": 0.0001289549982175231,
+          "scalarParityMaxAbsoluteNormalizedError": 2.7755575615628914e-17
+        },
+        "rawMlp": {
+          "mae": 5.348679058200623,
+          "rmse": 7.449830363184848,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 337,
+          "bestEpoch": 4,
+          "validationMseNormalized": 0.22864200803550055,
+          "trainingSeconds": 0.08666140800050925,
+          "predictionSeconds": 4.641499253921211e-05
+        }
+      }
+    },
+    {
+      "dataset": "linnerud",
+      "seed": 2428,
+      "splitSizes": {
+        "train": 12,
+        "validation": 4,
+        "heldOut": 4
+      },
+      "splitSha256": "27f6a944728cdd12d106dc06d6d18ba7acfb008c8ffeecb9fe4daab83b9354fb",
+      "testTargetsOutsideTrainingRange": 0,
+      "models": {
+        "trainingMean": {
+          "mae": 5.333333333333333,
+          "rmse": 5.868938953886337,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 0
+        },
+        "fixedRules": {
+          "mae": 7.688282768696045,
+          "rmse": 9.151900931419373,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": null,
+          "validationMseNormalized": 0.10777069542370903,
+          "activeRules": 4,
+          "trainableParameters": 0,
+          "trainingSeconds": 0.00033052999060600996,
+          "predictionSeconds": 0.00012162298662588,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "membershipOnly": {
+          "mae": 6.197507345269804,
+          "rmse": 7.411457814061745,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 43,
+          "validationMseNormalized": 0.08767896509985638,
+          "activeRules": 4,
+          "trainableParameters": 10,
+          "trainingSeconds": 0.1438142160041025,
+          "predictionSeconds": 0.00017945100262295455,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "zeroConsequencesOnly": {
+          "mae": 5.444689390959542,
+          "rmse": 6.3679905477736245,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 19,
+          "validationMseNormalized": 0.0814601020919356,
+          "activeRules": 4,
+          "trainableParameters": 4,
+          "trainingSeconds": 0.10754405500483699,
+          "predictionSeconds": 0.00011332899157423526,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "jointZero": {
+          "mae": 5.539544930381553,
+          "rmse": 6.446245901261999,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 16,
+          "validationMseNormalized": 0.07857251046336225,
+          "activeRules": 4,
+          "trainableParameters": 14,
+          "trainingSeconds": 0.1498229930002708,
+          "predictionSeconds": 0.0002619039878481999,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "affineConsequencesOnly": {
+          "mae": 5.028332913073634,
+          "rmse": 5.7816854600116425,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 11,
+          "validationMseNormalized": 0.0746488319515817,
+          "activeRules": 4,
+          "trainableParameters": 12,
+          "trainingSeconds": 0.12512313399929553,
+          "predictionSeconds": 0.0003032300010090694,
+          "scalarParityMaxAbsoluteNormalizedError": 1.1102230246251565e-16
+        },
+        "jointAffine": {
+          "mae": 5.12839472543989,
+          "rmse": 5.913979270919851,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 10,
+          "validationMseNormalized": 0.07438711934377173,
+          "activeRules": 4,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.21061384399945382,
+          "predictionSeconds": 0.000186977005796507,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "sparseJointAffine": {
+          "mae": 6.909936629662788,
+          "rmse": 8.215707086437078,
+          "outsideTrainingTargetRange": 0,
+          "bestEpoch": 10,
+          "validationMseNormalized": 0.10140707747369614,
+          "activeRules": 2,
+          "trainableParameters": 22,
+          "trainingSeconds": 0.2761476259911433,
+          "predictionSeconds": 0.00013776200648862869,
+          "scalarParityMaxAbsoluteNormalizedError": 5.551115123125783e-17
+        },
+        "rawMlp": {
+          "mae": 4.856238080075717,
+          "rmse": 6.378261546653677,
+          "outsideTrainingTargetRange": 0,
+          "trainableParameters": 337,
+          "bestEpoch": 1,
+          "validationMseNormalized": 0.013575600420987998,
+          "trainingSeconds": 0.15678992499306332,
+          "predictionSeconds": 4.962499951943755e-05
+        }
+      }
+    }
+  ],
+  "resources": {
+    "experimentSeconds": 10.30571642999712,
+    "processPeakRssBytes": 389001216,
+    "torchDistributionBytes": 715498127,
+    "scikitLearnDistributionBytes": 30201713
+  },
+  "promotion": {
+    "requiredRmseImprovementFraction": 0.05,
+    "winningTrials": 0,
+    "trialCount": 6,
+    "completeBenchmark": true,
+    "result": "no-go"
+  }
+}

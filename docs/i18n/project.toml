@@ -6,7 +6,7 @@ projectId = "fuzzyroutines"
 projectName = "FuzzyRoutines"
 sourceLocale = "en"
 includeModuleDocstrings = true
-locales = ["en", "ru", "zh-CN"]
+locales = ["en", "ru"]
 packageNames = ["fuzzyroutines"]
 contentRoot = "docs/site/content"
 unitManifest = "docs/i18n/units.toml"
@@ -20,7 +20,6 @@ assetRoot = "docs/site/content/en/assets"
 
 [glossaries]
 ru = "docs/i18n/glossaries/ru.toml"
-zh-CN = "docs/i18n/glossaries/zh-CN.toml"
 
 [[externalPages]]
 id = "page:mathematics.model"

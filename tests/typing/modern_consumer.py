@@ -66,6 +66,7 @@ from fuzzyroutines import (
 )
 from fuzzyroutines.exceptions import InvalidParameterError
 from fuzzyroutines.membership import Triangle as CanonicalTriangle
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 
 def CustomGrade(coordinate: MembershipScalar) -> MembershipScalar:
@@ -123,6 +124,11 @@ def CheckModernConsumers() -> None:
     assertType(DeriveProperties(membership, discrete), DiscreteFuzzyProperties)
     assertType(SampleProperties(membership, domain, 11), SampledFuzzyProperties)
     assertType(AlphaCut(discreteSet, 0.5), DiscreteRegion)
+    table = DiscreteMembershipTable(((0, 0), (1, 1)))
+    curve = PiecewiseLinearMembership(((0, 0), (1, 1)))
+    assertType(DeriveProperties(table, table.universe), DiscreteFuzzyProperties)
+    assertType(DeriveProperties(curve, bounded), ContinuousFuzzyProperties)
+    assertType(AlphaCut(ScalarFuzzySet(bounded, curve), 0.5, continuous=True), ContinuousRegion)
     assertType(SampleAlphaCut(continuousSet, Fraction(1, 2), domain, 11), SampledAlphaCut)
 
     comparison = ComparisonPolicy("exact")
@@ -159,7 +165,7 @@ def CheckModernConsumers() -> None:
     Complement(continuousSet, tNorm)  # type: ignore[arg-type]
     Intersection(continuousSet, continuousSet, sNorm)  # type: ignore[arg-type]
     Centroid(continuousSet, bounded)  # type: ignore[arg-type]
-    AlphaCut(discreteSet, "alpha")  # type: ignore[arg-type]
+    AlphaCut(discreteSet, "alpha")  # type: ignore[call-overload]
     SampleAlphaCut(continuousSet, 0.5, domain, "count")  # type: ignore[arg-type]
     DeriveProperties(evaluator, discrete)  # type: ignore[call-overload]
     SampleProperties(evaluator, domain)  # type: ignore[arg-type]

@@ -1,0 +1,43 @@
+<!-- SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 287" role="img" aria-labelledby="title description">
+<title id="title">Time to verified calculation in the FuzzyRoutines pilot</title>
+<desc id="description">2 pairs of self-reported numerical timings. Observed scores: 5/6.</desc>
+<rect width="784" height="287" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#172a3a" font-size="13">
+<text x="24" y="36" font-size="22" font-weight="700">Time to verified calculation</text>
+<circle cx="34.00" cy="63" r="6" fill="#254e73"/>
+<text x="46" y="68">Baseline 2.1.0</text>
+<path d="M 180.00 56 l 7 7 -7 7 -7 -7 z" fill="#007b72"/>
+<text x="192" y="68">2.2.0 candidate</text>
+<path d="M 102 84 V 202" stroke="#dce4e9"/>
+<text x="102" y="222" text-anchor="middle">0</text>
+<path d="M 202 84 V 202" stroke="#dce4e9"/>
+<text x="202" y="222" text-anchor="middle">10</text>
+<path d="M 302 84 V 202" stroke="#dce4e9"/>
+<text x="302" y="222" text-anchor="middle">20</text>
+<path d="M 402 84 V 202" stroke="#dce4e9"/>
+<text x="402" y="222" text-anchor="middle">30</text>
+<path d="M 502 84 V 202" stroke="#dce4e9"/>
+<text x="502" y="222" text-anchor="middle">40</text>
+<path d="M 602 84 V 202" stroke="#dce4e9"/>
+<text x="602" y="222" text-anchor="middle">50</text>
+<path d="M 702 84 V 202" stroke="#dce4e9"/>
+<text x="702" y="222" text-anchor="middle">60</text>
+<text x="24" y="114" font-weight="700">Pair A</text>
+<path d="M 505.70 109 H 594.00" stroke="#627581" stroke-width="2"/>
+<circle cx="505.70" cy="109" r="6" fill="#254e73"/>
+<text x="505.70" y="98" text-anchor="middle">40.37 s</text>
+<path d="M 594.00 102 l 7 7 -7 7 -7 -7 z" fill="#007b72"/>
+<text x="594.00" y="131" text-anchor="middle">49.20 s</text>
+<text x="24" y="177" font-weight="700">Pair B</text>
+<path d="M 594.30 172 H 697.50" stroke="#627581" stroke-width="2"/>
+<circle cx="594.30" cy="172" r="6" fill="#254e73"/>
+<text x="594.30" y="161" text-anchor="middle">49.23 s</text>
+<path d="M 697.50 165 l 7 7 -7 7 -7 -7 z" fill="#007b72"/>
+<text x="697.50" y="194" text-anchor="middle">59.55 s</text>
+<path d="M 102 202 H 752" stroke="#627581"/>
+<text x="427" y="245" text-anchor="middle">Seconds from first probe (self-reported)</text>
+<text x="24" y="269" fill="#425663">Both sessions reached 6/6 in 0 of 2 pairs.</text>
+</g>
+</svg>

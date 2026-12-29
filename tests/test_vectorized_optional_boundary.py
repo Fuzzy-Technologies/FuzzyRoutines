@@ -36,8 +36,12 @@ from fuzzyroutines.FuzzyRoutines import MFunction
 from experiments.vectorized_membership import EvaluateMembership
 from fuzzyroutines.batches import EvaluateMembershipBatch, FuzzifyBatch
 from fuzzyroutines import Gaussian, CreateUniversalFuzzyScale
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 assert "numpy" not in sys.modules, "Imports must not load optional NumPy."
 assert MFunction("gaussian", a=0.0, b=1.0).mju(0.0) == 1.0
+table = DiscreteMembershipTable(((0, 0.25),))
+curve = PiecewiseLinearMembership(((0, 0), (1, 1)))
+assert table(0) == 0.25 and curve(0.5) == 0.5
 
 try:
     EvaluateMembership("gaussian", [0.0], a=0.0, b=1.0)
@@ -51,6 +55,8 @@ assert "numpy" not in sys.modules, "Failure must not retain a partial optional d
 
 for operation in (
     lambda: EvaluateMembershipBatch(Gaussian(0.0, 1.0), [0.0]),
+    lambda: EvaluateMembershipBatch(table, [0.0]),
+    lambda: EvaluateMembershipBatch(curve, [0.5]),
     lambda: FuzzifyBatch(CreateUniversalFuzzyScale(), [0.5]),
 ):
     try:

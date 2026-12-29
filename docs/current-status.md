@@ -5,13 +5,16 @@ SPDX-License-Identifier: Apache-2.0
 
 # Current implementation status
 
-FuzzyRoutines 2.0.0 is the published stable baseline. The current source uses
-**2.1.0 candidate metadata; 2.1.0 has not been published on PyPI**. The exact CI candidate has completed the full opening gate and installed-wheel
-measurements. The [candidate handoff](audits/2026-10-14-2.1-candidate-handoff.md)
-binds its source, artifacts, results and limits for
-[Task #337](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/337).
-Independent handoff acceptance completes preparation; final promotion approval
-remains the maintainer's separate decision.
+[FuzzyRoutines 2.1.0](https://pypi.org/project/fuzzyroutines/2.1.0/) is the
+published stable release. The [production acceptance record](audits/2026-10-19-2.1-production-acceptance.md)
+covers the tagged source, package hashes and clean installations.
+
+FuzzyRoutines 2.2 is under review. The checkout uses `2.2.dev0`. CI builds
+from `develop` use `2.2.devN`, and CI builds from `master` use `2.2.N`. Use a
+matching wheel and source revision to test the calculator, project files,
+plots, rule diagnostics and batch workflows. The testing guides in
+[English](release-notes-2.2.0.md) and [Russian](release-notes-2.2.0.ru.md)
+include a worked example.
 
 ## Accepted 2.1 implementation
 
@@ -30,15 +33,15 @@ remains the maintainer's separate decision.
   CI passed. No automatic backend switching or general performance advantage is
   claimed.
 
-The [candidate release notes](release-notes-2.1.0.md),
+The [2.1 release notes](release-notes-2.1.0.md),
 [development changelog](../CHANGELOG.md) and
 [readiness checklist](release-readiness.md) link the completed candidate CI,
 [installed scalar comparison](performance/installed-scalar-comparison.md) and
 [installed NumPy results](performance/installed-batch-results.md). Preparation
 [PR #346](https://github.com/Fuzzy-Technologies/FuzzyRoutines/pull/346) passed all
 ten workflows at `f0d09c3`; its measured wheel contains source `c44983a`.
-Final promotion CI, package-payload comparison and maintainer review remain
-separate from these measured-artifact checks. The
+The [October handoff](audits/2026-10-14-2.1-candidate-handoff.md) records
+preparation measurements taken before publication. The
 [first modernization version decision](release-version-decision.md) and
 [1.0.3 migration notes](migration/1.0.3-to-2.0.0.md) remain the historical 2.0
 records. The established scalar contracts below also remain available.
@@ -147,18 +150,17 @@ Representative accepted changes for the historical correctness baseline are
 
 ## Implemented multilingual documentation controls
 
-- ADR-0011 keeps English pages and source docstrings canonical while reserving
-  `ru` and `zh-CN` for accountable native editorial translations;
+- ADR-0011 keeps English pages and source docstrings canonical and English
+  pages default. Russian documentation uses accountable editorial adaptation;
 - stable page and public-symbol IDs bind every canonical English unit to a
   deterministic versioned SHA-256 source hash;
 - tracked locale glossaries share language-independent concept IDs;
 - the offline documentation gate rejects false approval, incomplete human
   review evidence, malformed locale state, and approved translations made
   stale by a canonical English change;
-- every required unit in the current manifest has hash-bound acceptance under
-  ADR-0011, with the applicable editorial, technical and mathematical reviews
-  recorded for each locale. Missing or stale approvals cannot be presented as
-  reviewed translations.
+- stable release qualification requires hash-bound acceptance of every required
+  Russian unit under ADR-0011, with applicable editorial, technical and
+  mathematical reviews.
 
 ## Implemented modern domain surface
 
@@ -221,9 +223,10 @@ The recent accepted documentation and domain wave is
 
 - ADR-0010's source standard, English public docstrings, installed-package API
   reference, and composed product/API site are implemented. Production Pages
-  deployment is restricted to the approved default branch. English, Russian
-  and Simplified Chinese references are implemented and approved; the version
-  index describes the policy for future immutable release snapshots.
+  deployment is restricted to the approved default branch. The current build
+  produces English and Russian references. Production composition uses explicit
+  English fallbacks while Russian review is pending. The version index points
+  to tagged documentation sources.
 - Python annotations and docstrings remain authoritative for the generated API
   reference, while mathematical narratives remain hand-authored Markdown;
 - the reproducible three-generator comparison is retained under
@@ -281,14 +284,11 @@ publish them. Release candidates, annotated tags, GitHub Releases, and PyPI Trus
 Publishing belong to the release milestone and require the complete
 human-reviewed readiness gate.
 
-The [2.1 readiness checklist](release-readiness.md) and
-[dated handoff](audits/2026-10-14-2.1-candidate-handoff.md) distinguish completed
-measured-candidate checks from later promotion checks. Task #337 completes when
-the evidence and prepared handoff receive independent acceptance; it does not
-wait for owner approval of the final release PR. That PR to `master` remains
-open for the maintainer. Its CI and artifact-payload comparison must identify
-its own revision; a later report-only commit can change archive timestamps.
-No release tag, GitHub Release or PyPI upload is authorized by preparation.
+The [readiness checklist](release-readiness.md) preserves the 2.1 release
+history. The [2.2 qualification record](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/377)
+tracks development builds. Each set of results applies to its recorded source
+revision and package hashes. The final stable build requires separate
+qualification and maintainer approval.
 
 The historical 2.0 audit identified correctness follow-ups for remote-interval
 Gaussian centroids ([#282](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/282)),
@@ -300,4 +300,4 @@ and extreme finite membership arithmetic
 ([#285](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/285)). Their
 historical review and release records remain linked from the
 [audit follow-up section](release-readiness.md#audit-follow-ups); they do not
-replace acceptance of the new 2.1 candidate.
+replace acceptance of the current development build.

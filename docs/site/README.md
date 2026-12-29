@@ -37,8 +37,8 @@ another local address.
 
 The English Python annotations and docstrings in the built package are the API
 source of truth. These Markdown pages provide navigation and architectural
-context; they do not duplicate individual API contracts. Russian and
-Simplified Chinese content remains outside Python source as specified by
+context; they do not duplicate individual API contracts. The Russian
+adaptation remains outside Python source as specified by
 [ADR-0011](../adr/0011-multilingual-documentation-pipeline.md).
 
 Other Fuzzy Technologies repositories can adopt the proven contracts through
@@ -62,7 +62,7 @@ Task #204 established deterministic gates around the strict build:
   repository-local Markdown targets, exact rendered anchors, and the ADR-0010
   generated-output policy;
 - `python -m tools.locale_documentation validate --output REPORT.json`
-  validates the tracked English-unit inventory, `ru` and `zh-CN` states, human
+  validates the tracked English-unit inventory, `ru` states, human
   review evidence, and aligned terminology glossaries without network access;
 - documented migration examples run from the clean wheel installation rather
   than from the source tree;
@@ -83,15 +83,13 @@ python tools/compose_pages_site.py --locale-root _build/api-reference/locales
 ```
 
 The disposable result is `_build/pages/site`. The canonical English route is
-`/api/latest/en/`; reviewed Russian and Simplified Chinese references are
-available at `/api/latest/ru/` and `/api/latest/zh-CN/`. The composition requires
-current approved translations for official locale content and retains explicit
-fallbacks when that requirement is not met. `/api/versions/` describes the
+`/api/latest/en/`. The Russian reference is available at `/api/latest/ru/`.
+Production composition requires current approved Russian translations and
+displays explicit fallbacks while approval is pending. `/api/versions/` describes the
 latest-versus-immutable-release policy. An immutable 2.0.0 documentation snapshot
 has not been published; creating a package tag alone does not create one.
 
-Pull requests and `develop` upload preview artifacts without production side
-effects. Only a push to the approved `master` branch can run the Pages deploy
-job. The generated API continues to load the version-pinned MathJax browser
+Pull requests upload preview artifacts. Only a push to the approved `master`
+branch can run the Pages deploy job. The generated API continues to load the version-pinned MathJax browser
 asset selected in ADR-0010; this is an intentional browser-time dependency and
 does not affect offline static generation.

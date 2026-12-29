@@ -3,20 +3,21 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-"""Explicit optional NumPy batches for built-in scalar membership and scales.
+"""Explicit optional NumPy batches for analytical and point-defined membership.
 
 Importing this module does not import NumPy. Calling a batch operation opts in
 to binary64 array evaluation; ordinary scalar APIs never dispatch here. The
 analytical snapshots and branch definitions come from ``membership``. This
 module lowers those branches to masked array operations, with scalar-reference
-parity tests guarding the translation. See ADR-0018 for the bounded contract.
+parity tests guarding the translation. The point kernels use exact table
+lookup and interpolate between declared knots. See ADR-0018 for the bounded contract.
 """
 
 from __future__ import annotations
 
 import importlib
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fuzzyroutines.domain import ContinuousUniverse, DiscreteUniverse
@@ -28,10 +29,13 @@ from fuzzyroutines.exceptions import (
 from fuzzyroutines.fuzzysets import ScalarFuzzySet
 from fuzzyroutines.linguistic import FuzzificationPolicy, LinguisticScale
 from fuzzyroutines.membership import (
+    MembershipCallable,
     MembershipFunction,
     _AnalyticalSource,
     _GetAnalyticalSource,
 )
+from fuzzyroutines.numeric import _ExactRealRatio
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 if TYPE_CHECKING:
     import numpy as np
@@ -39,6 +43,9 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 __all__ = ["EvaluateMembershipBatch", "FuzzifyBatch", "ScaleBatchResult"]
+
+type _PointSource = DiscreteMembershipTable | PiecewiseLinearMembership
+type _BatchSource = _AnalyticalSource | _PointSource
 
 
 def _Numpy(backend: str = "numpy") -> Any:
@@ -92,11 +99,27 @@ def _Coordinates(np: Any, values: object) -> Any:
     return coordinates
 
 
-def _Source(function: MembershipFunction) -> _AnalyticalSource:
+def _Source(function: MembershipCallable) -> _BatchSource:
     """Require trusted built-in evaluation and preserve its parameter snapshot."""
 
+    if type(function) is DiscreteMembershipTable or type(function) is PiecewiseLinearMembership:
+        points = function.points if isinstance(function, DiscreteMembershipTable) else function.knots
+
+        try:
+            eligible = all(isinstance(value, (int, float)) and float(value) == value for point in points for value in point)
+
+        except OverflowError:
+            eligible = False
+
+        if not eligible:
+            raise InvalidParameterTypeError(
+                "batch point coordinates and grades must be exactly representable binary64 int/float values"
+            )
+
+        return function
+
     if not isinstance(function, MembershipFunction):
-        raise InvalidParameterTypeError("batch evaluation requires a built-in MembershipFunction")
+        raise InvalidParameterTypeError("batch evaluation requires a built-in membership or an exact point type")
 
     source = _GetAnalyticalSource(function)
 
@@ -160,7 +183,7 @@ def _Shoulder(np: Any, coordinates: Any, left: float, right: float) -> Any:
     return result
 
 
-def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
+def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any, integer: Any = None) -> Any:
     """Evaluate masks in the same order as membership._FORMULAS branches."""
 
     parameters = dict(source.parameterItems)
@@ -203,6 +226,9 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
         return result
 
     if name == "Parabolic":
+        if integer is not None:
+            integer[...] = (coordinates <= a) | (coordinates >= b)
+
         return _Shoulder(np, coordinates, a, b)
 
     c = cast(float, parameters["c"])
@@ -210,6 +236,10 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     if name == "Hyperbolic":
         result = np.ones_like(coordinates)
         active = coordinates > c
+
+        if integer is not None:
+            integer[...] = ~active
+
         # Python's multiplication may become infinity before exponentiation;
         # a finite base whose power overflows still raises in both paths.
         with np.errstate(over="ignore"):
@@ -225,6 +255,9 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
         result[rising] = _Shoulder(np, coordinates[rising], a, b)
         result[(coordinates >= b) & (coordinates <= c)] = 1
 
+        if integer is not None:
+            integer[...] = (coordinates <= a) | ((coordinates >= b) & (coordinates <= c))
+
         if not np.any(coordinates > c):
             return result
 
@@ -232,6 +265,9 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
         midpoint = (c + right) / 2
         first = (coordinates > c) & (coordinates <= midpoint)
         second = (coordinates > c) & (coordinates > midpoint) & (coordinates < right)
+
+        if integer is not None:
+            integer[(coordinates > c) & ~(first | second)] = True
 
         if np.any(first) or np.any(second):
             width = _SquaredWidth(c, right)
@@ -245,6 +281,10 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     if name == "Triangle":
         rising = (coordinates > a) & (coordinates <= c)
         falling = (coordinates > c) & (coordinates < b)
+
+        if integer is not None:
+            integer[...] = ~(rising | falling)
+
         result[rising] = _Ratio(np, coordinates[rising], a, c, a)
 
         if np.any(falling):
@@ -255,6 +295,10 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     d = cast(float, parameters["d"])
     rising = (coordinates > a) & (coordinates < c)
     falling = (coordinates > d) & (coordinates <= b)
+
+    if integer is not None:
+        integer[...] = ~(rising | falling)
+
     result[rising] = _Ratio(np, coordinates[rising], a, c, a)
     result[(coordinates >= c) & (coordinates <= d)] = 1
     result[falling] = _Ratio(np, b, coordinates[falling], b, d)
@@ -262,12 +306,90 @@ def _Kernel(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
     return result
 
 
-def _Evaluate(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
+def _PointInterpolation(np: Any, coordinates: Any, left: Any, right: Any, lower: Any, upper: Any) -> Any:
+    """Interpolate active segments, preserving tiny distances and extreme widths."""
+
+    with np.errstate(over="ignore"):
+        width = right - left
+        fromLeft = coordinates - left
+        fromRight = right - coordinates
+
+    wide = np.isinf(width)
+
+    if np.any(wide):
+        # Halving only overflowing widths leaves close or subnormal knots distinct.
+        halfCoordinate = coordinates[wide] / 2
+        leftHalf, rightHalf = left[wide] / 2, right[wide] / 2
+        width[wide] = rightHalf - leftHalf
+        fromLeft[wide] = halfCoordinate - leftHalf
+        fromRight[wide] = rightHalf - halfCoordinate
+
+    # Anchor at the nearer knot to avoid cancellation in small endpoint grades.
+    useLeft = fromLeft <= fromRight
+    anchor = np.where(useLeft, lower, upper)
+    other = np.where(useLeft, upper, lower)
+    weight = np.minimum(fromLeft, fromRight) / width
+
+    # Swapping the endpoint grades at a midpoint must preserve exact ties.
+    grade = np.where(fromLeft == fromRight, (lower + upper) / 2, anchor + weight * (other - anchor))
+
+    # The scalar interpolator returns positive zero inside a zero-grade segment.
+    grade += 0.0
+
+    return grade
+
+
+def _PointKernel(np: Any, source: _PointSource, coordinates: Any, integer: Any = None) -> Any:
+    """Look up exact table coordinates or evaluate neighboring linear knots."""
+
+    records = source.points if isinstance(source, DiscreteMembershipTable) else source.knots
+    knots, grades = np.asarray(records, dtype=np.float64).T
+    index = np.minimum(np.searchsorted(knots, coordinates), knots.size - 1)
+    exact = knots[index] == coordinates
+
+    if integer is not None:
+        stored = np.array([isinstance(grade, int) for _, grade in records], dtype=np.bool_)
+        integer[...] = stored[index] & exact
+
+    if isinstance(source, DiscreteMembershipTable):
+        if not np.all(exact):
+            raise InvalidDomainError("every coordinate must be a declared table point")
+
+        return grades[index]
+
+    outside = (coordinates < knots[0]) | (coordinates > knots[-1])
+
+    if source.boundary == "error" and np.any(outside):
+        raise InvalidDomainError("coordinate lies outside the closed knot interval")
+
+    if integer is not None and np.any(outside):
+        # The scalar zero extension returns int 0. Clamping preserves the stored endpoint type.
+        integer[outside] = True if source.boundary == "zero" else stored[index[outside]]
+
+    result = grades[index]
+
+    if source.boundary == "zero":
+        result[outside] = 0
+
+    interior = ~(exact | outside)
+    upper = index[interior]
+    lower = upper - 1
+    result[interior] = _PointInterpolation(
+        np, coordinates[interior], knots[lower], knots[upper], grades[lower], grades[upper],
+    )
+
+    return result
+
+
+def _Evaluate(np: Any, source: _BatchSource, coordinates: Any, integer: Any = None) -> Any:
     """Isolate NumPy error state and reject invalid grades atomically."""
 
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise", under="ignore"):
-            result = _Kernel(np, source, coordinates)
+            result = (
+                _Kernel(np, source, coordinates, integer) if isinstance(source, _AnalyticalSource)
+                else _PointKernel(np, source, coordinates, integer)
+            )
 
     except FloatingPointError as error:
         raise OverflowError("membership intermediate is not representable in binary64") from error
@@ -279,15 +401,16 @@ def _Evaluate(np: Any, source: _AnalyticalSource, coordinates: Any) -> Any:
 
 
 def EvaluateMembershipBatch(
-    function: MembershipFunction,
+    function: MembershipFunction | DiscreteMembershipTable | PiecewiseLinearMembership,
     values: object,
     *,
     backend: Literal["numpy"] = "numpy",
 ) -> NDArray[np.float64]:
-    """Evaluate one built-in membership function on a fresh binary64 array.
+    """Evaluate one analytical or point-defined membership on a fresh binary64 array.
 
     Args:
-        function: Unmodified built-in family with binary64 int/float parameters.
+        function: Unmodified built-in family, discrete membership table or
+            piecewise-linear membership with exact binary64 int/float data.
         values: Numeric array or rectangular sequence of rank at least one.
             Empty and noncontiguous arrays are allowed. Coordinates are copied
             and converted to float64; booleans, complex/object/string arrays and
@@ -310,6 +433,8 @@ def EvaluateMembershipBatch(
         with absolute tolerance 1e-12 and zero relative tolerance. The operation
         fails as a whole; it does not return partial results or fall back to a
         scalar loop. Existing scalar signatures and arithmetic remain unchanged.
+        Tables accept only stored coordinates. Piecewise curves preserve knot
+        grades and their declared behavior outside the knot interval.
     """
 
     source = _Source(function)
@@ -318,7 +443,7 @@ def EvaluateMembershipBatch(
     return cast("NDArray[Float64]", _Evaluate(np, source, _Coordinates(np, values)))
 
 
-def _Selection(np: Any, memberships: Any, policy: FuzzificationPolicy) -> tuple[Any, Any, Any]:
+def _Selection(np: Any, memberships: Any, policy: FuzzificationPolicy, integerGrades: Any = None) -> tuple[Any, Any, Any]:
     """Lower the modern binary64 confidence, tolerance, and tie rules."""
 
     confidence = np.max(memberships, axis=-1)
@@ -329,6 +454,21 @@ def _Selection(np: Any, memberships: Any, policy: FuzzificationPolicy) -> tuple[
     if tolerance > 0 and isinstance(policy.tieTolerance, float):
         with np.errstate(under="ignore"):
             tied |= np.abs(difference - tolerance) <= 1e-12 * np.maximum(np.abs(difference), tolerance)
+
+        if integerGrades is not None:
+            # Scalar max retains the first largest grade, including its type.
+            first = np.argmax(memberships, axis=-1, keepdims=True)
+            integerMaximum = np.take_along_axis(integerGrades, first, axis=-1)
+            # Integer grades are zero or one. Against an integer maximum of one,
+            # round the exact lower bound upward to the first admissible float.
+            bound = 1 - _ExactRealRatio(tolerance)
+            lower = float(bound)
+
+            if _ExactRealRatio(lower) < bound:
+                lower = math.nextafter(lower, 1.0)
+
+            tied = np.where(integerGrades, difference <= tolerance, tied)
+            tied = np.where(integerMaximum, memberships >= lower, tied)
 
     tied &= confidence[..., None] > float(policy.minimumConfidence)
 
@@ -373,6 +513,7 @@ class ScaleBatchResult:
     tied: NDArray[np.bool_]
     selected: NDArray[np.bool_]
     policy: FuzzificationPolicy
+    _integerGrades: NDArray[np.bool_] | None = field(default=None, kw_only=True, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         """Validate complete classification evidence and detach all supplied buffers."""
@@ -405,7 +546,20 @@ class ScaleBatchResult:
         if not np.all(np.isfinite(grades)) or np.any(grades < 0) or np.any(grades > 1):
             raise InvalidParameterError("memberships must be finite grades in [0, 1]")
 
-        expected = _Selection(np, grades, self.policy)
+        integer = self._integerGrades
+
+        if integer is not None:
+            if not isinstance(integer, np.ndarray) or integer.dtype != np.bool_:
+                raise InvalidParameterTypeError("integer grade evidence must be a Boolean array")
+
+            if integer.shape != grades.shape or np.any(integer & (grades != 0) & (grades != 1)):
+                raise InvalidParameterError("integer grade evidence contradicts memberships")
+
+            integer = integer.copy(order="C")
+            integer.setflags(write=False)
+            object.__setattr__(self, "_integerGrades", integer)
+
+        expected = _Selection(np, grades, self.policy, integer)
 
         for name, reference in zip(("confidence", "tied", "selected"), expected, strict=True):
             actual = getattr(self, name)
@@ -453,6 +607,47 @@ def _ValidateUniverse(np: Any, universe: ContinuousUniverse | DiscreteUniverse, 
         raise InvalidDomainError("every coordinate must belong to every term universe")
 
 
+def _RefinePointDecisions(
+    np: Any, sources: tuple[_BatchSource, ...], coordinates: Any, grades: Any, policy: FuzzificationPolicy,
+) -> None:
+    """Resolve piecewise interpolation rounding near a selection boundary."""
+
+    curves = tuple((index, source) for index, source in enumerate(sources) if isinstance(source, PiecewiseLinearMembership))
+
+    if not curves:
+        return
+
+    confidence = np.max(grades, axis=-1)
+    difference = confidence[..., None] - grades
+    threshold = float(policy.minimumConfidence)
+    tolerance = float(policy.tieTolerance)
+    # Grades lie in [0, 1]. Allow several rounding steps in each grade, as
+    # well as the scalar policy's separate isclose allowance for positive ties.
+    roundoff = 8 * math.ulp(1.0)
+    nearWinner = np.count_nonzero(difference <= roundoff, axis=-1) > 1
+    nearTolerance = np.any(
+        (difference > roundoff) & (np.abs(difference - tolerance) <= roundoff + 2e-12 * tolerance),
+        axis=-1,
+    )
+    uncertain = (np.abs(confidence - threshold) <= roundoff) | ((confidence > threshold) & (nearWinner | nearTolerance))
+
+    if not np.any(uncertain):
+        return
+
+    points = coordinates[uncertain]
+
+    for index, source in curves:
+        knots, knotGrades = np.asarray(source.knots, dtype=np.float64).T
+        right = np.clip(np.searchsorted(knots, points), 1, knots.size - 1)
+        left = right - 1
+        refine = (knots[left] < points) & (points < knots[right]) & (knotGrades[left] != knotGrades[right])
+
+        if np.any(refine):
+            affected = uncertain.copy()
+            affected[uncertain] = refine
+            grades[..., index][affected] = [source(float(point)) for point in points[refine]]
+
+
 def FuzzifyBatch(
     scale: LinguisticScale,
     values: object,
@@ -460,10 +655,10 @@ def FuzzifyBatch(
     *,
     backend: Literal["numpy"] = "numpy",
 ) -> ScaleBatchResult:
-    """Classify an array with built-in scale terms and explicit scalar policies.
+    """Classify an array with analytical or point-defined scale terms.
 
     Args:
-        scale: Modern scale whose term functions are eligible built-in families.
+        scale: Modern scale with functions accepted by ``EvaluateMembershipBatch``.
             Continuous and discrete universes require binary64 int/float bounds.
         values: Coordinates accepted by ``EvaluateMembershipBatch`` and belonging
             to every term universe. A violation rejects the entire batch.
@@ -488,6 +683,8 @@ def FuzzifyBatch(
         Coordinate normalization, grade normalization, probability conversion,
         inference and defuzzification are not performed. The scalar policy's
         explicit near-tie accommodation is preserved for float tolerances.
+        Piecewise interpolation near a comparison boundary uses the exact
+        scalar point evaluator before applying the requested threshold or tie policy.
     """
 
     if not isinstance(scale, LinguisticScale):
@@ -517,14 +714,27 @@ def FuzzifyBatch(
         ):
             raise InvalidParameterTypeError("overridden fuzzy-set evaluators are not batch eligible")
 
-    sources = tuple(_Source(cast(MembershipFunction, term.fuzzySet.membershipFunction)) for term in scale.terms)
+    sources = tuple(_Source(term.fuzzySet.membershipFunction) for term in scale.terms)
     np = _Numpy(backend)
     coordinates = _Coordinates(np, values)
 
     for term in scale.terms:
         _ValidateUniverse(np, term.fuzzySet.universe, coordinates)
 
-    grades = np.stack([_Evaluate(np, source, coordinates) for source in sources], axis=-1)
-    confidence, tied, selected = _Selection(np, grades, policy)
+    # A binary64 buffer cannot distinguish stored integer endpoints from floats.
+    # Only a positive tolerance below one can make that distinction observable.
+    integer = None
 
-    return ScaleBatchResult(tuple(term.name for term in scale.terms), grades, confidence, tied, selected, policy)
+    if 0 < float(policy.tieTolerance) < 1:
+        integer = np.zeros((*coordinates.shape, len(sources)), dtype=np.bool_)
+
+    grades = np.stack([
+        _Evaluate(np, source, coordinates, None if integer is None else integer[..., index])
+        for index, source in enumerate(sources)
+    ], axis=-1)
+    _RefinePointDecisions(np, sources, coordinates, grades, policy)
+    confidence, tied, selected = _Selection(np, grades, policy, integer)
+
+    return ScaleBatchResult(
+        tuple(term.name for term in scale.terms), grades, confidence, tied, selected, policy, _integerGrades=integer,
+    )

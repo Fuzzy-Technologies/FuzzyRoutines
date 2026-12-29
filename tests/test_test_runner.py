@@ -190,22 +190,38 @@ def test_RecordSerialProcess():
     }
 
 
-def test_TimeoutIsReportedSeparatelyAndFailsTheRun(tmpPath):
-    """Verify that timeout is reported separately and fails the run."""
+@pytest.mark.parametrize("method", ("default", "thread") if os.name == "posix" else ("default",))
+def test_TimeoutIsReportedSeparatelyAndFailsTheRun(tmpPath, method):
+    """Distinguish a reported deadline from a worker killed by the thread timer."""
+
+    marker = '@pytest.mark.timeout(0.1, method="thread")\n' if method == "thread" else ""
+    target = tmpPath / "suite"
+    reports = tmpPath / "evidence"
 
     completedProcess = RunSyntheticSuite(
-        tmpPath,
-        {"test_timeout.py": "import time\n\ndef test_Slow():\n    time.sleep(1)\n"},
+        target,
+        {"test_timeout.py": f"import time\nimport pytest\n\n{marker}def test_Slow():\n    time.sleep(2)\n"},
         "--jobs",
         "1",
         "--timeout",
-        "0.05",
+        "0.1",
+        "--evidence-directory",
+        str(reports),
     )
     summary = ParseSummary(completedProcess)
 
     assert completedProcess.returncode != 0
-    assert summary["timeout"] == 1
-    assert summary["failed"] == 0
+    assert summary["failed"] == summary["passed"] == 0
+    assert summary["total"] == 1
+
+    if os.name != "posix" or method == "thread":
+        # The thread timer exits the worker before pytest can emit a failure (ADR-0007).
+        report = (reports / "parallel.xml").read_text(encoding="utf-8")
+        assert "crashed while running" in report and "test_Slow" in report
+        assert (summary["timeout"], summary["process_errors"]) == (0, 1)
+
+    else:
+        assert (summary["timeout"], summary["process_errors"]) == (1, 0)
 
 
 def test_FailFastDoesNotRunTheLaterSerialPhase(tmpPath):
@@ -284,3 +300,50 @@ def test_ExistingEvidenceDirectoryIsNotOverwritten(tmpPath):
 
     assert result.returncode == 2 and "evidence directory error" in result.stderr
     assert sentinel.read_text() == "keep" and "TEST_PHASE" not in result.stdout
+
+
+@pytest.mark.parametrize("arguments", [("--serial",), ("--jobs", "1")])
+@pytest.mark.parametrize(("content", "skips"), [
+    pytest.param("# No collected tests.\n", 0, id="empty"),
+    pytest.param("import pytest\npytest.skip('dependency missing', allow_module_level=True)\n", 1, id="collection"),
+    pytest.param("import pytest\n\ndef test_Optional():\n    pytest.skip('unavailable')\n", 1, id="runtime"),
+])
+def test_EmptyAggregateCannotQualifyRelease(tmpPath, arguments, content, skips):
+    """Reject empty and wholly skipped suites without losing the skipped case count."""
+
+    result = RunSyntheticSuite(tmpPath / "suite", {"test_empty.py": content}, *arguments)
+    summary = ParseSummary(result)
+
+    assert result.returncode != 0, "Empty test evidence cannot pass a release check"
+    assert summary["total"] == summary["skipped"] == skips, "Retain each skipped case exactly once"
+    assert summary["process_errors"] == 1, "The empty run must be visible in the report"
+
+
+def test_CollectionWorkerLossCannotBeHiddenByPassingSerialTests(tmpPath):
+    """Distinguish a worker lost during collection from a genuinely unused marker phase."""
+
+    content = """
+import os
+import pytest
+
+if os.environ.get("FUZZYROUTINES_TEST_PHASE") == "parallel" and "PYTEST_XDIST_WORKER" in os.environ:
+    os._exit(47)
+
+
+def test_Required():
+    \"\"\"Represent work that should have been scheduled on the lost worker.\"\"\"
+
+    assert True
+
+
+@pytest.mark.serial
+def test_Independent():
+    \"\"\"Allow the independent serial phase to finish successfully.\"\"\"
+
+    assert True
+"""
+    result = RunSyntheticSuite(tmpPath / "suite", {"test_worker.py": content}, "--jobs", "1")
+    summary = ParseSummary(result)
+
+    assert result.returncode != 0, "One passing serial test must not mask a lost worker"
+    assert summary["process_errors"] == 1 and summary["passed"] == 1, "Retain the crash and the passing test"

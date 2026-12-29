@@ -3,9 +3,9 @@ SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 SPDX-License-Identifier: Apache-2.0
 -->
 
-Возвращает точную верхнюю грань степеней принадлежности, если она доказуема.
+Вычисляет высоту нечёткого множества — точную верхнюю грань значений функции принадлежности.
 
-Дискретное универсальное множество перебирается полностью. Непрерывному нужны внутренне сохранённые точные сведения, современная аналитическая [MembershipFunction][fuzzyroutines.membership.MembershipFunction] или зарегистрированный исторический вычислитель [MFunction][fuzzyroutines.FuzzyRoutines.MFunction], поддерживаемый [DeriveProperties][fuzzyroutines.properties.DeriveProperties]. Функция никогда не выдаёт максимум конечной выборки за точную высоту.
+Дискретное универсальное множество перебирается полностью. Для непрерывного множества используются сохранённые точные сведения, современная аналитическая [MembershipFunction][fuzzyroutines.membership.MembershipFunction], зарегистрированная функция из прежнего API [MFunction][fuzzyroutines.FuzzyRoutines.MFunction] или встроенная кусочно-линейная функция, поддерживаемая [DeriveProperties][fuzzyroutines.properties.DeriveProperties]. Максимум по конечной выборке не используется в качестве точной высоты.
 
 Args:
     fuzzySet: Скалярное нечёткое множество, для которого запрашивается точная высота.
@@ -15,4 +15,4 @@ Returns:
 
 Raises:
     TypeError: `fuzzySet` не является скалярным нечётким множеством.
-    ValueError: Точная непрерывная высота недоступна.
+    ValueError: Точную высоту на непрерывном универсальном множестве определить невозможно.

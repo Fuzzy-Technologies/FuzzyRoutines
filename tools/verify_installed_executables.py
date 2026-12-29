@@ -43,7 +43,7 @@ def OptionalExampleScopes():
 
 
 def ParseArguments(arguments=None):
-    """Parse the required isolated artifact directory."""
+    """Parse the isolated directory and optional exact consumer artifact identity."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -52,7 +52,17 @@ def ParseArguments(arguments=None):
         type=Path,
         help="new directory that receives captured stdout and JSON reports",
     dest = 'artifactDirectory')
-    return parser.parse_args(arguments)
+    parser.add_argument("--consumer-only", dest="consumerOnly", action="store_true", help="run only deterministic agent acceptance")
+    parser.add_argument("--wheel", type=Path, help="exact installed wheel for deterministic agent acceptance")
+    parser.add_argument("--sha256", help="expected SHA-256 of that wheel")
+    parser.add_argument("--revision", help="source revision supplied by the wheel builder")
+    options = parser.parse_args(arguments)
+    identity = (options.wheel, options.sha256, options.revision)
+
+    if (options.consumerOnly or any(value is not None for value in identity)) and any(value is None for value in identity):
+        parser.error("deterministic agent acceptance requires --wheel, --sha256 and --revision")
+
+    return options
 
 
 def BuildEnvironment():
@@ -60,6 +70,7 @@ def BuildEnvironment():
 
     environment = os.environ.copy()
     environment.pop("PYTHONPATH", None)
+    environment.pop("PYTHONHOME", None)
     environment["PYTHONNOUSERSITE"] = "1"
     return environment
 
@@ -283,17 +294,47 @@ def RunAgentRecipes(artifactDirectory, environment):
     return results
 
 
+def RunAgentAcceptance(options, artifactDirectory, environment):
+    """Check release-independent numbers and candidate discovery against the exact installed wheel."""
+
+    return RunCommand(
+        "agent-acceptance",
+        [sys.executable, "-I", str(PROJECTROOT / "tools/verify_agent_baseline.py"), "--profile", "candidate",
+         "--wheel", str(options.wheel.resolve()), "--sha256", options.sha256, "--revision", options.revision,
+         "--artifact-directory", str(artifactDirectory / "agent-consumer")],
+        artifactDirectory,
+        environment,
+    )
+
+
 def Main(arguments=None):
     """Execute clean-install evidence and return zero after a complete pass."""
 
     parsedArguments = ParseArguments(arguments)
     artifactDirectory = parsedArguments.artifactDirectory.resolve()
+
+    if parsedArguments.wheel is not None and artifactDirectory.is_relative_to(PROJECTROOT):
+        raise ValueError("deterministic agent acceptance requires an artifact directory outside the checkout")
+
     repositoryEntries = frozenset(path.name for path in PROJECTROOT.iterdir())
     artifactDirectory.mkdir(parents=True, exist_ok=False)
     environment = BuildEnvironment()
-    packagePath = VerifyPackageOrigin(artifactDirectory, environment)
+    results = {}
 
-    results = {
+    if parsedArguments.wheel is not None:
+        results["agent-acceptance"] = RunAgentAcceptance(parsedArguments, artifactDirectory, environment)
+        packagePath = results["agent-acceptance"]["origin"]
+
+    else:
+        packagePath = VerifyPackageOrigin(artifactDirectory, environment)
+
+    if parsedArguments.consumerOnly:
+        print(json.dumps({"artifact_directory": str(artifactDirectory), "installed_package": packagePath,
+                          "results": results}, indent=2, sort_keys=True))
+
+        return 0
+
+    results.update({
         "agent-recipes": RunAgentRecipes(artifactDirectory, environment),
         "consumer-scale-migration": RunJsonEntryPoint(
             "consumer-scale-migration",
@@ -387,7 +428,7 @@ def Main(arguments=None):
             artifactDirectory,
             environment,
         ),
-    }
+    })
     addedRepositoryEntries = frozenset(path.name for path in PROJECTROOT.iterdir()) - repositoryEntries
 
     if addedRepositoryEntries:

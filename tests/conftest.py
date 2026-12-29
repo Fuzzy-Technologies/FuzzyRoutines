@@ -7,11 +7,15 @@
 
 from __future__ import annotations
 
+import os
 import socket
+import subprocess
+import sys
 import tempfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from sys import platform as PLATFORM
 
 import pytest
 
@@ -27,6 +31,49 @@ class ReservedTcpPort:
         """Release the reservation exactly when the test is ready to bind it."""
 
         self.reservation.close()
+
+
+@pytest.fixture(name="workflowShell")
+def WorkflowShell(monkeypatch) -> str:
+    """Run workflow scripts with the test Python and Git Bash on Windows."""
+
+    shell = Path("bash")
+
+    if os.name == "nt":
+        gitCore = Path(subprocess.check_output(["git", "--exec-path"], text=True).strip())
+        utilities = gitCore.parents[2] / "usr" / "bin"
+        shell = utilities / "bash.exe"
+        assert shell.is_file(), f"Git for Windows Bash is required to exercise release scripts at {shell}"
+        monkeypatch.setenv("PATH", str(utilities), prepend=os.pathsep)
+
+    # Resolving the executable symlink can select the base Python outside the venv.
+    monkeypatch.setenv("PATH", str(Path(sys.executable).parent), prepend=os.pathsep)
+
+    return str(shell)
+
+
+@pytest.fixture(name="createFileSymlink")
+def FileSymlinkFactory() -> Callable[[Path, str | Path], None]:
+    """Attempt a real file symlink and allow only local Windows privilege skips."""
+
+    def Create(linkPath: Path, target: str | Path) -> None:
+        """Create the requested file symlink in the test's own directory."""
+
+        try:
+            linkPath.symlink_to(target)
+
+        except OSError as error:
+            if (
+                PLATFORM == "win32"
+                and getattr(error, "winerror", None) == 1314
+                and os.environ.get("CI", "").lower() in ("", "false", "0")
+                and os.environ.get("GITHUB_ACTIONS", "").lower() in ("", "false", "0")
+            ):
+                pytest.skip("Windows file symlink creation requires a privilege absent locally (WinError 1314)")
+
+            raise
+
+    return Create
 
 
 @pytest.fixture(name="tmpPath")

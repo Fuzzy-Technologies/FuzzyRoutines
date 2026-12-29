@@ -41,12 +41,14 @@ def SourceFixture(directory: Path, timestamp: int, mode: int) -> Path:
     return sourceDirectory
 
 
-def CandidateFixture(directory: Path, wheel: bytes = b"wheel", sdistBytes: bytes = b"sdist") -> Path:
+def CandidateFixture(
+    directory: Path, wheel: bytes = b"wheel", sdistBytes: bytes = b"sdist", *, packageVersion="2.0.0"
+) -> Path:
     """Create synthetic artifact bytes for comparison rather than package builds."""
 
     directory.mkdir(parents=True)
-    (directory / "sample-2.0.0-py3-none-any.whl").write_bytes(wheel)
-    (directory / "sample-2.0.0.tar.gz").write_bytes(sdistBytes)
+    (directory / f"sample-{packageVersion}-py3-none-any.whl").write_bytes(wheel)
+    (directory / f"sample-{packageVersion}.tar.gz").write_bytes(sdistBytes)
 
     return directory
 
@@ -65,6 +67,7 @@ def test_SourceArchiveBytesIgnoreSourceMtimesModesAndOutputName(tmpPath):
     gzipHeader = firstArchive.read_bytes()[:10]
     assert int.from_bytes(gzipHeader[4:8], "little") == EPOCH
     assert gzipHeader[3] == 0, "gzip filename and comment must be absent"
+    runnerMode = 0o644 if os.name == "nt" else 0o755
 
     with tarfile.open(firstArchive) as archive:
         members = archive.getmembers()
@@ -73,7 +76,16 @@ def test_SourceArchiveBytesIgnoreSourceMtimesModesAndOutputName(tmpPath):
         for member in members:
             assert member.mtime == EPOCH
             assert (member.uid, member.gid, member.uname, member.gname) == (0, 0, "", "")
-            expectedMode = 0o755 if member.isdir() or member.name.endswith("/runner") else 0o644
+
+            if member.isdir():
+                expectedMode = 0o755
+
+            elif member.name.endswith("/runner"):
+                expectedMode = runnerMode
+
+            else:
+                expectedMode = 0o644
+
             assert member.mode == expectedMode
 
         payload = archive.extractfile("fuzzyroutines-2.0.0.dev0/PKG-INFO")
@@ -96,33 +108,48 @@ def test_SourceArchiveDetectsActualContentChanges(tmpPath):
     assert firstArchive.read_bytes() != secondArchive.read_bytes()
 
 
-def test_SourceArchivePreservesInternalSymlinksAndLongNames(tmpPath):
-    """Safe symlink targets and extended tar filenames retain their source meaning."""
+def test_SourceArchivePreservesInternalSymlinksAndLongNames(tmpPath, createFileSymlink):
+    """A long link name must retain its internal target and normalized timestamp."""
 
-    sourceDirectory = SourceFixture(tmpPath / "source", EPOCH, 0o644)
-    (sourceDirectory / "metadata-link").symlink_to("PKG-INFO")
-    longName = "long-name-" + "x" * 110 + ".py"
+    sourceDirectory = tmpPath / "source"
+    sourceDirectory.mkdir()
+    (sourceDirectory / "PKG-INFO").write_bytes(b"metadata\n")
+    linkName = "metadata-link-" + "x" * 90
+    createFileSymlink(sourceDirectory / linkName, "PKG-INFO")
+    archivePath = tmpPath / "source.tar.gz"
+    artifacts.WriteSourceArchive(sourceDirectory, archivePath, EPOCH)
+
+    with tarfile.open(archivePath) as archive:
+        link = archive.getmember(f"{sourceDirectory.name}/{linkName}")
+        assert link.issym()
+        assert link.linkname == "PKG-INFO"
+        assert link.mtime == EPOCH
+
+
+def test_SourceArchivePreservesLongNames(tmpPath):
+    """Extended tar filenames preserve their payloads independently of symlinks."""
+
+    sourceDirectory = tmpPath / "source"
+    sourceDirectory.mkdir()
+    longName = "long-name-" + "x" * 90 + ".py"
+    assert len(longName.encode("ascii")) > 100, "The basename must exceed the tar name field"
     (sourceDirectory / longName).write_bytes(b"long filename payload\n")
     archivePath = tmpPath / "source.tar.gz"
     artifacts.WriteSourceArchive(sourceDirectory, archivePath, EPOCH)
 
     with tarfile.open(archivePath) as archive:
-        link = archive.getmember(f"{sourceDirectory.name}/metadata-link")
-        assert link.issym()
-        assert link.linkname == "PKG-INFO"
-        assert link.mtime == EPOCH
         payload = archive.extractfile(f"{sourceDirectory.name}/{longName}")
         assert payload is not None
         assert payload.read() == b"long filename payload\n"
 
 
-def test_SourceArchiveRejectsSymlinksOutsidePreparedSource(tmpPath):
+def test_SourceArchiveRejectsSymlinksOutsidePreparedSource(tmpPath, createFileSymlink):
     """A source archive cannot pull untracked host files through escaping links."""
 
     sourceDirectory = SourceFixture(tmpPath / "source", EPOCH, 0o644)
     hostFile = tmpPath / "host-only.txt"
     hostFile.write_bytes(b"not committed source\n")
-    (sourceDirectory / "host-link").symlink_to(hostFile)
+    createFileSymlink(sourceDirectory / "host-link", hostFile)
 
     with pytest.raises(ValueError, match="symlink escapes the prepared tree"):
         artifacts.WriteSourceArchive(sourceDirectory, tmpPath / "source.tar.gz", EPOCH)
@@ -249,16 +276,19 @@ def test_CandidateSelectionPreservesComparedBytesAndSourceEvidence(tmpPath, monk
 
         return str(EPOCH) + "\n" if "show" in command else "abc123\n"
 
-    def SyntheticCandidate(sourceRoot, revision, workspace, epoch, timestampOffset):
+    def SyntheticCandidate(sourceRoot, revision, workspace, epoch, timestampOffset, *, packageVersion):
         """Stand in for build frontends while retaining candidate isolation evidence."""
 
         calls.append((revision, epoch, timestampOffset, workspace))
+        assert packageVersion is None, "A local build must keep the source version"
 
         return CandidateFixture(workspace / "dist")
 
     monkeypatch.setattr(artifacts.subprocess, "check_output", SourceEvidence)
     monkeypatch.setattr(artifacts, "BuildIndependentCandidate", SyntheticCandidate)
     monkeypatch.setattr(artifacts, "version", lambda name: "test-version")
+    monkeypatch.setenv("GITHUB_RUN_NUMBER", "321")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/master")
     outputDirectory = tmpPath / "dist"
     report = artifacts.BuildReproducibleArtifacts(tmpPath, outputDirectory)
 
@@ -272,7 +302,73 @@ def test_CandidateSelectionPreservesComparedBytesAndSourceEvidence(tmpPath, monk
     assert json.loads((outputDirectory / "reproducibility.json").read_text()) == report
     assert report["independent_builds"] == 2
     assert report["source_mtime_offsets"] == [1, 86400]
+    assert not {"package_version", "build_number", "build_ref"} & report.keys()
     assert len((outputDirectory / "SHA256SUMS").read_text().splitlines()) == 2
+
+
+@pytest.mark.parametrize(
+    "buildRef,expected", [("refs/heads/develop", "2.2.dev123"), ("refs/heads/master", "2.2.123")]
+)
+@pytest.mark.parametrize("incorrectNames", [False, True])
+def test_NumberedCandidatesUseTheCommittedSourceAndReportTheBuild(tmpPath, monkeypatch, buildRef, expected, incorrectNames):
+    """Both builds take the same version and must produce the exact expected package names."""
+
+    outputDirectory = tmpPath / "dist"
+    (tmpPath / "pyproject.toml").write_text('[project]\nname = "sample"\nversion = "8.9.dev0"\n')
+    versions = []
+
+    def SourceEvidence(command, **options):
+        """Return the committed metadata even when the working tree is different."""
+
+        assert options["cwd"] == tmpPath
+
+        if command[1] == "rev-parse":
+            return "abc123\n"
+
+        if command[2] == "abc123:pyproject.toml":
+            return '[project]\nname = "sample"\nversion = "2.2.dev0"\n'
+
+        assert command == ["git", "show", "-s", "--format=%ct", "abc123"]
+
+        return str(EPOCH) + "\n"
+
+    def SyntheticCandidate(sourceRoot, revision, workspace, epoch, offset, *, packageVersion):
+        """Model deterministic artifacts with and without the selected version."""
+
+        versions.append(packageVersion)
+
+        return CandidateFixture(workspace / "dist", packageVersion="2.2.dev0" if incorrectNames else packageVersion)
+
+    monkeypatch.setattr(artifacts.subprocess, "check_output", SourceEvidence)
+    monkeypatch.setattr(artifacts, "BuildIndependentCandidate", SyntheticCandidate)
+    monkeypatch.setattr(artifacts, "version", lambda name: "test-version")
+
+    if incorrectNames:
+        with pytest.raises(ValueError, match="Expected numbered artifacts"):
+            artifacts.Main(["--source-root", str(tmpPath), "--output-directory", str(outputDirectory),
+                            "--build-ref", buildRef, "--build-number", "123"])
+
+        assert not outputDirectory.exists()
+
+    else:
+        assert artifacts.Main(["--source-root", str(tmpPath), "--output-directory", str(outputDirectory),
+                               "--build-ref", buildRef, "--build-number", "123"]) == 0
+        report = json.loads((outputDirectory / "reproducibility.json").read_text())
+        assert report["package_version"] == expected
+        assert report["build_number"] == "123"
+        assert report["build_ref"] == buildRef
+        assert set(report["artifacts"]) == {f"sample-{expected}-py3-none-any.whl", f"sample-{expected}.tar.gz"}
+
+    assert versions == [expected, expected]
+    assert 'version = "8.9.dev0"' in (tmpPath / "pyproject.toml").read_text()
+
+
+@pytest.mark.parametrize("buildArguments", [{"buildRef": "refs/heads/develop"}, {"buildNumber": "15"}])
+def test_CandidateSelectionRejectsIncompleteBuildMetadata(tmpPath, buildArguments):
+    """A missing option fails before attempting a Git export."""
+
+    with pytest.raises(ValueError, match="must be provided together"):
+        artifacts.BuildReproducibleArtifacts(tmpPath, tmpPath / "dist", **buildArguments)
 
 
 def test_CandidateSelectionRejectsExistingOutputBeforeRunningBuilds(tmpPath):
@@ -282,11 +378,14 @@ def test_CandidateSelectionRejectsExistingOutputBeforeRunningBuilds(tmpPath):
         artifacts.BuildReproducibleArtifacts(tmpPath, tmpPath)
 
 
-def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch):
+@pytest.mark.parametrize("forcePortableTimestamp", (False, True))
+@pytest.mark.parametrize("packageVersion", [None, "2.2.dev123"])
+def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkeypatch, forcePortableTimestamp, packageVersion):
     """Each candidate builds only its fresh export with a declared stable environment."""
 
     sourceFile = tmpPath / "pyproject.toml"
-    sourceFile.write_bytes(b"synthetic committed source\n")
+    sourceText = b'[project]\nversion = "2.2.dev0"\n'
+    sourceFile.write_bytes(sourceText)
     calls = []
 
     def ExportOrBuild(command, **options):
@@ -302,7 +401,8 @@ def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkey
 
         else:
             exportedFile = Path(command[-1]) / "pyproject.toml"
-            assert exportedFile.read_bytes() == sourceFile.read_bytes()
+            expectedVersion = packageVersion or "2.2.dev0"
+            assert exportedFile.read_bytes() == f'[project]\nversion = "{expectedVersion}"\n'.encode()
             assert exportedFile.stat().st_mtime == EPOCH + 86400
             assert options["env"]["SOURCE_DATE_EPOCH"] == str(EPOCH)
             assert options["env"]["PYTHONHASHSEED"] == "0"
@@ -313,13 +413,27 @@ def test_IndependentExportUsesFixedEpochAndScrubsImportOverrides(tmpPath, monkey
     monkeypatch.setenv("PYTHONPATH", "/unexpected/source")
     monkeypatch.setenv("MYPYPATH", "/unexpected/types")
     monkeypatch.setattr(artifacts.subprocess, "run", ExportOrBuild)
+
+    if forcePortableTimestamp:
+        updateTimestamp = os.utime
+
+        def UpdateTimestampWithoutNoFollow(path, times):
+            """Model a host that only supports updating targets."""
+
+            updateTimestamp(path, times)
+
+        monkeypatch.setattr(artifacts.os, "utime", UpdateTimestampWithoutNoFollow)
+
     workspace = tmpPath / "isolated"
-    result = artifacts.BuildIndependentCandidate(tmpPath, "abc123", workspace, EPOCH, 86400)
+    result = artifacts.BuildIndependentCandidate(
+        tmpPath, "abc123", workspace, EPOCH, 86400, packageVersion=packageVersion
+    )
 
     assert result == workspace / "dist"
     assert calls[0][0][-1] == "abc123"
     assert calls[0][1]["cwd"] == tmpPath
     assert calls[1][1]["cwd"] == workspace
+    assert sourceFile.read_bytes() == sourceText
 
 
 def test_CandidateMismatchLeavesNoSelectedArtifacts(tmpPath, monkeypatch):
@@ -330,7 +444,7 @@ def test_CandidateMismatchLeavesNoSelectedArtifacts(tmpPath, monkeypatch):
 
         return str(EPOCH) + "\n" if "show" in command else "abc123\n"
 
-    def MismatchedCandidate(sourceRoot, revision, workspace, epoch, timestampOffset):
+    def MismatchedCandidate(sourceRoot, revision, workspace, epoch, timestampOffset, *, packageVersion):
         """Produce different wheel bytes in the second isolated candidate."""
 
         return CandidateFixture(

@@ -5,6 +5,23 @@ SPDX-License-Identifier: Apache-2.0
 
 # Stable release readiness checklist
 
+## 2.2 candidate
+
+[Task #434](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/434)
+tracks final qualification and the maintainer decision. Use a successful
+numbered `master` build of `2.2.N` as the publication candidate. Publication
+is pending.
+
+- Record the release workflow run, run number, commit and hashes. Verify both
+  distributions on CPython 3.13 and 3.14. Follow the [English](release-notes-2.2.0.md) or
+  [Russian](release-notes-2.2.0.ru.md) guide from the matching checkout.
+- Check the [Russian review](audits/2026-12-28-ru-2.2-acceptance.md) against
+  the final tree with `python -m tools.locale_documentation validate --require-approved`.
+- Obtain maintainer approval before promotion to master, tagging or publication.
+  The annotated `v2.2.N` tag must identify the successful numbered `master`
+  build and its commit. Follow the [publishing runbook](trusted-publishing-runbook.md)
+  and verify the published files before updating the [citation](release-citation.md).
+
 ## Published 2.1.0 baseline
 
 **FuzzyRoutines 2.1.0 is published and verified.** PyPI received its wheel and
@@ -139,6 +156,10 @@ Current completed publication evidence is recorded above.
 | `docs/release-notes-2.0.0.md`; `docs/release-notes-2.1.0.md`                   | Preserve 2.0 notes and prepare a separate 2.1 summary with its own verified installation and artifact links.                  |
 
 ## External publication controls
+
+From 2.2 onward, English is canonical and default. Stable release qualification
+requires current approval for the Russian adaptation under
+[ADR-0011](adr/0011-multilingual-documentation-pipeline.md).
 
 After approval, follow the existing
 [Trusted Publishing runbook](trusted-publishing-runbook.md) and

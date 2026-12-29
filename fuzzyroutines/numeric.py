@@ -17,13 +17,29 @@ validation or an explicit check that the endpoint is bounded.
 """
 
 import math
-from numbers import Real
+from fractions import Fraction
+from numbers import Rational, Real
 from typing import cast
 
 from fuzzyroutines.exceptions import (
     InvalidParameterError,
     InvalidParameterTypeError,
 )
+
+
+def _ExactRealRatio(value: float | Real) -> Fraction:
+    """Represent a validated real without mixed-scalar promotion."""
+
+    if isinstance(value, Rational):
+        return Fraction(int(value.numerator), int(value.denominator))
+
+    ratio = getattr(value, "as_integer_ratio", None)
+
+    if callable(ratio):
+        numerator, denominator = ratio()
+        return Fraction(int(numerator), int(denominator))
+
+    return Fraction(float(value))
 
 
 def _RequireFiniteReal(value: object, parameterName: str) -> float:

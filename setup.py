@@ -8,7 +8,17 @@
 Project metadata and the canonical package version live in ``pyproject.toml``.
 """
 
+import sys
+from pathlib import Path
+
 from setuptools import setup
 
 
-setup()
+# The PEP 517 backend runs setup.py without placing the source tree on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    setup()
+
+finally:
+    sys.path.pop(0)

@@ -253,6 +253,21 @@ def test_WorkflowsKeepScopedChecksAndDoNotRepeatDevelopmentPushes():
     assert "  push:\n    branches:\n      - master\n" in pages
 
 
+def test_PackageGateRunsBothPlotProbesAgainstTheSameWheel():
+    """Keep the core and constrained plot-extra probes in the installed wheel gate."""
+
+    workflow = (PROJECT_ROOT / ".github/workflows/package-build-install.yml").read_text(encoding="utf-8")
+    wheelStep = workflow.split("- name: Clean-install wheel and verify installed package", 1)[1]
+    wheelStep = wheelStep.split("- name: Clean-install source distribution", 1)[0]
+    assert "if: steps.scope.outputs.package == 'true'" in wheelStep
+    assert '--no-deps "$wheelPath"' in wheelStep
+    assert '"$venvPath/bin/python" -I "$plotProbe" --mode core' in wheelStep
+    assert 'python -m venv "$plotRoot/environment"' in wheelStep
+    assert '--constraint "$GITHUB_WORKSPACE/docs/requirements-plots.txt" "$wheelPath[plot]"' in wheelStep
+    assert '"$plotPython" -I "$plotProbe" --mode plot' in wheelStep
+    assert 'plotEvidence="$GITHUB_WORKSPACE/dist/plot-evidence"' in wheelStep
+
+
 def test_MergeCheckoutUsesHeadTrailersAndRecordsBothRevisions(tmpPath):
     """Read feature trailers even when Actions checks out a synthetic merge commit."""
 
@@ -292,7 +307,7 @@ def test_MergeCheckoutUsesHeadTrailersAndRecordsBothRevisions(tmpPath):
 
 
 @pytest.mark.parametrize("kind", ["deleted", "symlink"])
-def test_TrackedButUnavailableScopeFailsAtTheCliBoundary(tmpPath, kind):
+def test_TrackedButUnavailableScopeFailsAtTheCliBoundary(tmpPath, kind, createFileSymlink):
     """Reject removed tests and symlinks even when Git history contains their names."""
 
     checkout = tmpPath / "invalid-scope"
@@ -302,7 +317,7 @@ def test_TrackedButUnavailableScopeFailsAtTheCliBoundary(tmpPath, kind):
     selected.unlink()
 
     if kind == "symlink":
-        selected.symlink_to("test_ci_policy.py")
+        createFileSymlink(selected, "test_ci_policy.py")
 
     Git("add", relativePath, projectRoot=checkout)
     Git("commit", "-qm", f"Change test\n\nCI-Tests: {relativePath}", projectRoot=checkout)

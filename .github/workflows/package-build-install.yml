@@ -46,7 +46,7 @@ jobs:
         if: steps.scope.outputs.package != 'true'
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
-          python -m pytest -q tests/test_reproducible_artifacts.py
+          python -m pytest -q tests/test_reproducible_artifacts.py tests/test_packaged_discovery.py
 
       - name: Build and compare independent wheel and source distributions
         if: steps.scope.outputs.package == 'true'
@@ -65,6 +65,10 @@ jobs:
           cat dist/SHA256SUMS
           cat dist/reproducibility.json
 
+      - name: Smoke-test the installed distributions on Linux
+        if: steps.scope.outputs.package == 'true'
+        run: python tools/verify_installed_platform.py --artifacts dist --output dist/installed-platform-evidence.json
+
       - name: Clean-install wheel and verify installed package
         if: steps.scope.outputs.package == 'true'
         shell: bash
@@ -76,9 +80,35 @@ jobs:
 
           venvPath="$RUNNER_TEMP/fuzzyroutines-wheel-${{ matrix.python-version }}"
           python -m venv "$venvPath"
-          "$venvPath/bin/python" -m pip install --disable-pip-version-check pytest
-          "$venvPath/bin/python" -m pip install --disable-pip-version-check --no-deps "$wheelPath"
+          "$venvPath/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "$wheelPath"
+          wheelAcceptance="$RUNNER_TEMP/wheel-agent-acceptance-${{ matrix.python-version }}"
+          read -r wheelDigest _ < <(sha256sum "$wheelPath")
+          "$venvPath/bin/python" -I "$GITHUB_WORKSPACE/tools/verify_installed_executables.py" \
+            --consumer-only --wheel "$wheelPath" --sha256 "$wheelDigest" \
+            --revision "$(cat "$GITHUB_WORKSPACE/dist/source-revision.txt")" --artifact-directory "$wheelAcceptance"
+          cp "$wheelAcceptance/agent-consumer/offline-discovery.stdout" "$GITHUB_WORKSPACE/dist/offline-wheel.json"
+          cp -a "$wheelAcceptance" "$GITHUB_WORKSPACE/dist/wheel-agent-acceptance"
 
+          # Exercise both plot modes before the other installed consumers.
+          plotProbe="$GITHUB_WORKSPACE/tools/verify_installed_plot_export.py"
+          plotRoot="$RUNNER_TEMP/fuzzyroutines-plot-${{ matrix.python-version }}"
+          plotEvidence="$GITHUB_WORKSPACE/dist/plot-evidence"
+          mkdir -p "$plotRoot" "$plotEvidence"
+          (
+            cd "$plotRoot"
+            "$venvPath/bin/python" -I "$plotProbe" --mode core --artifact-directory "$plotRoot/core" \
+              | tee "$plotEvidence/core.json"
+            python -m venv "$plotRoot/environment"
+            plotPython="$plotRoot/environment/bin/python"
+            "$plotPython" -m pip install --disable-pip-version-check \
+              --constraint "$GITHUB_WORKSPACE/docs/requirements-plots.txt" "$wheelPath[plot]"
+            "$plotPython" -m pip check
+            "$plotPython" -I "$plotProbe" --mode plot --artifact-directory "$plotRoot/rendered" \
+              | tee "$plotEvidence/plot.json"
+          )
+          cp -a "$plotRoot/rendered/review figures 温度" "$plotEvidence/figures"
+
+          "$venvPath/bin/python" -m pip install --disable-pip-version-check pytest
           expectedVersion="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           export EXPECTED_PACKAGE_VERSION="$expectedVersion"
           cd "$RUNNER_TEMP"
@@ -101,6 +131,7 @@ jobs:
           assert Path(fuzzyroutines.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
           assert importlib.util.find_spec("numpy") is None, "The no-extra wheel probe must have no NumPy installed"
           assert "numpy" not in sys.modules, "Core and batch imports must not import NumPy"
+          assert importlib.util.find_spec("yaml") is None, "The no-extra wheel probe must have no PyYAML installed"
           for operation in (
               lambda: EvaluateMembershipBatch(Gaussian(0, 1), [0.0]),
               lambda: FuzzifyBatch(CreateUniversalFuzzyScale(), [0.5]),
@@ -120,6 +151,13 @@ jobs:
           assert FuzzySet is not None
           print("wheel root-package and legacy import smoke: PASS")
           PY
+          "$venvPath/bin/python" -I "$GITHUB_WORKSPACE/tools/verify_installed_cli.py"
+
+          configVenv="$RUNNER_TEMP/fuzzyroutines-config-cli-${{ matrix.python-version }}"
+          python -m venv "$configVenv"
+          "$configVenv/bin/python" -m pip install --disable-pip-version-check "$wheelPath[config]"
+          "$configVenv/bin/python" -I "$GITHUB_WORKSPACE/tools/verify_installed_cli.py" --expect-config
+
           "$venvPath/bin/python" "$GITHUB_WORKSPACE/tools/verify_installed_executables.py" \
             --artifact-directory "$RUNNER_TEMP/wheel-executable-evidence-${{ matrix.python-version }}"
           cp -a "$RUNNER_TEMP/wheel-executable-evidence-${{ matrix.python-version }}" \
@@ -163,6 +201,77 @@ jobs:
               "$evidenceRoot/example.json"
           done
 
+      - name: Verify the optional YAML reader from the installed wheel
+        if: steps.scope.outputs.package == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          wheelPath="$(find "$GITHUB_WORKSPACE/dist" -maxdepth 1 -name '*.whl' -print -quit)"
+          test -n "$wheelPath"
+          extraRoot="$RUNNER_TEMP/fuzzyroutines-yaml-${{ matrix.python-version }}"
+          python -m venv "$extraRoot/environment"
+          extraPython="$extraRoot/environment/bin/python"
+          "$extraPython" -m pip install --disable-pip-version-check pytest "$wheelPath[yaml]"
+          "$extraPython" -m pip check
+
+          cd "$extraRoot"
+          "$extraPython" -I - <<'PY'
+          import sys
+          from pathlib import Path
+
+          import fuzzyroutines
+          import yaml
+
+          assert Path(fuzzyroutines.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+          assert Path(yaml.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+          PY
+          cp "$GITHUB_WORKSPACE/tests/test_config_yaml.py" "$extraRoot/"
+          "$extraPython" -I -m pytest -q "$extraRoot/test_config_yaml.py"
+
+      - name: Verify YAML project validation with both extras from the installed wheel
+        if: steps.scope.outputs.package == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          wheelPaths=("$GITHUB_WORKSPACE"/dist/*.whl)
+          test "${#wheelPaths[@]}" -eq 1
+          test -f "${wheelPaths[0]}"
+          extraRoot="$RUNNER_TEMP/fuzzyroutines-yaml-project-${{ matrix.python-version }}"
+          python -m venv "$extraRoot/environment"
+          extraPython="$extraRoot/environment/bin/python"
+          "$extraPython" -m pip install --disable-pip-version-check pytest "${wheelPaths[0]}[config,yaml]"
+          "$extraPython" -m pip check
+
+          cd "$extraRoot"
+          "$extraPython" -I - <<'PY'
+          import sys
+          from pathlib import Path
+
+          import fuzzyroutines
+          import jsonschema
+          import referencing
+          import yaml
+
+          prefix = Path(sys.prefix).resolve()
+          for module in (fuzzyroutines, jsonschema, referencing, yaml):
+              assert Path(module.__file__).resolve().is_relative_to(prefix), module.__name__
+          PY
+          cp "$GITHUB_WORKSPACE/tests/test_config_yaml.py" "$extraRoot/"
+          reportPath="$GITHUB_WORKSPACE/dist/yaml-project.xml"
+          "$extraPython" -I -m pytest -q "$extraRoot/test_config_yaml.py" --junitxml="$reportPath"
+          "$extraPython" -I - "$reportPath" <<'PY'
+          import sys
+          from xml.etree.ElementTree import parse as ParseXml
+
+          suites = ParseXml(sys.argv[1]).getroot().findall(".//testsuite")
+          assert suites and all(suite.attrib["skipped"] == "0" for suite in suites), (
+              "The installed YAML project gate must execute every focused case."
+          )
+          PY
+          "$extraPython" -I "$GITHUB_WORKSPACE/tools/verify_installed_cli.py" --expect-config --expect-yaml
+
       - name: Clean-install source distribution and verify installed package
         if: steps.scope.outputs.package == 'true'
         shell: bash
@@ -173,9 +282,21 @@ jobs:
           test -n "$sdistPath"
 
           venvPath="$RUNNER_TEMP/fuzzyroutines-sdist-${{ matrix.python-version }}"
+          rebuiltPath="$RUNNER_TEMP/fuzzyroutines-rebuilt-${{ matrix.python-version }}"
           python -m venv "$venvPath"
+          python -m pip wheel --disable-pip-version-check --no-index --no-deps \
+            --no-build-isolation --wheel-dir "$rebuiltPath" "$sdistPath"
+          wheels=("$rebuiltPath"/*.whl)
+          test "${#wheels[@]}" -eq 1
+          "$venvPath/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "${wheels[0]}"
+          sdistAcceptance="$RUNNER_TEMP/sdist-agent-acceptance-${{ matrix.python-version }}"
+          read -r rebuiltDigest _ < <(sha256sum "${wheels[0]}")
+          "$venvPath/bin/python" -I "$GITHUB_WORKSPACE/tools/verify_installed_executables.py" \
+            --consumer-only --wheel "${wheels[0]}" --sha256 "$rebuiltDigest" \
+            --revision "$(cat "$GITHUB_WORKSPACE/dist/source-revision.txt")" --artifact-directory "$sdistAcceptance"
+          cp "$sdistAcceptance/agent-consumer/offline-discovery.stdout" "$GITHUB_WORKSPACE/dist/offline-sdist.json"
+          cp -a "$sdistAcceptance" "$GITHUB_WORKSPACE/dist/sdist-agent-acceptance"
           "$venvPath/bin/python" -m pip install --disable-pip-version-check pytest
-          "$venvPath/bin/python" -m pip install --disable-pip-version-check --no-deps "$sdistPath"
 
           expectedVersion="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           export EXPECTED_PACKAGE_VERSION="$expectedVersion"
@@ -208,4 +329,49 @@ jobs:
         with:
           name: package-artifacts-python-${{ matrix.python-version }}
           path: dist
+          if-no-files-found: error
+
+  installed-platform:
+    name: ${{ matrix.os }} Python ${{ matrix.python-version }} installed smoke
+    needs: build-and-install
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python-version: ["3.13", "3.14"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Select full or reviewed focused validation
+        id: scope
+        uses: ./.github/actions/ci-policy
+
+      - name: Download the verified distributions for this Python version
+        if: steps.scope.outputs.package == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: package-artifacts-python-${{ matrix.python-version }}
+          path: dist
+
+      - name: Smoke-test the installed distributions
+        if: steps.scope.outputs.package == 'true'
+        run: python tools/verify_installed_platform.py --artifacts dist --output installed-platform-evidence.json
+
+      - name: Upload installed platform evidence
+        if: steps.scope.outputs.package == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installed-package-evidence-${{ matrix.os }}-python-${{ matrix.python-version }}
+          path: installed-platform-evidence.json
           if-no-files-found: error

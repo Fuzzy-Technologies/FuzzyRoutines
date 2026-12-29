@@ -3,19 +3,19 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-r"""Exact discrete and explicitly sampled continuous alpha-cut operations.
+r"""Exact discrete and piecewise-linear cuts and sampled continuous observations.
 
 An alpha-cut uses the weak boundary convention $\mu(x) \geq \alpha$. Exact
-evaluation is possible for a `DiscreteUniverse` because every declared
-coordinate is evaluated.  An arbitrary callable over a continuous universe
-cannot be solved exactly by finite inspection, so continuous evaluation uses a
-separate provenance-rich sampled result and never claims exact geometry.
+evaluation is possible on a `DiscreteUniverse` by exhaustive evaluation and
+for a piecewise-linear membership by inverting its declared segments.
+Arbitrary continuous callables have a separate sampled operation.
 """
 
 from dataclasses import dataclass
 from itertools import pairwise
-from typing import cast
+from typing import Literal, cast, overload
 
+from fuzzyroutines._point_geometry import _PointPieces
 from fuzzyroutines.domain import (
     ContinuousUniverse,
     DiscreteUniverse,
@@ -26,10 +26,10 @@ from fuzzyroutines.exceptions import (
     InvalidParameterError,
     InvalidParameterTypeError,
 )
-from fuzzyroutines.fuzzysets import ScalarFuzzySet
+from fuzzyroutines.fuzzysets import ScalarFuzzySet, _ContinuousPointSource
 from fuzzyroutines.membership import MembershipScalar
-from fuzzyroutines.numeric import _RequireFiniteReal, _RequireGrade
-from fuzzyroutines.properties import DiscreteRegion
+from fuzzyroutines.numeric import _ExactRealRatio, _RequireFiniteReal, _RequireGrade
+from fuzzyroutines.properties import ContinuousRegion, DiscreteRegion, _PointGradeRegion
 
 
 def _RequireAlpha(alpha: MembershipScalar) -> MembershipScalar:
@@ -146,30 +146,60 @@ class SampledAlphaCut:
         return False
 
 
-def AlphaCut(fuzzySet: ScalarFuzzySet, alpha: MembershipScalar) -> DiscreteRegion:
-    """Return the exact weak alpha-cut of a discrete scalar fuzzy set.
+@overload
+def AlphaCut(fuzzySet: ScalarFuzzySet, alpha: MembershipScalar, *, continuous: Literal[False] = False) -> DiscreteRegion:
+    """Return the exact weak cut of a discrete set."""
 
-    The returned region contains every declared coordinate `x` satisfying
-    `fuzzySet.Membership(x) >= alpha`. Continuous universes fail closed
-    because an arbitrary membership callable has no analytical inverse or
-    finite exhaustive representation in the current model.
+
+@overload
+def AlphaCut(fuzzySet: ScalarFuzzySet, alpha: MembershipScalar, *, continuous: Literal[True]) -> ContinuousRegion:
+    """Return the exact weak cut of a piecewise-linear set."""
+
+
+@overload
+def AlphaCut(fuzzySet: ScalarFuzzySet, alpha: MembershipScalar, *, continuous: bool) -> DiscreteRegion | ContinuousRegion:
+    """Return the weak cut under the explicitly selected universe contract."""
+
+
+def AlphaCut(fuzzySet: ScalarFuzzySet, alpha: MembershipScalar, *, continuous: bool = False) -> DiscreteRegion | ContinuousRegion:
+    """Return the exact weak alpha-cut under the selected universe contract.
+
+    The discrete result contains every declared coordinate with grade at least
+    `alpha`. The continuous result inverts the exact declared affine segments.
 
     Args:
-        fuzzySet: Scalar fuzzy set over a discrete universe.
+        fuzzySet: Discrete scalar set, or a continuous set with a built-in
+            `PiecewiseLinearMembership` when explicitly selected.
         alpha: Weak membership threshold in $[0, 1]$.
+        continuous: Select exact interval geometry for a piecewise-linear set.
 
     Returns:
-        The ordered discrete region containing every qualifying coordinate.
+        Ordered qualifying points or an exact region of qualifying intervals.
 
     Raises:
-        TypeError: If argument types do not match the discrete contract.
-        ValueError: If `alpha` is not a finite value in $[0, 1]$.
+        TypeError: If arguments do not match the chosen exact contract.
+        ValueError: If `alpha` is invalid or the piecewise membership is
+            undefined within the universe.
     """
 
     if not isinstance(fuzzySet, ScalarFuzzySet):
         raise InvalidParameterTypeError("fuzzySet must be a ScalarFuzzySet")
 
-    alpha = _RequireAlpha(alpha)
+    level = _ExactRealRatio(_RequireAlpha(alpha))
+
+    if not isinstance(continuous, bool):
+        raise InvalidParameterTypeError("continuous must be a boolean")
+
+    if continuous:
+        if not isinstance(fuzzySet.universe, ContinuousUniverse):
+            raise InvalidParameterTypeError("exact continuous alpha cuts require a ContinuousUniverse")
+
+        source = _ContinuousPointSource(fuzzySet)
+
+        if source is None:
+            raise InvalidParameterTypeError("exact continuous alpha cuts require a built-in piecewise-linear membership")
+
+        return _PointGradeRegion(_PointPieces(source, fuzzySet.universe), level)
 
     if not isinstance(fuzzySet.universe, DiscreteUniverse):
         raise InvalidParameterTypeError(
@@ -181,7 +211,7 @@ def AlphaCut(fuzzySet: ScalarFuzzySet, alpha: MembershipScalar) -> DiscreteRegio
         tuple(
             coordinate
             for coordinate in fuzzySet.universe.points
-            if cast(float, fuzzySet.Membership(coordinate)) >= alpha
+            if _ExactRealRatio(fuzzySet.Membership(coordinate)) >= level
         )
     )
 

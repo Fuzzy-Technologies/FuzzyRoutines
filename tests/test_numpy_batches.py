@@ -7,6 +7,8 @@
 
 from dataclasses import replace
 from fractions import Fraction
+from math import nextafter
+from sys import float_info as FloatInfo
 
 import pytest
 
@@ -29,6 +31,8 @@ from fuzzyroutines import (
     UniversalFuzzyScalePolicy,
 )
 from fuzzyroutines.batches import EvaluateMembershipBatch, FuzzifyBatch
+from fuzzyroutines.exceptions import InvalidDomainError, InvalidParameterError, InvalidParameterTypeError
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 np = pytest.importorskip("numpy")
 FAMILIES = (
@@ -51,6 +55,223 @@ def _Scale(*functions, universe=None):
         LinguisticTerm(f"term{index}", ScalarFuzzySet(universe, function))
         for index, function in enumerate(functions)
     ))
+
+
+def test_DiscreteTablesLookUpOnlyDeclaredBinary64Coordinates():
+    """Preserve exact grades, shape and gaps after the documented input conversion."""
+
+    large = 2**53
+    table = DiscreteMembershipTable(((-3, 0), (0, 0.125), (large, 0.25), (large + 2, 0.75)))
+    values = np.array([[large + 2, large + 1, 0], [-3, 10, large]], dtype=np.int64)[:, ::2]
+    result = EvaluateMembershipBatch(table, values)
+    assert result.dtype == np.float64 and result.flags.writeable
+    assert result.flags.owndata and not np.shares_memory(result, values)
+    np.testing.assert_array_equal(result, [[0.75, 0.125], [0, 0.25]])
+    assert EvaluateMembershipBatch(table, [large + 1]).tolist() == [0.25]
+    assert EvaluateMembershipBatch(table, np.empty((2, 0, 3))).shape == (2, 0, 3)
+
+    with pytest.raises(InvalidDomainError, match="table point"):
+        EvaluateMembershipBatch(table, [[0, 1], [large, large + 2]])
+
+    with pytest.raises(InvalidDomainError, match="table point"):
+        EvaluateMembershipBatch(table, [-4, large + 4])
+
+
+@pytest.mark.parametrize("boundary", ("error", "clamp", "zero"))
+def test_PiecewiseBatchesPreserveKnotsAndBoundaries(boundary):
+    """Evaluate irregular knots, adjacent floats and all three extension policies."""
+
+    knots = ((-2, 0.25), (0.125, 0.75), (1.5, 0), (4, 0.125))
+    curve = PiecewiseLinearMembership(knots, boundary=boundary)
+    values = np.array([[-2, -1.5, 0], [0.125, 0.75, 1.5], [nextafter(4, 0), 3, 4]])
+    expected = [[curve(float(value)) for value in row] for row in values]
+    np.testing.assert_allclose(EvaluateMembershipBatch(curve, values), expected, rtol=0, atol=1e-12)
+    np.testing.assert_array_equal(
+        EvaluateMembershipBatch(curve, [point for point, _ in knots]),
+        [grade for _, grade in knots],
+    )
+    exterior = [nextafter(-2, -3), nextafter(4, 5)]
+
+    if boundary == "error":
+        with pytest.raises(InvalidDomainError, match="outside"):
+            EvaluateMembershipBatch(curve, [exterior[0], 0, exterior[1]])
+
+    else:
+        np.testing.assert_array_equal(EvaluateMembershipBatch(curve, exterior), [curve(x) for x in exterior])
+
+    assert EvaluateMembershipBatch(curve, np.empty((2, 0, 3))).shape == (2, 0, 3)
+
+
+def test_PiecewiseBatchesHandleOverflowingAndSubnormalWidths():
+    """Keep a single array safe across extreme widths without evaluating the scalar callback."""
+
+    maximum = FloatInfo.max
+    subnormal = nextafter(0, 1)
+    right = nextafter(1, 2)
+    wide = PiecewiseLinearMembership(((-maximum, 0), (maximum / 2, 1), (maximum, 0.5)))
+    narrow = PiecewiseLinearMembership(((0, 0), (2 * subnormal, 1), (1, 0.125), (right, 0.75)))
+    cases = (
+        (wide, [-maximum, -maximum / 2, 0, maximum / 2, nextafter(maximum, 0), maximum]),
+        (narrow, [0, subnormal, 2 * subnormal, 3 * subnormal, 1, right]),
+    )
+
+    with np.errstate(all="raise"):
+        for curve, values in cases:
+            expected = [curve(float(value)) for value in values]
+            np.testing.assert_allclose(EvaluateMembershipBatch(curve, values), expected, rtol=0, atol=1e-12)
+            assert np.geterr() == {name: "raise" for name in ("over", "under", "divide", "invalid")}
+
+
+@pytest.mark.parametrize("function", (
+    DiscreteMembershipTable(((2**53, 0.25), (2**53 + 1, 0.75))),
+    PiecewiseLinearMembership(((2**53, 0.25), (2**53 + 1, 0.75))),
+    DiscreteMembershipTable(((0, Fraction(1, 3)),)),
+    PiecewiseLinearMembership(((Fraction(1, 3), 0.25), (1, 0.75))),
+))
+def test_IneligiblePointRecordsRejectRatherThanRounding(function):
+    """Reject collapsed coordinates and unsupported numeric types before a kernel runs."""
+
+    with pytest.raises(InvalidParameterTypeError, match="exactly representable binary64"):
+        EvaluateMembershipBatch(function, [])
+
+
+def test_PointBatchesRejectCustomAndInvalidInput():
+    """Keep callback eligibility and finite real input validation in force."""
+
+    class CustomCurve(PiecewiseLinearMembership):
+        """Override scalar evaluation without granting the NumPy kernel eligibility."""
+
+        def __call__(self, coordinate, /):
+            """Return a grade unrelated to the declared knots."""
+
+            return 1
+
+    with pytest.raises(InvalidParameterTypeError, match="point type"):
+        EvaluateMembershipBatch(CustomCurve(((0, 0), (1, 0))), [0])
+
+    table = DiscreteMembershipTable(((0, 0),))
+    curve = PiecewiseLinearMembership(((0, 0), (1, 1)), boundary="zero")
+
+    for function in (table, curve):
+        with pytest.raises(InvalidParameterTypeError):
+            EvaluateMembershipBatch(function, [[False, 0]])
+
+        with pytest.raises(InvalidParameterError, match="finite"):
+            EvaluateMembershipBatch(function, [0, np.inf])
+
+
+@pytest.mark.parametrize("tiePolicy", ("first", "last", "all"))
+def test_PointScaleBatchesMatchScalarGradesAndDecisions(tiePolicy):
+    """Combine tables, linear knots and analytical terms in declaration order."""
+
+    table = DiscreteMembershipTable(((0, 0.25), (1, 0.5), (2, 0.75)))
+    up = PiecewiseLinearMembership(((0, 0.3), (2, 0.9)))
+    down = PiecewiseLinearMembership(((0, 0.9), (2, 0.3)))
+    scale = _Scale(table, up, down, Triangle(-1, 0, 1), universe=table.universe)
+    policy = FuzzificationPolicy(tiePolicy)
+    values = np.array([[0, 1], [2, 1]])
+    result = FuzzifyBatch(scale, values, policy)
+    assert result.memberships.shape == (2, 2, 4)
+
+    for position in np.ndindex(values.shape):
+        scalar = scale.Fuzzify(float(values[position]), policy)
+        np.testing.assert_allclose(result.memberships[position], [value.grade for value in scalar.memberships], rtol=0, atol=1e-12)
+        assert tuple(name for name, selected in zip(result.termNames, result.selected[position], strict=True) if selected) == tuple(term.name for term in scalar.selectedTerms)
+        assert tuple(name for name, tied in zip(result.termNames, result.tied[position], strict=True) if tied) == tuple(term.name for term in scalar.tiedTerms)
+
+    with pytest.raises(InvalidDomainError, match="universe"):
+        FuzzifyBatch(scale, [1, 1.5], policy)
+
+    with pytest.raises(InvalidDomainError, match="table point"):
+        FuzzifyBatch(_Scale(table, up), [1, 1.5], policy)
+
+
+def test_PointScaleClassifiesUsingScalarGradesAtDecisionBoundaries(monkeypatch):
+    """Refine uncertain interpolation without changing the requested policy."""
+
+    curve = PiecewiseLinearMembership(((0, 0.1), (1, 0.3)))
+    coordinate = 0.04
+    exact = curve(coordinate)
+    assert exact == 0.108
+    equal = PiecewiseLinearMembership(((0, exact), (1, exact)))
+    below = nextafter(exact, 0)
+    nearlyEqual = PiecewiseLinearMembership(((0, below), (1, below)))
+    cases = (
+        (_Scale(curve, equal), FuzzificationPolicy("all"), [True, True]),
+        (_Scale(curve, equal), FuzzificationPolicy("last"), [False, True]),
+        (_Scale(curve), FuzzificationPolicy("all", minimumConfidence=exact), [False]),
+        (_Scale(curve, nearlyEqual), FuzzificationPolicy("all", tieTolerance=exact - below), [True, True]),
+        (_Scale(curve, nearlyEqual), FuzzificationPolicy("all"), [True, False]),
+    )
+    original = PiecewiseLinearMembership.__call__
+    evaluated = []
+
+    def RecordScalarCall(source, point):
+        """Distinguish policy refinement from an unconditional scalar loop."""
+
+        evaluated.append(point)
+
+        return original(source, point)
+
+    monkeypatch.setattr(PiecewiseLinearMembership, "__call__", RecordScalarCall)
+
+    for scale, policy, expected in cases:
+        evaluated.clear()
+        result = FuzzifyBatch(scale, [coordinate, 0.5], policy)
+        assert evaluated and set(evaluated) == {coordinate}
+        assert result.memberships[0, 0] == exact
+        assert result.selected[0].tolist() == expected
+        scalar = scale.Fuzzify(coordinate, policy)
+        assert tuple(name for name, selected in zip(result.termNames, expected, strict=True) if selected) == tuple(term.name for term in scalar.selectedTerms)
+
+
+def test_PointScaleHandlesSubnormalNumpyPolicyThresholds():
+    """Keep decision parity and the caller's error state for accepted NumPy scalars."""
+
+    tiny = nextafter(0, 1)
+    curve = PiecewiseLinearMembership(((0, 0), (1, 4 * tiny)))
+    flat = PiecewiseLinearMembership(((0, tiny), (1, tiny)))
+    scale = _Scale(curve, curve, flat)
+    policy = FuzzificationPolicy("all", minimumConfidence=np.float64(tiny), tieTolerance=np.float64(tiny))
+    values = [0, 0.25, 0.5, 0.75, 1]
+    expected = [scale.Fuzzify(value, policy) for value in values]
+
+    with np.errstate(all="raise"):
+        before = np.geterr()
+        result = FuzzifyBatch(scale, values, policy)
+        assert np.geterr() == before
+
+    assert result.selected.tolist() == [[False] * 3, [False] * 3, [True] * 3, [True, True, False], [True, True, False]]
+
+    for position, scalar in enumerate(expected):
+        np.testing.assert_array_equal(result.memberships[position], [value.grade for value in scalar.memberships])
+        assert tuple(name for name, tied in zip(result.termNames, result.tied[position], strict=True) if tied) == tuple(term.name for term in scalar.tiedTerms)
+
+
+def test_PointScaleRefinesOnlySlopedSegmentInteriors(monkeypatch):
+    """Skip exact knots and flat segments while refining both duplicate slopes."""
+
+    curve = PiecewiseLinearMembership(((0, 0.1), (1, 0.3), (2, 0.3), (3, 0.4)))
+    zero = PiecewiseLinearMembership(((0, -0.0), (3, -0.0)))
+    scale = _Scale(curve, curve, zero)
+    threshold = curve(0.04)
+    original = PiecewiseLinearMembership.__call__
+    evaluated = []
+
+    def RecordScalarCall(source, point):
+        """Record the coordinates requiring exact interpolation."""
+
+        evaluated.append(point)
+
+        return original(source, point)
+
+    monkeypatch.setattr(PiecewiseLinearMembership, "__call__", RecordScalarCall)
+    policy = FuzzificationPolicy("all", minimumConfidence=threshold)
+    result = FuzzifyBatch(scale, [0, 0.04, 1, 1.5, 2, 3], policy)
+    assert evaluated == [0.04, 0.04]
+    np.testing.assert_array_equal(result.memberships[1], [threshold, threshold, 0])
+    assert result.selected.tolist() == [[False] * 3] * 2 + [[True, True, False]] * 4
+    assert np.signbit(result.memberships[:, 2]).tolist() == [True, False, False, False, False, True]
 
 
 @pytest.mark.parametrize("function", FAMILIES)
@@ -351,3 +572,55 @@ def test_HistoricalFiveLevelPresetPreservesGradesAndSelections(policy):
         scalar = scale.Fuzzify(float(coordinate), policy)
         np.testing.assert_allclose(batch.memberships[index], [value.grade for value in scalar.memberships], rtol=0, atol=1e-12)
         assert tuple(name for name, selected in zip(batch.termNames, batch.selected[index], strict=True) if selected) == tuple(term.name for term in scalar.selectedTerms)
+
+
+@pytest.mark.parametrize("tiePolicy", ("first", "last", "all"))
+def test_IntegerZeroDoesNotAcquireFloatTieAllowance(tiePolicy):
+    """Distinguish zero extension, integer knots and float grades at the same value."""
+
+    peak = 0.50000000000025
+    winner = PiecewiseLinearMembership(((0.0, peak), (1.0, peak)), boundary="clamp")
+    outside = PiecewiseLinearMembership(((0.5, 1.0), (1.0, 1.0)), boundary="zero")
+    mixed = PiecewiseLinearMembership(((0.0, 0), (0.25, 0.0)), boundary="clamp")
+    scale = _Scale(outside, winner, mixed)
+    policy = FuzzificationPolicy(tiePolicy, tieTolerance=0.5)
+    coordinates = np.array([[0.0, 0.125], [0.25, 0.375]])
+    result = FuzzifyBatch(scale, coordinates, policy)
+    assert result.tied.tolist() == [
+        [[False, True, False], [False, True, True]],
+        [[False, True, True], [False, True, True]],
+    ]
+
+    for position in np.ndindex(coordinates.shape):
+        reference = scale.Fuzzify(float(coordinates[position]), policy)
+        names = tuple(term.name for term in reference.selectedTerms)
+        assert tuple(np.array(result.termNames)[result.selected[position]]) == names
+
+    assert np.array_equal(replace(result).tied, result.tied)
+
+    with pytest.raises(InvalidParameterError, match="contradicts"):
+        replace(result, tied=np.ones_like(result.tied))
+
+
+def test_FirstMaximumRetainsItsNumericTypeForExactTieComparison():
+    """Only a floating first maximum permits the scalar decimal-boundary allowance."""
+
+    exact = DiscreteMembershipTable(((0, 1), (1, 1.0)))
+    other = DiscreteMembershipTable(((0, 1.0), (1, 1)))
+    smaller = DiscreteMembershipTable(((0, 0.49999999999975), (1, 0.49999999999975)))
+    scale = _Scale(exact, other, smaller, universe=exact.universe)
+    policy = FuzzificationPolicy("last", tieTolerance=0.5)
+    result = FuzzifyBatch(scale, [0.0, 1.0], policy)
+    assert result.tied.tolist() == [[True, True, False], [True, True, True]]
+    assert result.selected.tolist() == [[False, True, False], [False, False, True]]
+
+
+def test_IntegerMaximumUsesExactSubtractionAtRoundedBoundary():
+    """One minus the predecessor of one half rounds to one half in binary64."""
+
+    below = nextafter(0.5, 0)
+    curve = PiecewiseLinearMembership(((0.0, below), (1.0, below)))
+    plateau = Trapezoid(-1.0, 0.0, 1.0, 2.0)
+    policy = FuzzificationPolicy("all", tieTolerance=0.5)
+    batch = FuzzifyBatch(_Scale(plateau, curve), [0.0, 0.5, 1.0], policy)
+    assert batch.tied.tolist() == [[True, False]] * 3

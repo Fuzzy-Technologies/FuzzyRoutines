@@ -14,7 +14,10 @@ from fuzzyroutines.batches import (
     FuzzifyBatch,
     ScaleBatchResult,
 )
+from fuzzyroutines.point_membership import DiscreteMembershipTable, PiecewiseLinearMembership
 
 grades: NDArray[np.float64] = EvaluateMembershipBatch(Gaussian(0, 1), [0.0, 1.0], backend="numpy")
 result: ScaleBatchResult = FuzzifyBatch(CreateUniversalFuzzyScale(), [0.0, 0.5, 1.0])
 selected: NDArray[np.bool_] = result.selected
+tableGrades: NDArray[np.float64] = EvaluateMembershipBatch(DiscreteMembershipTable(((0, 0.5),)), [0.0])
+curveGrades: NDArray[np.float64] = EvaluateMembershipBatch(PiecewiseLinearMembership(((0, 0), (1, 1))), [0.5])

@@ -38,6 +38,7 @@ from fuzzyroutines.operators import (
     SNormPolicy,
     TNormPolicy,
 )
+from fuzzyroutines.point_membership import PiecewiseLinearMembership
 
 OPERATORFAMILIES = OPERATOR_FAMILIES
 
@@ -124,6 +125,22 @@ def _ContinuousAnalyticalSource(fuzzySet: ScalarFuzzySet) -> _AnalyticalSource |
     return _GetAnalyticalSource(fuzzySet.membershipFunction)
 
 
+def _ContinuousPointSource(fuzzySet: ScalarFuzzySet) -> PiecewiseLinearMembership | None:
+    """Trust explicit knots only when the set uses the standard scalar evaluator."""
+
+    source = fuzzySet.membershipFunction
+    evaluator = fuzzySet.Membership
+
+    if (
+        type(source) is PiecewiseLinearMembership
+        and getattr(evaluator, "__func__", None) is ScalarFuzzySet.Membership
+        and getattr(evaluator, "__self__", None) is fuzzySet
+    ):
+        return source
+
+    return None
+
+
 def _RequireContinuousAnalyticalSource(fuzzySet: ScalarFuzzySet) -> _AnalyticalSource:
     """Return a supported exact source or reject an unproved supremum."""
 
@@ -171,7 +188,7 @@ def Height(fuzzySet: ScalarFuzzySet) -> MembershipScalar:
     requires internally preserved exact evidence, a modern analytical
     [MembershipFunction][fuzzyroutines.membership.MembershipFunction], or a
     registered historical [MFunction][fuzzyroutines.FuzzyRoutines.MFunction]
-    evaluator supported by
+    evaluator, or a built-in piecewise-linear membership, as supported by
     [DeriveProperties][fuzzyroutines.properties.DeriveProperties].
     The function never promotes a finite sample maximum to an exact height.
 
@@ -205,11 +222,12 @@ def Height(fuzzySet: ScalarFuzzySet) -> MembershipScalar:
     if isinstance(fuzzySet.universe, DiscreteUniverse):
         return max(_DiscreteGrades(fuzzySet))
 
-    analyticalSource = _RequireContinuousAnalyticalSource(fuzzySet)
-
     from fuzzyroutines.properties import DeriveProperties
 
-    return DeriveProperties(analyticalSource, fuzzySet.universe).height
+    pointSource = _ContinuousPointSource(fuzzySet)
+    source = pointSource if pointSource is not None else _RequireContinuousAnalyticalSource(fuzzySet)
+
+    return DeriveProperties(source, fuzzySet.universe).height
 
 
 def IsNormal(fuzzySet: ScalarFuzzySet, tolerance: MembershipScalar = 1e-12) -> bool:

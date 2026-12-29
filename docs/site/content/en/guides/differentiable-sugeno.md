@@ -86,9 +86,9 @@ python -m pytest -q tests/test_differentiable_sugeno.py tests/test_sugeno_resear
 The [runner](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/research/run_sugeno.py)
 records seeds, split identities, source/data hashes, losses, predictions,
 parameter counts and timing costs. The checked-in JSON is under
-`research/results/`. In the recorded one-thread CPU run, training each model
-took about 2–3 seconds. Installed Torch files alone occupied about 682 MiB;
-the core package does not require Torch.
+`research/results/`. In the recorded one-thread CPU run, training
+took 0.48–1.18 seconds per trainable model on this host. Installed Torch files alone occupied about 682 MiB.
+The core package does not require Torch.
 
 Frozen models agree with the scalar Sugeno engine within absolute `1e-12`;
 finite-difference checks cover input, membership and consequence gradients.

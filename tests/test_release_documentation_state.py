@@ -8,6 +8,8 @@
 import importlib.metadata
 import re
 import shlex
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -20,10 +22,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MIGRATION_PATHS = (
     "docs/migration/1.0.3-to-2.0.0.md",
     "docs/site/content/ru/migration/1.0.3-to-2.0.0.md",
-    "docs/site/content/zh-CN/migration/1.0.3-to-2.0.0.md",
 )
 PYPI_RELEASE = "https://pypi.org/project/fuzzyroutines/2.0.0/"
 GITHUB_RELEASE = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.0.0"
+PUBLISHED_VERSION = "2.1.0"
 
 
 def test_ReadmeLinksRemainUsableFromThePackageIndex():
@@ -36,33 +38,43 @@ def test_ReadmeLinksRemainUsableFromThePackageIndex():
 
 
 @pytest.mark.parametrize("relativePath", (
-    "README.md", "docs/index.html", "docs/ru/index.html", "docs/zh-CN/index.html", "docs/llms.txt",
-    *(f"docs/site/content/{locale}/{guide}.md" for locale in ("en", "ru", "zh-CN")
+    "README.md", "docs/index.html", "docs/ru/index.html", "docs/llms.txt",
+    *(f"docs/site/content/{locale}/{guide}.md" for locale in ("en", "ru")
       for guide in ("quick-start", "agent-quickstart", "guides/numpy-batches")),
 ))
-def test_ProductEntryPointsInstallTheDocumentedSourceVersion(relativePath):
-    """Prevent a new release's onboarding from silently installing its older baseline."""
+def test_ProductEntryPointsInstallThePublishedVersion(relativePath):
+    """Keep online onboarding reproducible for the documented published release."""
 
     text = (ROOT / relativePath).read_text(encoding="utf-8")
-    sourceVersion = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     pins = re.findall(r"fuzzyroutines(?:\[numpy\])?==([0-9.]+)", text)
-    assert pins and set(pins) == {sourceVersion}, "Primary installation commands must match the release source"
-    assert "2.0.0" in text and "PyPI" in text, "Keep the published baseline distinct from conditional release availability"
+    assert pins and set(pins) == {PUBLISHED_VERSION}, "Online installation commands must match the published release"
+    assert f"https://pypi.org/project/fuzzyroutines/{PUBLISHED_VERSION}/" in text
+    assert "$FUZZYROUTINES_WHEEL" not in text, "Published instructions must work without local artifacts"
 
 
-@pytest.mark.parametrize("locale", ("en", "ru", "zh-CN"))
+@pytest.mark.parametrize("relativePath", ("README.md", "docs/llms.txt"))
+def test_AgentDiscoveryMatchesReleaseTag(relativePath):
+    """Link to the exact guide and executable even when the hosted site moves."""
+
+    text = (ROOT / relativePath).read_text(encoding="utf-8")
+    prefix = f"https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/v{PUBLISHED_VERSION}/"
+    for target in ("docs/site/content/en/agent-quickstart.md", "examples/agent_recipe.py"):
+        assert f"]({prefix}{target})" in text and (ROOT / target).is_file()
+
+
+@pytest.mark.parametrize("locale", ("en", "ru"))
 @pytest.mark.parametrize("installedVersion", ("2.1.0", "2.0.0", "2.1.0rc1"))
 def test_BatchGuideChecksTheInstalledCandidateBeforeUsingItsApi(locale, installedVersion, monkeypatch):
     """Exercise the copyable version guard against the candidate and wrong versions."""
 
     text = (ROOT / "docs/site/content" / locale / "guides/numpy-batches.md").read_text(encoding="utf-8")
-    recipe = next(block for block in re.findall(r"```bash\n(.*?)\n```", text, re.DOTALL) if "$FUZZYROUTINES_WHEEL" in block)
+    recipe = next(block for block in re.findall(r"```bash\n(.*?)\n```", text, re.DOTALL) if "fuzzyroutines[numpy]==" in block)
     commands = [shlex.split(line) for line in recipe.splitlines()]
     guard = next(command for command in commands if "-c" in command)
     guardIndex = commands.index(guard)
     installIndex = next(index for index, command in enumerate(commands) if command[:4] == ["python", "-m", "pip", "install"])
     assert installIndex < guardIndex, "Check the package that was just installed"
-    assert "$FUZZYROUTINES_WHEEL" in commands[installIndex], "Install the reviewed local wheel rather than the published 2.0 baseline"
+    assert commands[installIndex][4:] == ["fuzzyroutines[numpy]==2.1.0"]
     assert "-I" in guard, "A checkout must not shadow the installed candidate"
     monkeypatch.setattr(importlib.metadata, "version", lambda package: installedVersion)
     with pytest.raises(SystemExit) as outcome:
@@ -86,6 +98,17 @@ def test_MigrationLocalesPointToThePublishedBaseline(relativePath):
     assert "{#migration-notes-103-to-the-planned-200-release}" in text, "Keep the historical explicit anchor stable for existing migration links"
 
 
+def test_CurrentStatusDistinguishesThePublishedBaselineFromTheCheckout():
+    """Tie the living status page to the published package and the actual source version."""
+
+    summary = (ROOT / "docs/current-status.md").read_text(encoding="utf-8").split("\n## ", 1)[0]
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+
+    assert f"https://pypi.org/project/fuzzyroutines/{PUBLISHED_VERSION}/" in summary, "Missing published baseline."
+    assert f"{PUBLISHED_VERSION} has not been published" not in summary, "The stable package is already available."
+    assert f"`{version}`" in summary, "The status page must identify the checkout version."
+
+
 def test_ReadinessSeparatesProductionEvidenceFromNewCandidateAcceptance():
     """Retain immutable 2.0 publication evidence and an independent future gate."""
 
@@ -97,7 +120,7 @@ def test_ReadinessSeparatesProductionEvidenceFromNewCandidateAcceptance():
     assert "## Audit follow-ups" in text, "Existing audit-follow-up links must remain navigable"
 
 
-@pytest.mark.parametrize("version", ("2.0.0", "2.1.0.dev0", "2.1.0rc1"))
+@pytest.mark.parametrize("version", ("2.0.0", "2.1.0.dev0", "2.1.0rc1", "2.2.dev0", "2.2.dev123", "2.2.123"))
 def test_PackagingRecipeSelectsTheWheelThatWasJustBuilt(tmpPath, version):
     """Resolve the documented install operand against stable and candidate builds."""
 
@@ -107,3 +130,59 @@ def test_PackagingRecipeSelectsTheWheelThatWasJustBuilt(tmpPath, version):
     distribution.parent.mkdir()
     distribution.touch()
     assert list(tmpPath.glob(operand)) == [distribution], "The clean-output recipe must select the actual candidate wheel rather than a hard-coded 2.0 filename"
+
+
+@pytest.mark.parametrize(("version", "wheelCount"), (
+    ("2.2.dev0", 1),
+    ("2.2.dev123", 1),
+    ("2.2.123", 1),
+    ("2.2.123", 0),
+    ("2.2.123", 2),
+))
+def test_CandidateGuidesInstallTheMatchingLocalWheel(tmpPath, monkeypatch, version, wheelCount):
+    """Run both guides' wheel selection against local, numbered, and ambiguous outputs."""
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    summary = (ROOT / "docs/current-status.md").read_text(encoding="utf-8").split("\n## ", 1)[0]
+    guides = re.findall(r"\]\((release-notes-[^()]+\.md)\)", summary)
+    wheel = f"dist/{project['name']}-{version}-py3-none-any.whl"
+    recipes = []
+
+    assert len(guides) == 2, "Link both candidate guides from the current status"
+    english, russian = sorted(guides)
+    assert russian == english.removesuffix(".md") + ".ru.md", "Link matching English and Russian guides"
+
+    (tmpPath / "dist").mkdir()
+
+    if wheelCount:
+        (tmpPath / wheel).touch()
+
+    if wheelCount == 2:
+        (tmpPath / f"dist/{project['name']}-2.2.456-py3-none-any.whl").touch()
+
+    monkeypatch.chdir(tmpPath)
+
+    for guide in guides:
+        text = (ROOT / "docs" / guide).read_text(encoding="utf-8")
+        parts = ProtectedPageParts(text)
+        recipes.append(parts)
+        shellRecipes = [block for language, block in parts[0] if language == "sh"]
+        assert len(shellRecipes) == 1, f"{guide} must give an unambiguous local install recipe"
+        install, versionCheck, *_ = [shlex.split(line) for line in shellRecipes[0].splitlines()]
+        assert install[:2] == ["python", "-c"] and len(install) == 3, f"{guide} must select the wheel with portable Python"
+        assert versionCheck == ["python", "-I", "-m", "fuzzyroutines", "--version"], f"{guide} must check the installed version"
+        assert all(wrappedVersion in text for wrappedVersion in (f"`{project['version']}`", "`2.2.devN`", "`2.2.N`")), f"{guide} must identify the local and numbered versions"
+        invocations = []
+        monkeypatch.setattr(subprocess, "check_call", invocations.append)
+
+        if wheelCount == 1:
+            exec(install[2], {})  # noqa: S102 - Execute the reviewed local documentation fixture.
+            assert invocations == [[sys.executable, "-m", "pip", "install", f"{wheel}[config,yaml,plot,numpy]"]], f"{guide} must install the exact wheel with its extras"
+
+        else:
+            with pytest.raises(ValueError):
+                exec(install[2], {})  # noqa: S102 - Execute the reviewed local documentation fixture.
+
+            assert not invocations, f"{guide} must require exactly one wheel before installing"
+
+    assert recipes[0] == recipes[1], "English and Russian qualification commands and formulas must agree"

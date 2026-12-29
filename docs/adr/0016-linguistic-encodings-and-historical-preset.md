@@ -81,6 +81,11 @@ Installed consumers and executable documentation exercise root imports and
 typing. The explanatory plot is generated deterministically from the scalar
 API, with independently established numerical expectations.
 
+The [scale design comparison](../site/content/en/guides/scale-design.md#weak-winner)
+checks the historical winner at `0.17136488563972438` and derives the runner-up
+and margin from the existing ordered memberships. Its warning thresholds
+belong to the example. Classification follows the supplied scalar policy.
+
 This additive contract preserves 2.0 behavior. Corrected 2.0 centroids do not
 promise equality with sampled or stale cached values from 1.0.3. A downstream
 decision's parity still requires consumer-specific migration evidence.

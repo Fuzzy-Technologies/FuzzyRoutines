@@ -17,6 +17,51 @@ focused modern API while preserving protected historical calls. The CPython
 floor and helper-import changes justify the
 [selected stable target](docs/release-version-decision.md).
 
+## Minor 2.2
+
+### Patch 0 — v2.2.dev0 — 2026-12-28
+
+#### Digest
+
+Prepared on 28 December for final testing. The published stable release
+remains 2.1.0. The 2.2 line combines portable projects, a command-line
+calculator, scientific plots, rule diagnostics and reusable batch workflows.
+See the [English](docs/release-notes-2.2.0.md) and
+[Russian](docs/release-notes-2.2.0.ru.md) testing guides for examples and limits.
+
+#### Added
+
+- Define versioned JSON or YAML projects, validate readable rules and
+  replay saved evaluations with explanations. Compose named outputs in
+  a separate JSON document.
+- Build linear and trapezoidal scales or define membership curves by
+  points. Fit quantile partitions on training observations and reuse
+  them in optional scikit-learn pipelines.
+- Inspect rule conflicts, uncovered samples and directional reversals.
+  Export curves, observed grades, alpha cuts and response figures.
+- Evaluate Sugeno batches with explicit NumPy support. Use the bundled
+  English and Russian guides and the compact API lookup offline.
+
+#### Fixed
+
+- Continuous intervals, continuous regions and discrete regions now
+  compare and hash coordinates by exact value. A NumPy float at `2**53`
+  and the integer `2**53 + 1` remain distinct dictionary keys.
+- Windows checkouts preserve wheel member names, reproducible archive
+  ordering and LF output for the scale comparison and agent SVG. The
+  Sugeno benchmark reports unknown physical memory when the operating
+  system does not expose it.
+
+#### Changed
+
+- Release workflow runs build `2.2.devN` from `develop` and `2.2.N` from
+  `master`, where `N` is the workflow run number. An annotated release tag
+  uses the version and commit from a successful `master` build. Local and
+  pull-request builds use `2.2.dev0`.
+- Active guides and reference builds cover English and Russian.
+  The historical Universal Fuzzy Scale and its selection policy remain
+  available without migration.
+
 ## Minor 2.1
 
 ### Patch 0 — v2.1.0 — 2026-10-19

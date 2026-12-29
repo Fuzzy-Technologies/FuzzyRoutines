@@ -95,8 +95,10 @@ sorted `TEST_SUMMARY` JSON object with:
 - `process_errors` for collection errors and worker/process failures that have
   no ordinary failed test case.
 
-Any phase return code other than success or an empty marker selection makes the
-runner return non-zero.
+An unused marker may leave one phase empty. The runner returns non-zero if
+any phase fails, a worker is lost, or the combined result contains only
+skips or no cases at all. The summary preserves skip counts and records a
+process error when no test ran.
 
 ## Consequences
 

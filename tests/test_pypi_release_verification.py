@@ -164,12 +164,12 @@ def test_MetadataMismatchAndExhaustedVisibilityNeverReportSuccess(tmpPath):
 
 
 @pytest.mark.parametrize("defect", (None, "extra-wheel", "missing-sdist", "tampered", "existing-upload"))
-def test_PublishingStagesOnlyVerifiedDistributions(tmpPath, defect):
+def test_PublishingStagesOnlyVerifiedDistributions(tmpPath, defect, workflowShell):
     """Execute the production staging script without credentials or network access."""
 
     artifacts, candidates, _ = ReleaseFixture(tmpPath)
     manifest = "".join(f"{item['sha256']}  {name}\n" for name, item in candidates.items())
-    (artifacts / "SHA256SUMS").write_text(manifest)
+    (artifacts / "SHA256SUMS").write_text(manifest, encoding="utf-8", newline="\n")
     (artifacts / "reproducibility.json").write_text('{"independent_builds": 2}\n')
     (artifacts / "source-revision.txt").write_text("approved revision\n")
     upload = tmpPath / "pypi-upload"
@@ -193,7 +193,7 @@ def test_PublishingStagesOnlyVerifiedDistributions(tmpPath, defect):
     script = textwrap.dedent(preparation.split("run: |\n", 1)[1].split("      - name:", 1)[0])
     publication = workflow.split("- name: Publish with PyPI Trusted Publishing\n", 1)[1].split("\n  verify-published:", 1)[0]
     assert "packages-dir: pypi-upload" in publication, "Publisher must consume the isolated distribution directory"
-    result = subprocess.run(["bash", "-c", script], cwd=tmpPath, capture_output=True, text=True, check=False)
+    result = subprocess.run([workflowShell, "-c", script], cwd=tmpPath, capture_output=True, text=True, check=False)
     assert {path.name: path.read_bytes() for path in artifacts.iterdir()} == before, "Staging must preserve all original evidence"
 
     if defect is not None:

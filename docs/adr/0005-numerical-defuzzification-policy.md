@@ -53,6 +53,11 @@ name, not mathematical support. Modern numerical operations consume an
 explicit integration domain and must not infer one from sampled membership
 values.
 
+Built-in piecewise-linear memberships use the exact segment moments in
+[ADR-0024](0024-point-membership-contracts.md). Their centroid returns the
+rational ratio over the supplied window. Quadrature tolerances apply to
+numerical integration paths.
+
 The legacy right-endpoint, 1000-sample behavior is captured by Task #78 as a
 reference observation. A later implementation may replace it only when it
 preserves the approved centroid contract, documents its numerical method, and

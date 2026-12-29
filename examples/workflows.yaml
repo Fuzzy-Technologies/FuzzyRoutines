@@ -1,0 +1,233 @@
+# SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+kind: project
+schemaVersion: 1
+models:
+  measure:
+    kind: model
+    schemaVersion: 1
+    universes:
+      temperature: {kind: continuous, left: 0, right: 120, leftClosed: true, rightClosed: true}
+      percent: {kind: continuous, left: 0, right: 100, leftClosed: true, rightClosed: true}
+      speed: {kind: continuous, left: 0, right: 16, leftClosed: true, rightClosed: true}
+    memberships:
+      comfort:
+        family: triangle
+        parameters: {left: 16, peak: 22, right: 28}
+      warm:
+        family: s_shoulder
+        parameters: {left: 22, right: 30}
+      low:
+        family: triangle
+        parameters: {left: 0, peak: 20, right: 50}
+      moderate:
+        family: triangle
+        parameters: {left: 25, peak: 50, right: 75}
+      high:
+        family: s_shoulder
+        parameters: {left: 50, right: 90}
+      warning:
+        family: s_shoulder
+        parameters: {left: 60, right: 100}
+      critical:
+        family: s_shoulder
+        parameters: {left: 90, right: 110}
+      vibration:
+        family: triangle
+        parameters: {left: 0, peak: 8, right: 16}
+    scales:
+      room:
+        universe: temperature
+        terms:
+        - {id: comfort, membership: comfort, name: Comfort}
+        - {id: warm, membership: warm, name: Warm}
+      severity:
+        universe: percent
+        terms:
+        - {id: low, membership: low, name: Low}
+        - {id: moderate, membership: moderate, name: Moderate}
+        - {id: high, membership: high, name: High}
+        fuzzification: {minimumConfidence: 0.45, tieTolerance: 0, tiePolicy: first}
+      alarm:
+        universe: temperature
+        terms:
+        - {id: warning, membership: warning, name: Warning}
+        - {id: critical, membership: critical, name: Critical}
+      sensor:
+        universe: speed
+        terms:
+        - {id: vibration, membership: vibration, name: Vibration}
+  fan:
+    kind: model
+    schemaVersion: 1
+    universes:
+      unit: {kind: continuous, left: 0, right: 1, leftClosed: true, rightClosed: true}
+    memberships:
+      low:
+        family: triangle
+        parameters: {left: -1, peak: 0, right: 1}
+      high:
+        family: triangle
+        parameters: {left: 0, peak: 1, right: 2}
+    scales:
+      level:
+        universe: unit
+        terms:
+        - {id: low, membership: low, name: Low}
+        - {id: high, membership: high, name: High}
+    inference:
+      kind: mamdani
+      inputs:
+      - {id: demand, name: demand, scale: level}
+      policy:
+        conjunction: logic
+        disjunction: logic
+        negation: {family: standard}
+      rules:
+      - id: low
+        name: low
+        antecedent: {kind: term, input: demand, term: low}
+        consequent: low
+        weight: 1
+      - id: high
+        name: high
+        antecedent: {kind: term, input: demand, term: high}
+        consequent: high
+        weight: 1
+      activation: logic
+      aggregation: logic
+      output: {id: duty, name: duty, scale: level}
+      centroid:
+        domain: {left: 0, right: 1}
+        policy: {absoluteTolerance: 1.0e-12, relativeTolerance: 1.0e-10, maximumDepth: 20}
+  score:
+    kind: model
+    schemaVersion: 1
+    universes:
+      unit: {kind: continuous, left: 0, right: 1, leftClosed: true, rightClosed: true}
+    memberships:
+      low:
+        family: triangle
+        parameters: {left: -1, peak: 0, right: 1}
+      high:
+        family: triangle
+        parameters: {left: 0, peak: 1, right: 2}
+    scales:
+      level:
+        universe: unit
+        terms:
+        - {id: low, membership: low, name: Low}
+        - {id: high, membership: high, name: High}
+    inference:
+      kind: sugeno
+      inputs:
+      - {id: risk, name: risk, scale: level}
+      - {id: load, name: load, scale: level}
+      policy:
+        conjunction: logic
+        disjunction: logic
+        negation: {family: standard}
+      rules:
+      - id: base
+        name: base
+        antecedent:
+          kind: all
+          operands:
+          - {kind: term, input: risk, term: low}
+          - {kind: term, input: load, term: high}
+        consequent: {kind: constant, value: 0.2}
+        weight: 0.5
+      - id: adjust
+        name: adjust
+        antecedent:
+          kind: any
+          operands:
+          - {kind: term, input: risk, term: high}
+          - kind: not
+            operand: {kind: term, input: load, term: high}
+        consequent:
+          kind: affine
+          intercept: 0.5
+          coefficients:
+          - {input: risk, value: 0.5}
+        weight: 1
+      outputUniverse: unit
+  vent:
+    kind: model
+    schemaVersion: 1
+    universes:
+      unit: {kind: continuous, left: 0, right: 1, leftClosed: true, rightClosed: true}
+    memberships:
+      low:
+        family: triangle
+        parameters: {left: -1, peak: 0, right: 1}
+      high:
+        family: triangle
+        parameters: {left: 0, peak: 1, right: 2}
+    scales:
+      level:
+        universe: unit
+        terms:
+        - {id: low, membership: low, name: Low}
+        - {id: high, membership: high, name: High}
+    inference:
+      kind: sugeno
+      inputs:
+      - {id: heat, name: heat, scale: level}
+      - {id: humidity, name: humidity, scale: level}
+      policy:
+        conjunction: algebraic
+        disjunction: logic
+        negation: {family: standard}
+      rules:
+      - id: lowLow
+        name: lowLow
+        antecedent:
+          kind: all
+          operands:
+          - {kind: term, input: heat, term: low}
+          - {kind: term, input: humidity, term: low}
+        consequent: {kind: constant, value: 0.0}
+        weight: 1
+      - id: lowHigh
+        name: lowHigh
+        antecedent:
+          kind: all
+          operands:
+          - {kind: term, input: heat, term: low}
+          - {kind: term, input: humidity, term: high}
+        consequent: {kind: constant, value: 0.25}
+        weight: 1
+      - id: highLow
+        name: highLow
+        antecedent:
+          kind: all
+          operands:
+          - {kind: term, input: heat, term: high}
+          - {kind: term, input: humidity, term: low}
+        consequent: {kind: constant, value: 0.75}
+        weight: 1
+      - id: highHigh
+        name: highHigh
+        antecedent:
+          kind: all
+          operands:
+          - {kind: term, input: heat, term: high}
+          - {kind: term, input: humidity, term: high}
+        consequent: {kind: constant, value: 1.0}
+        weight: 1
+      outputUniverse: unit
+evaluations:
+  fan:
+    model: fan
+    inputs: {demand: 0.25}
+    trace: true
+  score:
+    model: score
+    inputs: {risk: 0.25, load: 0.75}
+    trace: true
+  vent:
+    model: vent
+    inputs: {heat: 0.75, humidity: 0.25}
+    trace: true
