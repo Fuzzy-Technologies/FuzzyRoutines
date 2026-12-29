@@ -232,3 +232,19 @@ def test_LandingAssetsRemainSharedAndResolveFromNestedRoutes(locale):
     assert "assets/site.js" in resolved
     assert "api/latest/en/assets/stylesheets/fonts.css" in resolved
     assert "api/latest/en/assets/javascripts/lightbox.js" in resolved
+
+
+@pytest.mark.parametrize("locale,homepage", [
+    ("en", "https://fuzzy-technologies.com/"),
+    ("ru", "https://fuzzy-technologies.com/ru/"),
+])
+def test_HeaderAndFooterKeepTheCompanyHomepageInTheReadersLanguage(locale, homepage):
+    """Check company routes separately from product and API language selectors."""
+
+    elements = ParsePage(LandingPath(locale)).elements
+
+    for boundary, nextBoundary in (("header", "nav"), ("footer", None)):
+        start = next(index for index, (tag, _) in enumerate(elements) if tag == boundary)
+        end = next((index for index, (tag, _) in enumerate(elements) if tag == nextBoundary), len(elements))
+        links = [attrs["href"] for tag, attrs in elements[start:end] if tag == "a" and attrs["href"] != "#top"]
+        assert links == [homepage], f"{locale} {boundary} must point directly to {homepage}, got {links}"

@@ -145,6 +145,7 @@ jobs:
           python -m tools.reproducible_artifacts --output-directory dist "${args[@]}"
           python -m pip install --disable-pip-version-check twine==7.0.0
           python -m twine check --strict dist/*.whl dist/*.tar.gz
+          python -m tools.release_content --artifacts dist verify --version "$PACKAGE_VERSION" --revision "$GITHUB_SHA"
 
           test -f "dist/fuzzyroutines-$PACKAGE_VERSION-py3-none-any.whl"
           test -f "dist/fuzzyroutines-$PACKAGE_VERSION.tar.gz"

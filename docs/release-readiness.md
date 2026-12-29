@@ -5,6 +5,40 @@ SPDX-License-Identifier: Apache-2.0
 
 # Stable release readiness checklist
 
+## Two independent editorial reviews for 2.3
+
+Use the [page inventory and evidence table](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/572#issuecomment-8201923252).
+Record the URL, locale, reviewer, exact source commit, distribution hashes,
+result and any retest for every page. Review EN and RU separately.
+
+1. **Before upload.** A reviewer independent of the author reads every
+   rendered preview in full, including both final package descriptions,
+   captions, folded text and copy buttons. Check the release, tag, badges,
+   links after redirects, anchors and promised content on desktop and mobile.
+   Run copied commands outside the checkout against the approved local files
+   with all stated extras. Check the import path, package and CLI versions,
+   figures and example results. At 24 °C expect Comfort 0.667, Warm 0.125
+   and Comfort selected. Check both company links on each product page.
+   Block upload on any discrepancy. New bytes require another review.
+2. **After publication.** Independently repeat the entire inventory on live
+   pages, including both PyPI views and GitHub Latest. Use fresh environments
+   and caches. Compare both downloads with the approved hashes. Keep release
+   acceptance open until every locale passes and every correction is retested.
+
+The build stamps only temporary exports. Verify their final bytes with
+`python -m tools.release_content --artifacts dist verify --version "$PACKAGE_VERSION" --revision "$GITHUB_SHA"`.
+Keep public installation instructions at the verified stable release until
+the public download comparison succeeds. Then stage the next online copy
+in a new directory for review.
+
+```console
+python -m tools.release_content --artifacts dist stage-published --evidence published-artifacts.json --released "$RELEASE_DATE" --output pending-docs
+```
+
+Use the actual ISO publication date. Review the staged diff and renew
+translation reviews before deploying. Neither command approves a page,
+publishes a package or changes the live site.
+
 ## Published 2.2.339
 
 [PyPI](https://pypi.org/project/fuzzyroutines/2.2.339/) and the

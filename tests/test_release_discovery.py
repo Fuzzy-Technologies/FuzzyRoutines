@@ -8,8 +8,10 @@
 import tomllib
 from pathlib import Path
 
+from tools.release_content import PublishedVersion
+
 ROOT = Path(__file__).resolve().parents[1]
-PUBLISHED_VERSION = "2.2.339"
+PUBLISHED_VERSION = PublishedVersion(ROOT)
 
 
 def test_OnlineDiscoveryAndCitationFollowThePublishedVersion():

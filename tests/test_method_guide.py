@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fuzzyroutines import SNormPolicy, TNormPolicy
 from tools.build_api_discovery import BuildDiscovery
+from tools.release_content import PublishedVersion
 
 _ROOT = Path(__file__).resolve().parents[1]
 _CONTENT = _ROOT / "docs/site/content"
@@ -42,7 +43,7 @@ def test_MethodGuideDualFamilies():
                 assert isclose(disjunction.Evaluate(x, 0.7), dual, abs_tol=1e-14, rel_tol=0)
 
 
-def test_MethodGuideInputsAndOutputs():
+def test_MethodGuideInputsAndOutputs(tmpPath):
     """Match the same input to three response models and two scalar decisions."""
 
     report = runpy.run_path(str(_ROOT / "examples/inference.py"))["Run"]()
@@ -61,8 +62,9 @@ def test_MethodGuideInputsAndOutputs():
             assert f"`{literal}`" in page and isclose(report[key]["value"], reference, rel_tol=0, abs_tol=1e-12)
 
         (code,) = re.findall(r"```python\n(.*?)```", page, re.DOTALL)
-        namespace = {}
-        exec(compile(code, "which-method.md", "exec"), namespace)
+        script = tmpPath / f"which-method-{locale}.py"
+        script.write_text(code, encoding="utf-8")
+        namespace = runpy.run_path(str(script))
         assert tuple(round(value * 100) for value in namespace["actual"]) == (46, 20, 46)
 
 
@@ -110,4 +112,4 @@ def test_WorkflowRoutes():
         for name in ("workflow-scenario-map", "portable-workflows", "advanced-workflows"):
             recipe = "docs/recipes/" + name + suffix
             assert (_ROOT / recipe).is_file()
-            assert "/blob/v2.2.339/" + recipe + ")" in page
+            assert f"/blob/v{PublishedVersion(_ROOT)}/{recipe})" in page

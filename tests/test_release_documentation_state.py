@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from tools.locale_documentation import ProtectedPageParts
+from tools.release_content import PublishedVersion
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION_PATHS = (
@@ -25,7 +26,7 @@ MIGRATION_PATHS = (
 )
 PYPI_RELEASE = "https://pypi.org/project/fuzzyroutines/2.0.0/"
 GITHUB_RELEASE = "https://github.com/Fuzzy-Technologies/FuzzyRoutines/releases/tag/v2.0.0"
-PUBLISHED_VERSION = "2.2.339"
+PUBLISHED_VERSION = PublishedVersion(ROOT)
 
 
 def test_ReadmeLinksRemainUsableFromThePackageIndex():
