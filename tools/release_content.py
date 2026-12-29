@@ -151,12 +151,17 @@ def PrepareExport(root: Path, revision: str) -> None:
     citation.write_text(content, encoding="utf-8", newline="\n")
 
 
-def _CheckMetadata(raw: bytes, location: str, version: str, revision: str) -> str:
+def _CheckMetadata(raw: bytes, location: str, version: str, revision: str, project: dict) -> str:
     """Check fields consumed by PyPI rather than inferring them from archive names."""
 
     metadata = Parser().parsestr(raw.decode("utf-8").replace("\r\n", "\n"))
     _Require(metadata.get_all("Version"), [version], location, "Version")
     _Require(metadata.get_all("Name"), ["fuzzyroutines"], location, "Name")
+    _Require(metadata.get_all("Requires-Python"), [project["requires-python"]], location, "Requires-Python")
+    namespace = "Programming Language :: Python :: "
+    expected = sorted(field for field in project["classifiers"] if field.startswith(namespace))
+    actual = sorted(field for field in metadata.get_all("Classifier", []) if field.startswith(namespace))
+    _Require(actual, expected, location, "Python classifiers")
     guides = [url for url in metadata.get_all("Project-URL", []) if url.startswith("Agent Quick Start,")]
     _Require(guides, [f"Agent Quick Start, {AGENT_GUIDE}"], location, "Agent Quick Start")
     text = metadata.get_payload()
@@ -186,6 +191,7 @@ def VerifyArchives(directory: Path, version: str, revision: str, root: Path = PR
     wheel = directory / f"fuzzyroutines-{version}-py3-none-any.whl"
     sdist = directory / f"fuzzyroutines-{version}.tar.gz"
     prefix = f"fuzzyroutines-{version}/"
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     expected = RenderDescription(root, version, revision).rstrip("\n")
     expectedCitation = _Citation((root / "CITATION.cff").read_text(encoding="utf-8"), version, revision)
 
@@ -209,7 +215,7 @@ def VerifyArchives(directory: Path, version: str, revision: str, root: Path = PR
 
         for label, raw in ((metadata, binary.read(metadata)), ("PKG-INFO", ReadSource("PKG-INFO"))):
             location = f"{label} [en]"
-            content = _CheckMetadata(raw, location, version, revision)
+            content = _CheckMetadata(raw, location, version, revision, project)
 
             if content != expected:
                 actualLines = content.splitlines()
@@ -238,6 +244,8 @@ def VerifyArchives(directory: Path, version: str, revision: str, root: Path = PR
                 _Require(PIN.findall(content), [version], location, "offline package pin")
 
             else:
+                _Require(PIN.findall(content), [], location, "unexpected offline installation pins")
+                _Require(re.findall(r"\bpip(?:3)?\s+install\b[^\n]*", content), [], location, "unexpected installation commands")
                 _Require(f"`{version}`" in content, True, location, f"version {version}")
                 _Require(re.findall(r"^expected = '([^']+)'$", content, re.MULTILINE), [version], location, "example guard")
 
@@ -270,6 +278,12 @@ def StagePublished(
         if path in paths[:4] or PIN.search(source):
             locale = "ru" if "/ru/" in path else "en"
             _Require(set(PIN.findall(text)), {version}, f"{path} [{locale}]", "published install pin")
+
+            if path in paths[:4] or path.endswith(("/quick-start.md", "/agent-quickstart.md", "/numpy-batches.md")):
+                # The quick start also links to an explicitly labelled migration baseline.
+                versions = re.findall(rf"{re.escape(PROJECT)}/([\w.]+)/", text)
+                expected = [version, "2.0.0"] if path.endswith("/quick-start.md") else [version]
+                _Require(versions, expected, f"{path} [{locale}]", "published PyPI URLs")
 
         pending[path] = text
 

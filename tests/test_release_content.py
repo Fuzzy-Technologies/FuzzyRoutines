@@ -10,6 +10,7 @@ import json
 import re
 import shutil
 import tarfile
+import tomllib
 import zipfile
 from datetime import date
 from functools import lru_cache as Cache
@@ -58,8 +59,11 @@ def Archives(directory, version=VERSION, *, mutate=None):
     prefix = f"fuzzyroutines-{version}"
     root = directory / "export"
     description = Export(root, version)
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    classifiers = "".join(f"Classifier: {name}\n" for name in project["classifiers"])
     header = (
         f"Metadata-Version: 2.4\nName: fuzzyroutines\nVersion: {version}\n"
+        f"Requires-Python: {project['requires-python']}\n{classifiers}"
         f"Project-URL: Agent Quick Start, {content.AGENT_GUIDE}\n\n"
     )
     metadata = (header + description).encode()
@@ -136,12 +140,15 @@ def test_VerifyFinalBytesAndDevelopmentInstructions(tmpPath, version):
     ("METADATA", f"Use FuzzyRoutines {VERSION}", "Use FuzzyRoutines 2.2.339", "agent prompt"),
     ("PKG-INFO", f"v{VERSION}/examples", "v2.2.339/examples", "example ref"),
     ("METADATA", f"Version: {VERSION}", "Version: 2.2.339", "Version: expected"),
+    ("METADATA", "Requires-Python: >=3.13", "Requires-Python: >=3.12", "Requires-Python: expected"),
+    ("PKG-INFO", "Python :: 3.14", "Python :: 3.12", "Python classifiers"),
     ("PKG-INFO", f"Use FuzzyRoutines {VERSION}", "Use FuzzyRoutines @VERSION@", "unresolved template"),
     ("PKG-INFO", "Comfort", "Stale", "line [0-9]+"),
     ("CITATION.cff", VERSION, "2.2.339", "citation"),
     ("api-index.json", VERSION, "2.2.339", "packageVersion"),
     ("api-cheatsheet.en.md", VERSION, "2.2.339", "offline package pin"),
     ("quick-start.ru.md", f"expected = '{VERSION}'", "expected = '2.2.339'", r"ru.md \[ru\] example guard"),
+    ("quick-start.ru.md", "Версия установленного", "pip install fuzzyroutines==2.1.0\nВерсия установленного", "unexpected offline"),
 ))
 def test_OneStaleInstructionBlocksTheCandidate(tmpPath, member, old, new, error):
     """Catch internal contradictions even when distribution hashes and names are valid."""
@@ -198,6 +205,35 @@ def test_PublicInstructionsRequireVerifiedDownloadEvidence(tmpPath):
     assert original.partition("\n## ")[2] == staged.partition("\n## ")[2]
     assert not (output / "docs/i18n/units.toml").exists()
     assert not (output / "docs/release-notes-2.2.0.md").exists()
+
+
+def test_StaleProductLinkBesideCorrectPinPreventsStaging(tmpPath, monkeypatch):
+    """Keep a working install command from hiding a wrong Russian PyPI target."""
+
+    directory = tmpPath / "dist"
+    Archives(directory)
+    evidence = tmpPath / "published-artifacts.json"
+    report = {"version": VERSION, "releaseUrl": f"{content.PROJECT}/{VERSION}/", "artifacts": CandidateFiles(directory, VERSION)}
+    evidence.write_text(json.dumps(report), encoding="utf-8")
+    read = Path.read_text
+    old = f"{content.PROJECT}/{content.PublishedVersion()}/"
+
+    def WithStaleLink(path, *args, **kwargs):
+        """Mutate only the Russian hyperlink in memory."""
+
+        text = read(path, *args, **kwargs)
+
+        if path == ROOT / "docs/ru/index.html":
+            return text.replace(old, f"{content.PROJECT}/2.1.0/")
+
+        return text
+
+    monkeypatch.setattr(Path, "read_text", WithStaleLink)
+
+    with pytest.raises(ValueError, match=r"docs/ru/index.html \[ru\] published PyPI URLs.*2.1.0"):
+        content.StagePublished(ROOT, directory, evidence, date(2027, 1, 5), tmpPath / "out")
+
+    assert not (tmpPath / "out").exists()
 
 
 def test_UploadDependsOnInspectingFinalArchives():
