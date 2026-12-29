@@ -98,6 +98,7 @@ nav:
           - Scale builders: api/modern/scale-builders.md
           - scikit-learn transformer: api/modern/sklearn.md
           - Membership functions: api/modern/membership.md
+          - Ordered weighted averaging: api/modern/owa.md
           - Scalar operators: api/modern/operators.md
           - Derived properties: api/modern/properties.md
           - Relations: api/modern/relations.md
