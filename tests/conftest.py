@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import socket
 import subprocess
+import sys
 import tempfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -34,16 +35,19 @@ class ReservedTcpPort:
 
 @pytest.fixture(name="workflowShell")
 def WorkflowShell(monkeypatch) -> str:
-    """Run offline workflow tests with Git for Windows Bash instead of the WSL launcher."""
+    """Run workflow scripts with the test Python and Git Bash on Windows."""
 
-    if os.name != "nt":
-        return "bash"
+    shell = Path("bash")
 
-    gitCore = Path(subprocess.check_output(["git", "--exec-path"], text=True).strip())
-    utilities = gitCore.parents[2] / "usr" / "bin"
-    shell = utilities / "bash.exe"
-    assert shell.is_file(), f"Git for Windows Bash is required to exercise release scripts at {shell}"
-    monkeypatch.setenv("PATH", str(utilities), prepend=os.pathsep)
+    if os.name == "nt":
+        gitCore = Path(subprocess.check_output(["git", "--exec-path"], text=True).strip())
+        utilities = gitCore.parents[2] / "usr" / "bin"
+        shell = utilities / "bash.exe"
+        assert shell.is_file(), f"Git for Windows Bash is required to exercise release scripts at {shell}"
+        monkeypatch.setenv("PATH", str(utilities), prepend=os.pathsep)
+
+    # Resolving the executable symlink can select the base Python outside the venv.
+    monkeypatch.setenv("PATH", str(Path(sys.executable).parent), prepend=os.pathsep)
 
     return str(shell)
 

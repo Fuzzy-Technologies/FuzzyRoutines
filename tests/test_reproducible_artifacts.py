@@ -131,7 +131,8 @@ def test_SourceArchivePreservesLongNames(tmpPath):
 
     sourceDirectory = tmpPath / "source"
     sourceDirectory.mkdir()
-    longName = "long-name-" + "x" * 110 + ".py"
+    longName = "long-name-" + "x" * 90 + ".py"
+    assert len(longName.encode("ascii")) > 100, "The basename must exceed the tar name field"
     (sourceDirectory / longName).write_bytes(b"long filename payload\n")
     archivePath = tmpPath / "source.tar.gz"
     artifacts.WriteSourceArchive(sourceDirectory, archivePath, EPOCH)

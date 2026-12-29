@@ -6,12 +6,34 @@
 """Invariant tests for reusable process-safe test resources."""
 
 import os
+import subprocess
+import sys
 import tempfile
+import venv
 from pathlib import Path
 
 import pytest
 
 from tests import conftest
+
+
+def test_WorkflowShellPrefersTestPython(tmpPath, monkeypatch, request):
+    """Prefer a venv launched without activation over a Python alias on PATH."""
+
+    environment = tmpPath / "test venv"
+    venv.create(environment, symlinks=os.name != "nt", with_pip=False)
+    interpreter = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    monkeypatch.setattr(sys, "executable", str(interpreter))
+    alias = tmpPath / "python"
+    alias.write_bytes(b"#!/bin/sh\nexit 49\n")
+    alias.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmpPath), prepend=os.pathsep)
+    shell = request.getfixturevalue("workflowShell")
+    prefix = subprocess.check_output(
+        [shell, "-c", 'python -c "import sys; print(sys.prefix)"'], text=True,
+    )
+
+    assert Path(prefix.strip()) == environment, "Workflow Python must use the test environment"
 
 
 def test_EveryTestReceivesAnIsolatedStateAndDatabaseRoot(isolatedStateRoot, isolatedDatabasePath):
