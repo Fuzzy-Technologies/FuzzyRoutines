@@ -10355,9 +10355,23 @@ sourceHash = "sha256:ff2b9096f1b28a7bc6c4d1ace64a733747d7b2f4500cbcab47f4bd2f41b
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "review"
+state = "approved"
 path = "docs/site/content/ru/guides/scale-fitting.md"
 sourceHash = "sha256:ff2b9096f1b28a7bc6c4d1ace64a733747d7b2f4500cbcab47f4bd2f41bc1597"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:ff2b9096f1b28a7bc6c4d1ace64a733747d7b2f4500cbcab47f4bd2f41bc1597"
+reviewedTranslationHash = "sha256:005ff1b21514d53420857246d33ba45bb10a97587c03d5251940b8903c2bc6de"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #566)"
+reviewedAt = "2026-12-30T00:11:00Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:ff2b9096f1b28a7bc6c4d1ace64a733747d7b2f4500cbcab47f4bd2f41bc1597"
+reviewedTranslationHash = "sha256:005ff1b21514d53420857246d33ba45bb10a97587c03d5251940b8903c2bc6de"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:08:41Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.AuditRules"
