@@ -5781,9 +5781,23 @@ sourceHash = "sha256:47dc470adcb9608ea9191e913c7c12a3318c5a231c22dad282ba3f7db3d
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "review"
+state = "approved"
 path = "docs/site/content/ru/guides/example-index.md"
 sourceHash = "sha256:47dc470adcb9608ea9191e913c7c12a3318c5a231c22dad282ba3f7db3d91c90"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:47dc470adcb9608ea9191e913c7c12a3318c5a231c22dad282ba3f7db3d91c90"
+reviewedTranslationHash = "sha256:84048c91b09d2ddfc7c60fce12b01074b785184fe49d54e8dd2baff888653fd8"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:11:52.209000Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:47dc470adcb9608ea9191e913c7c12a3318c5a231c22dad282ba3f7db3d91c90"
+reviewedTranslationHash = "sha256:84048c91b09d2ddfc7c60fce12b01074b785184fe49d54e8dd2baff888653fd8"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:08:41Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -10315,9 +10329,23 @@ sourceHash = "sha256:e34f3bce18f8b43da024c004d4781cb1004f9a911c77416caca1ff91b1d
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "review"
+state = "approved"
 path = "docs/site/content/ru/guides/rule-audit.md"
 sourceHash = "sha256:e34f3bce18f8b43da024c004d4781cb1004f9a911c77416caca1ff91b1d9b1ce"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:e34f3bce18f8b43da024c004d4781cb1004f9a911c77416caca1ff91b1d9b1ce"
+reviewedTranslationHash = "sha256:eff409aec3f512b89ac85d4da64e82c6f2b54a2a16112ada2991581aa9ac25a5"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:11:52.526051Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:e34f3bce18f8b43da024c004d4781cb1004f9a911c77416caca1ff91b1d9b1ce"
+reviewedTranslationHash = "sha256:eff409aec3f512b89ac85d4da64e82c6f2b54a2a16112ada2991581aa9ac25a5"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:08:41Z"
 
 [[units]]
 id = "page:guides.scale-fitting"
