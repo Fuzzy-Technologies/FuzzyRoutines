@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 304 inventoried public symbols are linked to executed examples (59 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 313 inventoried public symbols are linked to executed examples (60 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -156,11 +156,11 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.exceptions.InvalidParameterTypeError`                         | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.exceptions.NumericalError`                                    | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.exceptions.UndefinedResultError`                              | [errors, block 1](errors.md)                                                                                                 |
-| `fuzzyroutines.factor_evidence.FactorContribution`                           | [factor-evidence, block 1](../api/modern/factor-evidence.md)                                                                 |
-| `fuzzyroutines.factor_evidence.FactorEvidence`                               | [factor-evidence, block 1](../api/modern/factor-evidence.md)                                                                 |
-| `fuzzyroutines.factor_evidence.FactorEvidence.__init__`                      | [factor-evidence, block 1](../api/modern/factor-evidence.md)                                                                 |
-| `fuzzyroutines.factor_evidence.FactorSummary`                                | [factor-evidence, block 1](../api/modern/factor-evidence.md)                                                                 |
-| `fuzzyroutines.factor_evidence.SummarizeFactors`                             | [factor-evidence, block 1](../api/modern/factor-evidence.md)                                                                 |
+| `fuzzyroutines.factor_evidence.FactorContribution`                           | [factor-evidence, block 1](../api/modern/factor-evidence.md); [grade-bounds, block 1](../api/modern/grade-bounds.md)         |
+| `fuzzyroutines.factor_evidence.FactorEvidence`                               | [factor-evidence, block 1](../api/modern/factor-evidence.md); [grade-bounds, block 1](../api/modern/grade-bounds.md)         |
+| `fuzzyroutines.factor_evidence.FactorEvidence.__init__`                      | [factor-evidence, block 1](../api/modern/factor-evidence.md); [grade-bounds, block 1](../api/modern/grade-bounds.md)         |
+| `fuzzyroutines.factor_evidence.FactorSummary`                                | [factor-evidence, block 1](../api/modern/factor-evidence.md); [grade-bounds, block 1](../api/modern/grade-bounds.md)         |
+| `fuzzyroutines.factor_evidence.SummarizeFactors`                             | [factor-evidence, block 1](../api/modern/factor-evidence.md); [grade-bounds, block 1](../api/modern/grade-bounds.md)         |
 | `fuzzyroutines.fuzzysets.Complement`                                         | [alarm, block 1](alarm.md)                                                                                                   |
 | `fuzzyroutines.fuzzysets.Difference`                                         | [alarm, block 1](alarm.md)                                                                                                   |
 | `fuzzyroutines.fuzzysets.Height`                                             | [api-recipes, block 2](api-recipes.md); [custom, block 1](custom.md)                                                         |
@@ -170,6 +170,15 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                                 |
+| `fuzzyroutines.grade_bounds.EvaluateGradeBounds`                             | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.GradeBoundTrace`                                 | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.GradeBoundWitness`                               | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.GradeBounds`                                     | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.GradeCombination`                                | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.GradeInterval`                                   | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.GradeInterval.__init__`                          | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.GradeReference`                                  | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
+| `fuzzyroutines.grade_bounds.WeightedGradeMean`                               | [grade-bounds, block 1](../api/modern/grade-bounds.md)                                                                       |
 | `fuzzyroutines.inference.AffineConsequent`                                   | [inference, block 2](inference.md); [plot-export, block 4](plot-export.md)                                                   |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, block 2](inference.md)                                                                                           |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, block 2](inference.md)                                                                                           |

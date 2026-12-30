@@ -5777,27 +5777,27 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:1e5fcdb6b849cfa57ff59207e077df0d370077d1aad84fac99c86a44b9548ba6"
+sourceHash = "sha256:d846f383f2effe3cf912247403e2e253339a54a01d7121ab961c52ba1bad666f"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:1e5fcdb6b849cfa57ff59207e077df0d370077d1aad84fac99c86a44b9548ba6"
+sourceHash = "sha256:d846f383f2effe3cf912247403e2e253339a54a01d7121ab961c52ba1bad666f"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:1e5fcdb6b849cfa57ff59207e077df0d370077d1aad84fac99c86a44b9548ba6"
-reviewedTranslationHash = "sha256:116a6a5e19462c2dabe3d3ef428f80c12d1e212d7d2678b07a6f097d12613a38"
+reviewedSourceHash = "sha256:d846f383f2effe3cf912247403e2e253339a54a01d7121ab961c52ba1bad666f"
+reviewedTranslationHash = "sha256:90b7f1f655469d765c75d06706d0165ea9f12e9ceb614e77c4da0f2ee66d395a"
 reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
-reviewedAt = "2026-12-30T00:14:50.838498Z"
+reviewedAt = "2026-12-30T00:25:39.536484Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:1e5fcdb6b849cfa57ff59207e077df0d370077d1aad84fac99c86a44b9548ba6"
-reviewedTranslationHash = "sha256:116a6a5e19462c2dabe3d3ef428f80c12d1e212d7d2678b07a6f097d12613a38"
-reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
-reviewedAt = "2026-12-30T00:14:41Z"
+reviewedSourceHash = "sha256:d846f383f2effe3cf912247403e2e253339a54a01d7121ab961c52ba1bad666f"
+reviewedTranslationHash = "sha256:90b7f1f655469d765c75d06706d0165ea9f12e9ceb614e77c4da0f2ee66d395a"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -9462,6 +9462,292 @@ reviewedSourceHash = "sha256:1705e67376da7194ab5fb2114160f4f1791bb32d13cb3452558
 reviewedTranslationHash = "sha256:17e64147c166ab1a1e3368e57191d61c15674834470b295a7abca697944c9f87"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.339 publication review)"
 reviewedAt = "2026-12-29T21:37:53Z"
+
+[[units]]
+id = "module:fuzzyroutines.grade_bounds"
+kind = "module"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:2ce1dd4afa6d24c95a64c76e38251d5f81fd8cb67409d817da36cd4abfb77613"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.md"
+sourceHash = "sha256:2ce1dd4afa6d24c95a64c76e38251d5f81fd8cb67409d817da36cd4abfb77613"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2ce1dd4afa6d24c95a64c76e38251d5f81fd8cb67409d817da36cd4abfb77613"
+reviewedTranslationHash = "sha256:89b7c1cf18a347203685d9df4cba93903caeb6e27036cd19d1270e156796afe7"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.537068Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:2ce1dd4afa6d24c95a64c76e38251d5f81fd8cb67409d817da36cd4abfb77613"
+reviewedTranslationHash = "sha256:89b7c1cf18a347203685d9df4cba93903caeb6e27036cd19d1270e156796afe7"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
+
+[[units]]
+id = "page:api.modern.grade-bounds"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/grade-bounds.md"
+sourceHash = "sha256:7385bf2b9e0587282216ba88783d3774cda85b7c7858472a727a886064305ae4"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/site/content/ru/api/modern/grade-bounds.md"
+sourceHash = "sha256:7385bf2b9e0587282216ba88783d3774cda85b7c7858472a727a886064305ae4"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:7385bf2b9e0587282216ba88783d3774cda85b7c7858472a727a886064305ae4"
+reviewedTranslationHash = "sha256:58c92a7caa2ec5ba888a2aed5aab231d940b2093d985c45b5e3aed101ed17dcf"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:26:26.141681Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:7385bf2b9e0587282216ba88783d3774cda85b7c7858472a727a886064305ae4"
+reviewedTranslationHash = "sha256:58c92a7caa2ec5ba888a2aed5aab231d940b2093d985c45b5e3aed101ed17dcf"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:27:20Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.EvaluateGradeBounds"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:6629b69c5e7763fb5f786c7df8572ac47ddc7d0584a8a261f0dc1d96263e5ea8"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.EvaluateGradeBounds.md"
+sourceHash = "sha256:6629b69c5e7763fb5f786c7df8572ac47ddc7d0584a8a261f0dc1d96263e5ea8"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:6629b69c5e7763fb5f786c7df8572ac47ddc7d0584a8a261f0dc1d96263e5ea8"
+reviewedTranslationHash = "sha256:0784baabd6025fcbf448264f65f283f6875bc31e0f2365672f49610710e194c8"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:26:26.141799Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:6629b69c5e7763fb5f786c7df8572ac47ddc7d0584a8a261f0dc1d96263e5ea8"
+reviewedTranslationHash = "sha256:0784baabd6025fcbf448264f65f283f6875bc31e0f2365672f49610710e194c8"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:27:20Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.GradeBoundTrace"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:d8d3115c1e0024d6a8f0969ac6ca07e25dfbc8f38991aa06690c777111eceb01"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.GradeBoundTrace.md"
+sourceHash = "sha256:d8d3115c1e0024d6a8f0969ac6ca07e25dfbc8f38991aa06690c777111eceb01"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:d8d3115c1e0024d6a8f0969ac6ca07e25dfbc8f38991aa06690c777111eceb01"
+reviewedTranslationHash = "sha256:3c523e3d33f429cba06f5d19cfd7ae5bb982f9ac344afe5a3c4da74fe7c13981"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.582703Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:d8d3115c1e0024d6a8f0969ac6ca07e25dfbc8f38991aa06690c777111eceb01"
+reviewedTranslationHash = "sha256:3c523e3d33f429cba06f5d19cfd7ae5bb982f9ac344afe5a3c4da74fe7c13981"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.GradeBoundWitness"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:afadb5a4659ce7b73959ed18745d42d17d478fa05bb597d0741007f64b30c9a8"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.GradeBoundWitness.md"
+sourceHash = "sha256:afadb5a4659ce7b73959ed18745d42d17d478fa05bb597d0741007f64b30c9a8"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:afadb5a4659ce7b73959ed18745d42d17d478fa05bb597d0741007f64b30c9a8"
+reviewedTranslationHash = "sha256:31d66023fae64d6687fcf22e1edead240adcb844978348c7844b613952ecf621"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.582774Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:afadb5a4659ce7b73959ed18745d42d17d478fa05bb597d0741007f64b30c9a8"
+reviewedTranslationHash = "sha256:31d66023fae64d6687fcf22e1edead240adcb844978348c7844b613952ecf621"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.GradeBounds"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:963832176fd1108628ec5bc7c168b9fcf3fdd540354812a70bb06633412ea134"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.GradeBounds.md"
+sourceHash = "sha256:963832176fd1108628ec5bc7c168b9fcf3fdd540354812a70bb06633412ea134"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:963832176fd1108628ec5bc7c168b9fcf3fdd540354812a70bb06633412ea134"
+reviewedTranslationHash = "sha256:ef739b12eb1d7877a2dfe1f3fb4f0e241202b6ee6073c9db5c8ef0d63630dcb4"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.582841Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:963832176fd1108628ec5bc7c168b9fcf3fdd540354812a70bb06633412ea134"
+reviewedTranslationHash = "sha256:ef739b12eb1d7877a2dfe1f3fb4f0e241202b6ee6073c9db5c8ef0d63630dcb4"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.GradeCombination"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:135c576ab2affd39c4f3156a2d24b19b7b8b90d041e3ff5b637257c86c290440"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.GradeCombination.md"
+sourceHash = "sha256:135c576ab2affd39c4f3156a2d24b19b7b8b90d041e3ff5b637257c86c290440"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:135c576ab2affd39c4f3156a2d24b19b7b8b90d041e3ff5b637257c86c290440"
+reviewedTranslationHash = "sha256:3f9dfd615851d16319a5087463b4e61e149a07e24600e6d80150d2743b9a8374"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.582901Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:135c576ab2affd39c4f3156a2d24b19b7b8b90d041e3ff5b637257c86c290440"
+reviewedTranslationHash = "sha256:3f9dfd615851d16319a5087463b4e61e149a07e24600e6d80150d2743b9a8374"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.GradeInterval"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:84884a3fe1864ef3c1ee20a36e42a8397c18180d442dba08f9441006f57dc3db"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.GradeInterval.md"
+sourceHash = "sha256:84884a3fe1864ef3c1ee20a36e42a8397c18180d442dba08f9441006f57dc3db"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:84884a3fe1864ef3c1ee20a36e42a8397c18180d442dba08f9441006f57dc3db"
+reviewedTranslationHash = "sha256:2e7d8e2299ec76368c63883ae8e74b74ca89f08d08e9fcdec7e19fbe98a6b619"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.582946Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:84884a3fe1864ef3c1ee20a36e42a8397c18180d442dba08f9441006f57dc3db"
+reviewedTranslationHash = "sha256:2e7d8e2299ec76368c63883ae8e74b74ca89f08d08e9fcdec7e19fbe98a6b619"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.GradeInterval.__init__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:d69a82f6c13cdfaa67ae07a00554cd33b5ea839c89c0c30d40d0fbecfcc8c0e8"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.GradeInterval.__init__.md"
+sourceHash = "sha256:d69a82f6c13cdfaa67ae07a00554cd33b5ea839c89c0c30d40d0fbecfcc8c0e8"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:d69a82f6c13cdfaa67ae07a00554cd33b5ea839c89c0c30d40d0fbecfcc8c0e8"
+reviewedTranslationHash = "sha256:e0df84af02854cb64c38596fc57b99eae3c03246ae17df0048e8fcba31862e2a"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.582984Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:d69a82f6c13cdfaa67ae07a00554cd33b5ea839c89c0c30d40d0fbecfcc8c0e8"
+reviewedTranslationHash = "sha256:e0df84af02854cb64c38596fc57b99eae3c03246ae17df0048e8fcba31862e2a"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.GradeReference"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:fe796fe265a8864511ab979a7b3d1fc35680c2b8693b91e3e890fab118e3c267"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.GradeReference.md"
+sourceHash = "sha256:fe796fe265a8864511ab979a7b3d1fc35680c2b8693b91e3e890fab118e3c267"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:fe796fe265a8864511ab979a7b3d1fc35680c2b8693b91e3e890fab118e3c267"
+reviewedTranslationHash = "sha256:2754baa7b2ff94d2f1d1062034cd60b869b32a5e9708eb7db68f22b20c12b27b"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:26:26.142050Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:fe796fe265a8864511ab979a7b3d1fc35680c2b8693b91e3e890fab118e3c267"
+reviewedTranslationHash = "sha256:2754baa7b2ff94d2f1d1062034cd60b869b32a5e9708eb7db68f22b20c12b27b"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:27:20Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.grade_bounds.WeightedGradeMean"
+kind = "symbol"
+sourcePath = "fuzzyroutines/grade_bounds.py"
+sourceHash = "sha256:646d431d6c89b32b98452a9efe1634d6e7ba7875f20ed840db8426857640106f"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.grade_bounds.WeightedGradeMean.md"
+sourceHash = "sha256:646d431d6c89b32b98452a9efe1634d6e7ba7875f20ed840db8426857640106f"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:646d431d6c89b32b98452a9efe1634d6e7ba7875f20ed840db8426857640106f"
+reviewedTranslationHash = "sha256:e6c70fe6964a44660def9f01b7733afa381f6b7e1229a7c3f5502943d2910578"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:39.583076Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:646d431d6c89b32b98452a9efe1634d6e7ba7875f20ed840db8426857640106f"
+reviewedTranslationHash = "sha256:e6c70fe6964a44660def9f01b7733afa381f6b7e1229a7c3f5502943d2910578"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #556)"
+reviewedAt = "2026-12-30T00:24:40Z"
 
 [[units]]
 id = "module:fuzzyroutines.factor_evidence"

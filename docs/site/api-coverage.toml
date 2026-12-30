@@ -351,6 +351,12 @@ symbol = "fuzzyroutines._rule_parser"
 reason = "Parse inert rule drafts before model binding."
 
 [[surfaces]]
+module = "fuzzyroutines.grade_bounds"
+source = "fuzzyroutines/grade_bounds.py"
+mode = "authored"
+includeSpecialMethods = true
+
+[[surfaces]]
 module = "fuzzyroutines.factor_evidence"
 source = "fuzzyroutines/factor_evidence.py"
 mode = "authored"
