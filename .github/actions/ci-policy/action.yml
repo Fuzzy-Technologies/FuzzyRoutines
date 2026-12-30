@@ -13,6 +13,12 @@ outputs:
   package:
     description: Clean package build/install is required.
     value: ${{ steps.policy.outputs.package }}
+  macos:
+    description: Run macOS package checks.
+    value: ${{ steps.policy.outputs.macos }}
+  macos_reason:
+    description: Reason for the macOS package check decision.
+    value: ${{ steps.policy.outputs.macos_reason }}
 runs:
   using: composite
   steps:
