@@ -28,8 +28,8 @@ masked category. Both categories reduce coverage across the supplied window.
 Invalid values are rejected even when masked. Sample coverage is known eligible
 samples divided by all supplied samples. Duration coverage uses the corresponding
 weights and is available when durations were supplied for a nonempty window.
-Reported satisfaction applies only to observed support. Empty support yields
-`None`. A known zero remains a numerical result.
+Reported satisfaction applies only to observed support. With empty support,
+both share and satisfaction are `None`. A known zero remains a numerical result.
 
 ```python
 from fractions import Fraction
