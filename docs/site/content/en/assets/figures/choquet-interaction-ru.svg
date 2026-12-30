@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 352" role="img" aria-labelledby="title description">
+  <!-- SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies -->
+  <!-- SPDX-License-Identifier: Apache-2.0 -->
+  <title id="title">Интеграл Шоке при изменении парного коэффициента</title>
+  <desc id="description">Входы равны 0,8 и 0,2. При росте парного коэффициента от −0,30 до 0,30 нормированная оценка снижается с 0,62 до 0,44.</desc>
+  <rect width="720" height="352" fill="#ffffff"/>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#162c42">
+  <text x="360" y="39" text-anchor="middle" font-size="21" font-weight="600">Интеграл Шоке при изменении парного коэффициента</text>
+  <path d="M100 278h560" stroke="#d8e2ee"/>
+  <text x="88" y="283" text-anchor="end">0,4</text>
+  <path d="M100 210h560" stroke="#d8e2ee"/>
+  <text x="88" y="215" text-anchor="end">0,5</text>
+  <path d="M100 142h560" stroke="#d8e2ee"/>
+  <text x="88" y="147" text-anchor="end">0,6</text>
+  <path d="M100 74h560" stroke="#d8e2ee"/>
+  <text x="88" y="79" text-anchor="end">0,7</text>
+  <path d="M100 74v204h560" stroke="#486078" fill="none"/>
+  <polyline points="100,128 240,159 380,190 520,220 660,251" fill="none" stroke="#125997" stroke-width="3"/>
+  <circle cx="100" cy="128" r="5" fill="#125997"/>
+  <text x="128" y="114" text-anchor="middle">0,620</text>
+  <text x="100" y="303" text-anchor="middle">−0,30</text>
+  <circle cx="240" cy="159" r="5" fill="#125997"/>
+  <text x="240" y="145" text-anchor="middle">0,575</text>
+  <text x="240" y="303" text-anchor="middle">−0,15</text>
+  <circle cx="380" cy="190" r="5" fill="#125997"/>
+  <text x="380" y="176" text-anchor="middle">0,530</text>
+  <text x="380" y="303" text-anchor="middle">0,00</text>
+  <circle cx="520" cy="220" r="5" fill="#125997"/>
+  <text x="520" y="206" text-anchor="middle">0,485</text>
+  <text x="520" y="303" text-anchor="middle">0,15</text>
+  <circle cx="660" cy="251" r="5" fill="#125997"/>
+  <text x="660" y="237" text-anchor="middle">0,440</text>
+  <text x="660" y="303" text-anchor="middle">0,30</text>
+  <text x="380" y="333" text-anchor="middle">Парный коэффициент</text>
+  <text transform="translate(32 176) rotate(-90)" text-anchor="middle">Интеграл Шоке</text>
+  </g>
+</svg>
