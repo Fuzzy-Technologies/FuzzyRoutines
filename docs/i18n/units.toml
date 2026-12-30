@@ -8687,27 +8687,13 @@ reviewedAt = "2026-12-28T11:45:14Z"
 id = "page:guides.plot-export"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/plot-export.md"
-sourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
+sourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "review"
 path = "docs/site/content/ru/guides/plot-export.md"
-sourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
-reviewedTranslationHash = "sha256:787e5aa96af1a6b5c3b6aa631d514d59f2337f48360db93901160eb400319476"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.339 publication review)"
-reviewedAt = "2026-12-29T21:37:53Z"
-
-[[units.translations.ru.reviews]]
-role = "mathematical"
-reviewedSourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
-reviewedTranslationHash = "sha256:787e5aa96af1a6b5c3b6aa631d514d59f2337f48360db93901160eb400319476"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.339 publication review)"
-reviewedAt = "2026-12-29T21:37:53Z"
+sourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"

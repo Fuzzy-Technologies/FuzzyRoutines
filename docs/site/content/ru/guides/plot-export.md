@@ -14,8 +14,9 @@ python -m pip install 'fuzzyroutines[plot]==2.2.339'
 ```
 
 Сохраните график шкалы в SVG с подписью безразмерной оси. Временный каталог
-позволяет запускать пример повторно. Второй вызов показывает, как узнать
-причину ошибки вычисления в отдельной точке.
+позволяет запускать пример повторно. `CreateUniversalFuzzyScale()` возвращает
+встроенную историческую шкалу. Второй вызов показывает, как узнать причину
+ошибки вычисления в отдельной точке.
 
 ```python
 from pathlib import Path
@@ -48,6 +49,12 @@ with TemporaryDirectory() as temporaryDirectory:
 
     assert isinstance(sampleFailure.__cause__, ValueError) and not failedFigure.exists()
 ```
+
+[![Пять кривых исторической шкалы на нормированной оси от 0 до 1. Ось степени принадлежности также идёт от 0 до 1.](../../en/assets/figures/plot-export-scale.svg)](../../en/assets/figures/plot-export-scale.svg)
+
+Экспорт шкалы сохраняет `membership.svg`. При пропуске исходного значения
+вызов завершается `PlotSamplingError` с исходным `ValueError`. Файл
+`missing.svg` при этом отсутствует. Результат этого вызова — сообщение об ошибке.
 
 - Для неограниченного универсального множества задайте конечный диапазон
   `displayWindow=(left, right)`. Он определяет видимую часть графика.
@@ -120,6 +127,12 @@ with TemporaryDirectory() as temporaryDirectory:
     assert "No match" in svg and "Cool: sampled [0.0, 40.0], 5 samples" in svg
 ```
 
+[![При 20 °C обе кривые и оба столбца показывают степень 0,5. Точки входят в альфа-срез, а подпись No match означает, что терм не выбран.](../../en/assets/figures/plot-export-observation.svg)](../../en/assets/figures/plot-export-observation.svg)
+
+Вертикальная линия показывает наблюдение при 20 °C, горизонтальная — порог
+на оси принадлежности. Боковая панель показывает обе точные степени, хотя
+политика выбора терма воздерживается от решения.
+
 ## Графики вкладов правил {#rule-contributions}
 
 `ExportRulePlot` выполняет скалярный вывод Мамдани или Сугено для одного
@@ -175,7 +188,21 @@ with TemporaryDirectory() as temporaryDirectory:
     )
     svg = figure.read_text(encoding="utf-8")
     assert "adjust (Adjust)" in svg and "reserve (Reserve)" in svg and 'id="centroid"' in svg
+    mobileFigure = ExportRulePlot(
+        model, inputs, Path(temporaryDirectory) / "rules-mobile.svg",
+        integrationDomain=domain, ruleIds=("adjust", "reserve"), mobile=True,
+    )
+    assert 'id="centroid"' in mobileFigure.read_text(encoding="utf-8")
 ```
+
+[![На широком графике заключение Adjust отсечено на 0,5, Reserve даёт ноль, центроид результата равен 0,5.](../../en/assets/figures/plot-export-rules.svg)](../../en/assets/figures/plot-export-rules.svg)
+
+[![На узком графике панели расположены друг под другом. Идентификаторы правил, степени активации и центроид 0,5 сохранены.](../../en/assets/figures/plot-export-rules-mobile.svg)](../../en/assets/figures/plot-export-rules-mobile.svg)
+
+`mobile=True` сужает график и переносит строки в заголовках. В обоих
+вариантах сохраняются степени, координаты отклика, идентификаторы правил и
+центроид. По ссылкам можно открыть SVG в исходном размере с редактируемыми
+подписями.
 
 Без `integrationDomain` график Мамдани показывает итоговое нечёткое множество.
 Видимые координаты задаёт `displayWindow`. Если ни одно правило не срабатывает,
@@ -221,6 +248,16 @@ with TemporaryDirectory() as temporaryDirectory:
     assert heatmap.read_bytes().startswith(b"\x89PNG")
 ```
 
+[![Кривая отклика при фиксированной нагрузке 0,25 Н. По горизонтали сигнал в мВ, при нулевом сигнале показан пропуск.](../../en/assets/figures/plot-export-curve.svg)](../../en/assets/figures/plot-export-curve.svg)
+
+[![Тепловая карта отклика: по горизонтали сигнал в мВ, по вертикали нагрузка в Н. Столбец нулевого сигнала замаскирован. Самая яркая ячейка соответствует сигналу 1 и нагрузке 1.](../../en/assets/figures/plot-export-heatmap.png)](../../en/assets/figures/plot-export-heatmap.png)
+
+SVG-кривая использует 21 координату. В допустимой точке 0,5 мВ отклик равен
+0,4375 мА. Тепловая карта PNG вычисляется для 21 значения сигнала и 11
+значений нагрузки. Цветовая шкала показывает отклик в мА, в правом верхнем
+углу он равен 1 мА. При нулевом сигнале ни одно правило не срабатывает ни
+при какой нагрузке, поэтому первый столбец карты замаскирован.
+
 Для графика отклика Мамдани укажите `integrationDomain`. По умолчанию
 вычисляется центроид. На графике указаны сетка, фиксированные входы и число
 точек без результата. Разрывы кривой и цветовые обозначения показывают
@@ -228,3 +265,23 @@ with TemporaryDirectory() as temporaryDirectory:
 точке вычисление не даёт результата, график показывает только состояния отсчётов. Лимит составляет 10 000 вызовов модели. Его можно
 уменьшить через `maxEvaluations`. Отсчёты не доказывают монотонность или
 глобальное покрытие.
+
+## Сохранить результат на диске {#keep-an-exported-file}
+
+Установите `fuzzyroutines[config,plot]` для работы с проектом JSON и
+экспортёрами Matplotlib и Pillow. Запускайте из корневого каталога репозитория.
+Команда вычисляет модель `centroid` при `risk=0.25` и сохраняет узкий SVG.
+По горизонтали показана нормированная выходная координата из проекта, по
+вертикали — степень принадлежности. Настройки берутся из
+[примера проекта в репозитории](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/5328762e335aab3ba32a47aa2922223a2a9731f7/docs/schemas/config-v1/fixtures/valid-project.json).
+
+```bash
+python -m pip install 'fuzzyroutines[config,plot]==2.2.339'
+mkdir -p plot-output
+python -m fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json \
+  --model centroid --rules --input risk=0.25 --mobile --output plot-output/mamdani-trace.svg
+```
+
+Файл `plot-output/mamdani-trace.svg` сохраняется после завершения команды.
+Повторный запуск по умолчанию откажется заменять существующий файл. Чтобы
+заменить его после успешного экспорта, добавьте `--overwrite`.
