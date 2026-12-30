@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from experiments import benchmark_mamdani as Experiment
+from experiments import compare_clipped_profile as Profile
 
 
 def test_DifferentialCorpusIncludesTrueZeroAndDistinctFailedOutcomes():
@@ -160,3 +161,20 @@ def test_SyntheticGateBoundariesCoverTimeAndMemory():
     failed = Experiment.Assess([Trial(1, 201, 7*unit, 131072+4097), Trial(16, 81, 8*unit+1, 0)])
     assert {reason for _, reason in failed["limitFailures"]} == {"memory", "scratch growth", "singleton latency", "throughput"}
     assert failed["accelerationClaim"] is False
+
+
+def test_ProfileReplayRejectsMismatchedProvenanceAndBooleanCoordinates():
+    """Reject malformed producer records before a zero coordinate can alias false."""
+
+    capture = {
+        "profile": "relative-market-stress-v1", "producer": "2.3.311", "scalar": "2.1.0",
+        "sourceSha256": "0"*64, "numpy": "2.3.5", "rows": [{"inputs": [False, 0]}],
+    }
+
+    with pytest.raises(ValueError, match="profile source"):
+        Profile.CompareProfile(capture)
+
+    capture["sourceSha256"] = Profile.PROFILE_SHA256
+
+    with pytest.raises(ValueError, match="finite number"):
+        Profile.CompareProfile(capture)
