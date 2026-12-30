@@ -53,11 +53,12 @@ _EXIT_CODES: dict[_ErrorCategory, int] = {
 class _CommandError(Exception):
     """Command failure classified by the calculator contract."""
 
-    def __init__(self, category: _ErrorCategory, message: str) -> None:
-        """Retain the exit category and diagnostic wording."""
+    def __init__(self, category: _ErrorCategory, message: str, *, details: dict[str, object] | None = None) -> None:
+        """Retain the exit category, diagnostic wording and optional location."""
 
         super().__init__(message)
         self.category = category
+        self.details = {} if details is None else details
 
 
 class _ArgumentParser(argparse.ArgumentParser):
@@ -199,6 +200,23 @@ def _Arguments(arguments: Sequence[str]) -> argparse.Namespace:
     )
     parser.add_argument("--version", action="store_true", help="show the installed package version")
     commands = parser.add_subparsers(dest="command")
+    fisCommands = commands.add_parser("fis", allow_abbrev=False).add_subparsers(dest="fisAction", required=True)
+    fisValidate = fisCommands.add_parser("validate", allow_abbrev=False, help="check the admitted text FIS profile")
+    fisValidate.add_argument("--input", type=Path, required=True, metavar="PATH")
+    fisValidate.add_argument("--no-firing", dest="noFiring", choices=("raise",), required=True)
+    fisConvert = fisCommands.add_parser("convert", allow_abbrev=False, help="convert FIS and admitted JSON/YAML v1")
+    fisConvert.add_argument("--input", type=Path, required=True, metavar="PATH")
+    fisConvert.add_argument("--output", type=Path, required=True, metavar="PATH")
+    fisConvert.add_argument("--no-firing", dest="noFiring", choices=("raise",))
+    fisConvert.add_argument("--model", metavar="ID", help="select one model from a v1 project")
+    fisConvert.add_argument("--name", metavar="NAME", help="declare the FIS system name for a v1 input")
+    fisConvert.add_argument("--output-name", dest="outputName", metavar="NAME", help="declare the scalar Sugeno output name")
+    fisConvert.add_argument(
+        "--rule-order", dest="ruleOrder", action="append", default=[], metavar="RULE_NAME",
+        help="repeat once per shared rule in the original order when exporting a composition",
+    )
+    fisConvert.add_argument("--discard-metadata", action="store_true", required=True)
+    fisConvert.add_argument("--overwrite", action="store_true")
 
     for name in ("validate", "membership", "fuzzify", "infer", "infer-batch", "diagnose", "compose", "plot"):
         command = commands.add_parser(name, allow_abbrev=False)
@@ -367,7 +385,7 @@ def _ReadConfiguration(path: Path) -> bytes:
         raise _CommandError("io", str(error)) from error
 
 
-def _Load(path: Path) -> ModelConfiguration | ProjectSnapshot:
+def _Load(path: Path, *, encoded: bytes | None = None) -> ModelConfiguration | ProjectSnapshot:
     """Load one bounded v1 envelope with lazy codec validation."""
 
     suffix = path.suffix.lower()
@@ -375,7 +393,8 @@ def _Load(path: Path) -> ModelConfiguration | ProjectSnapshot:
     if suffix not in (".json", ".yaml", ".yml"):
         raise _CommandError("configuration", f"Unsupported configuration suffix: {suffix!r}.")
 
-    encoded = _ReadConfiguration(path)
+    if encoded is None:
+        encoded = _ReadConfiguration(path)
 
     try:
         if suffix == ".json":
@@ -689,11 +708,133 @@ def _Compose(command: argparse.Namespace) -> dict[str, object] | str:
             "inputs": inputs, "failurePolicy": composition.failurePolicy, "outputs": results}
 
 
+def _FisCommand(command: argparse.Namespace) -> dict[str, object]:
+    """Validate or publish an explicitly selected exchange format without inference."""
+
+    from ._fis_conversion import _NativeProject, _ReadFisModel
+    from .fis import FisError
+    from .fis_writer import _PublishExchange
+
+    formats = {".fis": "fis", ".json": "json", ".yaml": "yaml", ".yml": "yaml"}
+    sourceFormat = formats.get(command.input.suffix.lower())
+
+    try:
+        if command.fisAction == "validate":
+            if sourceFormat != "fis":
+                raise _CommandError("usage", "Use a .fis input for FIS validation.")
+
+            source = _ReadFisModel(_ReadConfiguration(command.input)).document
+            return {
+                "operation": "validate", "format": "fis", "name": source.system.name.value,
+                "modelType": source.system.kind.value, "noFiring": "raise",
+                "inputs": [item.name.value for item in source.inputs],
+                "outputs": [item.name.value for item in source.outputs], "rules": len(source.rules),
+            }
+
+        targetFormat = formats.get(command.output.suffix.lower())
+
+        if sourceFormat is None or targetFormat is None or (sourceFormat == "fis") == (targetFormat == "fis"):
+            raise _CommandError("usage", "Choose .fis on one side and JSON or YAML v1 on the other.")
+
+        if command.input.resolve() == command.output.resolve() or (
+            command.input.exists() and command.output.exists() and command.input.samefile(command.output)
+        ):
+            raise _CommandError("usage", "Input and output must identify different files.")
+
+        if sourceFormat == "fis":
+            if command.noFiring != "raise" or command.ruleOrder or any(
+                value is not None for value in (command.model, command.name, command.outputName)
+            ):
+                raise _CommandError("usage", "FIS input requires --no-firing raise and takes no export options.")
+
+            imported = _ReadFisModel(_ReadConfiguration(command.input))
+            target = _NativeProject(imported, cast(Literal["json", "yaml"], targetFormat))
+
+        else:
+            if command.name is None or command.noFiring is not None:
+                raise _CommandError("usage", "FIS output requires --name and takes no --no-firing option.")
+
+            target = _FisExport(command, sourceFormat)
+
+        _PublishExchange(command.output, target, overwrite=command.overwrite)
+        return {"operation": "convert", "sourceFormat": sourceFormat, "format": targetFormat, "output": str(command.output)}
+
+    except FisError as error:
+        raise _CommandError("configuration", str(error), details={
+            "detailCategory": error.category, "path": error.path, "line": error.line,
+        }) from error
+
+    except ImportError as error:
+        raise _CommandError("capability", str(error)) from error
+
+    except OSError as error:
+        raise _CommandError("io", str(error)) from error
+
+
+def _FisExport(command: argparse.Namespace, sourceFormat: str) -> bytes:
+    """Distinguish a validated scalar configuration from the JSON composition codec."""
+
+    from ._fis_conversion import _CompositionToFis, _NativeToFis
+    from .fis import FisError
+
+    encoded = _ReadConfiguration(command.input)
+
+    if sourceFormat == "json":
+        wire = DecodeConfigJson(encoded, embeddedProject=True)
+
+    else:
+        _RequireYaml()
+        from ._config_yaml import DecodeConfigYaml
+
+        wire = DecodeConfigYaml(encoded)
+
+    if isinstance(wire, dict) and wire.get("kind") == "composition":
+        if sourceFormat != "json":
+            raise FisError(
+                "Only the existing JSON composition v1 format is supported.",
+                category="unsupported_semantics", path="System.Type",
+            )
+
+        if command.model is not None or command.outputName is not None or not command.ruleOrder:
+            raise _CommandError("usage", "A composition requires explicit --rule-order entries and takes no scalar selectors.")
+
+        return _CompositionToFis(encoded, name=command.name, ruleOrder=tuple(command.ruleOrder))
+
+    if command.ruleOrder:
+        raise _CommandError("usage", "--rule-order is only for a JSON composition.")
+
+    loaded = _Load(command.input, encoded=encoded)
+
+    if isinstance(loaded, ModelConfiguration):
+        if command.model is not None:
+            raise _CommandError("usage", "Standalone models do not accept a model selector.")
+
+        model = loaded
+
+    else:
+        model, _ = _ProjectSelection(command, loaded)
+        modelId = command.model
+
+        if modelId is None and loaded.defaults is not None:
+            modelId = loaded.defaults.modelId
+
+        if modelId is not None and loaded.units.get(modelId):
+            raise FisError(
+                "FIS cannot represent named project units.",
+                category="unsupported_semantics", path="System.Units",
+            )
+
+    return _NativeToFis(model, name=command.name, outputName=command.outputName)
+
+
 def _Dispatch(command: argparse.Namespace) -> dict[str, object] | list[dict[str, object]] | str:
     """Validate the entire envelope before resolving targets and running evaluation."""
 
     if command.command == "compose":
         return _Compose(command)
+
+    if command.command == "fis":
+        return _FisCommand(command)
 
     document = _Load(command.project)
     standalone = isinstance(document, ModelConfiguration)
@@ -773,7 +914,8 @@ def Main(arguments: Sequence[str] | None = None) -> int:
 
     except (_CommandError, _PlotUsageError, _DiagnosticUsageError) as error:
         category = error.category if isinstance(error, _CommandError) else "usage"
-        _Write(sys.stderr, {"resultVersion": 1, "error": {"category": category, "message": str(error)}})
+        details = error.details if isinstance(error, _CommandError) else {}
+        _Write(sys.stderr, {"resultVersion": 1, "error": {"category": category, "message": str(error), **details}})
 
         return _EXIT_CODES[category]
 

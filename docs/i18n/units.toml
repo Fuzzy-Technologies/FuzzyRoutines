@@ -8632,6 +8632,32 @@ reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
 reviewedAt = "2026-12-30T00:56:49Z"
 
 [[units]]
+id = "page:guides.text-fis"
+kind = "page"
+sourcePath = "docs/site/content/en/guides/text-fis.md"
+sourceHash = "sha256:76eca4a76dd0de4b5ad0c409752a122f9f2f57321e1d770781a4ec4a42220bb7"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/site/content/ru/guides/text-fis.md"
+sourceHash = "sha256:76eca4a76dd0de4b5ad0c409752a122f9f2f57321e1d770781a4ec4a42220bb7"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:76eca4a76dd0de4b5ad0c409752a122f9f2f57321e1d770781a4ec4a42220bb7"
+reviewedTranslationHash = "sha256:4a285665f57488af6e0a6389be3678cd88bcd5b4ba3bc27fddb3d7517b4cb9af"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T01:00:47Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:76eca4a76dd0de4b5ad0c409752a122f9f2f57321e1d770781a4ec4a42220bb7"
+reviewedTranslationHash = "sha256:4a285665f57488af6e0a6389be3678cd88bcd5b4ba3bc27fddb3d7517b4cb9af"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #549)"
+reviewedAt = "2026-12-30T01:01:32Z"
+
+[[units]]
 id = "module:fuzzyroutines.configuration"
 kind = "module"
 sourcePath = "fuzzyroutines/configuration.py"

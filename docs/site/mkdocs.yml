@@ -55,6 +55,7 @@ nav:
       - Quantile scale fitting: guides/scale-fitting.md
       - scikit-learn pipelines: guides/sklearn.md
       - Mamdani and Sugeno inference: guides/inference.md
+      - Text FIS exchange: guides/text-fis.md
       - Sampled rule audits: guides/rule-audit.md
       - Sugeno rule batches: guides/sugeno-batches.md
       - Neural inputs and outputs: guides/neural-integration.md

@@ -287,6 +287,10 @@ symbol = "fuzzyroutines._fis_export"
 reason = "Private representability and rule ordering checks for the public text FIS writer."
 
 [[exclusions]]
+symbol = "fuzzyroutines._fis_conversion"
+reason = "Internal bridge between text FIS and the existing scalar and named project codecs for the CLI."
+
+[[exclusions]]
 symbol = "fuzzyroutines._config_composition"
 reason = "Private JSON composition codec behind the opt-in compose command in ADR-0042."
 
