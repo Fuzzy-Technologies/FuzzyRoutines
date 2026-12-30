@@ -89,3 +89,151 @@ $$
 случае нарушений нет. По $y$ нарушений нет в обоих прогонах. Отсутствие
 нарушений на сетке характеризует только эту выборку. Оно не доказывает
 глобальную монотонность и не определяет, какой оператор следует выбрать.
+
+## Воспроизведение расчёта на сетке
+
+Для примера достаточно базового пакета. В каждой паре из `steps` доступны
+оба идентификатора, точные координаты, векторы активации и записанные выходы.
+При нулевом допуске рост учитывается лишь между двумя соседними точками
+с известным выходом. Чтобы сохранить отчёт, см. [Экспорт JSON](#audit-export).
+
+```python
+from fractions import Fraction
+from itertools import product
+
+from fuzzyroutines import (
+    ContinuousUniverse, LinguisticTerm, NegationPolicy, ScalarFuzzySet,
+    SNormPolicy, TNormPolicy,
+)
+from fuzzyroutines.inference import (
+    AllOf, ConstantConsequent, FuzzyVariable, InferencePolicy,
+    SugenoModel, SugenoRule, TermCondition,
+)
+from fuzzyroutines.point_membership import PiecewiseLinearMembership
+from fuzzyroutines.rule_audits import AuditRules
+
+unit = ContinuousUniverse(0, 1, True, True)
+terms = tuple(
+    LinguisticTerm(name, ScalarFuzzySet(unit, PiecewiseLinearMembership(((0, a), (1, b)))))
+    for name, a, b in (("L", 1, 0), ("H", 0, 1))
+)
+inputs = tuple(FuzzyVariable(name, terms) for name in ("x", "y"))
+rules = tuple(
+    SugenoRule(x + y, AllOf((TermCondition("x", x), TermCondition("y", y))), ConstantConsequent(value))
+    for (x, y), value in zip(product("LH", repeat=2), (1, 1/8, 7/8, 0), strict=True)
+)
+axis = tuple(Fraction(i, 8) for i in range(9))
+
+
+def Sweep(family):
+    """Check both directions at adjacent sites of the same grid."""
+
+    policy = InferencePolicy(TNormPolicy(family), SNormPolicy("logic"), NegationPolicy("standard"))
+
+    return AuditRules(
+        SugenoModel(inputs, rules, policy, unit), grid={"x": axis, "y": axis},
+        directions={"x": "nonincreasing", "y": "nonincreasing"},
+    )
+
+
+minimum = Sweep("logic")
+algebraic = Sweep("algebraic")
+for report, count in ((minimum, 6), (algebraic, 0)):
+    xAxis, yAxis = report.inputSensitivity
+    assert xAxis.eligiblePairCount == yAxis.eligiblePairCount == 72
+    assert (xAxis.violatingPairCount, yAxis.violatingPairCount) == (count, 0)
+    assert all(rule.firedSampleCount == 64 for rule in report.ruleCoverage)
+
+witness = minimum.inputSensitivity[0].witness
+assert witness is not None and abs(witness.wrongWayStep - Fraction(13, 320)) < 3e-16
+left = minimum.samples[witness.leftSampleId]
+right = minimum.samples[witness.rightSampleId]
+assert (left.sampleId, right.sampleId) in ((64, 73), (7, 16))
+assert minimum.samples[6].firingStrengths == (1/4, 3/4, 0, 0)
+assert abs(minimum.samples[15].output - 29/80) < 3e-16
+assert algebraic.samples[15].output == 21/64
+
+steps = []
+for j in range(9):
+    for i in range(8):
+        start = 9*i + j
+        a, b = minimum.samples[start], minimum.samples[start + 9]
+
+        if a.output is not None and b.output is not None and b.output > a.output:
+            steps.append((a, b))
+
+assert len(steps) == minimum.inputSensitivity[0].violatingPairCount
+```
+
+## Как читать карты
+
+Столбец $i=8x$ и строка $j=8y$ задают номер наблюдения $9i+j$. Начало
+координат слева внизу. Оба входа и выход $z$ безразмерны. Чтобы увеличить
+карту, откройте её по ссылке. Чем темнее синий цвет, тем выше значение.
+
+[![Активация при минимуме в восьмых долях. Максимум LL слева внизу, LH слева вверху, HL справа внизу, HH справа вверху.](../../en/assets/figures/rule-audit-firing.svg)](../../en/assets/figures/rule-audit-firing.svg)
+
+Карты показывают $8w$ для каждого правила. При обеих конъюнкциях каждое
+правило срабатывает в 64 из 81 точки. Например, у LL активация положительна
+всюду, где обе координаты меньше единицы. Даже при равном покрытии отклики
+могут различаться.
+
+[![Скалярные выходы. У обеих моделей слева внизу единица, а справа вверху ноль. При минимуме есть локальные возрастания вдоль x.](../../en/assets/figures/rule-audit-output.svg)](../../en/assets/figures/rule-audit-output.svg)
+
+Для отображения выход округлён до сотых. Сравнивайте исходные значения.
+В точке $(1,1)$ срабатывает только правило HH и даёт настоящий нулевой выход.
+
+[![Вдоль x при минимуме шесть возрастаний, при произведении ни одного. Внизу ноль отделён от трёх видов пропусков.](../../en/assets/figures/rule-audit-steps.svg)](../../en/assets/figures/rule-audit-steps.svg)
+
+Каждая ячейка на карте шагов задаёт переход от индексов $(i,j)$ на один
+столбец вправо. Числа обозначают $320\Delta z$ при росте, точка означает
+отсутствие роста, крестик отмечает недоступную пару. В таблице приведены
+оба вектора активации в восьмых долях в порядке LL, LH, HL, HH и точные
+выходы для всех шести возрастаний.
+
+| j   | i     | ID      | 8w                | z             | Δz     |
+| --: | ----- | ------- | ----------------- | ------------- | -----: |
+| 1   | 7 → 8 | 64 → 73 | 1,1,7,1 → 0,0,7,1 | 29/40 → 49/64 | 13/320 |
+| 2   | 6 → 7 | 56 → 65 | 2,2,6,2 → 1,1,6,2 | 5/8 → 51/80   | 1/80   |
+| 2   | 7 → 8 | 65 → 74 | 1,1,6,2 → 0,0,6,2 | 51/80 → 21/32 | 3/160  |
+| 6   | 0 → 1 | 6 → 15  | 2,6,0,0 → 2,6,1,1 | 11/32 → 29/80 | 3/160  |
+| 6   | 1 → 2 | 15 → 24 | 2,6,1,1 → 2,6,2,2 | 29/80 → 3/8   | 1/80   |
+| 7   | 0 → 1 | 7 → 16  | 1,7,0,0 → 1,7,1,1 | 15/64 → 11/40 | 13/320 |
+
+В точной арифметике два наибольших шага равны. Из-за двоичного округления
+выходов они могут различаться. Для поиска записанного максимума используйте
+`witness` из отчёта. Крупный шаг сетки может скрыть рост. При $y=3/4$
+выбор лишь двух точек $x=0$ и $x=1$ показал бы спад с $11/32$ до $7/32$.
+
+### Пропуски
+
+Строка под картами шагов относится к отдельному примеру Сугено с одним
+правилом, выходом $z=x$ и весом правила $1/2$. Степень принадлежности
+на входе равна единице, кроме точек $x=1/8$ (ноль) и $x=3/8$ (минимальное
+положительное число binary64). Во второй точке положительная взвешенная
+степень округляется до нуля. Аудит регистрирует численную ошибку.
+Последняя координата лежит за пределами единичного интервала.
+
+| 8x  | 0   | 1           | 2   | 3           | 4   | 5   | 9         |
+| --- | --- | ----------- | --- | ----------- | --- | --- | --------- |
+| z   | 0   | `no-firing` | 1/4 | `numerical` | 1/2 | 5/8 | `invalid` |
+
+Сравнить можно только соседей $4/8$ и $5/8$. Пропуск разрывает цепочку.
+В [генераторе иллюстраций](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/tools/generate_rule_audit_figures.py)
+воспроизводятся этот аудит и все три SVG.
+
+## Экспорт JSON {#audit-export}
+
+Установите дополнение `config` и выполните команду для
+[проекта из примеров](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/rule_audit_project.json)
+в каталоге исходников той же версии. Чтобы сменить конъюнкцию, замените
+`minimum` на `product`. Отчёт находится в `result.sampled` выходного JSON.
+
+```bash
+fuzzyroutines diagnose --project examples/rule_audit_project.json --model minimum \
+  --axis x=0:1:9 --axis y=0:1:9 --direction x=nonincreasing --direction y=nonincreasing > audit.json
+```
+
+См. [аудит по выборке #409](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/409),
+[пример экспорта проекта и получения отчёта](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/docs/recipes/advanced-workflows.ru.md#чувствительность-и-переносимые-графики)
+и [сопоставление близких выходов #555](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/555).

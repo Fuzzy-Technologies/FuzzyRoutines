@@ -137,6 +137,7 @@ jobs:
             "$GITHUB_WORKSPACE/tests/test_agent_recipe_plots.py" \
             "$GITHUB_WORKSPACE/tests/test_encoding_figure.py" \
             "$GITHUB_WORKSPACE/tests/test_inference_figures.py" \
+            "$GITHUB_WORKSPACE/tests/test_rule_audit_figures.py" \
             "$GITHUB_WORKSPACE/tests/test_batch_figures.py"
           "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/generate_guide_figures.py" \
             --output-directory "$GITHUB_WORKSPACE/docs/site/content/en/assets/figures" --check \
@@ -147,6 +148,9 @@ jobs:
           "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/generate_inference_figures.py" \
             --output-directory "$GITHUB_WORKSPACE/docs/site/content/en/assets/figures" --check \
             > "$GITHUB_WORKSPACE/_build/documentation-gates/inference-figures.json"
+          "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/generate_rule_audit_figures.py" \
+            --output-directory "$GITHUB_WORKSPACE/docs/site/content/en/assets/figures" --check \
+            > "$GITHUB_WORKSPACE/_build/documentation-gates/rule-audit-figures.json"
           "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/generate_batch_figures.py" \
             --output-directory "$GITHUB_WORKSPACE/docs/site/content/en/assets/figures" --check \
             > "$GITHUB_WORKSPACE/_build/documentation-gates/numpy-figures.json"
