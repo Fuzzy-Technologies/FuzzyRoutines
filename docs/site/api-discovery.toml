@@ -94,6 +94,7 @@ symbol = "fuzzyroutines.inference.MamdaniModel.Evaluate"
 call = 'model.Evaluate({"risk": 0.25}, IntegrationDomain(0, 1))'
 imports = ["fuzzyroutines.IntegrationDomain"]
 example = "guides/inference.md#mamdani-combine-shapes-then-find-their-centroid"
+block = 1
 en = { task = "Mamdani inference", inputs = "Named coordinates, optional centroid interval", result = "Output set, trace and optional centroid" }
 ru = { task = "Вывод Мамдани", inputs = "Именованные координаты, интервал для центроида", result = "Множество, трассировка и центроид при наличии интервала" }
 
@@ -101,6 +102,7 @@ ru = { task = "Вывод Мамдани", inputs = "Именованные ко
 symbol = "fuzzyroutines.inference.SugenoModel.Evaluate"
 call = 'model.Evaluate({"risk": 0.25})'
 example = "guides/inference.md#sugeno-combine-weighted-numbers"
+block = 2
 en = { task = "Sugeno inference", inputs = "Declared input names and finite coordinates", result = "Weighted average and rule trace" }
 ru = { task = "Вывод Сугено", inputs = "Именованные конечные координаты", result = "Взвешенное среднее и трассировка правил" }
 
