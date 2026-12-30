@@ -51,7 +51,7 @@ jobs:
         run: python -m tools.check_license_headers
 
       - name: Validate the CI selection and source contracts
-        run: python -m pytest -q tests/test_ci_policy.py tests/test_python_naming.py tests/test_python_source_layout.py
+        run: python -m pytest -q tests/test_ci_policy.py tests/test_platform_workflow.py tests/test_python_naming.py tests/test_python_source_layout.py
 
       - name: Run legacy import smoke
         run: |

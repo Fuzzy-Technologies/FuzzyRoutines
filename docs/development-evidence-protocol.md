@@ -369,6 +369,24 @@ An opened/full run must finish successfully before a focused update replaces
 it; if another push cancels that run, retain `CI-Full: true` until a full run
 completes on the current revision. Review evidence identifies that revision.
 
+The package workflow selects platforms on Linux before requesting runners.
+Test scope (including `CI-Full: true`) does not select macOS. Linux and
+Windows stay in the standard matrix. Only a same-repository `develop` to
+`master` PR with code, package changes or an ambiguous diff requires both
+macOS installations on CPython 3.13 and 3.14. Classify the entire PR from
+its merge base, including deleted paths and both sides of renames. A final
+documentation commit cannot hide earlier code. Documentation-only changes
+(including README, site content and designated documentation tests) never
+request macOS automatically. Neither do development PRs or post-merge pushes.
+
+Require the single **Required package platforms** result on the promotion PR.
+It checks the plan, Linux builds and every scheduled installation. A failure,
+cancellation or missing required result blocks acceptance. Verify this status
+in branch protection before promotion. Do not require individual macOS job
+names on PRs where they are intentionally absent. For optional diagnostics,
+run **Package build and clean-install** manually with the **macos** input
+enabled. Its separate summary cannot satisfy the PR requirement.
+
 After merge:
 
 - linked Task is closed as completed by repository automation;
