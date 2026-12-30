@@ -5788,16 +5788,16 @@ sourceHash = "sha256:e591e1e5a5799764770bcbd643310ba52b6ec552e26a59cc9d27c94917e
 [[units.translations.ru.reviews]]
 role = "editorial"
 reviewedSourceHash = "sha256:e591e1e5a5799764770bcbd643310ba52b6ec552e26a59cc9d27c94917ecb2d6"
-reviewedTranslationHash = "sha256:e38f5410629ea240265aac7cd447adb2999b538f4913ccd21e4b92063fed38ab"
+reviewedTranslationHash = "sha256:4695688b5492ff539dac074d7f4beb8469170869ff44249fbd1e5d3bdc9b7fd0"
 reviewer = "AIna-Dev (AI, delegated independent editorial review for RU 2.3)"
-reviewedAt = "2026-12-30T00:35:16Z"
+reviewedAt = "2026-12-30T00:37:51Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
 reviewedSourceHash = "sha256:e591e1e5a5799764770bcbd643310ba52b6ec552e26a59cc9d27c94917ecb2d6"
-reviewedTranslationHash = "sha256:e38f5410629ea240265aac7cd447adb2999b538f4913ccd21e4b92063fed38ab"
+reviewedTranslationHash = "sha256:4695688b5492ff539dac074d7f4beb8469170869ff44249fbd1e5d3bdc9b7fd0"
 reviewer = "AIna-Dev (AI, delegated independent mathematical review for #552)"
-reviewedAt = "2026-12-30T00:34:56Z"
+reviewedAt = "2026-12-30T00:37:22Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
