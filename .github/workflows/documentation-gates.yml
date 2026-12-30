@@ -98,6 +98,9 @@ jobs:
             "$GITHUB_WORKSPACE/_build/api-discovery")
           "$environmentPython" -m pip install --disable-pip-version-check pytest "${wheelPaths[0]}[numpy]"
           cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/examples/temporal_phases.py" \
+            --figures "$GITHUB_WORKSPACE/docs/site/content/en/assets/figures" --check \
+            > "$GITHUB_WORKSPACE/_build/documentation-gates/temporal-phases.json"
           "$GITHUB_WORKSPACE/$environmentPython" -m pytest -q \
             "$GITHUB_WORKSPACE/tests/test_migration_examples.py" \
             "$GITHUB_WORKSPACE/tests/test_guide_examples.py"

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 317 inventoried public symbols are linked to executed examples (60 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 317 inventoried public symbols are linked to executed examples (61 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -238,11 +238,11 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.operators.SNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
 | `fuzzyroutines.operators.TNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
 | `fuzzyroutines.operators.TNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
-| `fuzzyroutines.persistence.GradeTransition`                                  | [persistence, block 1](../api/modern/persistence.md)                                                                         |
+| `fuzzyroutines.persistence.GradeTransition`                                  | [persistence, block 1](../api/modern/persistence.md); [temporal-phases, block 1](temporal-phases.md)                         |
 | `fuzzyroutines.persistence.MatchPhases`                                      | [persistence, block 1](../api/modern/persistence.md)                                                                         |
-| `fuzzyroutines.persistence.MeasurePersistence`                               | [persistence, block 1](../api/modern/persistence.md)                                                                         |
-| `fuzzyroutines.persistence.ObservationSpan`                                  | [persistence, block 1](../api/modern/persistence.md)                                                                         |
-| `fuzzyroutines.persistence.PersistenceResult`                                | [persistence, block 1](../api/modern/persistence.md)                                                                         |
+| `fuzzyroutines.persistence.MeasurePersistence`                               | [persistence, block 1](../api/modern/persistence.md); [temporal-phases, block 1](temporal-phases.md)                         |
+| `fuzzyroutines.persistence.ObservationSpan`                                  | [persistence, block 1](../api/modern/persistence.md); [temporal-phases, block 1](temporal-phases.md)                         |
+| `fuzzyroutines.persistence.PersistenceResult`                                | [persistence, block 1](../api/modern/persistence.md); [temporal-phases, block 1](temporal-phases.md)                         |
 | `fuzzyroutines.persistence.Phase`                                            | [persistence, block 1](../api/modern/persistence.md)                                                                         |
 | `fuzzyroutines.persistence.Phase.__init__`                                   | [persistence, block 1](../api/modern/persistence.md)                                                                         |
 | `fuzzyroutines.persistence.PhaseMatch`                                       | [persistence, block 1](../api/modern/persistence.md)                                                                         |
@@ -318,13 +318,13 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.sugeno_batches.SugenoBatchFullTrace`                          | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
 | `fuzzyroutines.sugeno_batches.SugenoBatchResult`                             | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
 | `fuzzyroutines.sugeno_batches.SugenoBatchTrace`                              | [sugeno-batches, block 1](sugeno-batches.md)                                                                                 |
-| `fuzzyroutines.temporal.EvaluateRelativeQuantifier`                          | [temporal, block 1](../api/modern/temporal.md)                                                                               |
+| `fuzzyroutines.temporal.EvaluateRelativeQuantifier`                          | [temporal, block 1](../api/modern/temporal.md); [temporal-phases, block 1](temporal-phases.md)                               |
 | `fuzzyroutines.temporal.GradeObservation`                                    | [persistence, block 1](../api/modern/persistence.md); [temporal, block 1](../api/modern/temporal.md)                         |
 | `fuzzyroutines.temporal.GradeObservation.__init__`                           | [persistence, block 1](../api/modern/persistence.md); [temporal, block 1](../api/modern/temporal.md)                         |
-| `fuzzyroutines.temporal.RelativeQuantifier`                                  | [temporal, block 1](../api/modern/temporal.md)                                                                               |
-| `fuzzyroutines.temporal.RelativeQuantifier.__call__`                         | [temporal, block 1](../api/modern/temporal.md)                                                                               |
-| `fuzzyroutines.temporal.RelativeQuantifier.__init__`                         | [temporal, block 1](../api/modern/temporal.md)                                                                               |
-| `fuzzyroutines.temporal.TemporalQuantifierResult`                            | [temporal, block 1](../api/modern/temporal.md)                                                                               |
+| `fuzzyroutines.temporal.RelativeQuantifier`                                  | [temporal, block 1](../api/modern/temporal.md); [temporal-phases, block 1](temporal-phases.md)                               |
+| `fuzzyroutines.temporal.RelativeQuantifier.__call__`                         | [temporal, block 1](../api/modern/temporal.md); [temporal-phases, block 1](temporal-phases.md)                               |
+| `fuzzyroutines.temporal.RelativeQuantifier.__init__`                         | [temporal, block 1](../api/modern/temporal.md); [temporal-phases, block 1](temporal-phases.md)                               |
+| `fuzzyroutines.temporal.TemporalQuantifierResult`                            | [temporal, block 1](../api/modern/temporal.md); [temporal-phases, block 1](temporal-phases.md)                               |
 | `fuzzyroutines.temporal.TemporalQuantifierResult.durationCoverage`           | [temporal, block 1](../api/modern/temporal.md)                                                                               |
 | `fuzzyroutines.temporal.TemporalQuantifierResult.eligibleFraction`           | [temporal, block 1](../api/modern/temporal.md)                                                                               |
 | `fuzzyroutines.temporal.TemporalQuantifierResult.sampleCoverage`             | [temporal, block 1](../api/modern/temporal.md)                                                                               |

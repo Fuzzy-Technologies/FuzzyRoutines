@@ -5777,27 +5777,27 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:fb4250dfdb3791809c0403c44526b724e7e9fbf0b2c51326fc6185cd7177a578"
+sourceHash = "sha256:e591e1e5a5799764770bcbd643310ba52b6ec552e26a59cc9d27c94917ecb2d6"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:fb4250dfdb3791809c0403c44526b724e7e9fbf0b2c51326fc6185cd7177a578"
+sourceHash = "sha256:e591e1e5a5799764770bcbd643310ba52b6ec552e26a59cc9d27c94917ecb2d6"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:fb4250dfdb3791809c0403c44526b724e7e9fbf0b2c51326fc6185cd7177a578"
-reviewedTranslationHash = "sha256:a21aec2bbd1644f897ec306aa2f1bbeba49ec382c9beae61a3609a782884838b"
+reviewedSourceHash = "sha256:e591e1e5a5799764770bcbd643310ba52b6ec552e26a59cc9d27c94917ecb2d6"
+reviewedTranslationHash = "sha256:e38f5410629ea240265aac7cd447adb2999b538f4913ccd21e4b92063fed38ab"
 reviewer = "AIna-Dev (AI, delegated independent editorial review for RU 2.3)"
-reviewedAt = "2026-12-30T00:26:14Z"
+reviewedAt = "2026-12-30T00:35:16Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:fb4250dfdb3791809c0403c44526b724e7e9fbf0b2c51326fc6185cd7177a578"
-reviewedTranslationHash = "sha256:a21aec2bbd1644f897ec306aa2f1bbeba49ec382c9beae61a3609a782884838b"
-reviewer = "AIna-Dev (AI, delegated independent mathematical review for #551)"
-reviewedAt = "2026-12-30T00:24:22Z"
+reviewedSourceHash = "sha256:e591e1e5a5799764770bcbd643310ba52b6ec552e26a59cc9d27c94917ecb2d6"
+reviewedTranslationHash = "sha256:e38f5410629ea240265aac7cd447adb2999b538f4913ccd21e4b92063fed38ab"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #552)"
+reviewedAt = "2026-12-30T00:34:56Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -11360,3 +11360,29 @@ reviewedSourceHash = "sha256:b38bbba3d4ca056fad8ad9332486dc09009ee834b8ef099745b
 reviewedTranslationHash = "sha256:36ebe2047d7be0801552d943560529cd879845c2ea5a918564057054c7738394"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
 reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units]]
+id = "page:guides.temporal-phases"
+kind = "page"
+sourcePath = "docs/site/content/en/guides/temporal-phases.md"
+sourceHash = "sha256:e8ed3b597b69ea42c9db0c11eb09892c68cbd474abbe0a1a5a38eda26973691f"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/site/content/ru/guides/temporal-phases.md"
+sourceHash = "sha256:e8ed3b597b69ea42c9db0c11eb09892c68cbd474abbe0a1a5a38eda26973691f"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:e8ed3b597b69ea42c9db0c11eb09892c68cbd474abbe0a1a5a38eda26973691f"
+reviewedTranslationHash = "sha256:9591c1d139fe1051e97b108a134061132be1b829ad51a4c6411ff251ee610b53"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:35:16Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:e8ed3b597b69ea42c9db0c11eb09892c68cbd474abbe0a1a5a38eda26973691f"
+reviewedTranslationHash = "sha256:9591c1d139fe1051e97b108a134061132be1b829ad51a4c6411ff251ee610b53"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #552)"
+reviewedAt = "2026-12-30T00:34:56Z"
