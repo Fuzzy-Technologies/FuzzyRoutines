@@ -1,0 +1,32 @@
+[System]
+Name='Two response shapes'
+Type='mamdani'
+Version=2.0
+NumInputs=1
+NumOutputs=2
+NumRules=2
+AndMethod='min'
+OrMethod='max'
+ImpMethod='min'
+AggMethod='max'
+DefuzzMethod='centroid'
+[Input1]
+Name='Observation'
+Range=[0 1]
+NumMFs=2
+MF1='low':'trimf',[-1 0 1]
+MF2='high':'trimf',[0 1 2]
+[Output1]
+Name='Response'
+Range=[0 1]
+NumMFs=2
+MF1='low':'trimf',[-1 0 1]
+MF2='high':'trimf',[0 1 2]
+[Output2]
+Name='Other response'
+Range=[10 12]
+NumMFs=1
+MF1='center':'trimf',[10 11 12]
+[Rules]
+1, 1 0 (1) : 1
+2, 2 1 (0.5) : 1

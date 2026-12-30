@@ -55,6 +55,7 @@ nav:
       - Quantile scale fitting: guides/scale-fitting.md
       - scikit-learn pipelines: guides/sklearn.md
       - Mamdani and Sugeno inference: guides/inference.md
+      - Text FIS exchange: guides/text-fis.md
       - Sampled rule audits: guides/rule-audit.md
       - Sugeno rule batches: guides/sugeno-batches.md
       - Neural inputs and outputs: guides/neural-integration.md
@@ -80,6 +81,9 @@ nav:
           - Alpha cuts: api/modern/alphacuts.md
           - Optional batches: api/modern/batches.md
           - JSON configuration: api/modern/configuration.md
+          - Text FIS reader: api/modern/fis.md
+          - Mamdani FIS models: api/modern/mamdani-fis.md
+          - Text FIS export: api/modern/fis-writer.md
           - Portable project configuration: api/modern/yaml.md
           - Plot export: api/modern/plotting.md
           - Defuzzification: api/modern/defuzzification.md
