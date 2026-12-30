@@ -8691,9 +8691,23 @@ sourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc
 reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "review"
+state = "approved"
 path = "docs/site/content/ru/guides/plot-export.md"
 sourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
+reviewedTranslationHash = "sha256:02709b90e8b8a86c025d15e68f133152605594eba0310e6f433e19bb0310288c"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:11:51.674913Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
+reviewedTranslationHash = "sha256:02709b90e8b8a86c025d15e68f133152605594eba0310e6f433e19bb0310288c"
+reviewer = "AIna-Dev (AI, delegated mathematical review for #568)"
+reviewedAt = "2026-12-30T00:14:41.194817Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"
