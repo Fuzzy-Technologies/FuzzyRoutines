@@ -36,6 +36,10 @@ class LocaleDocstrings(Extension):
 
         translated = self.translations.get(obj.path)
 
+        if translated and obj.docstring is not None:
+            obj.docstring.value = translated
+            return
+
         if obj.name == "__init__" and obj.parent.path in self.translations and obj.docstring is not None:
             # These one-line summaries duplicate the translated class text.
             # Changed or newly authored constructor contracts must enter inventory.
@@ -43,7 +47,3 @@ class LocaleDocstrings(Extension):
                 raise ValueError(f"constructor documentation needs explicit translation inventory: {obj.path}")
 
             obj.docstring.value = ""
-            return
-
-        if translated is not None and obj.docstring is not None:
-            obj.docstring.value = translated
