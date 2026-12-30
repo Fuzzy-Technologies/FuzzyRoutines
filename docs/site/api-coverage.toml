@@ -81,6 +81,11 @@ source = "fuzzyroutines/mamdani_fis.py"
 mode = "authored"
 
 [[surfaces]]
+module = "fuzzyroutines.fis_writer"
+source = "fuzzyroutines/fis_writer.py"
+mode = "authored"
+
+[[surfaces]]
 module = "fuzzyroutines.linguistic"
 source = "fuzzyroutines/linguistic.py"
 mode = "authored"

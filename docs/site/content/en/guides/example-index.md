@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 314 inventoried public symbols are linked to executed examples (60 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 316 inventoried public symbols are linked to executed examples (61 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -84,7 +84,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.LinguisticTerm`                                               | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.Logistic`                                                     | [membership-families, block 1](membership-families.md)                                                                       |
 | `fuzzyroutines.MembershipCallable`                                           | [membership, block 1](../api/modern/membership.md); [custom, block 1](custom.md)                                             |
-| `fuzzyroutines.MembershipFunction`                                           | [fis, block 1](../api/modern/fis.md); [input-mapping, block 1](../api/modern/input-mapping.md)                               |
+| `fuzzyroutines.MembershipFunction`                                           | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.MembershipScalar`                                             | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.NegationPolicy`                                               | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.Normalize`                                                    | [custom, block 1](custom.md)                                                                                                 |
@@ -101,7 +101,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.TNormPolicy`                                                  | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.TermMembership`                                               | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.Trapezoid`                                                    | [membership-families, block 1](membership-families.md)                                                                       |
-| `fuzzyroutines.Triangle`                                                     | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
+| `fuzzyroutines.Triangle`                                                     | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.Union`                                                        | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                                 |
 | `fuzzyroutines.UniversalFuzzyScaleDomains`                                   | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)           |
 | `fuzzyroutines.UniversalFuzzyScalePolicy`                                    | [input-mapping, block 1](../api/modern/input-mapping.md); [linguistic-encoding, block 1](linguistic-encoding.md)             |
@@ -156,17 +156,19 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.exceptions.InvalidParameterTypeError`                         | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.exceptions.NumericalError`                                    | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.exceptions.UndefinedResultError`                              | [errors, block 1](errors.md)                                                                                                 |
-| `fuzzyroutines.fis.BuildSugenoFis`                                           | [fis, block 1](../api/modern/fis.md)                                                                                         |
-| `fuzzyroutines.fis.FisDocument`                                              | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
+| `fuzzyroutines.fis.BuildSugenoFis`                                           | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisDocument`                                              | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.fis.FisError`                                                 | [fis, block 1](../api/modern/fis.md)                                                                                         |
 | `fuzzyroutines.fis.FisError.__init__`                                        | [fis, block 1](../api/modern/fis.md)                                                                                         |
-| `fuzzyroutines.fis.FisLocation`                                              | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.FisMembership`                                            | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.FisRule`                                                  | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.FisVariable`                                              | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.LoadSugenoFis`                                            | [fis, block 1](../api/modern/fis.md)                                                                                         |
-| `fuzzyroutines.fis.ParseFis`                                                 | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.SugenoFisImport`                                          | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisLocation`                                              | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisMembership`                                            | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisRule`                                                  | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisVariable`                                              | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.LoadSugenoFis`                                            | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.ParseFis`                                                 | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.SugenoFisImport`                                          | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis_writer.DumpFis`                                           | [fis-writer, block 1](../api/modern/fis-writer.md)                                                                           |
+| `fuzzyroutines.fis_writer.WriteFis`                                          | [fis-writer, block 1](../api/modern/fis-writer.md)                                                                           |
 | `fuzzyroutines.fuzzysets.Complement`                                         | [alarm, block 1](alarm.md)                                                                                                   |
 | `fuzzyroutines.fuzzysets.Difference`                                         | [alarm, block 1](alarm.md)                                                                                                   |
 | `fuzzyroutines.fuzzysets.Height`                                             | [api-recipes, block 2](api-recipes.md); [custom, block 1](custom.md)                                                         |
@@ -176,7 +178,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                                 |
-| `fuzzyroutines.inference.AffineConsequent`                                   | [fis, block 1](../api/modern/fis.md); [inference, block 2](inference.md)                                                     |
+| `fuzzyroutines.inference.AffineConsequent`                                   | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, block 2](inference.md)                                                                                           |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, block 2](inference.md)                                                                                           |
 | `fuzzyroutines.inference.AnyOf`                                              | [inference, block 2](inference.md)                                                                                           |
@@ -240,13 +242,13 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.membership.Hyperbolic`                                        | [input-mapping, block 1](../api/modern/input-mapping.md); [linguistic-encoding, block 1](linguistic-encoding.md)             |
 | `fuzzyroutines.membership.Logistic`                                          | [membership-families, block 1](membership-families.md)                                                                       |
 | `fuzzyroutines.membership.MembershipCallable`                                | [membership, block 1](../api/modern/membership.md); [custom, block 1](custom.md)                                             |
-| `fuzzyroutines.membership.MembershipFunction`                                | [fis, block 1](../api/modern/fis.md); [input-mapping, block 1](../api/modern/input-mapping.md)                               |
-| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [fis, block 1](../api/modern/fis.md); [input-mapping, block 1](../api/modern/input-mapping.md)                               |
-| `fuzzyroutines.membership.MembershipFunction.parameters`                     | [membership-families, block 1](membership-families.md); [configuration, block 1](../api/modern/configuration.md)             |
+| `fuzzyroutines.membership.MembershipFunction`                                | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.membership.MembershipFunction.parameters`                     | [fis-writer, block 1](../api/modern/fis-writer.md); [membership-families, block 1](membership-families.md)                   |
 | `fuzzyroutines.membership.MembershipScalar`                                  | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.membership.SShoulder`                                         | [input-mapping, block 1](../api/modern/input-mapping.md); [alarm, block 1](alarm.md)                                         |
 | `fuzzyroutines.membership.Trapezoid`                                         | [membership-families, block 1](membership-families.md)                                                                       |
-| `fuzzyroutines.membership.Triangle`                                          | [fis, block 1](../api/modern/fis.md); [mamdani-fis, block 1](../api/modern/mamdani-fis.md)                                   |
+| `fuzzyroutines.membership.Triangle`                                          | [fis, block 1](../api/modern/fis.md); [fis-writer, block 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.operators.NegationPolicy`                                     | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.operators.NegationPolicy.Evaluate`                            | [alarm, block 1](alarm.md); [api-recipes, block 3](api-recipes.md)                                                           |
 | `fuzzyroutines.operators.SNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Указатель примеров публичного API {#public-api-example-index}
 
-Указатель содержит примеры для каждого публичного имени API (всего 314). Число самостоятельных блоков кода на Python, проверенных со всеми дополнительными зависимостями, — 60. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
+Указатель содержит примеры для каждого публичного имени API (всего 316). Число самостоятельных блоков кода на Python, проверенных со всеми дополнительными зависимостями, — 61. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
 
 Чтобы пример попал в указатель, он должен вызвать функцию, конструктор или метод либо обратиться к свойству. Одного импорта недостаточно. Вызов конструктора результата учитывается и тогда, когда объект создаётся внутри функции. Как воссоздать его явно, показано в [руководстве по результатам](results.md). Для типов проверяется использование в аннотациях, для классов исключений — создание экземпляров. В указатель не входят внутренние вспомогательные объекты и автоматически созданные методы классов данных.
 
@@ -84,7 +84,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.LinguisticTerm`                                               | [composition, блок 1](../api/modern/composition.md); [fis, блок 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.Logistic`                                                     | [membership-families, блок 1](membership-families.md)                                                                      |
 | `fuzzyroutines.MembershipCallable`                                           | [membership, блок 1](../api/modern/membership.md); [custom, блок 1](custom.md)                                             |
-| `fuzzyroutines.MembershipFunction`                                           | [fis, блок 1](../api/modern/fis.md); [input-mapping, блок 1](../api/modern/input-mapping.md)                               |
+| `fuzzyroutines.MembershipFunction`                                           | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.MembershipScalar`                                             | [composition, блок 1](../api/modern/composition.md); [defuzzification, блок 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.NegationPolicy`                                               | [composition, блок 1](../api/modern/composition.md); [fis, блок 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.Normalize`                                                    | [custom, блок 1](custom.md)                                                                                                |
@@ -101,7 +101,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.TNormPolicy`                                                  | [composition, блок 1](../api/modern/composition.md); [fis, блок 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.TermMembership`                                               | [input-mapping, блок 1](../api/modern/input-mapping.md); [scale-builders, блок 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.Trapezoid`                                                    | [membership-families, блок 1](membership-families.md)                                                                      |
-| `fuzzyroutines.Triangle`                                                     | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
+| `fuzzyroutines.Triangle`                                                     | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.Union`                                                        | [alarm, блок 1](alarm.md); [centroid, блок 1](centroid.md)                                                                 |
 | `fuzzyroutines.UniversalFuzzyScaleDomains`                                   | [linguistic-encoding, блок 1](linguistic-encoding.md); [universal-fuzzy-scale, блок 2](universal-fuzzy-scale.md)           |
 | `fuzzyroutines.UniversalFuzzyScalePolicy`                                    | [input-mapping, блок 1](../api/modern/input-mapping.md); [linguistic-encoding, блок 1](linguistic-encoding.md)             |
@@ -156,17 +156,19 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.exceptions.InvalidParameterTypeError`                         | [errors, блок 1](errors.md)                                                                                                |
 | `fuzzyroutines.exceptions.NumericalError`                                    | [errors, блок 1](errors.md)                                                                                                |
 | `fuzzyroutines.exceptions.UndefinedResultError`                              | [errors, блок 1](errors.md)                                                                                                |
-| `fuzzyroutines.fis.BuildSugenoFis`                                           | [fis, блок 1](../api/modern/fis.md)                                                                                        |
-| `fuzzyroutines.fis.FisDocument`                                              | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
+| `fuzzyroutines.fis.BuildSugenoFis`                                           | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisDocument`                                              | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.fis.FisError`                                                 | [fis, блок 1](../api/modern/fis.md)                                                                                        |
 | `fuzzyroutines.fis.FisError.__init__`                                        | [fis, блок 1](../api/modern/fis.md)                                                                                        |
-| `fuzzyroutines.fis.FisLocation`                                              | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.FisMembership`                                            | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.FisRule`                                                  | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.FisVariable`                                              | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.LoadSugenoFis`                                            | [fis, блок 1](../api/modern/fis.md)                                                                                        |
-| `fuzzyroutines.fis.ParseFis`                                                 | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
-| `fuzzyroutines.fis.SugenoFisImport`                                          | [fis, блок 1](../api/modern/fis.md)                                                                                        |
+| `fuzzyroutines.fis.FisLocation`                                              | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisMembership`                                            | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisRule`                                                  | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.FisVariable`                                              | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.LoadSugenoFis`                                            | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.ParseFis`                                                 | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis.SugenoFisImport`                                          | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.fis_writer.DumpFis`                                           | [fis-writer, блок 1](../api/modern/fis-writer.md)                                                                          |
+| `fuzzyroutines.fis_writer.WriteFis`                                          | [fis-writer, блок 1](../api/modern/fis-writer.md)                                                                          |
 | `fuzzyroutines.fuzzysets.Complement`                                         | [alarm, блок 1](alarm.md)                                                                                                  |
 | `fuzzyroutines.fuzzysets.Difference`                                         | [alarm, блок 1](alarm.md)                                                                                                  |
 | `fuzzyroutines.fuzzysets.Height`                                             | [api-recipes, блок 2](api-recipes.md); [custom, блок 1](custom.md)                                                         |
@@ -176,7 +178,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [composition, блок 1](../api/modern/composition.md); [defuzzification, блок 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [composition, блок 1](../api/modern/composition.md); [defuzzification, блок 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, блок 1](alarm.md); [centroid, блок 1](centroid.md)                                                                 |
-| `fuzzyroutines.inference.AffineConsequent`                                   | [fis, блок 1](../api/modern/fis.md); [inference, блок 2](inference.md)                                                     |
+| `fuzzyroutines.inference.AffineConsequent`                                   | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, блок 2](inference.md)                                                                                          |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, блок 2](inference.md)                                                                                          |
 | `fuzzyroutines.inference.AnyOf`                                              | [inference, блок 2](inference.md)                                                                                          |
@@ -240,13 +242,13 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.membership.Hyperbolic`                                        | [input-mapping, блок 1](../api/modern/input-mapping.md); [linguistic-encoding, блок 1](linguistic-encoding.md)             |
 | `fuzzyroutines.membership.Logistic`                                          | [membership-families, блок 1](membership-families.md)                                                                      |
 | `fuzzyroutines.membership.MembershipCallable`                                | [membership, блок 1](../api/modern/membership.md); [custom, блок 1](custom.md)                                             |
-| `fuzzyroutines.membership.MembershipFunction`                                | [fis, блок 1](../api/modern/fis.md); [input-mapping, блок 1](../api/modern/input-mapping.md)                               |
-| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [fis, блок 1](../api/modern/fis.md); [input-mapping, блок 1](../api/modern/input-mapping.md)                               |
-| `fuzzyroutines.membership.MembershipFunction.parameters`                     | [membership-families, блок 1](membership-families.md); [configuration, блок 1](../api/modern/configuration.md)             |
+| `fuzzyroutines.membership.MembershipFunction`                                | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
+| `fuzzyroutines.membership.MembershipFunction.parameters`                     | [fis-writer, блок 1](../api/modern/fis-writer.md); [membership-families, блок 1](membership-families.md)                   |
 | `fuzzyroutines.membership.MembershipScalar`                                  | [composition, блок 1](../api/modern/composition.md); [defuzzification, блок 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.membership.SShoulder`                                         | [input-mapping, блок 1](../api/modern/input-mapping.md); [alarm, блок 1](alarm.md)                                         |
 | `fuzzyroutines.membership.Trapezoid`                                         | [membership-families, блок 1](membership-families.md)                                                                      |
-| `fuzzyroutines.membership.Triangle`                                          | [fis, блок 1](../api/modern/fis.md); [mamdani-fis, блок 1](../api/modern/mamdani-fis.md)                                   |
+| `fuzzyroutines.membership.Triangle`                                          | [fis, блок 1](../api/modern/fis.md); [fis-writer, блок 1](../api/modern/fis-writer.md)                                     |
 | `fuzzyroutines.operators.NegationPolicy`                                     | [composition, блок 1](../api/modern/composition.md); [fis, блок 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.operators.NegationPolicy.Evaluate`                            | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                           |
 | `fuzzyroutines.operators.SNormPolicy`                                        | [composition, блок 1](../api/modern/composition.md); [fis, блок 1](../api/modern/fis.md)                                   |
