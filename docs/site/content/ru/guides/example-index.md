@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Указатель примеров публичного API {#public-api-example-index}
 
-В указателе собраны примеры для всех 303 публичных имён API. Проверка охватывает 59 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
+В указателе собраны примеры для всех 304 публичных имён API. Проверка охватывает 59 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
 
 Чтобы пример попал в указатель, он должен вызвать функцию, конструктор или метод либо обратиться к свойству. Одного импорта недостаточно. Вызов конструктора результата учитывается и тогда, когда объект создаётся внутри функции. Как воссоздать его явно, показано в [руководстве по результатам](results.md). Для типов проверяется использование в аннотациях, для классов исключений — создание экземпляров. В указатель не входят внутренние вспомогательные объекты и автоматически созданные методы классов данных.
 
@@ -158,6 +158,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.exceptions.UndefinedResultError`                              | [errors, блок 1](errors.md)                                                                                                |
 | `fuzzyroutines.factor_evidence.FactorContribution`                           | [factor-evidence, блок 1](../api/modern/factor-evidence.md)                                                                |
 | `fuzzyroutines.factor_evidence.FactorEvidence`                               | [factor-evidence, блок 1](../api/modern/factor-evidence.md)                                                                |
+| `fuzzyroutines.factor_evidence.FactorEvidence.__init__`                      | [factor-evidence, блок 1](../api/modern/factor-evidence.md)                                                                |
 | `fuzzyroutines.factor_evidence.FactorSummary`                                | [factor-evidence, блок 1](../api/modern/factor-evidence.md)                                                                |
 | `fuzzyroutines.factor_evidence.SummarizeFactors`                             | [factor-evidence, блок 1](../api/modern/factor-evidence.md)                                                                |
 | `fuzzyroutines.fuzzysets.Complement`                                         | [alarm, блок 1](alarm.md)                                                                                                  |

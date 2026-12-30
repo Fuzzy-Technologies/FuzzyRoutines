@@ -354,6 +354,7 @@ reason = "Parse inert rule drafts before model binding."
 module = "fuzzyroutines.factor_evidence"
 source = "fuzzyroutines/factor_evidence.py"
 mode = "authored"
+includeSpecialMethods = true
 
 [[surfaces]]
 module = "fuzzyroutines.composition"
