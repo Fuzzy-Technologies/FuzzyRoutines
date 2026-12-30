@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 299 inventoried public symbols are linked to executed examples (58 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 310 inventoried public symbols are linked to executed examples (59 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -24,7 +24,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.ContinuousFuzzyProperties`                                    | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                                 |
 | `fuzzyroutines.ContinuousInterval`                                           | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                         |
 | `fuzzyroutines.ContinuousRegion`                                             | [point-membership, block 1](../api/modern/point-membership.md); [alpha-cuts, block 1](alpha-cuts.md)                         |
-| `fuzzyroutines.ContinuousUniverse`                                           | [composition, block 1](../api/modern/composition.md); [input-mapping, block 1](../api/modern/input-mapping.md)               |
+| `fuzzyroutines.ContinuousUniverse`                                           | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.CreateUniversalFuzzyScale`                                    | [input-mapping, block 1](../api/modern/input-mapping.md); [linguistic-encoding, block 1](linguistic-encoding.md)             |
 | `fuzzyroutines.DeriveProperties`                                             | [alpha-cuts, block 1](alpha-cuts.md); [api-recipes, block 2](api-recipes.md)                                                 |
 | `fuzzyroutines.Difference`                                                   | [alarm, block 1](alarm.md)                                                                                                   |
@@ -81,14 +81,14 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.IsNormal`                                                     | [api-recipes, block 2](api-recipes.md)                                                                                       |
 | `fuzzyroutines.LinguisticCodec`                                              | [linguistic-encoding, block 1](linguistic-encoding.md); [linguistic-encoding, block 2](linguistic-encoding.md)               |
 | `fuzzyroutines.LinguisticScale`                                              | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
-| `fuzzyroutines.LinguisticTerm`                                               | [composition, block 1](../api/modern/composition.md); [input-mapping, block 1](../api/modern/input-mapping.md)               |
+| `fuzzyroutines.LinguisticTerm`                                               | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.Logistic`                                                     | [membership-families, block 1](membership-families.md)                                                                       |
 | `fuzzyroutines.MembershipCallable`                                           | [membership, block 1](../api/modern/membership.md); [custom, block 1](custom.md)                                             |
-| `fuzzyroutines.MembershipFunction`                                           | [input-mapping, block 1](../api/modern/input-mapping.md); [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)     |
+| `fuzzyroutines.MembershipFunction`                                           | [fis, block 1](../api/modern/fis.md); [input-mapping, block 1](../api/modern/input-mapping.md)                               |
 | `fuzzyroutines.MembershipScalar`                                             | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
-| `fuzzyroutines.NegationPolicy`                                               | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.NegationPolicy`                                               | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.Normalize`                                                    | [custom, block 1](custom.md)                                                                                                 |
-| `fuzzyroutines.SNormPolicy`                                                  | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.SNormPolicy`                                                  | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.SShoulder`                                                    | [input-mapping, block 1](../api/modern/input-mapping.md); [alarm, block 1](alarm.md)                                         |
 | `fuzzyroutines.SampleAlphaCut`                                               | [alpha-cuts, block 1](alpha-cuts.md); [results, block 3](results.md)                                                         |
 | `fuzzyroutines.SampleProperties`                                             | [api-recipes, block 2](api-recipes.md); [results, block 2](results.md)                                                       |
@@ -98,10 +98,10 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.ScaleDiagnosticPoint`                                         | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
 | `fuzzyroutines.ScaleDiagnosticsPolicy`                                       | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
 | `fuzzyroutines.ScaleDiagnosticsResult`                                       | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
-| `fuzzyroutines.TNormPolicy`                                                  | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.TNormPolicy`                                                  | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.TermMembership`                                               | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.Trapezoid`                                                    | [membership-families, block 1](membership-families.md)                                                                       |
-| `fuzzyroutines.Triangle`                                                     | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md); [alpha-cuts, block 1](alpha-cuts.md)                         |
+| `fuzzyroutines.Triangle`                                                     | [fis, block 1](../api/modern/fis.md); [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)                         |
 | `fuzzyroutines.Union`                                                        | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                                 |
 | `fuzzyroutines.UniversalFuzzyScaleDomains`                                   | [linguistic-encoding, block 1](linguistic-encoding.md); [universal-fuzzy-scale, block 2](universal-fuzzy-scale.md)           |
 | `fuzzyroutines.UniversalFuzzyScalePolicy`                                    | [input-mapping, block 1](../api/modern/input-mapping.md); [linguistic-encoding, block 1](linguistic-encoding.md)             |
@@ -134,8 +134,8 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.defuzzification.CentroidConvergenceError`                     | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.defuzzification.CentroidPolicy`                               | [composition, block 1](../api/modern/composition.md); [membership, block 1](../api/modern/membership.md)                     |
 | `fuzzyroutines.defuzzification.Defuzzify`                                    | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
-| `fuzzyroutines.domain.ContinuousUniverse`                                    | [composition, block 1](../api/modern/composition.md); [input-mapping, block 1](../api/modern/input-mapping.md)               |
-| `fuzzyroutines.domain.ContinuousUniverse.Contains`                           | [composition, block 1](../api/modern/composition.md); [input-mapping, block 1](../api/modern/input-mapping.md)               |
+| `fuzzyroutines.domain.ContinuousUniverse`                                    | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.domain.ContinuousUniverse.Contains`                           | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.domain.ContinuousUniverse.isBounded`                          | [input-mapping, block 1](../api/modern/input-mapping.md); [api-recipes, block 1](api-recipes.md)                             |
 | `fuzzyroutines.domain.DiscreteUniverse`                                      | [defuzzification, block 1](../api/modern/defuzzification.md); [point-membership, block 1](../api/modern/point-membership.md) |
 | `fuzzyroutines.domain.DiscreteUniverse.Contains`                             | [defuzzification, block 1](../api/modern/defuzzification.md); [point-membership, block 1](../api/modern/point-membership.md) |
@@ -156,6 +156,17 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.exceptions.InvalidParameterTypeError`                         | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.exceptions.NumericalError`                                    | [errors, block 1](errors.md)                                                                                                 |
 | `fuzzyroutines.exceptions.UndefinedResultError`                              | [errors, block 1](errors.md)                                                                                                 |
+| `fuzzyroutines.fis.BuildSugenoFis`                                           | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisDocument`                                              | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisError`                                                 | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisError.__init__`                                        | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisLocation`                                              | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisMembership`                                            | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisRule`                                                  | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.FisVariable`                                              | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.LoadSugenoFis`                                            | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.ParseFis`                                                 | [fis, block 1](../api/modern/fis.md)                                                                                         |
+| `fuzzyroutines.fis.SugenoFisImport`                                          | [fis, block 1](../api/modern/fis.md)                                                                                         |
 | `fuzzyroutines.fuzzysets.Complement`                                         | [alarm, block 1](alarm.md)                                                                                                   |
 | `fuzzyroutines.fuzzysets.Difference`                                         | [alarm, block 1](alarm.md)                                                                                                   |
 | `fuzzyroutines.fuzzysets.Height`                                             | [api-recipes, block 2](api-recipes.md); [custom, block 1](custom.md)                                                         |
@@ -165,26 +176,26 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, block 1](alarm.md); [centroid, block 1](centroid.md)                                                                 |
-| `fuzzyroutines.inference.AffineConsequent`                                   | [inference, block 2](inference.md); [plot-export, block 4](plot-export.md)                                                   |
+| `fuzzyroutines.inference.AffineConsequent`                                   | [fis, block 1](../api/modern/fis.md); [inference, block 2](inference.md)                                                     |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, block 2](inference.md)                                                                                           |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, block 2](inference.md)                                                                                           |
 | `fuzzyroutines.inference.AnyOf`                                              | [inference, block 2](inference.md)                                                                                           |
-| `fuzzyroutines.inference.ConstantConsequent`                                 | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.FuzzyVariable`                                      | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.InferencePolicy`                                    | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.InputGrade`                                         | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.inference.ConstantConsequent`                                 | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.FuzzyVariable`                                      | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.InferencePolicy`                                    | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.InputGrade`                                         | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.inference.MamdaniModel`                                       | [composition, block 1](../api/modern/composition.md); [inference, block 1](inference.md)                                     |
 | `fuzzyroutines.inference.MamdaniModel.Evaluate`                              | [composition, block 1](../api/modern/composition.md); [inference, block 1](inference.md)                                     |
 | `fuzzyroutines.inference.MamdaniResult`                                      | [composition, block 1](../api/modern/composition.md); [inference, block 1](inference.md)                                     |
 | `fuzzyroutines.inference.MamdaniRule`                                        | [composition, block 1](../api/modern/composition.md); [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)         |
 | `fuzzyroutines.inference.MamdaniRuleTrace`                                   | [composition, block 1](../api/modern/composition.md); [inference, block 1](inference.md)                                     |
 | `fuzzyroutines.inference.NotCondition`                                       | [inference, block 2](inference.md)                                                                                           |
-| `fuzzyroutines.inference.SugenoModel`                                        | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.SugenoModel.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [inference, block 2](inference.md)                                     |
-| `fuzzyroutines.inference.SugenoResult`                                       | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.SugenoRule`                                         | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.SugenoRuleTrace`                                    | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.TermCondition`                                      | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.inference.SugenoModel`                                        | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.SugenoModel.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.SugenoResult`                                       | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.SugenoRule`                                         | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.SugenoRuleTrace`                                    | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
+| `fuzzyroutines.inference.TermCondition`                                      | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.input_mapping.AffineInputMapping`                             | [input-mapping, block 1](../api/modern/input-mapping.md); [yaml, block 2](../api/modern/yaml.md)                             |
 | `fuzzyroutines.input_mapping.AffineInputMapping.Forward`                     | [input-mapping, block 1](../api/modern/input-mapping.md); [yaml, block 2](../api/modern/yaml.md)                             |
 | `fuzzyroutines.input_mapping.AffineInputMapping.Inverse`                     | [input-mapping, block 1](../api/modern/input-mapping.md); [yaml, block 2](../api/modern/yaml.md)                             |
@@ -197,7 +208,7 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.linguistic.LinguisticScale.Diagnose`                          | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
 | `fuzzyroutines.linguistic.LinguisticScale.Fuzzify`                           | [input-mapping, block 1](../api/modern/input-mapping.md); [scale-builders, block 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.linguistic.LinguisticScale.GetTermByName`                     | [linguistic-encoding, block 1](linguistic-encoding.md); [results, block 4](results.md)                                       |
-| `fuzzyroutines.linguistic.LinguisticTerm`                                    | [composition, block 1](../api/modern/composition.md); [input-mapping, block 1](../api/modern/input-mapping.md)               |
+| `fuzzyroutines.linguistic.LinguisticTerm`                                    | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.linguistic.ScaleDiagnosticPoint`                              | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
 | `fuzzyroutines.linguistic.ScaleDiagnosticPoint.activeTerms`                  | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
 | `fuzzyroutines.linguistic.ScaleDiagnosticPoint.isGap`                        | [results, block 5](results.md); [scale-audit, block 1](scale-audit.md)                                                       |
@@ -225,18 +236,18 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.membership.Hyperbolic`                                        | [input-mapping, block 1](../api/modern/input-mapping.md); [linguistic-encoding, block 1](linguistic-encoding.md)             |
 | `fuzzyroutines.membership.Logistic`                                          | [membership-families, block 1](membership-families.md)                                                                       |
 | `fuzzyroutines.membership.MembershipCallable`                                | [membership, block 1](../api/modern/membership.md); [custom, block 1](custom.md)                                             |
-| `fuzzyroutines.membership.MembershipFunction`                                | [input-mapping, block 1](../api/modern/input-mapping.md); [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)     |
-| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [input-mapping, block 1](../api/modern/input-mapping.md); [alarm, block 1](alarm.md)                                         |
+| `fuzzyroutines.membership.MembershipFunction`                                | [fis, block 1](../api/modern/fis.md); [input-mapping, block 1](../api/modern/input-mapping.md)                               |
+| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [fis, block 1](../api/modern/fis.md); [input-mapping, block 1](../api/modern/input-mapping.md)                               |
 | `fuzzyroutines.membership.MembershipFunction.parameters`                     | [membership-families, block 1](membership-families.md); [configuration, block 1](../api/modern/configuration.md)             |
 | `fuzzyroutines.membership.MembershipScalar`                                  | [composition, block 1](../api/modern/composition.md); [defuzzification, block 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.membership.SShoulder`                                         | [input-mapping, block 1](../api/modern/input-mapping.md); [alarm, block 1](alarm.md)                                         |
 | `fuzzyroutines.membership.Trapezoid`                                         | [membership-families, block 1](membership-families.md)                                                                       |
-| `fuzzyroutines.membership.Triangle`                                          | [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md); [alpha-cuts, block 1](alpha-cuts.md)                         |
-| `fuzzyroutines.operators.NegationPolicy`                                     | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.membership.Triangle`                                          | [fis, block 1](../api/modern/fis.md); [rule-diagnostics, block 1](../api/modern/rule-diagnostics.md)                         |
+| `fuzzyroutines.operators.NegationPolicy`                                     | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.operators.NegationPolicy.Evaluate`                            | [alarm, block 1](alarm.md); [api-recipes, block 3](api-recipes.md)                                                           |
-| `fuzzyroutines.operators.SNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.operators.SNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.operators.SNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
-| `fuzzyroutines.operators.TNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
+| `fuzzyroutines.operators.TNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [fis, block 1](../api/modern/fis.md)                                   |
 | `fuzzyroutines.operators.TNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
 | `fuzzyroutines.plotting.ExportMembershipPlot`                                | [plot-export, block 1](plot-export.md); [plot-export, block 2](plot-export.md)                                               |
 | `fuzzyroutines.plotting.PlotSamplingError`                                   | [plot-export, block 1](plot-export.md)                                                                                       |
