@@ -154,6 +154,17 @@ and roles in its release record. Earlier decisions, including the
 [2.1 acceptance](../audits/2026-10-19-release-acceptance.md), retain their
 original scope.
 
+### Scoped maintainer delegation for Russian 2.3
+
+On 2026-12-30 Timur Gilmullin delegated editorial and mathematical
+review of Russian 2.3 pairs to separate AI reviewers. The delegation is
+limited to pairs actually read and accepted in both roles. Each reviewer
+must be independent of the author. Record both hashes, role, AI identity
+and UTC time in the [unit manifest](../i18n/units.toml). A change to either
+text requires fresh review. These records do not represent personal review
+by the maintainer. Both [release readings](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/572)
+remain separate. This does not authorize a merge, upload or publication.
+
 ### Scoped maintainer delegation for Russian 2.2.0
 
 On 2026-12-28 Timur Gilmullin delegated scientific, technical and editorial

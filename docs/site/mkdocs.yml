@@ -87,6 +87,8 @@ nav:
           - Exceptions: api/modern/exceptions.md
           - Fuzzy sets: api/modern/fuzzysets.md
           - Rule inference: api/modern/inference.md
+          - Persistence and ordered phases: api/modern/persistence.md
+          - Temporal quantifiers: api/modern/temporal.md
           - Quantile scale fitting: api/modern/scale-fitting.md
           - Sampled rule audits: api/modern/rule-audits.md
           - Named model outputs: api/modern/composition.md
