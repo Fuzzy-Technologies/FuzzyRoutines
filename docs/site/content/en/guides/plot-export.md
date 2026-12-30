@@ -14,8 +14,9 @@ python -m pip install 'fuzzyroutines[plot]==2.2.339'
 ```
 
 Export a scale to SVG with an explicit dimensionless axis label. The temporary
-directory makes the example safe to run again. A separate export demonstrates
-how to inspect a failed sample.
+directory makes the example safe to run again. `CreateUniversalFuzzyScale()`
+supplies the built-in historical preset. A separate export demonstrates how
+to inspect a failed sample.
 
 ```python
 from pathlib import Path
@@ -48,6 +49,12 @@ with TemporaryDirectory() as temporaryDirectory:
 
     assert isinstance(sampleFailure.__cause__, ValueError) and not failedFigure.exists()
 ```
+
+[![Five historical membership curves span the normalized coordinate from 0 to 1, each on a grade axis from 0 to 1.](../assets/figures/plot-export-scale.svg)](../assets/figures/plot-export-scale.svg)
+
+The scale export writes `membership.svg`. The missing-grade call raises
+`PlotSamplingError` with the original `ValueError` and leaves `missing.svg`
+absent. The error is the result of that call.
 
 - Supply a finite `displayWindow=(left, right)` for an unbounded universe.
   A window controls what you see. Support and integration bounds retain their
@@ -113,6 +120,12 @@ with TemporaryDirectory() as temporaryDirectory:
     assert "No match" in svg and "Cool: sampled [0.0, 40.0], 5 samples" in svg
 ```
 
+[![At 20 °C both curves and both bars show grade 0.5. The dashed alpha line includes the tie, and the observation label reads No match.](../assets/figures/plot-export-observation.svg)](../assets/figures/plot-export-observation.svg)
+
+The vertical line marks the observation at 20 °C, while the horizontal line
+marks the threshold on the grade axis. The side panel shows the exact two
+grades even though the selection policy abstains.
+
 ## Plot rule contributions {#rule-contributions}
 
 `ExportRulePlot` evaluates a scalar Mamdani or Sugeno model for one observation.
@@ -166,7 +179,20 @@ with TemporaryDirectory() as temporaryDirectory:
     )
     svg = figure.read_text(encoding="utf-8")
     assert "adjust (Adjust)" in svg and "reserve (Reserve)" in svg and 'id="centroid"' in svg
+    mobileFigure = ExportRulePlot(
+        model, inputs, Path(temporaryDirectory) / "rules-mobile.svg",
+        integrationDomain=domain, ruleIds=("adjust", "reserve"), mobile=True,
+    )
+    assert 'id="centroid"' in mobileFigure.read_text(encoding="utf-8")
 ```
+
+[![The wide rule export shows Adjust clipped at 0.5, Reserve at zero and the aggregate centroid at response 0.5.](../assets/figures/plot-export-rules.svg)](../assets/figures/plot-export-rules.svg)
+
+[![Narrow rule export with stacked panels, readable rule IDs, the same firing levels and the same centroid at 0.5.](../assets/figures/plot-export-rules-mobile.svg)](../assets/figures/plot-export-rules-mobile.svg)
+
+`mobile=True` narrows the layout and wraps the headers. Both exports retain
+the same grades, response coordinates, rule IDs and centroid. Open either
+image at its original size for the editable SVG labels.
 
 Without `integrationDomain` the Mamdani diagram contains the aggregate.
 The `displayWindow` controls visible coordinates. When no rule fires, the
@@ -211,9 +237,37 @@ with TemporaryDirectory() as temporaryDirectory:
     assert heatmap.read_bytes().startswith(b"\x89PNG")
 ```
 
+[![Response curve with Signal in mV increasing along the horizontal axis, Load fixed at 0.25 N and the sample at Signal zero marked as undefined.](../assets/figures/plot-export-curve.svg)](../assets/figures/plot-export-curve.svg)
+
+[![Response heatmap with Signal in mV on the horizontal axis and Load in N on the vertical axis. The zero-Signal column is masked, and the brightest cell is at Signal 1 and Load 1.](../assets/figures/plot-export-heatmap.png)](../assets/figures/plot-export-heatmap.png)
+
+The SVG curve has 21 display coordinates. For the valid point at 0.5 mV it
+shows 0.4375 mA. The PNG heatmap evaluates 21 Signal values by 11 Load values.
+Its colorbar gives the response in mA, with 1 mA at the upper-right corner.
+Signal zero fires no rule at any load, so the first heatmap column is masked.
+
 For Mamdani response plots, supply an explicit `integrationDomain` for
 centroid evaluation. Each plot states its grid, fixed inputs and masked
 sample counts. Gaps and categorical cells identify invalid, undefined or
 numerically failed samples. A plot with no valid samples shows the masks.
 The limit is 10,000 model calls and can be lowered with `maxEvaluations`.
 Sampling does not establish monotonicity or global coverage.
+
+## Keep an exported file {#keep-an-exported-file}
+
+Install `fuzzyroutines[config,plot]` for the JSON project fixture and the
+Matplotlib and Pillow exporters. Run from the repository root. This command
+evaluates the `centroid` model at `risk=0.25` and writes a narrow SVG with the
+project's normalized output coordinate on the horizontal axis and membership
+grade on the vertical axis. The setup comes from the [checked-in project fixture](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/5328762e335aab3ba32a47aa2922223a2a9731f7/docs/schemas/config-v1/fixtures/valid-project.json).
+
+```bash
+python -m pip install 'fuzzyroutines[config,plot]==2.2.339'
+mkdir -p plot-output
+python -m fuzzyroutines plot --project docs/schemas/config-v1/fixtures/valid-project.json \
+  --model centroid --rules --input risk=0.25 --mobile --output plot-output/mamdani-trace.svg
+```
+
+`plot-output/mamdani-trace.svg` remains after the command exits. A second run
+refuses an existing file by default. Append `--overwrite` to replace it after
+the new export succeeds.

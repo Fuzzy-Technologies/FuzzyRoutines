@@ -141,6 +141,7 @@ jobs:
           "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/generate_guide_figures.py" \
             --output-directory "$GITHUB_WORKSPACE/docs/site/content/en/assets/figures" --check \
             > "$GITHUB_WORKSPACE/_build/documentation-gates/figures.json"
+          "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/generate_plot_export_examples.py" --check
           "$GITHUB_WORKSPACE/$environmentPython" -I "$GITHUB_WORKSPACE/tools/generate_encoding_figure.py" \
             --output-directory "$GITHUB_WORKSPACE/docs/site/content/en/assets/figures" --check \
             > "$GITHUB_WORKSPACE/_build/documentation-gates/encoding-figure.json"

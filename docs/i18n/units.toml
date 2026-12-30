@@ -8687,27 +8687,27 @@ reviewedAt = "2026-12-28T11:45:14Z"
 id = "page:guides.plot-export"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/plot-export.md"
-sourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
+sourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/guides/plot-export.md"
-sourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
+sourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
-reviewedTranslationHash = "sha256:787e5aa96af1a6b5c3b6aa631d514d59f2337f48360db93901160eb400319476"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.339 publication review)"
-reviewedAt = "2026-12-29T21:37:53Z"
+reviewedSourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
+reviewedTranslationHash = "sha256:02709b90e8b8a86c025d15e68f133152605594eba0310e6f433e19bb0310288c"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:11:51.674913Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:d77056ba69a1ff7a72fbc436b41ac2424bfdd2ff282e8692422491383370ae50"
-reviewedTranslationHash = "sha256:787e5aa96af1a6b5c3b6aa631d514d59f2337f48360db93901160eb400319476"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.339 publication review)"
-reviewedAt = "2026-12-29T21:37:53Z"
+reviewedSourceHash = "sha256:5fed6f513fa69a100d6c794da2b937de347b2dcf4c5ca722f1ed93a3ecc63425"
+reviewedTranslationHash = "sha256:02709b90e8b8a86c025d15e68f133152605594eba0310e6f433e19bb0310288c"
+reviewer = "AIna-Dev (AI, delegated mathematical review for #568)"
+reviewedAt = "2026-12-30T00:14:41.194817Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.plotting.ExportMembershipPlot"
