@@ -8609,27 +8609,27 @@ reviewedAt = "2026-12-30T00:56:49Z"
 id = "symbol:fuzzyroutines.fis_writer.WriteFis"
 kind = "symbol"
 sourcePath = "fuzzyroutines/fis_writer.py"
-sourceHash = "sha256:3f4544b0166dbbc345708b1210e64b4150aa1584fdcd08534e421265182953a2"
+sourceHash = "sha256:5b00416ddbcf1d2504fdec801dbd07cd47c161923ae134d38de167bf5cafa1b0"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/i18n/symbols/ru/fuzzyroutines.fis_writer.WriteFis.md"
-sourceHash = "sha256:3f4544b0166dbbc345708b1210e64b4150aa1584fdcd08534e421265182953a2"
+sourceHash = "sha256:5b00416ddbcf1d2504fdec801dbd07cd47c161923ae134d38de167bf5cafa1b0"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:3f4544b0166dbbc345708b1210e64b4150aa1584fdcd08534e421265182953a2"
-reviewedTranslationHash = "sha256:4325b31ff29cc3bca8cb332968eeba17d73dbef2f10595a27fb93b467ed7e362"
+reviewedSourceHash = "sha256:5b00416ddbcf1d2504fdec801dbd07cd47c161923ae134d38de167bf5cafa1b0"
+reviewedTranslationHash = "sha256:24b4693ddf1992fcdd64b918d1e76edf42cf9baf6f5d88a262b558e58bb3383c"
 reviewer = "AIna-Dev (AI, delegated independent editorial review for #548)"
-reviewedAt = "2026-12-30T00:57:33Z"
+reviewedAt = "2026-12-30T01:07:01Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:3f4544b0166dbbc345708b1210e64b4150aa1584fdcd08534e421265182953a2"
-reviewedTranslationHash = "sha256:4325b31ff29cc3bca8cb332968eeba17d73dbef2f10595a27fb93b467ed7e362"
+reviewedSourceHash = "sha256:5b00416ddbcf1d2504fdec801dbd07cd47c161923ae134d38de167bf5cafa1b0"
+reviewedTranslationHash = "sha256:24b4693ddf1992fcdd64b918d1e76edf42cf9baf6f5d88a262b558e58bb3383c"
 reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
-reviewedAt = "2026-12-30T00:56:49Z"
+reviewedAt = "2026-12-30T01:08:16Z"
 
 [[units]]
 id = "module:fuzzyroutines.configuration"
