@@ -89,6 +89,8 @@ nav:
           - Rule inference: api/modern/inference.md
           - Quantile scale fitting: api/modern/scale-fitting.md
           - Sampled rule audits: api/modern/rule-audits.md
+          - Bounds on combined grades: api/modern/grade-bounds.md
+          - Factor coverage: api/modern/factor-evidence.md
           - Named model outputs: api/modern/composition.md
           - Readable rules: api/modern/rule-grammar.md
           - Affine input mapping: api/modern/input-mapping.md
