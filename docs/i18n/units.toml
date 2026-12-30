@@ -5777,27 +5777,27 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:db4ff4aca84e1a272a5beada97e77c99c4b97bf2dbcb54ab82fe20eb5c3e355f"
+sourceHash = "sha256:6c769327b21627ab02b3bca90e52b89789861a23b9f2a37d2e9882f229b34d9b"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:db4ff4aca84e1a272a5beada97e77c99c4b97bf2dbcb54ab82fe20eb5c3e355f"
+sourceHash = "sha256:6c769327b21627ab02b3bca90e52b89789861a23b9f2a37d2e9882f229b34d9b"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:db4ff4aca84e1a272a5beada97e77c99c4b97bf2dbcb54ab82fe20eb5c3e355f"
-reviewedTranslationHash = "sha256:dcab5cbf0c3337c065afc3317eee2ddd2ed963f893129ef5eb95a2d64f07ada7"
-reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
-reviewedAt = "2026-12-30T00:46:59.308734Z"
+reviewedSourceHash = "sha256:6c769327b21627ab02b3bca90e52b89789861a23b9f2a37d2e9882f229b34d9b"
+reviewedTranslationHash = "sha256:a93ddad69b55fc808bb4899c6e7972cb6aba28f1064f3f52ec18b8e4956c8b80"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #547)"
+reviewedAt = "2026-12-30T00:50:33Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:db4ff4aca84e1a272a5beada97e77c99c4b97bf2dbcb54ab82fe20eb5c3e355f"
-reviewedTranslationHash = "sha256:dcab5cbf0c3337c065afc3317eee2ddd2ed963f893129ef5eb95a2d64f07ada7"
-reviewer = "AIna-Dev (AI, delegated independent mathematical review for #425)"
-reviewedAt = "2026-12-30T00:46:12Z"
+reviewedSourceHash = "sha256:6c769327b21627ab02b3bca90e52b89789861a23b9f2a37d2e9882f229b34d9b"
+reviewedTranslationHash = "sha256:a93ddad69b55fc808bb4899c6e7972cb6aba28f1064f3f52ec18b8e4956c8b80"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:53:14Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -8370,6 +8370,162 @@ reviewedSourceHash = "sha256:e046d8f41d879a4b17b74b579cab7ce909aea9065d60ac69a31
 reviewedTranslationHash = "sha256:079b06f156841d2e8582ba32ee2ba75a296f2de55a5988467027530e5b569320"
 reviewer = "AIna-Dev (AI, delegated independent mathematical review for #425)"
 reviewedAt = "2026-12-30T00:46:12Z"
+
+[[units]]
+id = "module:fuzzyroutines.mamdani_fis"
+kind = "module"
+sourcePath = "fuzzyroutines/mamdani_fis.py"
+sourceHash = "sha256:32f26b28ee2ab529a8c7005922f6ba23614e9bdf2d520b41809c31d84f77bbd8"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.mamdani_fis.md"
+sourceHash = "sha256:32f26b28ee2ab529a8c7005922f6ba23614e9bdf2d520b41809c31d84f77bbd8"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:32f26b28ee2ab529a8c7005922f6ba23614e9bdf2d520b41809c31d84f77bbd8"
+reviewedTranslationHash = "sha256:ea5b588e7c69041a83bbcc171428bd762ae820a0a7a2222a3fc922d41d750f93"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #547)"
+reviewedAt = "2026-12-30T00:50:33Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:32f26b28ee2ab529a8c7005922f6ba23614e9bdf2d520b41809c31d84f77bbd8"
+reviewedTranslationHash = "sha256:ea5b588e7c69041a83bbcc171428bd762ae820a0a7a2222a3fc922d41d750f93"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:53:14Z"
+
+[[units]]
+id = "page:api.modern.mamdani-fis"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/mamdani-fis.md"
+sourceHash = "sha256:8ee2561f65009f7ff2251c01d13cc74fd93f1d92e5b456acf42059e8815e8082"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/site/content/ru/api/modern/mamdani-fis.md"
+sourceHash = "sha256:8ee2561f65009f7ff2251c01d13cc74fd93f1d92e5b456acf42059e8815e8082"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:8ee2561f65009f7ff2251c01d13cc74fd93f1d92e5b456acf42059e8815e8082"
+reviewedTranslationHash = "sha256:b8ee2595db70aa28fa6847993a4ffa1dd796e5f0a4f6f175b4f1cffc8eec5a74"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #547)"
+reviewedAt = "2026-12-30T00:50:33Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:8ee2561f65009f7ff2251c01d13cc74fd93f1d92e5b456acf42059e8815e8082"
+reviewedTranslationHash = "sha256:b8ee2595db70aa28fa6847993a4ffa1dd796e5f0a4f6f175b4f1cffc8eec5a74"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:53:14Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.mamdani_fis.BuildMamdaniFis"
+kind = "symbol"
+sourcePath = "fuzzyroutines/mamdani_fis.py"
+sourceHash = "sha256:2f2bb3e3b163c409342f941e5c02edb43c0221c6e5e23fcab5ce2b666a6d24da"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.mamdani_fis.BuildMamdaniFis.md"
+sourceHash = "sha256:2f2bb3e3b163c409342f941e5c02edb43c0221c6e5e23fcab5ce2b666a6d24da"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2f2bb3e3b163c409342f941e5c02edb43c0221c6e5e23fcab5ce2b666a6d24da"
+reviewedTranslationHash = "sha256:50c6aa118af9d784154654cef6b9ecfdc52c638917a0a7f33f9f46b57305e22c"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #547)"
+reviewedAt = "2026-12-30T00:50:47Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:2f2bb3e3b163c409342f941e5c02edb43c0221c6e5e23fcab5ce2b666a6d24da"
+reviewedTranslationHash = "sha256:50c6aa118af9d784154654cef6b9ecfdc52c638917a0a7f33f9f46b57305e22c"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:53:14Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.mamdani_fis.LoadMamdaniFis"
+kind = "symbol"
+sourcePath = "fuzzyroutines/mamdani_fis.py"
+sourceHash = "sha256:19b739211974306d1660acac13d13dc9ecb3657173eb24299b02221cf36d0daa"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.mamdani_fis.LoadMamdaniFis.md"
+sourceHash = "sha256:19b739211974306d1660acac13d13dc9ecb3657173eb24299b02221cf36d0daa"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:19b739211974306d1660acac13d13dc9ecb3657173eb24299b02221cf36d0daa"
+reviewedTranslationHash = "sha256:e2a88aa2c30e9e7950f4c6fd4fc0922005247f7b6dbed84b529664b444d28f87"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #547)"
+reviewedAt = "2026-12-30T00:50:33Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:19b739211974306d1660acac13d13dc9ecb3657173eb24299b02221cf36d0daa"
+reviewedTranslationHash = "sha256:e2a88aa2c30e9e7950f4c6fd4fc0922005247f7b6dbed84b529664b444d28f87"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:53:14Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.mamdani_fis.MamdaniFisImport"
+kind = "symbol"
+sourcePath = "fuzzyroutines/mamdani_fis.py"
+sourceHash = "sha256:a217b1921359e7ee5fb13e77c6c0a2b954d6c70e129f15975c6b4524e751e560"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.mamdani_fis.MamdaniFisImport.md"
+sourceHash = "sha256:a217b1921359e7ee5fb13e77c6c0a2b954d6c70e129f15975c6b4524e751e560"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a217b1921359e7ee5fb13e77c6c0a2b954d6c70e129f15975c6b4524e751e560"
+reviewedTranslationHash = "sha256:18f972679edcc3432dde2e8266aa0b5a1f129419fc82dffef917a1fd09227cec"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #547)"
+reviewedAt = "2026-12-30T00:50:33Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:a217b1921359e7ee5fb13e77c6c0a2b954d6c70e129f15975c6b4524e751e560"
+reviewedTranslationHash = "sha256:18f972679edcc3432dde2e8266aa0b5a1f129419fc82dffef917a1fd09227cec"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:53:14Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.mamdani_fis.MamdaniFisImport.Evaluate"
+kind = "symbol"
+sourcePath = "fuzzyroutines/mamdani_fis.py"
+sourceHash = "sha256:2b7646093955f98b3e1b12d1993d47747cf38ff3e74880ffc1a6e6b5a460dff6"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.mamdani_fis.MamdaniFisImport.Evaluate.md"
+sourceHash = "sha256:2b7646093955f98b3e1b12d1993d47747cf38ff3e74880ffc1a6e6b5a460dff6"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:2b7646093955f98b3e1b12d1993d47747cf38ff3e74880ffc1a6e6b5a460dff6"
+reviewedTranslationHash = "sha256:fb00715d3123aa2ddb500209c8a61160ee9723ac0082143ec9e46a505c291803"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #547)"
+reviewedAt = "2026-12-30T00:50:47Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:2b7646093955f98b3e1b12d1993d47747cf38ff3e74880ffc1a6e6b5a460dff6"
+reviewedTranslationHash = "sha256:fb00715d3123aa2ddb500209c8a61160ee9723ac0082143ec9e46a505c291803"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:53:14Z"
 
 [[units]]
 id = "module:fuzzyroutines.configuration"
