@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 - Preserves [ADR-0017](0017-scalar-fuzzy-rule-inference.md) and
   [ADR-0023](0023-explicit-sugeno-rule-batches.md)
 
-## Decision
+## Original decision
 
 Keep Mamdani inference scalar. Defer a bounded Mamdani batch implementation
 until a separate experiment establishes parity and an end-to-end benefit.
@@ -32,9 +32,17 @@ Publish error and resource bounds for adaptive scratch and retained
 evidence. Compare against identical rows and the same scalar integration
 policy.
 
+## Updated decision for ordered rows
+
+The [measured comparison](../performance/mamdani-batch-results.md) permits
+ordered chunks that delegate each row to the scalar evaluator. This lifts
+the interface deferral for bounded streaming only. Keep adaptive
+integration and failure semantics. The throughput criterion failed in 14 of
+16 eligible comparisons. The separate clipped profile covers only one model.
+
 ## Краткий вывод
 
 Вывод Мамдани остаётся скалярным. Замеры Сугено дают контрольную точку для
 [#494](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/494).
-Для решения о пакетной обработке Мамдани нужны отдельная проверка
-адаптивного интегрирования и замер затрат на память и трассировку.
+Замеры допускают обработку порциями с тем же адаптивным интегрированием.
+Общего ускорения не обнаружено.

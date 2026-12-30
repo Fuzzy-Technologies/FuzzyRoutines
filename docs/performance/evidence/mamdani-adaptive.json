@@ -1,0 +1,1116 @@
+{
+  "environment": {
+    "gitCommit": "5e376008d7138db4eb8707eaf5c0299b52b9d7f5",
+    "dirty": false,
+    "installCommand": "python -m pip install ./fuzzyroutines-2.2.dev0-py3-none-any.whl",
+    "version": "2.2.dev0",
+    "scalarSha256": {
+      "inference.py": "0ed19f7dda9d5334697b38ebbef2bdbe2d8ad650884f4ea2f254a60566f0d2b7",
+      "defuzzification.py": "ff2a1c4a2538593a6c71cbdd2bc32830a9ff70a3811656cd75a9b57ac072b23f",
+      "operators.py": "0e7b88507d122d827815f8c3c6a896f3c5a18c95fd4cab31e301d14d15bd76e5",
+      "numeric.py": "bb905f1c15e3192aae6d568b57e0b309f236cbb7d7a721f35b0d99bdf81fb0c7",
+      "fuzzysets.py": "bf86cb4722128328d78e5f12b30d893e6fbc81aad22b40f0f8eb70b046c7f882",
+      "membership.py": "c8d0c28bb785e858a459016bff5e728763877c75b90949ecda6ec0d8f005553c"
+    },
+    "dependencies": {"setuptools": "84.0.0", "fuzzyroutines": "2.2.dev0", "packaging": "26.3", "pip": "26.3.1"},
+    "python": "3.14.11 (main, Dec 11 2026, 14:43:08) [Clang 23.1.3 ]",
+    "implementation": "CPython",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 9,
+    "physicalMemoryBytes": 10451402752,
+    "affinity": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    "cgroup": {},
+    "variables": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": null, "PYTHONHASHSEED": null},
+    "measuredTree": "44c87a463a3147c03950810b84a6e33d0a3900ca"
+  },
+  "protocol": {
+    "seed": 565,
+    "input": [
+      ["sample-2", [["x", 0.0], ["y", 0.5]]],
+      ["sample-16", [["x", 0.75], ["y", 0.25]]],
+      ["sample-0", [["x", 0.0], ["y", 0.0]]],
+      ["sample-7", [["x", 0.25], ["y", 0.5]]],
+      ["sample-17", [["x", 0.75], ["y", 0.5]]],
+      ["sample-19", [["x", 0.75], ["y", 1.0]]],
+      ["sample-1", [["x", 0.0], ["y", 0.25]]],
+      ["sample-21", [["x", 1.0], ["y", 0.25]]],
+      ["sample-6", [["x", 0.25], ["y", 0.25]]],
+      ["sample-5", [["x", 0.25], ["y", 0.0]]],
+      ["sample-8", [["x", 0.25], ["y", 0.75]]],
+      ["sample-11", [["x", 0.5], ["y", 0.25]]],
+      ["sample-14", [["x", 0.5], ["y", 1.0]]],
+      ["sample-9", [["x", 0.25], ["y", 1.0]]],
+      ["sample-23", [["x", 1.0], ["y", 0.75]]],
+      ["sample-18", [["x", 0.75], ["y", 0.75]]],
+      ["sample-3", [["x", 0.0], ["y", 0.75]]],
+      ["sample-4", [["x", 0.0], ["y", 1.0]]],
+      ["sample-22", [["x", 1.0], ["y", 0.5]]]
+    ],
+    "ruleCounts": [4, 16],
+    "sizes": [1, 16, 19],
+    "chunks": [1, 8],
+    "operators": "minimum conjunction and activation, maximum aggregation",
+    "domain": [-1, 1],
+    "adaptiveSimpson": {"absoluteTolerance": 1e-12, "relativeTolerance": 1e-10, "maximumDepth": 20},
+    "clock": "perf_counter_ns",
+    "warmups": 1,
+    "repeats": 7,
+    "order": "rotate scalar, chunk1, chunk8 each round",
+    "reference": "MamdaniModel.Evaluate, identical values and selected numeric trace projections, zero tolerance",
+    "stages": "Separate diagnostics. Set-only evaluation includes native traces. Materialization includes retained row and optional projection. Do not sum.",
+    "memory": "tracemalloc peak, retained live allocations after collection, scratch estimated as peak minus retained. No native arrays."
+  },
+  "corpus": {
+    "shoulders": {
+      "domain": [-1, 1],
+      "policy": {"absoluteTolerance": 1e-12, "relativeTolerance": 1e-10, "maximumDepth": 20},
+      "reference": [
+        {
+          "rowId": "right",
+          "value": 0.6666666666666666,
+          "failure": null,
+          "message": null,
+          "trace": {
+            "terms": [["x", "0", 1, 0], ["x", "1", 1, 1.0], ["y", "0", 1, 0], ["y", "1", 1, 1.0]],
+            "firings": [["r00", "left", 0, 1.0, 0.0], ["r01", "middle", 0, 1.0, 0.0], ["r10", "middle", 0, 1.0, 0.0], ["r11", "right", 1.0, 1.0, 1.0]]
+          }
+        },
+        {"rowId": "outside", "value": null, "failure": "InvalidDomainError", "message": "coordinate must belong to the fuzzy set universe", "trace": null},
+        {"rowId": "tie", "value": 0.0, "failure": null, "message": null, "trace": null},
+        {"rowId": "infinite", "value": null, "failure": "InvalidParameterError", "message": "x must be a finite real number", "trace": null},
+        {"rowId": "missing", "value": null, "failure": "InvalidParameterError", "message": "inputs must contain exactly the declared variable names", "trace": null},
+        {"rowId": "boolean", "value": null, "failure": "InvalidParameterTypeError", "message": "x must be a real number", "trace": null},
+        {
+          "rowId": "left",
+          "value": -0.6666666666666666,
+          "failure": null,
+          "message": null,
+          "trace": {
+            "terms": [["x", "0", 0, 1.0], ["x", "1", 0, 0], ["y", "0", 0, 1.0], ["y", "1", 0, 0]],
+            "firings": [["r00", "left", 1.0, 1.0, 1.0], ["r01", "middle", 0, 1.0, 0.0], ["r10", "middle", 0, 1.0, 0.0], ["r11", "right", 0, 1.0, 0.0]]
+          }
+        }
+      ],
+      "checks": {
+        "1": {
+          "rows": 7,
+          "numeric": 3,
+          "worstCentroid": {"id": "right", "inputs": {"x": 1, "y": 1}, "scalar": 0.6666666666666666, "candidate": 0.6666666666666666, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "right", "variable": "x", "term": "0", "inputs": {"x": 1, "y": 1}, "scalar": 0, "candidate": 0, "error": 0},
+          "failureIds": ["outside", "infinite", "missing", "boolean"],
+          "traceIds": ["right", "left"]
+        },
+        "8": {
+          "rows": 7,
+          "numeric": 3,
+          "worstCentroid": {"id": "right", "inputs": {"x": 1, "y": 1}, "scalar": 0.6666666666666666, "candidate": 0.6666666666666666, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "right", "variable": "x", "term": "0", "inputs": {"x": 1, "y": 1}, "scalar": 0, "candidate": 0, "error": 0},
+          "failureIds": ["outside", "infinite", "missing", "boolean"],
+          "traceIds": ["right", "left"]
+        }
+      }
+    },
+    "narrow-overlap": {
+      "domain": [-1, 1],
+      "policy": {"absoluteTolerance": 1e-12, "relativeTolerance": 1e-10, "maximumDepth": 20},
+      "reference": [
+        {
+          "rowId": "tie",
+          "value": 0.0,
+          "failure": null,
+          "message": null,
+          "trace": {"terms": [["x", "0", 0.5, 0.5], ["x", "1", 0.5, 0.5], ["y", "0", 0.5, 0.5], ["y", "1", 0.5, 0.5]], "firings": [["r00", "left", 0.5, 1.0, 0.5], ["r11", "right", 0.5, 1.0, 0.5]]}
+        },
+        {"rowId": "left", "value": -0.4986979166666667, "failure": null, "message": null, "trace": null},
+        {
+          "rowId": "right",
+          "value": 0.4986979166666667,
+          "failure": null,
+          "message": null,
+          "trace": {"terms": [["x", "0", 1, 0], ["x", "1", 1, 1.0], ["y", "0", 1, 0], ["y", "1", 1, 1.0]], "firings": [["r00", "left", 0, 1.0, 0.0], ["r11", "right", 1.0, 1.0, 1.0]]}
+        }
+      ],
+      "checks": {
+        "1": {
+          "rows": 3,
+          "numeric": 3,
+          "worstCentroid": {"id": "tie", "inputs": {"x": 0.5, "y": 0.5}, "scalar": 0.0, "candidate": 0.0, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 4,
+          "worstInputGrade": {"id": "tie", "variable": "x", "term": "0", "inputs": {"x": 0.5, "y": 0.5}, "scalar": 0.5, "candidate": 0.5, "error": 0},
+          "failureIds": [],
+          "traceIds": ["tie", "right"]
+        },
+        "8": {
+          "rows": 3,
+          "numeric": 3,
+          "worstCentroid": {"id": "tie", "inputs": {"x": 0.5, "y": 0.5}, "scalar": 0.0, "candidate": 0.0, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 4,
+          "worstInputGrade": {"id": "tie", "variable": "x", "term": "0", "inputs": {"x": 0.5, "y": 0.5}, "scalar": 0.5, "candidate": 0.5, "error": 0},
+          "failureIds": [],
+          "traceIds": ["tie", "right"]
+        }
+      }
+    },
+    "empty-support": {
+      "domain": [0, 1],
+      "policy": {"absoluteTolerance": 1e-12, "relativeTolerance": 1e-10, "maximumDepth": 20},
+      "reference": [
+        {"rowId": "right", "value": null, "failure": "UndefinedResultError", "message": "inference is undefined because no rule fires", "trace": null},
+        {
+          "rowId": "left",
+          "value": 0.8333333333333334,
+          "failure": null,
+          "message": null,
+          "trace": {"terms": [["x", "0", 0, 1.0], ["x", "1", 0, 0], ["y", "0", 0, 1.0], ["y", "1", 0, 0]], "firings": [["r00", "left", 1.0, 1.0, 1.0]]}
+        }
+      ],
+      "checks": {
+        "1": {
+          "rows": 2,
+          "numeric": 1,
+          "worstCentroid": {"id": "left", "inputs": {"x": 0, "y": 0}, "scalar": 0.8333333333333334, "candidate": 0.8333333333333334, "error": 0.0},
+          "inputGrades": 4,
+          "firings": 1,
+          "worstInputGrade": {"id": "left", "variable": "x", "term": "0", "inputs": {"x": 0, "y": 0}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": ["right"],
+          "traceIds": ["left"]
+        },
+        "8": {
+          "rows": 2,
+          "numeric": 1,
+          "worstCentroid": {"id": "left", "inputs": {"x": 0, "y": 0}, "scalar": 0.8333333333333334, "candidate": 0.8333333333333334, "error": 0.0},
+          "inputGrades": 4,
+          "firings": 1,
+          "worstInputGrade": {"id": "left", "variable": "x", "term": "0", "inputs": {"x": 0, "y": 0}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": ["right"],
+          "traceIds": ["left"]
+        }
+      }
+    },
+    "zero-area": {
+      "domain": [0, 1],
+      "policy": {"absoluteTolerance": 1e-12, "relativeTolerance": 1e-10, "maximumDepth": 20},
+      "reference": [
+        {"rowId": "left", "value": null, "failure": "UndefinedResultError", "message": "centroid is undefined for zero membership area", "trace": null},
+        {
+          "rowId": "right",
+          "value": 0.6666666666666666,
+          "failure": null,
+          "message": null,
+          "trace": {
+            "terms": [["x", "0", 1, 0], ["x", "1", 1, 1.0], ["y", "0", 1, 0], ["y", "1", 1, 1.0]],
+            "firings": [["r00", "left", 0, 1.0, 0.0], ["r01", "middle", 0, 1.0, 0.0], ["r10", "middle", 0, 1.0, 0.0], ["r11", "right", 1.0, 1.0, 1.0]]
+          }
+        }
+      ],
+      "checks": {
+        "1": {
+          "rows": 2,
+          "numeric": 1,
+          "worstCentroid": {"id": "right", "inputs": {"x": 1, "y": 1}, "scalar": 0.6666666666666666, "candidate": 0.6666666666666666, "error": 0.0},
+          "inputGrades": 4,
+          "firings": 4,
+          "worstInputGrade": {"id": "right", "variable": "x", "term": "0", "inputs": {"x": 1, "y": 1}, "scalar": 0, "candidate": 0, "error": 0},
+          "failureIds": ["left"],
+          "traceIds": ["right"]
+        },
+        "8": {
+          "rows": 2,
+          "numeric": 1,
+          "worstCentroid": {"id": "right", "inputs": {"x": 1, "y": 1}, "scalar": 0.6666666666666666, "candidate": 0.6666666666666666, "error": 0.0},
+          "inputGrades": 4,
+          "firings": 4,
+          "worstInputGrade": {"id": "right", "variable": "x", "term": "0", "inputs": {"x": 1, "y": 1}, "scalar": 0, "candidate": 0, "error": 0},
+          "failureIds": ["left"],
+          "traceIds": ["right"]
+        }
+      }
+    },
+    "nonconvergence": {
+      "domain": [0, 1],
+      "policy": {"absoluteTolerance": 1e-12, "relativeTolerance": 1e-10, "maximumDepth": 0},
+      "reference": [{"rowId": "left", "value": null, "failure": "CentroidConvergenceError", "message": "centroid integration did not converge within maximumDepth=0", "trace": null}],
+      "checks": {
+        "1": {"rows": 1, "numeric": 0, "worstCentroid": null, "inputGrades": 0, "firings": 0, "worstInputGrade": null, "failureIds": ["left"], "traceIds": []},
+        "8": {"rows": 1, "numeric": 0, "worstCentroid": null, "inputGrades": 0, "firings": 0, "worstInputGrade": null, "failureIds": ["left"], "traceIds": []}
+      }
+    }
+  },
+  "startupNs": {
+    "emptyProcess": {"raw": [23621035, 15632457, 14534806, 23848958, 24933620, 29134929, 23208323], "min": 14534806, "median": 23621035, "max": 29134929, "iqr": 4970899.0},
+    "packageImport": {"raw": [79601359, 74174405, 76302306, 110042102, 79438444, 120881639, 86883753], "min": 74174405, "median": 79601359, "max": 120881639, "iqr": 20592552.5}
+  },
+  "preparationNs": {
+    "4": {
+      "coldConstruction": {"raw": [66771, 67842, 57797, 53200, 49274, 52930, 52780], "min": 49274, "median": 53200, "max": 67842, "iqr": 9429.0},
+      "warmCacheLookup": {"raw": [260, 191, 181, 170, 120, 130, 130], "min": 120, "median": 170, "max": 260, "iqr": 56.0}
+    },
+    "16": {
+      "coldConstruction": {"raw": [230567, 158959, 121453, 140031, 196446, 120351, 110266], "min": 110266, "median": 140031, "max": 230567, "iqr": 56800.5},
+      "warmCacheLookup": {"raw": [300, 290, 210, 170, 240, 200, 220], "min": 170, "median": 220, "max": 300, "iqr": 60.0}
+    }
+  },
+  "trials": [
+    {
+      "rules": 4,
+      "rows": 1,
+      "traceIds": [],
+      "speedup": {"scalar": 1.0, "chunk1": 0.8302015829139032, "chunk8": 0.8371959997910747},
+      "medianRowsPerSecond": {"scalar": 605.7125966414447, "chunk1": 502.86355652261807, "chunk8": 507.10016293128234},
+      "checks": {
+        "scalar": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk1": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk8": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [1882211, 1648119, 1614139, 1731475, 1398975, 1650948, 1706077], "min": 1398975, "median": 1650948, "max": 1882211, "iqr": 87647.0},
+        "chunk1": {"raw": [1988611, 1219274, 2179979, 2689896, 1624774, 1527297, 2270376], "min": 1219274, "median": 1988611, "max": 2689896, "iqr": 649142.0},
+        "chunk8": {"raw": [2163675, 1782892, 2174882, 1971997, 1218914, 5527089, 1537062], "min": 1218914, "median": 1971997, "max": 5527089, "iqr": 509301.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [420, 221, 271, 260, 280, 240, 251], "min": 221, "median": 260, "max": 420, "iqr": 30.0},
+        "aggregation": {"raw": [96225, 99770, 115954, 433112, 257117, 109805, 199250], "min": 96225, "median": 115954, "max": 433112, "iqr": 123396.0},
+        "quadrature": {"raw": [1602290, 1855982, 1867419, 1288909, 2103074, 1398384, 1382189], "min": 1288909, "median": 1602290, "max": 2103074, "iqr": 471414.0},
+        "materialization": {"raw": [3406, 4046, 2825, 2263, 3525, 2203, 1863], "min": 1863, "median": 2825, "max": 4046, "iqr": 1232.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [20633, 20633, 20633, 20633, 20633, 20633, 20633], "min": 20633, "median": 20633, "max": 20633, "iqr": 0.0},
+          "retained": {"raw": [216, 216, 216, 216, 216, 216, 216], "min": 216, "median": 216, "max": 216, "iqr": 0.0},
+          "scratch": {"raw": [20417, 20417, 20417, 20417, 20417, 20417, 20417], "min": 20417, "median": 20417, "max": 20417, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [20809, 20809, 20809, 20809, 20809, 20809, 20809], "min": 20809, "median": 20809, "max": 20809, "iqr": 0.0},
+          "retained": {"raw": [216, 216, 216, 216, 216, 216, 216], "min": 216, "median": 216, "max": 216, "iqr": 0.0},
+          "scratch": {"raw": [20593, 20593, 20593, 20593, 20593, 20593, 20593], "min": 20593, "median": 20593, "max": 20593, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [20809, 20809, 20809, 20809, 20809, 20809, 20809], "min": 20809, "median": 20809, "max": 20809, "iqr": 0.0},
+          "retained": {"raw": [216, 216, 216, 216, 216, 216, 216], "min": 216, "median": 216, "max": 216, "iqr": 0.0},
+          "scratch": {"raw": [20593, 20593, 20593, 20593, 20593, 20593, 20593], "min": 20593, "median": 20593, "max": 20593, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 4,
+      "rows": 1,
+      "traceIds": ["sample-2"],
+      "speedup": {"scalar": 1.0, "chunk1": 1.133272154940351, "chunk8": 1.4187477475489656},
+      "medianRowsPerSecond": {"scalar": 259.2054213332283, "chunk1": 293.75028640652926, "chunk8": 367.7471076689982},
+      "checks": {
+        "scalar": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 4,
+          "firings": 4,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2"]
+        },
+        "chunk1": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 4,
+          "firings": 4,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2"]
+        },
+        "chunk8": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 4,
+          "firings": 4,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2"]
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [3813617, 1890204, 6774201, 3953778, 1882231, 4670206, 3857944], "min": 1882231, "median": 3857944, "max": 6774201, "iqr": 1460081.5},
+        "chunk1": {"raw": [3404252, 3167255, 4318206, 6220288, 2889476, 4624187, 1822441], "min": 1822441, "median": 3404252, "max": 6220288, "iqr": 1442831.0},
+        "chunk8": {"raw": [3108196, 3786987, 1913819, 4233549, 2384357, 1897475, 2719260], "min": 1897475, "median": 2719260, "max": 4233549, "iqr": 1298503.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [371, 330, 241, 290, 331, 390, 301], "min": 241, "median": 330, "max": 390, "iqr": 55.5},
+        "aggregation": {"raw": [185138, 220192, 184137, 180632, 174933, 197267, 181062], "min": 174933, "median": 184137, "max": 220192, "iqr": 10355.5},
+        "quadrature": {"raw": [2986714, 3097559, 2116834, 2400701, 4843336, 4177855, 3866667], "min": 2116834, "median": 3097559, "max": 4843336, "iqr": 1328553.5},
+        "materialization": {"raw": [22804, 23456, 19199, 21643, 21543, 28002, 24627], "min": 19199, "median": 22804, "max": 28002, "iqr": 2448.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [20633, 20633, 20633, 20633, 20633, 20633, 20633], "min": 20633, "median": 20633, "max": 20633, "iqr": 0.0},
+          "retained": {"raw": [1400, 1400, 1400, 1400, 1400, 1400, 1400], "min": 1400, "median": 1400, "max": 1400, "iqr": 0.0},
+          "scratch": {"raw": [19233, 19233, 19233, 19233, 19233, 19233, 19233], "min": 19233, "median": 19233, "max": 19233, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [20809, 20809, 20809, 20809, 20809, 20809, 20809], "min": 20809, "median": 20809, "max": 20809, "iqr": 0.0},
+          "retained": {"raw": [1400, 1400, 1400, 1400, 1400, 1400, 1400], "min": 1400, "median": 1400, "max": 1400, "iqr": 0.0},
+          "scratch": {"raw": [19409, 19409, 19409, 19409, 19409, 19409, 19409], "min": 19409, "median": 19409, "max": 19409, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [20809, 20809, 20809, 20809, 20809, 20809, 20809], "min": 20809, "median": 20809, "max": 20809, "iqr": 0.0},
+          "retained": {"raw": [1400, 1400, 1400, 1400, 1400, 1400, 1400], "min": 1400, "median": 1400, "max": 1400, "iqr": 0.0},
+          "scratch": {"raw": [19409, 19409, 19409, 19409, 19409, 19409, 19409], "min": 19409, "median": 19409, "max": 19409, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 4,
+      "rows": 16,
+      "traceIds": [],
+      "speedup": {"scalar": 1.0, "chunk1": 0.6918872251801147, "chunk8": 0.7064638611299712},
+      "medianRowsPerSecond": {"scalar": 172.5038966473954, "chunk1": 119.35324238412369, "chunk8": 121.86776888548445},
+      "checks": {
+        "scalar": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk1": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk8": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [175178649, 92751528, 64048520, 207464022, 90657250, 138078627, 79145795], "min": 64048520, "median": 92751528, "max": 207464022, "iqr": 71727115.5},
+        "chunk1": {"raw": [157400020, 96952957, 62628373, 163845805, 175283268, 77601002, 134055847], "min": 62628373, "median": 134055847, "max": 175283268, "iqr": 73345933.0},
+        "chunk8": {"raw": [153570190, 65449016, 65771491, 448263502, 199136186, 68437318, 131289841], "min": 65449016, "median": 131289841, "max": 448263502, "iqr": 109248783.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [60961, 1534087, 28362, 27770, 26288, 30315, 17946], "min": 17946, "median": 28362, "max": 1534087, "iqr": 18609.0},
+        "aggregation": {"raw": [4497363, 4690977, 3853325, 3501717, 3999698, 6961193, 3607355], "min": 3501717, "median": 3999698, "max": 6961193, "iqr": 863830.0},
+        "quadrature": {"raw": [146672365, 87572719, 61957849, 59536432, 69392744, 145091101, 67970993], "min": 59536432, "median": 69392744, "max": 146672365, "iqr": 51367489.0},
+        "materialization": {"raw": [164468, 2093269, 102647, 104308, 104661, 940311, 82935], "min": 82935, "median": 104661, "max": 2093269, "iqr": 448912.0}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [36649, 36649, 36649, 36649, 36649, 36649, 36649], "min": 36649, "median": 36649, "max": 36649, "iqr": 0.0},
+          "retained": {"raw": [1776, 1776, 1776, 1776, 1776, 1776, 1776], "min": 1776, "median": 1776, "max": 1776, "iqr": 0.0},
+          "scratch": {"raw": [34873, 34873, 34873, 34873, 34873, 34873, 34873], "min": 34873, "median": 34873, "max": 34873, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [36825, 36825, 36825, 36825, 36825, 36825, 36825], "min": 36825, "median": 36825, "max": 36825, "iqr": 0.0},
+          "retained": {"raw": [1776, 1776, 1776, 1776, 1776, 1776, 1776], "min": 1776, "median": 1776, "max": 1776, "iqr": 0.0},
+          "scratch": {"raw": [35049, 35049, 35049, 35049, 35049, 35049, 35049], "min": 35049, "median": 35049, "max": 35049, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [36881, 36881, 36881, 36881, 36881, 36881, 36881], "min": 36881, "median": 36881, "max": 36881, "iqr": 0.0},
+          "retained": {"raw": [1776, 1776, 1776, 1776, 1776, 1776, 1776], "min": 1776, "median": 1776, "max": 1776, "iqr": 0.0},
+          "scratch": {"raw": [35105, 35105, 35105, 35105, 35105, 35105, 35105], "min": 35105, "median": 35105, "max": 35105, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 4,
+      "rows": 16,
+      "traceIds": ["sample-18", "sample-2"],
+      "speedup": {"scalar": 1.0, "chunk1": 1.1660521331004146, "chunk8": 0.8999359435269947},
+      "medianRowsPerSecond": {"scalar": 180.49683015979295, "chunk1": 210.4687138256898, "chunk8": 162.43558515348496},
+      "checks": {
+        "scalar": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-18"]
+        },
+        "chunk1": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-18"]
+        },
+        "chunk8": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-18"]
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [70498606, 88644216, 83272415, 90829144, 210797818, 153915533, 85458478], "min": 70498606, "median": 88644216, "max": 210797818, "iqr": 38006892.0},
+        "chunk1": {"raw": [63791175, 76177968, 67271270, 82576677, 583559402, 76020800, 60961698], "min": 60961698, "median": 76020800, "max": 583559402, "iqr": 13846100.0},
+        "chunk8": {"raw": [67166541, 89137409, 78329818, 110019095, 105390712, 98500584, 141408701], "min": 67166541, "median": 98500584, "max": 141408701, "iqr": 23971290.0}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [24157, 25610, 23210, 20510, 23704, 19069, 24929], "min": 19069, "median": 23704, "max": 25610, "iqr": 2683.0},
+        "aggregation": {"raw": [3047385, 3013605, 3227888, 2918822, 3106965, 3860588, 2703317], "min": 2703317, "median": 3047385, "max": 3860588, "iqr": 201213.0},
+        "quadrature": {"raw": [57335153, 83423225, 62756587, 55438233, 59199621, 52498026, 58787925], "min": 52498026, "median": 58787925, "max": 83423225, "iqr": 4591411.0},
+        "materialization": {"raw": [135821, 122675, 108784, 106051, 200222, 116786, 114972], "min": 106051, "median": 116786, "max": 200222, "iqr": 17370.0}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [37833, 37833, 37833, 37833, 37833, 37833, 37833], "min": 37833, "median": 37833, "max": 37833, "iqr": 0.0},
+          "retained": {"raw": [4168, 4168, 4168, 4168, 4168, 4168, 4168], "min": 4168, "median": 4168, "max": 4168, "iqr": 0.0},
+          "scratch": {"raw": [33665, 33665, 33665, 33665, 33665, 33665, 33665], "min": 33665, "median": 33665, "max": 33665, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [38009, 38009, 38009, 38009, 38009, 38009, 38009], "min": 38009, "median": 38009, "max": 38009, "iqr": 0.0},
+          "retained": {"raw": [4168, 4168, 4168, 4168, 4168, 4168, 4168], "min": 4168, "median": 4168, "max": 4168, "iqr": 0.0},
+          "scratch": {"raw": [33841, 33841, 33841, 33841, 33841, 33841, 33841], "min": 33841, "median": 33841, "max": 33841, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [38065, 38065, 38065, 38065, 38065, 38065, 38065], "min": 38065, "median": 38065, "max": 38065, "iqr": 0.0},
+          "retained": {"raw": [4168, 4168, 4168, 4168, 4168, 4168, 4168], "min": 4168, "median": 4168, "max": 4168, "iqr": 0.0},
+          "scratch": {"raw": [33897, 33897, 33897, 33897, 33897, 33897, 33897], "min": 33897, "median": 33897, "max": 33897, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 4,
+      "rows": 19,
+      "traceIds": [],
+      "speedup": {"scalar": 1.0, "chunk1": 0.9720562255886971, "chunk8": 1.0416644128854373},
+      "medianRowsPerSecond": {"scalar": 218.03699571413858, "chunk1": 211.94421909258446, "chunk8": 227.12137912787279},
+      "checks": {
+        "scalar": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk1": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk8": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [87141175, 88110984, 65441968, 90489233, 101870992, 63366104, 82436554], "min": 63366104, "median": 87141175, "max": 101870992, "iqr": 15360847.5},
+        "chunk1": {"raw": [94017078, 74648514, 99351460, 86749911, 71769641, 89646229, 100435511], "min": 71769641, "median": 89646229, "max": 100435511, "iqr": 15985056.5},
+        "chunk8": {"raw": [82583280, 58610336, 101420315, 97854443, 68916047, 83655709, 84229953], "min": 58610336, "median": 83655709, "max": 101420315, "iqr": 15292534.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [141440, 520785, 153115, 32019, 31128, 35043, 31770], "min": 31128, "median": 35043, "max": 520785, "iqr": 115383.0},
+        "aggregation": {"raw": [10041784, 22108873, 3046872, 3566342, 4687826, 6512170, 4323274], "min": 3046872, "median": 4687826, "max": 22108873, "iqr": 4332169.0},
+        "quadrature": {"raw": [101938212, 238952346, 61843683, 66147845, 70204286, 116926541, 67900138], "min": 61843683, "median": 70204286, "max": 238952346, "iqr": 42408385.0},
+        "materialization": {"raw": [543729, 2576759, 93542, 116535, 120508, 136385, 234575], "min": 93542, "median": 136385, "max": 2576759, "iqr": 270630.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [36721, 36721, 36721, 36721, 36721, 36721, 36721], "min": 36721, "median": 36721, "max": 36721, "iqr": 0.0},
+          "retained": {"raw": [2088, 2088, 2088, 2088, 2088, 2088, 2088], "min": 2088, "median": 2088, "max": 2088, "iqr": 0.0},
+          "scratch": {"raw": [34633, 34633, 34633, 34633, 34633, 34633, 34633], "min": 34633, "median": 34633, "max": 34633, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [36897, 36897, 36897, 36897, 36897, 36897, 36897], "min": 36897, "median": 36897, "max": 36897, "iqr": 0.0},
+          "retained": {"raw": [2088, 2088, 2088, 2088, 2088, 2088, 2088], "min": 2088, "median": 2088, "max": 2088, "iqr": 0.0},
+          "scratch": {"raw": [34809, 34809, 34809, 34809, 34809, 34809, 34809], "min": 34809, "median": 34809, "max": 34809, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [36913, 36913, 36913, 36913, 36913, 36913, 36913], "min": 36913, "median": 36913, "max": 36913, "iqr": 0.0},
+          "retained": {"raw": [2088, 2088, 2088, 2088, 2088, 2088, 2088], "min": 2088, "median": 2088, "max": 2088, "iqr": 0.0},
+          "scratch": {"raw": [34825, 34825, 34825, 34825, 34825, 34825, 34825], "min": 34825, "median": 34825, "max": 34825, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 4,
+      "rows": 19,
+      "traceIds": ["sample-2", "sample-22"],
+      "speedup": {"scalar": 1.0, "chunk1": 1.011275140526846, "chunk8": 1.0444246002619428},
+      "medianRowsPerSecond": {"scalar": 214.63803374209303, "chunk1": 217.05810773494107, "chunk8": 224.1732425920949},
+      "checks": {
+        "scalar": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-22"]
+        },
+        "chunk1": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-22"]
+        },
+        "chunk8": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 8,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-22"]
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [103466322, 63962620, 77337128, 88521124, 86593338, 179244919, 109384252], "min": 63962620, "median": 88521124, "max": 179244919, "iqr": 24460054.0},
+        "chunk1": {"raw": [87534164, 105074502, 107827844, 585025233, 77222496, 58902875, 71596860], "min": 58902875, "median": 87534164, "max": 585025233, "iqr": 32041495.0},
+        "chunk8": {"raw": [87362706, 54753932, 157974493, 90954942, 81669804, 60909321, 84755878], "min": 54753932, "median": 84755878, "max": 157974493, "iqr": 17869261.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [21459, 30032, 30913, 25441, 30915, 35655, 33388], "min": 21459, "median": 30913, "max": 35655, "iqr": 4415.0},
+        "aggregation": {"raw": [3236332, 6222372, 4050628, 3331533, 3659758, 3864435, 3970494], "min": 3236332, "median": 3864435, "max": 6222372, "iqr": 514915.5},
+        "quadrature": {"raw": [61344931, 70406951, 72272896, 58694713, 79380827, 67004740, 72182743], "min": 58694713, "median": 70406951, "max": 79380827, "iqr": 8052984.0},
+        "materialization": {"raw": [124627, 140393, 139310, 114300, 154753, 211799, 141873], "min": 114300, "median": 140393, "max": 211799, "iqr": 16344.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [37905, 37905, 37905, 37905, 37905, 37905, 37905], "min": 37905, "median": 37905, "max": 37905, "iqr": 0.0},
+          "retained": {"raw": [4456, 4456, 4456, 4456, 4456, 4456, 4456], "min": 4456, "median": 4456, "max": 4456, "iqr": 0.0},
+          "scratch": {"raw": [33449, 33449, 33449, 33449, 33449, 33449, 33449], "min": 33449, "median": 33449, "max": 33449, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [38081, 38081, 38081, 38081, 38081, 38081, 38081], "min": 38081, "median": 38081, "max": 38081, "iqr": 0.0},
+          "retained": {"raw": [4456, 4456, 4456, 4456, 4456, 4456, 4456], "min": 4456, "median": 4456, "max": 4456, "iqr": 0.0},
+          "scratch": {"raw": [33625, 33625, 33625, 33625, 33625, 33625, 33625], "min": 33625, "median": 33625, "max": 33625, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [38097, 38097, 38097, 38097, 38097, 38097, 38097], "min": 38097, "median": 38097, "max": 38097, "iqr": 0.0},
+          "retained": {"raw": [4456, 4456, 4456, 4456, 4456, 4456, 4456], "min": 4456, "median": 4456, "max": 4456, "iqr": 0.0},
+          "scratch": {"raw": [33641, 33641, 33641, 33641, 33641, 33641, 33641], "min": 33641, "median": 33641, "max": 33641, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 16,
+      "rows": 1,
+      "traceIds": [],
+      "speedup": {"scalar": 1.0, "chunk1": 0.8855746997505022, "chunk8": 0.91523938946886},
+      "medianRowsPerSecond": {"scalar": 147.799560148509, "chunk1": 130.88755110177215, "chunk8": 135.27197919408744},
+      "checks": {
+        "scalar": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk1": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk8": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [8107320, 6886683, 17671190, 5364012, 4987155, 6628774, 6765920], "min": 4987155, "median": 6765920, "max": 17671190, "iqr": 1500608.5},
+        "chunk1": {"raw": [7096578, 10265020, 6259228, 9207594, 6523526, 7640146, 9411292], "min": 6259228, "median": 7640146, "max": 10265020, "iqr": 2499391.0},
+        "chunk8": {"raw": [7383009, 7392514, 10577667, 6218006, 12168119, 63126688, 5170379], "min": 5170379, "median": 7392514, "max": 63126688, "iqr": 4572385.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [1221, 301, 451, 391, 340, 2214, 4257], "min": 301, "median": 451, "max": 4257, "iqr": 1352.0},
+        "aggregation": {"raw": [510839, 456307, 390578, 774305, 558380, 15233632, 13730891], "min": 390578, "median": 558380, "max": 15233632, "iqr": 6769025.0},
+        "quadrature": {"raw": [5769031, 9545001, 6539180, 8806131, 89161624, 102507345, 8222312], "min": 5769031, "median": 8806131, "max": 102507345, "iqr": 41972566.5},
+        "materialization": {"raw": [6660, 7141, 105629, 7361, 542967, 1009399, 5569], "min": 5569, "median": 7361, "max": 1009399, "iqr": 317397.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [26353, 26353, 26353, 26353, 26353, 26353, 26353], "min": 26353, "median": 26353, "max": 26353, "iqr": 0.0},
+          "retained": {"raw": [216, 216, 216, 216, 216, 216, 216], "min": 216, "median": 216, "max": 216, "iqr": 0.0},
+          "scratch": {"raw": [26137, 26137, 26137, 26137, 26137, 26137, 26137], "min": 26137, "median": 26137, "max": 26137, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [26529, 26529, 26529, 26529, 26529, 26529, 26529], "min": 26529, "median": 26529, "max": 26529, "iqr": 0.0},
+          "retained": {"raw": [216, 216, 216, 216, 216, 216, 216], "min": 216, "median": 216, "max": 216, "iqr": 0.0},
+          "scratch": {"raw": [26313, 26313, 26313, 26313, 26313, 26313, 26313], "min": 26313, "median": 26313, "max": 26313, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [26529, 26529, 26529, 26529, 26529, 26529, 26529], "min": 26529, "median": 26529, "max": 26529, "iqr": 0.0},
+          "retained": {"raw": [216, 216, 216, 216, 216, 216, 216], "min": 216, "median": 216, "max": 216, "iqr": 0.0},
+          "scratch": {"raw": [26313, 26313, 26313, 26313, 26313, 26313, 26313], "min": 26313, "median": 26313, "max": 26313, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 16,
+      "rows": 1,
+      "traceIds": ["sample-2"],
+      "speedup": {"scalar": 1.0, "chunk1": 1.0133027529979073, "chunk8": 0.9973539023688893},
+      "medianRowsPerSecond": {"scalar": 137.75275391861814, "chunk1": 139.585244778779, "chunk8": 137.38824668279514},
+      "checks": {
+        "scalar": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 16,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2"]
+        },
+        "chunk1": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 16,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2"]
+        },
+        "chunk8": {
+          "rows": 1,
+          "numeric": 1,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 8,
+          "firings": 16,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2"]
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [7259383, 7185623, 6315953, 7140565, 7737682, 9834238, 7990434], "min": 6315953, "median": 7259383, "max": 9834238, "iqr": 700964.0},
+        "chunk1": {"raw": [7164081, 6673561, 6316004, 7052532, 9625624, 7593476, 9298611], "min": 6316004, "median": 7164081, "max": 9625624, "iqr": 1582997.0},
+        "chunk8": {"raw": [6715706, 7278643, 7275187, 7177240, 7365253, 17007062, 10370746], "min": 6715706, "median": 7278643, "max": 17007062, "iqr": 1641786.0}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [341, 350, 341, 380, 320, 241, 290], "min": 241, "median": 341, "max": 380, "iqr": 40.5},
+        "aggregation": {"raw": [430708, 427754, 642066, 432902, 405691, 367383, 564299], "min": 367383, "median": 430708, "max": 642066, "iqr": 81878.0},
+        "quadrature": {"raw": [8774884, 8219858, 6351777, 5541619, 5353676, 5646386, 5963112], "min": 5353676, "median": 5963112, "max": 8774884, "iqr": 1691815.0},
+        "materialization": {"raw": [59069, 30707, 28744, 31497, 30776, 27031, 32209], "min": 27031, "median": 30776, "max": 59069, "iqr": 2127.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [26353, 26353, 26353, 26353, 26353, 26353, 26353], "min": 26353, "median": 26353, "max": 26353, "iqr": 0.0},
+          "retained": {"raw": [3216, 3216, 3216, 3216, 3216, 3216, 3216], "min": 3216, "median": 3216, "max": 3216, "iqr": 0.0},
+          "scratch": {"raw": [23137, 23137, 23137, 23137, 23137, 23137, 23137], "min": 23137, "median": 23137, "max": 23137, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [26529, 26529, 26529, 26529, 26529, 26529, 26529], "min": 26529, "median": 26529, "max": 26529, "iqr": 0.0},
+          "retained": {"raw": [3216, 3216, 3216, 3216, 3216, 3216, 3216], "min": 3216, "median": 3216, "max": 3216, "iqr": 0.0},
+          "scratch": {"raw": [23313, 23313, 23313, 23313, 23313, 23313, 23313], "min": 23313, "median": 23313, "max": 23313, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [26529, 26529, 26529, 26529, 26529, 26529, 26529], "min": 26529, "median": 26529, "max": 26529, "iqr": 0.0},
+          "retained": {"raw": [3216, 3216, 3216, 3216, 3216, 3216, 3216], "min": 3216, "median": 3216, "max": 3216, "iqr": 0.0},
+          "scratch": {"raw": [23313, 23313, 23313, 23313, 23313, 23313, 23313], "min": 23313, "median": 23313, "max": 23313, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 16,
+      "rows": 16,
+      "traceIds": [],
+      "speedup": {"scalar": 1.0, "chunk1": 1.4761732945810266, "chunk8": 1.4704450874895953},
+      "medianRowsPerSecond": {"scalar": 82.12691420064225, "chunk1": 121.23355750933537, "chunk8": 120.76311753701388},
+      "checks": {
+        "scalar": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk1": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk8": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [675245957, 194820421, 140113652, 154331509, 195561621, 944999069, 104597841], "min": 104597841, "median": 194820421, "max": 944999069, "iqr": 288181208.5},
+        "chunk1": {"raw": [131976660, 122673215, 115595749, 188026075, 162291612, 138233507, 128301963], "min": 115595749, "median": 131976660, "max": 188026075, "iqr": 24774970.5},
+        "chunk8": {"raw": [209134879, 114305772, 132490783, 149336695, 177690606, 116552929, 119133000], "min": 114305772, "median": 132490783, "max": 209134879, "iqr": 45670686.0}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [54802, 33614, 4832543, 33800, 37747, 31359, 29995], "min": 29995, "median": 33800, "max": 4832543, "iqr": 13788.0},
+        "aggregation": {"raw": [10076314, 9132906, 26587896, 7475008, 16998231, 7774668, 7747811], "min": 7475008, "median": 9132906, "max": 26587896, "iqr": 5776033.0},
+        "quadrature": {"raw": [112255949, 142224467, 268400790, 90797055, 159834818, 105970730, 97490138], "min": 90797055, "median": 112255949, "max": 268400790, "iqr": 49299208.5},
+        "materialization": {"raw": [145757, 126129, 141162, 131697, 134791, 122455, 123976], "min": 122455, "median": 131697, "max": 145757, "iqr": 12924.0}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [28073, 28073, 28073, 28073, 28073, 28073, 28073], "min": 28073, "median": 28073, "max": 28073, "iqr": 0.0},
+          "retained": {"raw": [1776, 1776, 1776, 1776, 1776, 1776, 1776], "min": 1776, "median": 1776, "max": 1776, "iqr": 0.0},
+          "scratch": {"raw": [26297, 26297, 26297, 26297, 26297, 26297, 26297], "min": 26297, "median": 26297, "max": 26297, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [28249, 28249, 28249, 28249, 28249, 28249, 28249], "min": 28249, "median": 28249, "max": 28249, "iqr": 0.0},
+          "retained": {"raw": [1776, 1776, 1776, 1776, 1776, 1776, 1776], "min": 1776, "median": 1776, "max": 1776, "iqr": 0.0},
+          "scratch": {"raw": [26473, 26473, 26473, 26473, 26473, 26473, 26473], "min": 26473, "median": 26473, "max": 26473, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [28305, 28305, 28305, 28305, 28305, 28305, 28305], "min": 28305, "median": 28305, "max": 28305, "iqr": 0.0},
+          "retained": {"raw": [1776, 1776, 1776, 1776, 1776, 1776, 1776], "min": 1776, "median": 1776, "max": 1776, "iqr": 0.0},
+          "scratch": {"raw": [26529, 26529, 26529, 26529, 26529, 26529, 26529], "min": 26529, "median": 26529, "max": 26529, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 16,
+      "rows": 16,
+      "traceIds": ["sample-18", "sample-2"],
+      "speedup": {"scalar": 1.0, "chunk1": 0.9643067467948757, "chunk8": 0.8973679910995489},
+      "medianRowsPerSecond": {"scalar": 150.44627065321703, "chunk1": 145.0763538210251, "chunk8": 135.00566766449637},
+      "checks": {
+        "scalar": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 16,
+          "firings": 32,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-18"]
+        },
+        "chunk1": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 16,
+          "firings": 32,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-18"]
+        },
+        "chunk8": {
+          "rows": 16,
+          "numeric": 16,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 16,
+          "firings": 32,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-18"]
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [126683106, 103768225, 106350260, 104824244, 133458296, 131266697, 75925087], "min": 75925087, "median": 106350260, "max": 133458296, "iqr": 24678667.0},
+        "chunk1": {"raw": [94375782, 112390529, 112457691, 95358881, 110286753, 183646449, 83252105], "min": 83252105, "median": 110286753, "max": 183646449, "iqr": 17556778.5},
+        "chunk8": {"raw": [95921347, 118513543, 121489810, 91594847, 95125680, 451801118, 157437002], "min": 91594847, "median": 118513543, "max": 451801118, "iqr": 43939892.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [25237, 18609, 106261, 20043, 33050, 34160, 31897], "min": 18609, "median": 31897, "max": 106261, "iqr": 10965.0},
+        "aggregation": {"raw": [6415963, 4565569, 5150298, 5925984, 18228291, 16529790, 11878123], "min": 4565569, "median": 6415963, "max": 18228291, "iqr": 8665815.5},
+        "quadrature": {"raw": [78138856, 61227593, 71512898, 72639205, 206457044, 218047419, 157574548], "min": 61227593, "median": 78138856, "max": 218047419, "iqr": 109939744.5},
+        "materialization": {"raw": [132509, 96376, 118138, 133600, 239338, 505242, 1475110], "min": 96376, "median": 133600, "max": 1475110, "iqr": 246966.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [31073, 31073, 31073, 31073, 31073, 31073, 31073], "min": 31073, "median": 31073, "max": 31073, "iqr": 0.0},
+          "retained": {"raw": [7776, 7776, 7776, 7776, 7776, 7776, 7776], "min": 7776, "median": 7776, "max": 7776, "iqr": 0.0},
+          "scratch": {"raw": [23297, 23297, 23297, 23297, 23297, 23297, 23297], "min": 23297, "median": 23297, "max": 23297, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [31249, 31249, 31249, 31249, 31249, 31249, 31249], "min": 31249, "median": 31249, "max": 31249, "iqr": 0.0},
+          "retained": {"raw": [7776, 7776, 7776, 7776, 7776, 7776, 7776], "min": 7776, "median": 7776, "max": 7776, "iqr": 0.0},
+          "scratch": {"raw": [23473, 23473, 23473, 23473, 23473, 23473, 23473], "min": 23473, "median": 23473, "max": 23473, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [31305, 31305, 31305, 31305, 31305, 31305, 31305], "min": 31305, "median": 31305, "max": 31305, "iqr": 0.0},
+          "retained": {"raw": [7776, 7776, 7776, 7776, 7776, 7776, 7776], "min": 7776, "median": 7776, "max": 7776, "iqr": 0.0},
+          "scratch": {"raw": [23529, 23529, 23529, 23529, 23529, 23529, 23529], "min": 23529, "median": 23529, "max": 23529, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 16,
+      "rows": 19,
+      "traceIds": [],
+      "speedup": {"scalar": 1.0, "chunk1": 0.9491646158482552, "chunk8": 0.9252735327666575},
+      "medianRowsPerSecond": {"scalar": 181.84790568494742, "chunk1": 172.60359754226286, "chunk8": 168.25905411932922},
+      "checks": {
+        "scalar": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk1": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        },
+        "chunk8": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 0,
+          "firings": 0,
+          "worstInputGrade": null,
+          "failureIds": [],
+          "traceIds": []
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [112017015, 94519158, 100241052, 101057085, 112842728, 110638711, 104482919], "min": 94519158, "median": 104482919, "max": 112842728, "iqr": 10678794.5},
+        "chunk1": {"raw": [111121699, 88240119, 134534356, 109161629, 107131895, 112857510, 110078818], "min": 88240119, "median": 110078818, "max": 134534356, "iqr": 3842842.5},
+        "chunk8": {"raw": [108165160, 99301082, 112921115, 284183704, 136587435, 112240291, 124776885], "min": 99301082, "median": 112921115, "max": 284183704, "iqr": 20479434.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [43467, 43544, 39950, 43223, 40049, 37695, 562848], "min": 37695, "median": 43223, "max": 562848, "iqr": 3506.0},
+        "aggregation": {"raw": [8614709, 8518778, 9059240, 11547148, 8960964, 9071102, 132894499], "min": 8518778, "median": 9059240, "max": 132894499, "iqr": 1521288.5},
+        "quadrature": {"raw": [108803669, 112159027, 119191898, 125428242, 118552769, 125766451, 240259613], "min": 108803669, "median": 119191898, "max": 240259613, "iqr": 10241448.5},
+        "materialization": {"raw": [132819, 145252, 144524, 141991, 134170, 135465, 2022715], "min": 132819, "median": 141991, "max": 2022715, "iqr": 10070.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [28641, 28641, 28641, 28641, 28641, 28641, 28641], "min": 28641, "median": 28641, "max": 28641, "iqr": 0.0},
+          "retained": {"raw": [2088, 2088, 2088, 2088, 2088, 2088, 2088], "min": 2088, "median": 2088, "max": 2088, "iqr": 0.0},
+          "scratch": {"raw": [26553, 26553, 26553, 26553, 26553, 26553, 26553], "min": 26553, "median": 26553, "max": 26553, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [28817, 28817, 28817, 28817, 28817, 28817, 28817], "min": 28817, "median": 28817, "max": 28817, "iqr": 0.0},
+          "retained": {"raw": [2088, 2088, 2088, 2088, 2088, 2088, 2088], "min": 2088, "median": 2088, "max": 2088, "iqr": 0.0},
+          "scratch": {"raw": [26729, 26729, 26729, 26729, 26729, 26729, 26729], "min": 26729, "median": 26729, "max": 26729, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [28833, 28833, 28833, 28833, 28833, 28833, 28833], "min": 28833, "median": 28833, "max": 28833, "iqr": 0.0},
+          "retained": {"raw": [2088, 2088, 2088, 2088, 2088, 2088, 2088], "min": 2088, "median": 2088, "max": 2088, "iqr": 0.0},
+          "scratch": {"raw": [26745, 26745, 26745, 26745, 26745, 26745, 26745], "min": 26745, "median": 26745, "max": 26745, "iqr": 0.0}
+        }
+      }
+    },
+    {
+      "rules": 16,
+      "rows": 19,
+      "traceIds": ["sample-2", "sample-22"],
+      "speedup": {"scalar": 1.0, "chunk1": 0.9321416532708101, "chunk8": 1.088541561400348},
+      "medianRowsPerSecond": {"scalar": 161.0114911358937, "chunk1": 150.08551754301035, "chunk8": 175.26769996446401},
+      "checks": {
+        "scalar": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 16,
+          "firings": 32,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-22"]
+        },
+        "chunk1": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 16,
+          "firings": 32,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-22"]
+        },
+        "chunk8": {
+          "rows": 19,
+          "numeric": 19,
+          "worstCentroid": {"id": "sample-2", "inputs": {"x": 0.0, "y": 0.5}, "scalar": -0.11904761904761905, "candidate": -0.11904761904761905, "error": 0.0},
+          "inputGrades": 16,
+          "firings": 32,
+          "worstInputGrade": {"id": "sample-2", "variable": "x", "term": "0", "inputs": {"x": 0.0, "y": 0.5}, "scalar": 1.0, "candidate": 1.0, "error": 0},
+          "failureIds": [],
+          "traceIds": ["sample-2", "sample-22"]
+        }
+      },
+      "wallNs": {
+        "scalar": {"raw": [107135738, 118004000, 86923952, 166465242, 234442254, 116038953, 124817299], "min": 86923952, "median": 118004000, "max": 234442254, "iqr": 34053925.0},
+        "chunk1": {"raw": [113356337, 118556290, 134196700, 132280106, 242584022, 126594493, 117090635], "min": 113356337, "median": 126594493, "max": 242584022, "iqr": 15414940.5},
+        "chunk8": {"raw": [97205060, 91455505, 108405599, 100503141, 131269742, 166049316, 123377984], "min": 91455505, "median": 108405599, "max": 166049316, "iqr": 28469762.5}
+      },
+      "kernelNs": {
+        "conversion": {"raw": [38668, 39767, 91326, 83946, 27842, 24286, 27881], "min": 24286, "median": 38668, "max": 91326, "iqr": 33995.0},
+        "aggregation": {"raw": [8827241, 9252433, 9045299, 8452469, 8011815, 8282350, 11579359], "min": 8011815, "median": 8827241, "max": 11579359, "iqr": 781456.5},
+        "quadrature": {"raw": [113069795, 118235108, 110032978, 108648494, 112109359, 113757501, 141284217], "min": 108648494, "median": 113069795, "max": 141284217, "iqr": 4925136.0},
+        "materialization": {"raw": [184445, 187378, 231158, 179158, 171800, 167653, 170604], "min": 167653, "median": 179158, "max": 231158, "iqr": 14709.5}
+      },
+      "bytes": {
+        "scalar": {
+          "peak": {"raw": [31641, 31641, 31641, 31641, 31641, 31641, 31641], "min": 31641, "median": 31641, "max": 31641, "iqr": 0.0},
+          "retained": {"raw": [8088, 8088, 8088, 8088, 8088, 8088, 8088], "min": 8088, "median": 8088, "max": 8088, "iqr": 0.0},
+          "scratch": {"raw": [23553, 23553, 23553, 23553, 23553, 23553, 23553], "min": 23553, "median": 23553, "max": 23553, "iqr": 0.0}
+        },
+        "chunk1": {
+          "peak": {"raw": [31817, 31817, 31817, 31817, 31817, 31817, 31817], "min": 31817, "median": 31817, "max": 31817, "iqr": 0.0},
+          "retained": {"raw": [8088, 8088, 8088, 8088, 8088, 8088, 8088], "min": 8088, "median": 8088, "max": 8088, "iqr": 0.0},
+          "scratch": {"raw": [23729, 23729, 23729, 23729, 23729, 23729, 23729], "min": 23729, "median": 23729, "max": 23729, "iqr": 0.0}
+        },
+        "chunk8": {
+          "peak": {"raw": [31833, 31833, 31833, 31833, 31833, 31833, 31833], "min": 31833, "median": 31833, "max": 31833, "iqr": 0.0},
+          "retained": {"raw": [8088, 8088, 8088, 8088, 8088, 8088, 8088], "min": 8088, "median": 8088, "max": 8088, "iqr": 0.0},
+          "scratch": {"raw": [23745, 23745, 23745, 23745, 23745, 23745, 23745], "min": 23745, "median": 23745, "max": 23745, "iqr": 0.0}
+        }
+      }
+    }
+  ],
+  "assessment": {
+    "limitFailures": [
+      ["16 rows / (4, 0, 'chunk1')", "throughput"],
+      ["16 rows / (4, 0, 'chunk8')", "throughput"],
+      ["16 rows / (4, 2, 'chunk1')", "throughput"],
+      ["16 rows / (4, 2, 'chunk8')", "throughput"],
+      ["19 rows / (4, 0, 'chunk1')", "throughput"],
+      ["19 rows / (4, 0, 'chunk8')", "throughput"],
+      ["19 rows / (4, 2, 'chunk1')", "throughput"],
+      ["19 rows / (4, 2, 'chunk8')", "throughput"],
+      ["16 rows / (16, 2, 'chunk1')", "throughput"],
+      ["16 rows / (16, 2, 'chunk8')", "throughput"],
+      ["19 rows / (16, 0, 'chunk1')", "throughput"],
+      ["19 rows / (16, 0, 'chunk8')", "throughput"],
+      ["19 rows / (16, 2, 'chunk1')", "throughput"],
+      ["19 rows / (16, 2, 'chunk8')", "throughput"]
+    ],
+    "iqrOverQuarterMedian": [
+      "1 rows / (4, 0, 'chunk1')",
+      "1 rows / (4, 0, 'chunk8')",
+      "1 rows / (4, 1, 'scalar')",
+      "1 rows / (4, 1, 'chunk1')",
+      "1 rows / (4, 1, 'chunk8')",
+      "16 rows / (4, 0, 'scalar')",
+      "16 rows / (4, 0, 'chunk1')",
+      "16 rows / (4, 0, 'chunk8')",
+      "16 rows / (4, 2, 'scalar')",
+      "19 rows / (4, 2, 'scalar')",
+      "19 rows / (4, 2, 'chunk1')",
+      "1 rows / (16, 0, 'chunk1')",
+      "1 rows / (16, 0, 'chunk8')",
+      "16 rows / (16, 0, 'scalar')",
+      "16 rows / (16, 0, 'chunk8')",
+      "16 rows / (16, 2, 'chunk8')",
+      "19 rows / (16, 2, 'scalar')",
+      "19 rows / (16, 2, 'chunk8')"
+    ],
+    "accelerationClaim": false
+  },
+  "profileReplay": {
+    "comparisons": 162,
+    "profileSha256": "ae0b4f9b54b24abf0265a365e50d47883372042e63562ad535af38f2982e1914",
+    "rows": 81,
+    "version": "2.2.dev0",
+    "worst": {"absoluteError": 1.2318868147787043e-11, "current": 0.46875000001231887, "inputs": [1.125, 1.75], "method": "analytical", "reference": 0.46875}
+  },
+  "scoreNs": {
+    "pg": {"iqr": 22714.0, "max": 184888, "median": 122014, "min": 97897, "raw": [184888, 118999, 155293, 122014, 124408, 115274, 97897]},
+    "scalar": {"iqr": 199762123.0, "max": 1487077345, "median": 689409558, "min": 460601644, "raw": [1487077345, 659391705, 460601644, 872580025, 689409558, 723348377, 537012451]}
+  }
+}
