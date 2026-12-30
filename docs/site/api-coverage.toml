@@ -110,6 +110,11 @@ source = "fuzzyroutines/scale_builders.py"
 mode = "authored"
 
 [[surfaces]]
+module = "fuzzyroutines.similar_outputs"
+source = "fuzzyroutines/similar_outputs.py"
+mode = "authored"
+
+[[surfaces]]
 module = "fuzzyroutines.rule_evidence"
 source = "fuzzyroutines/rule_evidence.py"
 mode = "authored"
