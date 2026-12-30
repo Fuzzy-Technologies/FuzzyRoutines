@@ -70,6 +70,22 @@ source = "fuzzyroutines/fuzzysets.py"
 mode = "authored"
 
 [[surfaces]]
+module = "fuzzyroutines.fis"
+source = "fuzzyroutines/fis.py"
+mode = "authored"
+includeSpecialMethods = true
+
+[[surfaces]]
+module = "fuzzyroutines.mamdani_fis"
+source = "fuzzyroutines/mamdani_fis.py"
+mode = "authored"
+
+[[surfaces]]
+module = "fuzzyroutines.fis_writer"
+source = "fuzzyroutines/fis_writer.py"
+mode = "authored"
+
+[[surfaces]]
 module = "fuzzyroutines.linguistic"
 source = "fuzzyroutines/linguistic.py"
 mode = "authored"
@@ -122,6 +138,26 @@ mode = "adapters"
 [[exclusions]]
 symbol = "fuzzyroutines.numeric"
 reason = "Internal scalar validation helpers; public validation contracts are documented at the consuming API boundaries."
+
+[[exclusions]]
+symbol = "fuzzyroutines.fis.FisField"
+reason = "Located field wrapper used through the typed FIS source records."
+
+[[exclusions]]
+symbol = "fuzzyroutines.fis.FisSystem"
+reason = "System fields are accessed through FisDocument.system."
+
+[[exclusions]]
+symbol = "fuzzyroutines.fis.BuildFisAntecedent"
+reason = "Internal binding helper shared by the Sugeno and Mamdani readers."
+
+[[exclusions]]
+symbol = "fuzzyroutines.fis.BuildFisMembership"
+reason = "Internal binding helper shared by the Sugeno and Mamdani readers."
+
+[[exclusions]]
+symbol = "fuzzyroutines.fis.BuildFisPolicy"
+reason = "Internal binding helper shared by the Sugeno and Mamdani readers."
 
 [[exclusions]]
 symbol = "fuzzyroutines._plot_export"
@@ -245,6 +281,10 @@ reason = "Private sampling and report serialization for the diagnose command in 
 [[exclusions]]
 symbol = "fuzzyroutines._cli_plot"
 reason = "Internal selection and presentation binding for the plot command in ADR-0025."
+
+[[exclusions]]
+symbol = "fuzzyroutines._fis_export"
+reason = "Private representability and rule ordering checks for the public text FIS writer."
 
 [[exclusions]]
 symbol = "fuzzyroutines._config_composition"
