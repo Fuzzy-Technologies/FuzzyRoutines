@@ -6,9 +6,11 @@
 """Independent synthetic native systems, text invariants and atomic FIS publication."""
 
 import os
+from contextlib import contextmanager
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import pytest
 
@@ -390,6 +392,96 @@ def test_RacingPublication(tmpPath, monkeypatch):
 
     assert list(target.parent.iterdir()) == [target]
     assert target.read_bytes() == b"winner"
+
+
+def test_ReplaceRelinquishesTheTemporaryName(tmpPath, monkeypatch):
+    """Do not remove an unrelated entry created after the replacement."""
+
+    target = tmpPath / "published.fis"
+    target.write_bytes(b"old")
+    moved = []
+    move = Path.replace
+
+    def ReuseName(path, destination):
+        """Create a new file under the vacated name before returning."""
+
+        move(path, destination)
+        path.write_bytes(b"new owner")
+        moved.append(path)
+
+        return destination
+
+    monkeypatch.setattr(Path, "replace", ReuseName)
+    assert WriteFis(target, _Sugeno(), outputName="power", overwrite=True, **_OPTIONS) == target.absolute()
+    assert target.read_bytes() == DumpFis(_Sugeno(), outputName="power", **_OPTIONS)
+    assert moved[0].read_bytes() == b"new owner"
+
+
+@pytest.mark.parametrize("collision", [False, True])
+def test_CleanupFailurePreservesPublicationStatus(tmpPath, monkeypatch, collision):
+    """Distinguish a failed link from cleanup of a successfully published file."""
+
+    target = tmpPath / "published.fis"
+    denied = PermissionError("temporary link is busy")
+    attempts = []
+
+    if collision:
+        target.write_bytes(b"old")
+
+    def FailCleanup(path, **options):
+        """Keep the original staging name in place."""
+
+        assert options == {"missing_ok": True}
+        attempts.append(path)
+
+        raise denied
+
+    with monkeypatch.context() as context:
+        context.setattr(Path, "unlink", FailCleanup)
+
+        with pytest.raises(OSError) as failure:
+            WriteFis(target, _Sugeno(), outputName="power", **_OPTIONS)
+
+    staged, = attempts
+    assert staged.read_bytes() == DumpFis(_Sugeno(), outputName="power", **_OPTIONS)
+
+    if collision:
+        assert isinstance(failure.value, FileExistsError)
+        assert "already published" not in str(failure.value)
+        assert str(staged) in failure.value.__notes__[0]
+        assert target.read_bytes() == b"old"
+
+    else:
+        assert failure.value.__cause__ is denied
+        assert "already published" in str(failure.value)
+        assert str(target.absolute()) in str(failure.value) and str(staged) in str(failure.value)
+        assert staged.samefile(target)
+
+
+def test_ShortWriteStopsBeforePublication(tmpPath, monkeypatch):
+    """Never replace a valid destination with a truncated byte stream."""
+
+    target = tmpPath / "published.fis"
+    target.write_bytes(b"old")
+    before = set(tmpPath.iterdir())
+
+    @contextmanager
+    def ShortStream(**options):
+        """Write and report one byte less than requested."""
+
+        with NamedTemporaryFile(**options) as stream:
+            write = stream.write
+            stream.write = lambda data: write(data[:-1])
+
+            yield stream
+
+    monkeypatch.setattr("fuzzyroutines.fis_writer.NamedTemporaryFile", ShortStream)
+
+    with pytest.raises(OSError, match="Incomplete write"):
+        WriteFis(target, _Sugeno(), outputName="power", overwrite=True, **_OPTIONS)
+
+    assert set(tmpPath.iterdir()) == before
+    assert target.read_bytes() == b"old"
 
 
 def test_ByteLimitPrecedesPublication(tmpPath):

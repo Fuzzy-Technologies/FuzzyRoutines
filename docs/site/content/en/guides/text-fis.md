@@ -76,3 +76,6 @@ Read the JSON result on standard output. On failure check standard error
 and the exit code. Codes 2–6 indicate usage, configuration, evaluation,
 file access and missing capabilities, respectively. FIS profile errors include
 `detailCategory`, `path` and `line` (null when no source line applies).
+If exit code 5 reports `already published`, the destination was written
+but its temporary hard link could not be removed. Check both paths in
+the message before retrying.

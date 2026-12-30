@@ -230,7 +230,9 @@ def WriteFis(
 
     Raises:
         FisError: The model or options are unsupported.
-        OSError: Staging or publication failed, including a name collision.
+        OSError: Staging, publication or cleanup failed. If the destination
+            was already published, the message identifies it and the
+            remaining temporary link.
     """
 
     if destination.suffix.lower() != ".fis":
@@ -256,16 +258,32 @@ def _PublishExchange(destination: Path, data: bytes, *, overwrite: bool) -> Path
     try:
         with NamedTemporaryFile(dir=target.parent, prefix=".fuzzy-fis-", delete=False) as stream:
             staged = Path(stream.name)
-            stream.write(data)
+
+            if stream.write(data) != len(data):
+                raise OSError(f"Incomplete write to temporary file {staged}.")
 
         if overwrite:
             staged.replace(target)
 
-        else:
-            os.link(staged, target)
+            return target
 
-    finally:
+        os.link(staged, target)
+
+    except BaseException as failure:
+        # A cleanup error must not mask a collision or another publication failure.
         if staged is not None:
-            staged.unlink(missing_ok=True)
+            try:
+                staged.unlink(missing_ok=True)
+
+            except OSError as cleanup:
+                failure.add_note(f"Could not remove temporary file {staged}. {cleanup}")
+
+        raise
+
+    try:
+        staged.unlink(missing_ok=True)
+
+    except OSError as error:
+        raise OSError(f"Target {target} already published. Could not remove temporary link {staged}. {error}") from error
 
     return target

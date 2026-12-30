@@ -342,6 +342,37 @@ def test_RejectsAliasesOfTheSourceEvenWithOverwrite(tmpPath, capsys):
     assert target.samefile(source) and target.read_bytes() == source.read_bytes() == _MAMDANI
 
 
+def test_ReportsPublishedOutputWhenTemporaryLinkRemovalFails(tmpPath, capsys, monkeypatch):
+    """Distinguish a valid new output from a failed publication on an I/O exit."""
+
+    pytest.importorskip("jsonschema")
+    source = tmpPath / "sample.fis"
+    target = tmpPath / "output.json"
+    source.write_bytes(_SUGENO)
+    links = []
+
+    def KeepLink(path, **options):
+        """Simulate a temporary file still held by another process."""
+
+        assert options == {"missing_ok": True}
+        links.append(path)
+
+        raise PermissionError("busy")
+
+    with monkeypatch.context() as context:
+        context.setattr(Path, "unlink", KeepLink)
+        assert Main(_Command(source, target, "--no-firing", "raise")) == 5
+
+    result = capsys.readouterr()
+    assert not result.out
+    error = json.loads(result.err)["error"]
+    link, = links
+    assert error["category"] == "io" and "already published" in error["message"]
+    assert str(target.absolute()) in error["message"] and str(link) in error["message"]
+    assert link.samefile(target) and json.loads(target.read_bytes())["kind"] == "project"
+    assert source.read_bytes() == _SUGENO
+
+
 def test_YamlRemainsOptInAndMissingExtraDoesNotPublish(tmpPath, capsys, monkeypatch):
     """Use the core reader and JSON without checking the optional YAML package."""
 
