@@ -49,6 +49,24 @@ UNIFORM_KNOTS = (
 )
 COLORS = {"low": "#3565A8", "normal": "#12816F", "high": "#B25728", "abstained": "#808080", "outside": "#40394A"}
 OUTCOMES = (*LABELS, "abstained", "outside")
+FIGURE_TEXT = {
+    "en": {
+        "fitted": "Fitted", "expert": "Expert", "uniform": "Uniform", "low": "low", "normal": "normal", "high": "high",
+        "abstained": "abstained", "outside": "outside", "load": "Motor load", "unit": "% of rated load",
+        "grade": "Membership grade", "readings": "Readings", "quartiles": "Training quartiles",
+        "heldOut": "Held-out readings", "shifted": "+{shift} pp", "scaleTitle": "{name} load scale",
+        "membershipTitle": "Frozen fitted, expert and uniform memberships",
+        "shiftTitle": "Held-out motor loads and their shifted counterparts",
+    },
+    "ru": {
+        "fitted": "По выборке", "expert": "Экспертная", "uniform": "Равномерная", "low": "низкая", "normal": "нормальная",
+        "high": "высокая", "abstained": "без решения", "outside": "вне диапазона", "load": "Нагрузка двигателя",
+        "unit": "% номинальной нагрузки", "grade": "Степень принадлежности", "readings": "Отсчёты",
+        "quartiles": "Квартили обучающей выборки", "heldOut": "Отложенные отсчёты", "shifted": "+{shift} п. п.",
+        "scaleTitle": "Шкала нагрузки: {name}", "membershipTitle": "Три зафиксированные шкалы нагрузки",
+        "shiftTitle": "Отложенные отсчёты нагрузки до и после сдвига",
+    },
+}
 SVG_LICENSE = (
     b"<!--\nSPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies\n"
     b"SPDX-License-Identifier: Apache-2.0\n-->\n"
@@ -156,9 +174,10 @@ def CompareScales(scales: dict[str, LinguisticScale]) -> dict:
     }
 
 
-def BuildProject(scales: dict[str, LinguisticScale]) -> bytes:
+def BuildProject(scales: dict[str, LinguisticScale], locale: str = "en") -> bytes:
     """Serialize the three data-only models and plot settings for the v1 project CLI."""
 
+    text = FIGURE_TEXT[locale]
     models = {}
     units = {}
     plots = {}
@@ -168,8 +187,8 @@ def BuildProject(scales: dict[str, LinguisticScale]) -> bytes:
         definition = ScaleDefinition(scale, "loadRange", LABELS, LABELS, POLICY)
         model = AssembleModel({"loadRange": universe}, Memberships(scale), {"load": definition})
         models[name] = json.loads(DumpModel(model))
-        units[name] = {"loadRange": "% of rated load"}
-        plots[name] = {"model": name, "scale": "load", "title": f"{name.title()} load scale", "xLabel": "Motor load",
+        units[name] = {"loadRange": text["unit"]}
+        plots[name] = {"model": name, "scale": "load", "title": text["scaleTitle"].format(name=text[name]), "xLabel": text["load"],
                        "termColors": {label: COLORS[label] for label in LABELS}}
 
     document = {"kind": "project", "schemaVersion": 1, "models": models, "presentation": {"units": units, "plots": plots}}
@@ -189,69 +208,85 @@ def _Svg(figure, title: str) -> bytes:
 
     header, body = stream.getvalue().split(b"\n", 1)
 
-    return header + b"\n" + SVG_LICENSE + body
+    content = header + b"\n" + SVG_LICENSE + body
+
+    return b"\n".join(line.rstrip() for line in content.split(b"\n"))
 
 
-def RenderMemberships(scales: dict[str, LinguisticScale]) -> bytes:
+def RenderMemberships(scales: dict[str, LinguisticScale], locale: str = "en") -> bytes:
     """Draw exact declared breakpoints and included endpoints on the same axes."""
 
     from matplotlib.figure import Figure
 
-    figure = Figure(figsize=(9, 3.2), layout="constrained")
-    axes = figure.subplots(1, len(scales), sharey=True)
+    text = FIGURE_TEXT[locale]
+    figure = Figure(figsize=(9.5, 3.3), layout="constrained")
+    axes = figure.subplots(1, len(scales), sharex=True, sharey=True)
+    quartiles = tuple(next(point for point, grade in membership.knots if grade == 1) for membership in Memberships(scales["fitted"]).values())
 
     for axis, (name, scale) in zip(axes, scales.items(), strict=True):
         for term, membership in zip(scale.terms, Memberships(scale).values(), strict=True):
             points = sorted({*DOMAIN, *(point for point, _ in membership.knots)})
-            axis.plot(points, [term.fuzzySet.Membership(point) for point in points], label=term.name, color=COLORS[term.name])
+            axis.plot(points, [term.fuzzySet.Membership(point) for point in points], label=text[term.name], color=COLORS[term.name])
 
-        axis.set(title=name.title(), xlim=DOMAIN, ylim=(-0.03, 1.05), xticks=(0, 25, 50, 75, 100))
+        axis.set(title=text[name], xlim=DOMAIN, ylim=(-0.03, 1.05), xticks=(0, 25, 50, 75, 100))
         axis.grid(alpha=0.2)
 
-    axes[0].set_ylabel("Membership grade")
-    axes[-1].legend(loc="upper center", fontsize="small", ncols=3)
-    figure.supxlabel("Motor load (% of rated load)")
+    for quartile in quartiles:
+        axes[0].axvline(quartile, color="#40394A", linestyle=":", linewidth=0.8, alpha=0.6)
 
-    return _Svg(figure, "Frozen fitted, expert and uniform memberships")
+    axes[0].set_ylabel(text["grade"])
+    axes[len(axes) // 2].set_xlabel(f'{text["load"]} ({text["unit"]})')
+    figure.suptitle(f'{text["quartiles"]}: {" · ".join(f"{point:g}" for point in quartiles)}')
+    handles, labels = axes[-1].get_legend_handles_labels()
+    figure.legend(handles, labels, loc="outside lower center", ncols=3, fontsize="small")
+
+    return _Svg(figure, text["membershipTitle"])
 
 
-def RenderShift(report: dict) -> bytes:
-    """Show actual shifted coordinates and the resulting counts per frozen scale."""
+def RenderShift(report: dict, locale: str = "en") -> bytes:
+    """Compare before and after panels with common load and outcome axes."""
 
     from matplotlib.figure import Figure
 
-    figure = Figure(figsize=(9, 4), layout="constrained")
-    samples, classifications = figure.subplots(1, 2, width_ratios=(1.15, 1))
+    text = FIGURE_TEXT[locale]
+    figure = Figure(figsize=(9.5, 4.5), layout="constrained")
+    samples, classifications = figure.subplots(2, 2, sharex="row", sharey="row", height_ratios=(1, 1.35))
     cohorts = ("heldOut", "shifted")
-    cohortLabels = ("Held-out", f"+{SHIFT} pp")
+    names = tuple(report["scales"])
+    positions = range(len(names))
+    lower, upper = DOMAIN
 
-    samples.axvspan(100, 110, color="#eeebef")
+    for readingsAxis, outcomesAxis, cohort in zip(samples, classifications, cohorts, strict=True):
+        readings = report["readings"][cohort]
+        loads = tuple(readings.values())
+        readingsAxis.axvspan(upper, upper + 10, color="#eeebef")
+        readingsAxis.axvline(upper, color=COLORS["outside"], linestyle="--", linewidth=1)
+        readingsAxis.scatter(loads, [0] * len(loads), c=[COLORS["outside"] if load > upper else COLORS["low"] for load in loads])
+        peakId, peakLoad = max(readings.items(), key=lambda reading: reading[1])
+        readingsAxis.annotate(
+            f"{peakId}: {peakLoad}", (peakLoad, 0), xytext=(0, 12), textcoords="offset points",
+            ha="right" if peakLoad > upper else "center",
+        )
+        readingsAxis.set(
+            title=text[cohort].format(shift=SHIFT), xlabel=f'{text["load"]} ({text["unit"]})',
+            xlim=(lower, upper + 10), ylim=(-0.3, 0.7), xticks=(0, 25, 50, 75, 100), yticks=(),
+        )
+        totals = tuple(report["scales"][name][cohort]["outcomes"] for name in names)
+        starts = [0] * len(names)
 
-    for rowIndex, cohort in enumerate(cohorts):
-        loads = tuple(report["readings"][cohort].values())
-        samples.scatter(loads, [rowIndex] * len(loads), c=[COLORS["outside"] if load > 100 else COLORS["low"] for load in loads])
+        for outcome in OUTCOMES:
+            counts = [countsByOutcome[outcome] for countsByOutcome in totals]
+            outcomesAxis.barh(positions, counts, left=starts, color=COLORS[outcome], label=text[outcome], height=0.66)
+            starts = [start + count for start, count in zip(starts, counts, strict=True)]
 
-    samples.set(title="Sensor readings", xlabel="Motor load (% of rated load)", xlim=(10, 110), ylim=(-0.45, 1.45))
-    samples.set_yticks(range(2), cohortLabels)
-    samples.axvline(100, color=COLORS["outside"], linestyle="--", linewidth=1)
-    samples.invert_yaxis()
+        outcomesAxis.set(xlabel=text["readings"], xlim=(0, len(loads)), xticks=(0, 2, 4, 6, 8))
+        outcomesAxis.set_yticks(positions, [text[name] for name in names])
 
-    groups = [(f"{name.title()} · {label}", scale[cohort]["outcomes"])
-              for name, scale in report["scales"].items() for cohort, label in zip(cohorts, cohortLabels, strict=True)]
-    starts = [0] * len(groups)
-    positions = range(len(groups))
+    classifications[0].invert_yaxis()
+    handles, labels = classifications[-1].get_legend_handles_labels()
+    figure.legend(handles, labels, loc="outside lower center", ncols=5, fontsize="small")
 
-    for outcome in OUTCOMES:
-        counts = [totals[outcome] for _, totals in groups]
-        classifications.barh(positions, counts, left=starts, color=COLORS[outcome], label=outcome, height=0.66)
-        starts = [start + count for start, count in zip(starts, counts, strict=True)]
-
-    classifications.set(title="Frozen-scale outcomes", xlabel="Readings", xlim=(0, len(HELD_OUT)), xticks=(0, 2, 4, 6, 8))
-    classifications.set_yticks(positions, [label for label, _ in groups])
-    classifications.invert_yaxis()
-    classifications.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncols=3, fontsize="small")
-
-    return _Svg(figure, "Held-out motor loads and their shifted counterparts")
+    return _Svg(figure, text["shiftTitle"])
 
 
 def Main(arguments: list[str] | None = None) -> int:
@@ -259,6 +294,7 @@ def Main(arguments: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, help="new directory for the v1 project, report and SVGs")
+    parser.add_argument("--locale", choices=("en", "ru"), default="en", help="language of figure and project labels")
     options = parser.parse_args(arguments)
     directory = options.artifacts
 
@@ -271,8 +307,8 @@ def Main(arguments: list[str] | None = None) -> int:
 
     if directory is not None:
         outputs = {
-            "load-scales.json": BuildProject(scales), "comparison.json": encoded,
-            "memberships.svg": RenderMemberships(scales), "distribution-shift.svg": RenderShift(report),
+            "load-scales.json": BuildProject(scales, options.locale), "comparison.json": encoded,
+            "memberships.svg": RenderMemberships(scales, options.locale), "distribution-shift.svg": RenderShift(report, options.locale),
         }
         directory.mkdir()
 

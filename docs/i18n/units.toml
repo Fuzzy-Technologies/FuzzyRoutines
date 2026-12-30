@@ -10351,27 +10351,13 @@ reviewedAt = "2026-12-28T11:45:14Z"
 id = "page:guides.scale-fitting"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/scale-fitting.md"
-sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
-reviewClass = "technical"
+sourceHash = "sha256:ff2b9096f1b28a7bc6c4d1ace64a733747d7b2f4500cbcab47f4bd2f41bc1597"
+reviewClass = "mathematical"
 
 [units.translations.ru]
-state = "approved"
+state = "review"
 path = "docs/site/content/ru/guides/scale-fitting.md"
-sourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
-
-[[units.translations.ru.reviews]]
-role = "editorial"
-reviewedSourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
-reviewedTranslationHash = "sha256:a07fbf1dfa3a0cbb9dc7daaf52a53ff5ac081bde9017d368f32b7b8742d3da51"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
-
-[[units.translations.ru.reviews]]
-role = "technical"
-reviewedSourceHash = "sha256:40825ed0541a224d74f2c0b61e4b6ab2bfe7925f4bf872e4ae7d23cf40581b47"
-reviewedTranslationHash = "sha256:a07fbf1dfa3a0cbb9dc7daaf52a53ff5ac081bde9017d368f32b7b8742d3da51"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+sourceHash = "sha256:ff2b9096f1b28a7bc6c4d1ace64a733747d7b2f4500cbcab47f4bd2f41bc1597"
 
 [[units]]
 id = "symbol:fuzzyroutines.rule_audits.AuditRules"

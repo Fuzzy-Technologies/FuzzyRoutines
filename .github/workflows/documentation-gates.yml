@@ -120,6 +120,17 @@ jobs:
           "$configPython" -I "$GITHUB_WORKSPACE/tools/guide_example_coverage.py" \
             --require-installed --extra config --extra numpy --extra plot --extra sklearn --extra yaml --check-index \
             --output "$GITHUB_WORKSPACE/_build/documentation-gates/api-examples-all.json"
+          "$configPython" -m pip install --disable-pip-version-check -r "$GITHUB_WORKSPACE/docs/requirements-plots.txt"
+          scaleOutput="$(mktemp -d)"
+          figures="$GITHUB_WORKSPACE/docs/site/content/en/assets/figures"
+          for locale in en ru; do
+            "$configPython" -I "$GITHUB_WORKSPACE/examples/scale_fitting_comparison.py" \
+              --artifacts "$scaleOutput/$locale" --locale "$locale" > "$scaleOutput/$locale.json"
+            cmp "$scaleOutput/$locale.json" "$scaleOutput/$locale/comparison.json"
+            cmp "$scaleOutput/$locale/memberships.svg" "$figures/scale-fitting-memberships-$locale.svg"
+            cmp "$scaleOutput/$locale/distribution-shift.svg" "$figures/scale-fitting-shift-$locale.svg"
+          done
+          cmp "$scaleOutput/en.json" "$scaleOutput/ru.json"
           cd "$GITHUB_WORKSPACE"
           python -m tools.build_api_discovery --check --execution _build/documentation-gates/api-examples-all.json
 
