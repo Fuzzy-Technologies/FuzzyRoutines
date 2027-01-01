@@ -15,6 +15,7 @@ from xml.etree import ElementTree
 import pytest
 
 from examples import scale_fitting_comparison as comparison
+from fuzzyroutines.exceptions import InvalidDomainError
 from fuzzyroutines.project_configuration import LoadProject
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,13 +94,14 @@ def test_ComparisonWritesLfJsonWhenStdoutTranslatesNewlines(monkeypatch) -> None
     assert json.loads(encoded)["settings"]["minimumConfidence"] == 0.45, "Stdout must contain the complete report."
 
 
-def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath) -> None:
+@pytest.mark.parametrize("locale", ["en", "ru"])
+def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath, locale) -> None:
     """Write SVG and project artifacts to an isolated path and use the public plot command."""
 
     pytest.importorskip("jsonschema")
     pytest.importorskip("matplotlib")
     destination = tmpPath / "load comparison"
-    result = subprocess.run((*COMMAND, "--artifacts", str(destination)), cwd=ROOT, capture_output=True, check=True, timeout=30)
+    result = subprocess.run((*COMMAND, "--artifacts", str(destination), "--locale", locale), cwd=ROOT, capture_output=True, check=True, timeout=30)
     files = {path.name for path in destination.iterdir()}
     assert files == {"comparison.json", "load-scales.json", "memberships.svg", "distribution-shift.svg"}, (
         "The artifact bundle must include the settings report, portable scales and both figures."
@@ -107,6 +109,24 @@ def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath) -> None:
     assert (destination / "comparison.json").read_bytes() == result.stdout, "Saved settings and stdout must describe the same run."
     projectPath = destination / "load-scales.json"
     project = LoadProject(projectPath.read_bytes())
+    report = json.loads(result.stdout)
+
+    for name, scaleReport in report["scales"].items():
+        binding = project.SelectModel(name).scales["load"]
+
+        for cohort in ("heldOut", "shifted"):
+            for row in scaleReport[cohort]["rows"]:
+                if row["outcome"] == "outside":
+                    with pytest.raises(InvalidDomainError):
+                        binding.scale.Fuzzify(row["load"], binding.fuzzification)
+
+                    continue
+
+                replay = binding.scale.Fuzzify(row["load"], binding.fuzzification)
+                outcome = replay.selectedTerms[0].name if replay.isMatch else "abstained"
+                assert outcome == row["outcome"]
+                assert [float(item.grade) for item in replay.memberships] == row["grades"]
+
     fitted = project.SelectModel("fitted").scales["load"]
     classification = fitted.scale.Fuzzify(77, fitted.fuzzification)
     assert classification.selectedTerms[0].name == "high" and classification.confidence == 1, (
@@ -114,12 +134,21 @@ def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath) -> None:
     )
 
     xmlNamespace = {"svg": "http://www.w3.org/2000/svg"}
-    witnesses = {"memberships.svg": {"Fitted", "Expert", "Uniform"}, "distribution-shift.svg": {"+30 pp", "outside", "abstained"}}
+    witnesses = {
+        "memberships.svg": {"Fitted", "Expert", "Uniform"},
+        "distribution-shift.svg": {"+30 pp", "outside", "abstained"},
+    }
+    projectDocument = json.loads(projectPath.read_bytes())
+    title = projectDocument["presentation"]["plots"]["fitted"]["title"]
+    assert title == ("Fitted load scale" if locale == "en" else "Шкала нагрузки: По выборке")
 
     for filename, requiredLabels in witnesses.items():
         figure = ElementTree.parse(destination / filename)
         labels = {node.text for node in figure.findall(".//svg:text", xmlNamespace)}
         assert requiredLabels <= labels, f"{filename} must expose its interpretive labels as SVG text."
+
+        if filename == "distribution-shift.svg":
+            assert {"H08: 74", "H08: 104"} <= labels
 
     plot = destination / "fitted.svg"
     subprocess.run(
@@ -131,3 +160,80 @@ def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath) -> None:
     collision = subprocess.run((*COMMAND, "--artifacts", str(destination)), cwd=ROOT, capture_output=True, check=False, timeout=30)
     assert collision.returncode == 2, "An existing output directory must fail without overwriting artifacts."
     assert (destination / "comparison.json").read_bytes() == result.stdout, "An existing report must survive a rejected run."
+
+
+def test_GuidesShareTheCanonicalFigures() -> None:
+    """Require each guide to use one source and both workflow paths to contain identical bytes."""
+
+    content = ROOT / "docs/site/content"
+    figures = content / "en/assets/figures"
+
+    for key in ("memberships", "shift"):
+        canonical = figures / f"scale-fitting-{key}-en.svg"
+        # The existing project replay workflow compares both file names.
+        assert (figures / f"scale-fitting-{key}-ru.svg").read_bytes() == canonical.read_bytes()
+
+        for locale in ("en", "ru"):
+            guide = content / locale / "guides/scale-fitting.md"
+            lines = guide.read_text(encoding="utf-8").splitlines()
+            line, = [row for row in lines if f"scale-fitting-{key}-" in row]
+            image, target = line.split("](", 1)[1].split(")](")
+            assert (guide.parent / image).resolve() == (guide.parent / target.rstrip(")")).resolve() == canonical
+
+
+def test_FigureArtistsMatchFrozenKnotsAndBothCohorts(monkeypatch) -> None:
+    """Check actual plot data against independent membership and cohort values."""
+
+    pytest.importorskip("matplotlib")
+    figures = []
+
+    def Capture(figure, title):
+        """Capture the Matplotlib artists passed to the SVG encoder."""
+
+        figures.append(figure)
+
+        return b""
+
+    monkeypatch.setattr(comparison, "_Svg", Capture)
+    scales = comparison.BuildScales()
+    report = comparison.CompareScales(scales)
+    comparison.RenderMemberships(scales)
+    comparison.RenderShift(report)
+    membershipFigure, shiftFigure = figures
+    tracks = (
+        (
+            [(0, 1), (18.75, 1), (23, 0), (100, 0)],
+            [(0, 0), (18.75, 0), (23, 1), (28.75, 0), (100, 0)],
+            [(0, 0), (23, 0), (28.75, 1), (100, 1)],
+        ),
+        (
+            [(0, 1), (25, 1), (45, 0), (100, 0)],
+            [(0, 0), (35, 0), (50, 1), (70, 1), (82, 0), (100, 0)],
+            [(0, 0), (74, 0), (90, 1), (100, 1)],
+        ),
+        (
+            [(0, 1), (50, 0), (100, 0)], [(0, 0), (50, 1), (100, 0)], [(0, 0), (50, 0), (100, 1)],
+        ),
+    )
+
+    for axis, expected in zip(membershipFigure.axes, tracks, strict=True):
+        assert axis.get_xlim() == (0, 100)
+        assert tuple([tuple(point) for point in line.get_xydata()] for line in axis.lines[:3]) == expected
+
+    assert [line.get_xdata()[0] for line in membershipFigure.axes[0].lines[3:]] == [18.75, 23, 28.75]
+    assert list(report["readings"]["training"].values()) == [12, 16, 18, 19, 20, 22, 24, 26, 28, 31, 35, 44]
+    cohorts = ([17, 21, 25, 30, 39, 43, 47, 74], [47, 51, 55, 60, 69, 73, 77, 104])
+    counts = (
+        ((1, 2, 5, 0, 0), (4, 3, 0, 1, 0), (3, 5, 0, 0, 0)),
+        ((0, 0, 7, 0, 1), (0, 6, 0, 1, 1), (0, 6, 1, 0, 1)),
+    )
+
+    for axis, expected in zip(shiftFigure.axes[:2], cohorts, strict=True):
+        assert axis.get_xlim() == (0, 110)
+        assert list(axis.collections[0].get_offsets()[:, 0]) == expected
+        assert list(axis.lines[0].get_xdata()) == [100, 100]
+
+    for axis, expected in zip(shiftFigure.axes[2:], counts, strict=True):
+        assert axis.get_xlim() == (0, 8)
+        byOutcome = tuple(tuple(bar.get_width() for bar in group) for group in axis.containers)
+        assert tuple(zip(*byOutcome, strict=True)) == expected
