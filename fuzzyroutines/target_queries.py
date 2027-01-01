@@ -20,12 +20,11 @@ from .domain import IntegrationDomain
 from .exceptions import InvalidParameterError, InvalidParameterTypeError, NumericalError
 from .inference import MamdaniModel, MamdaniResult, SugenoModel, SugenoResult
 from .membership import MembershipScalar
-from .numeric import _ExactRealRatio
+from .numeric import _CheckedRealRatio
 from .rule_audits import (
     _MAX_EVALUATIONS,
     AuditRules,
     SampleObservation,
-    _Coordinate,
     _DatasetRows,
     _GridRows,
     _OrderInputs,
@@ -197,9 +196,9 @@ def QueryTargets(
     _Limit(maxEvaluations, "maxEvaluations")
     _Limit(maxMatches, "maxMatches")
     limit = maxEvaluations if scanLimit is None else _Limit(scanLimit, "scanLimit", maxEvaluations)
-    low = _ExactRealRatio(_Coordinate(lower, "lower"))
-    high = _ExactRealRatio(_Coordinate(upper, "upper"))
-    tolerance = _ExactRealRatio(_Coordinate(absoluteTolerance, "absoluteTolerance"))
+    low = _CheckedRealRatio(lower, "lower")
+    high = _CheckedRealRatio(upper, "upper")
+    tolerance = _CheckedRealRatio(absoluteTolerance, "absoluteTolerance")
 
     if low > high or tolerance < 0:
         raise InvalidParameterError("require lower <= upper and nonnegative absoluteTolerance")
@@ -220,7 +219,7 @@ def QueryTargets(
 
     else:
         assert grid is not None
-        _, rows = _GridRows(varying, grid, maxEvaluations)
+        _, rows = _GridRows(varying, grid, maxEvaluations, coordinateKey=_CheckedRealRatio)
 
     audit = AuditRules(
         model, dataset=tuple((key, dict(row)) for key, row in rows[:limit]),
@@ -238,7 +237,7 @@ def QueryTargets(
             residuals.append((sample.sampleId, None))
             continue
 
-        value = _ExactRealRatio(sample.output)
+        value = _CheckedRealRatio(sample.output)
         residual = max(Fraction(), low - value, value - high)
         residuals.append((sample.sampleId, residual))
 

@@ -7,6 +7,7 @@
 
 from dataclasses import FrozenInstanceError
 from fractions import Fraction
+from numbers import Real
 from sys import float_info as floatInfo
 
 import pytest
@@ -265,3 +266,47 @@ def test_RejectInvalidPlansBeforeAnyMembershipCall():
 
     with pytest.raises(RuntimeError, match="unexpected call"):
         QueryTargets(model, 0, 1, grid=grid, maxMatches=10000, maxEvaluations=10000)
+
+
+@Real.register
+class _FloatOnlyReal:
+    """Expose an exact magnitude through comparison but a rounded float conversion."""
+
+    def __init__(self, magnitude: Fraction) -> None:
+        """Retain the value before conversion."""
+
+        self.magnitude = magnitude
+
+    def __float__(self) -> float:
+        """Round as required by the float protocol."""
+
+        return float(self.magnitude)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the original magnitude with the converted number."""
+
+        return self.magnitude == other
+
+
+def test_ClosedTargetRejectsLossyEndpointsAndTolerances():
+    """A hit must not appear when a boundary rounds onto the sampled output."""
+
+    model = _Constant(lambda x: 1, value=0.5)
+    half = Fraction(1, 2)
+    gap = Fraction(1, 2 ** 80)
+    above = _FloatOnlyReal(half + gap)
+    grid = {"x": (0,)}
+    assert len(QueryTargets(model, _FloatOnlyReal(half), half, grid=grid).matches) == 1
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        QueryTargets(model, 0, 1, grid={"x": (half, above)})
+
+    precise = QueryTargets(model, 0, 1, grid={"x": (half, half + gap)})
+    assert precise.declaredCount == 2 and len(precise.matches) == 2
+
+    for left, right in ((above, above), (above, half), (half, above)):
+        with pytest.raises(InvalidParameterError, match="exactly"):
+            QueryTargets(model, left, right, grid=grid)
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        QueryTargets(model, 1, 1, grid=grid, absoluteTolerance=_FloatOnlyReal(half - gap))

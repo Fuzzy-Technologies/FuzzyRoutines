@@ -99,7 +99,7 @@ ru = { task = "Вывод Мамдани", inputs = "Именованные ко
 
 [[tasks]]
 symbol = "fuzzyroutines.inference.SugenoModel.Evaluate"
-call = 'model.Evaluate({"risk": 0.25})'
+call = 'model.Evaluate({"risk": 0.25, "load": 0.75})'
 example = "guides/inference.md#sugeno-combine-weighted-numbers"
 block = 2
 en = { task = "Sugeno inference", inputs = "Declared input names and finite coordinates", result = "Weighted average and rule trace" }
