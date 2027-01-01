@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Указатель примеров публичного API {#public-api-example-index}
 
-В указателе собраны примеры для всех 299 публичных имён API. Проверка охватывает 58 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
+В указателе собраны примеры для всех 302 публичных имён API. Проверка охватывает 59 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
 
 Чтобы пример попал в указатель, он должен вызвать функцию, конструктор или метод либо обратиться к свойству. Одного импорта недостаточно. Вызов конструктора результата учитывается и тогда, когда объект создаётся внутри функции. Как воссоздать его явно, показано в [руководстве по результатам](results.md). Для типов проверяется использование в аннотациях, для классов исключений — создание экземпляров. В указатель не входят внутренние вспомогательные объекты и автоматически созданные методы классов данных.
 
@@ -101,7 +101,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.TNormPolicy`                                                  | [composition, блок 1](../api/modern/composition.md); [rule-audits, блок 1](../api/modern/rule-audits.md)                   |
 | `fuzzyroutines.TermMembership`                                               | [input-mapping, блок 1](../api/modern/input-mapping.md); [scale-builders, блок 1](../api/modern/scale-builders.md)         |
 | `fuzzyroutines.Trapezoid`                                                    | [membership-families, блок 1](membership-families.md)                                                                      |
-| `fuzzyroutines.Triangle`                                                     | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [alpha-cuts, блок 1](alpha-cuts.md)                         |
+| `fuzzyroutines.Triangle`                                                     | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [target-queries, блок 1](../api/modern/target-queries.md)   |
 | `fuzzyroutines.Union`                                                        | [alarm, блок 1](alarm.md); [centroid, блок 1](centroid.md)                                                                 |
 | `fuzzyroutines.UniversalFuzzyScaleDomains`                                   | [linguistic-encoding, блок 1](linguistic-encoding.md); [universal-fuzzy-scale, блок 2](universal-fuzzy-scale.md)           |
 | `fuzzyroutines.UniversalFuzzyScalePolicy`                                    | [input-mapping, блок 1](../api/modern/input-mapping.md); [linguistic-encoding, блок 1](linguistic-encoding.md)             |
@@ -165,7 +165,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet`                                     | [composition, блок 1](../api/modern/composition.md); [defuzzification, блок 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.ScalarFuzzySet.Membership`                          | [composition, блок 1](../api/modern/composition.md); [defuzzification, блок 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.fuzzysets.Union`                                              | [alarm, блок 1](alarm.md); [centroid, блок 1](centroid.md)                                                                 |
-| `fuzzyroutines.inference.AffineConsequent`                                   | [inference, блок 2](inference.md); [plot-export, блок 4](plot-export.md)                                                   |
+| `fuzzyroutines.inference.AffineConsequent`                                   | [target-queries, блок 1](../api/modern/target-queries.md); [inference, блок 2](inference.md)                               |
 | `fuzzyroutines.inference.AllOf`                                              | [inference, блок 2](inference.md)                                                                                          |
 | `fuzzyroutines.inference.Antecedent`                                         | [inference, блок 2](inference.md)                                                                                          |
 | `fuzzyroutines.inference.AnyOf`                                              | [inference, блок 2](inference.md)                                                                                          |
@@ -180,7 +180,7 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.inference.MamdaniRuleTrace`                                   | [composition, блок 1](../api/modern/composition.md); [inference, блок 1](inference.md)                                     |
 | `fuzzyroutines.inference.NotCondition`                                       | [inference, блок 2](inference.md)                                                                                          |
 | `fuzzyroutines.inference.SugenoModel`                                        | [composition, блок 1](../api/modern/composition.md); [rule-audits, блок 1](../api/modern/rule-audits.md)                   |
-| `fuzzyroutines.inference.SugenoModel.Evaluate`                               | [composition, блок 1](../api/modern/composition.md); [inference, блок 2](inference.md)                                     |
+| `fuzzyroutines.inference.SugenoModel.Evaluate`                               | [composition, блок 1](../api/modern/composition.md); [target-queries, блок 1](../api/modern/target-queries.md)             |
 | `fuzzyroutines.inference.SugenoResult`                                       | [composition, блок 1](../api/modern/composition.md); [rule-audits, блок 1](../api/modern/rule-audits.md)                   |
 | `fuzzyroutines.inference.SugenoRule`                                         | [composition, блок 1](../api/modern/composition.md); [rule-audits, блок 1](../api/modern/rule-audits.md)                   |
 | `fuzzyroutines.inference.SugenoRuleTrace`                                    | [composition, блок 1](../api/modern/composition.md); [rule-audits, блок 1](../api/modern/rule-audits.md)                   |
@@ -226,12 +226,12 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.membership.Logistic`                                          | [membership-families, блок 1](membership-families.md)                                                                      |
 | `fuzzyroutines.membership.MembershipCallable`                                | [membership, блок 1](../api/modern/membership.md); [custom, блок 1](custom.md)                                             |
 | `fuzzyroutines.membership.MembershipFunction`                                | [input-mapping, блок 1](../api/modern/input-mapping.md); [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md)     |
-| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [input-mapping, блок 1](../api/modern/input-mapping.md); [alarm, блок 1](alarm.md)                                         |
+| `fuzzyroutines.membership.MembershipFunction.Evaluate`                       | [input-mapping, блок 1](../api/modern/input-mapping.md); [target-queries, блок 1](../api/modern/target-queries.md)         |
 | `fuzzyroutines.membership.MembershipFunction.parameters`                     | [membership-families, блок 1](membership-families.md); [configuration, блок 1](../api/modern/configuration.md)             |
 | `fuzzyroutines.membership.MembershipScalar`                                  | [composition, блок 1](../api/modern/composition.md); [defuzzification, блок 1](../api/modern/defuzzification.md)           |
 | `fuzzyroutines.membership.SShoulder`                                         | [input-mapping, блок 1](../api/modern/input-mapping.md); [alarm, блок 1](alarm.md)                                         |
 | `fuzzyroutines.membership.Trapezoid`                                         | [membership-families, блок 1](membership-families.md)                                                                      |
-| `fuzzyroutines.membership.Triangle`                                          | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [alpha-cuts, блок 1](alpha-cuts.md)                         |
+| `fuzzyroutines.membership.Triangle`                                          | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md); [target-queries, блок 1](../api/modern/target-queries.md)   |
 | `fuzzyroutines.operators.NegationPolicy`                                     | [composition, блок 1](../api/modern/composition.md); [rule-audits, блок 1](../api/modern/rule-audits.md)                   |
 | `fuzzyroutines.operators.NegationPolicy.Evaluate`                            | [alarm, блок 1](alarm.md); [api-recipes, блок 3](api-recipes.md)                                                           |
 | `fuzzyroutines.operators.SNormPolicy`                                        | [composition, блок 1](../api/modern/composition.md); [rule-audits, блок 1](../api/modern/rule-audits.md)                   |
@@ -276,12 +276,12 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.relations.EqualOnDomain`                                      | [api-recipes, блок 4](api-recipes.md); [custom, блок 1](custom.md)                                                         |
 | `fuzzyroutines.relations.IncludedOnDomain`                                   | [api-recipes, блок 4](api-recipes.md); [custom, блок 1](custom.md)                                                         |
 | `fuzzyroutines.response_plots.ExportResponsePlot`                            | [plot-export, блок 4](plot-export.md)                                                                                      |
-| `fuzzyroutines.rule_audits.AuditRules`                                       | [rule-audits, блок 1](../api/modern/rule-audits.md)                                                                        |
-| `fuzzyroutines.rule_audits.InputSensitivity`                                 | [rule-audits, блок 1](../api/modern/rule-audits.md)                                                                        |
+| `fuzzyroutines.rule_audits.AuditRules`                                       | [rule-audits, блок 1](../api/modern/rule-audits.md); [target-queries, блок 1](../api/modern/target-queries.md)             |
+| `fuzzyroutines.rule_audits.InputSensitivity`                                 | [rule-audits, блок 1](../api/modern/rule-audits.md); [target-queries, блок 1](../api/modern/target-queries.md)             |
 | `fuzzyroutines.rule_audits.MonotonicityWitness`                              | [rule-audits, блок 1](../api/modern/rule-audits.md)                                                                        |
-| `fuzzyroutines.rule_audits.RuleAudit`                                        | [rule-audits, блок 1](../api/modern/rule-audits.md)                                                                        |
-| `fuzzyroutines.rule_audits.RuleCoverage`                                     | [rule-audits, блок 1](../api/modern/rule-audits.md)                                                                        |
-| `fuzzyroutines.rule_audits.SampleObservation`                                | [rule-audits, блок 1](../api/modern/rule-audits.md)                                                                        |
+| `fuzzyroutines.rule_audits.RuleAudit`                                        | [rule-audits, блок 1](../api/modern/rule-audits.md); [target-queries, блок 1](../api/modern/target-queries.md)             |
+| `fuzzyroutines.rule_audits.RuleCoverage`                                     | [rule-audits, блок 1](../api/modern/rule-audits.md); [target-queries, блок 1](../api/modern/target-queries.md)             |
+| `fuzzyroutines.rule_audits.SampleObservation`                                | [rule-audits, блок 1](../api/modern/rule-audits.md); [target-queries, блок 1](../api/modern/target-queries.md)             |
 | `fuzzyroutines.rule_diagnostics.InspectRules`                                | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md)                                                              |
 | `fuzzyroutines.rule_diagnostics.RuleDiagnostic`                              | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md)                                                              |
 | `fuzzyroutines.rule_grammar.BindRule`                                        | [configuration, блок 1](../api/modern/configuration.md)                                                                    |
@@ -310,5 +310,8 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.sugeno_batches.SugenoBatchFullTrace`                          | [sugeno-batches, блок 1](sugeno-batches.md)                                                                                |
 | `fuzzyroutines.sugeno_batches.SugenoBatchResult`                             | [sugeno-batches, блок 1](sugeno-batches.md)                                                                                |
 | `fuzzyroutines.sugeno_batches.SugenoBatchTrace`                              | [sugeno-batches, блок 1](sugeno-batches.md)                                                                                |
+| `fuzzyroutines.target_queries.QueryTargets`                                  | [target-queries, блок 1](../api/modern/target-queries.md)                                                                  |
+| `fuzzyroutines.target_queries.TargetMatch`                                   | [target-queries, блок 1](../api/modern/target-queries.md)                                                                  |
+| `fuzzyroutines.target_queries.TargetQuery`                                   | [target-queries, блок 1](../api/modern/target-queries.md)                                                                  |
 | `fuzzyroutines.yaml_configuration.ConvertProjectJsonToYaml`                  | [yaml, блок 1](../api/modern/yaml.md); [yaml, блок 2](../api/modern/yaml.md)                                               |
 | `fuzzyroutines.yaml_configuration.ConvertProjectYamlToJson`                  | [yaml, блок 1](../api/modern/yaml.md)                                                                                      |

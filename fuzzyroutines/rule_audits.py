@@ -5,7 +5,7 @@
 
 """Summarize sampled rule activations and directional changes in scalar output."""
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import groupby, pairwise, product
@@ -14,8 +14,21 @@ from typing import Literal, cast
 from ._defuzzifiers import _CheckOutputMethod
 from .defuzzification import Centroid, CentroidPolicy, Defuzzify
 from .domain import ContinuousUniverse, IntegrationDomain
-from .exceptions import InvalidParameterError, InvalidParameterTypeError, NumericalError, UndefinedResultError
-from .inference import InferencePolicy, MamdaniModel, MamdaniRule, SugenoModel, SugenoRule, _PrepareInputs, _RuleStrengths
+from .exceptions import (
+    InvalidParameterError,
+    InvalidParameterTypeError,
+    NumericalError,
+    UndefinedResultError,
+)
+from .inference import (
+    InferencePolicy,
+    MamdaniModel,
+    MamdaniRule,
+    SugenoModel,
+    SugenoRule,
+    _PrepareInputs,
+    _RuleStrengths,
+)
 from .membership import MembershipScalar
 from .numeric import _ExactRealRatio, _RequireFiniteReal
 from .operators import SNormPolicy, TNormPolicy
@@ -214,6 +227,7 @@ def _OrderInputs(names: tuple[str, ...], values: Mapping[str, MembershipScalar])
 
 def _GridRows(
     names: tuple[str, ...], grid: Mapping[str, tuple[MembershipScalar, ...]], limit: int,
+    *, coordinateKey: Callable[[MembershipScalar], Fraction] = _ExactRealRatio,
 ) -> tuple[_Grid, tuple[tuple[_SampleId, _Inputs], ...]]:
     """Check the product bound before validating coordinates or generating rows."""
 
@@ -242,7 +256,7 @@ def _GridRows(
     axes: _Grid = tuple((name, tuple(_Coordinate(value, name) for value in grid[name])) for name in names)
 
     for name, axis in axes:
-        if len({_ExactRealRatio(coordinate) for coordinate in axis}) != len(axis):
+        if len({coordinateKey(coordinate) for coordinate in axis}) != len(axis):
             raise InvalidParameterError(f"grid coordinates for {name!r} must be distinct")
 
     return axes, tuple(
