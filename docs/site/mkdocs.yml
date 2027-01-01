@@ -56,6 +56,7 @@ nav:
       - scikit-learn pipelines: guides/sklearn.md
       - Mamdani and Sugeno inference: guides/inference.md
       - Sampled rule audits: guides/rule-audit.md
+      - Persistence and ordered phases: guides/temporal-phases.md
       - Sugeno rule batches: guides/sugeno-batches.md
       - Neural inputs and outputs: guides/neural-integration.md
       - Learning Sugeno rules: guides/differentiable-sugeno.md
@@ -87,6 +88,8 @@ nav:
           - Exceptions: api/modern/exceptions.md
           - Fuzzy sets: api/modern/fuzzysets.md
           - Rule inference: api/modern/inference.md
+          - Persistence and ordered phases: api/modern/persistence.md
+          - Temporal quantifiers: api/modern/temporal.md
           - Quantile scale fitting: api/modern/scale-fitting.md
           - Sampled rule audits: api/modern/rule-audits.md
           - Named model outputs: api/modern/composition.md
