@@ -14,7 +14,7 @@ from bisect import bisect_right as BisectRight
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
-from numbers import Real
+from numbers import Rational, Real
 from typing import Literal
 
 from .exceptions import (
@@ -33,16 +33,25 @@ type _Reason = Literal["empty-window", "no-eligible-observations"]
 
 
 def _Ratio(value: object, label: str) -> Fraction:
-    """Return a real's exact scalar ratio without a finite binary64 cast."""
+    """Keep exact ratios and reject a lossy fallback through binary64."""
 
     if isinstance(value, bool) or not isinstance(value, Real):
         raise InvalidParameterTypeError(f"{label} must be a non-boolean real number")
 
     try:
-        return _ExactRealRatio(value)
+        ratio = _ExactRealRatio(value)
 
     except (OverflowError, ValueError, ZeroDivisionError) as error:
         raise InvalidParameterError(f"{label} must be a finite real number") from error
+
+    # Even a one-bit loss in the float fallback can move a grade into the
+    # domain or take a step at the wrong point.
+    usesFloatFallback = not isinstance(value, Rational) and not callable(getattr(value, "as_integer_ratio", None))
+
+    if usesFloatFallback and value != float(ratio):
+        raise InvalidParameterError(f"{label} cannot be represented exactly as a ratio")
+
+    return ratio
 
 
 def _UnitRatio(value: object, label: str) -> Fraction:
@@ -83,12 +92,14 @@ class RelativeQuantifier:
         """Snapshot a caller-visible curve and enforce its normalization.
 
         Args:
-            knots: Ordered pairs specifying the curve, including both endpoints.
+            knots: Ordered two-element tuples of non-boolean real coordinates,
+                including both endpoints.
             interpolation: Interior rule. A step takes the new value at the knot.
 
         Raises:
             InvalidParameterTypeError: A knot lacks a pair of real scalars.
-            InvalidParameterError: A value is nonfinite or interpolation is unknown.
+            InvalidParameterError: A value is nonfinite, its exact ratio is unavailable,
+                or the interpolation mode is unknown.
             InvalidDomainError: Knot values, endpoints or order are invalid.
         """
 
@@ -122,14 +133,14 @@ class RelativeQuantifier:
         """Evaluate the curve at a finite non-boolean share in $[0, 1]$.
 
         Args:
-            share: Proportion of eligible support bearing the property.
+            share: Weighted mean grade over eligible observations with known grades.
 
         Returns:
             Satisfaction as an exact ratio of the supplied scalar values.
 
         Raises:
             InvalidParameterTypeError: The share is not a non-boolean real.
-            InvalidParameterError: The share is nonfinite.
+            InvalidParameterError: The share is nonfinite or its exact ratio is unavailable.
             InvalidDomainError: The share is outside $[0, 1]$.
         """
 
@@ -170,7 +181,7 @@ class GradeObservation:
 
         Raises:
             InvalidParameterTypeError: A field has an invalid type.
-            InvalidParameterError: The grade is nonfinite.
+            InvalidParameterError: The grade is nonfinite or its exact ratio is unavailable.
             InvalidDomainError: The grade is outside $[0, 1]$.
         """
 
@@ -221,19 +232,19 @@ class TemporalQuantifierResult:
 
     @property
     def sampleCoverage(self) -> Fraction | None:
-        """Return the fraction of all samples with a known eligible grade."""
+        """Return the fraction of samples that are eligible and have a known grade, or `None` for an empty window."""
 
         return Fraction(self.eligibleCount, len(self.observations)) if self.observations else None
 
     @property
     def durationCoverage(self) -> Fraction | None:
-        """Return the eligible fraction of declared time, if supplied and nonempty."""
+        """Return the time fraction with known grades on eligible rows, or `None` without durations or rows."""
 
         return self.eligibleFraction if self.durationWeights is not None else None
 
     @property
     def eligibleFraction(self) -> Fraction | None:
-        """Return the known eligible fraction for the selected weighting, or `None` for an empty window."""
+        """Return the weight fraction of eligible rows with known grades, or `None` for an empty window."""
 
         return self.denominator / self.totalWeight if self.totalWeight else None
 
@@ -244,7 +255,7 @@ def EvaluateRelativeQuantifier(
     *,
     durationWeights: Sequence[MembershipScalar] | None = None,
 ) -> TemporalQuantifierResult:
-    r"""Quantify weighted prevalence on the observed support of a closed window.
+    r"""Quantify weighted prevalence over the observations in the supplied window.
 
     The share is $\sum_{i\in E} w_i g_i / \sum_{i\in E} w_i$, where $E$
     contains observations with a true mask and a known grade. The share
@@ -264,7 +275,8 @@ def EvaluateRelativeQuantifier(
 
     Raises:
         InvalidParameterTypeError: A supplied quantifier, observation or weight has the wrong type.
-        InvalidParameterError: Weights are misaligned, nonpositive or nonfinite.
+        InvalidParameterError: Weights are misaligned, nonpositive, nonfinite,
+            or unavailable as exact ratios.
     """
 
     if not isinstance(quantifier, RelativeQuantifier):

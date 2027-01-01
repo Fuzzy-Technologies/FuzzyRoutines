@@ -8,6 +8,7 @@
 import sys
 from collections import UserString
 from fractions import Fraction
+from numbers import Real
 
 import pytest
 
@@ -27,6 +28,49 @@ MOST = RelativeQuantifier(((0, 0), (Fraction(1, 2), 0), (Fraction(3, 4), 1), (1,
 READINGS = (
     GradeObservation("c", 1), GradeObservation("a", Fraction(1, 2)), GradeObservation("a", 0),
 )
+
+
+@Real.register
+class _FloatOnlyReal:
+    """Expose an exact magnitude through comparison but a rounded float conversion."""
+
+    def __init__(self, magnitude: Fraction) -> None:
+        """Retain the value before conversion."""
+
+        self.magnitude = magnitude
+
+    def __float__(self) -> float:
+        """Round as required by the float protocol."""
+
+        return float(self.magnitude)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the original magnitude with the converted number."""
+
+        return self.magnitude == other
+
+
+def test_LossyRealConversionCannotCrossAStepOrHideAnInvalidGrade():
+    """Keep binary64 rounding from changing a threshold decision or validating an outlier."""
+
+    half = Fraction(1, 2)
+    gap = Fraction(1, 2 ** 80)
+    step = RelativeQuantifier(((0, 0), (half, 1), (1, 1)), interpolation="step")
+    below = _FloatOnlyReal(half - gap)
+
+    assert step(half - gap) == 0 and step(_FloatOnlyReal(half)) == 1, "The jump belongs to its exact knot"
+
+    with pytest.raises(InvalidParameterError, match="share.*exact"):
+        step(below)
+
+    with pytest.raises(InvalidParameterError, match="grade.*exact"):
+        GradeObservation("masked", _FloatOnlyReal(1 + gap), False)
+
+    with pytest.raises(InvalidParameterError, match="knots.*exact"):
+        RelativeQuantifier(((0, 0), (below, 1), (1, 1)))
+
+    with pytest.raises(InvalidParameterError, match="durationWeights.*exact"):
+        EvaluateRelativeQuantifier(READINGS, step, durationWeights=(1, 1, below))
 
 
 def test_ExactSampleAndDurationQuantification():

@@ -17,6 +17,11 @@ has endpoints $(0,0)$ and $(1,1)$, strictly ordered shares, and nondecreasing
 satisfaction. `"linear"` interpolates between the knots. `"step"` holds the
 left knot's value between knots and takes the new value at the knot.
 
+The calculation uses exact ratios for grades, knot coordinates, shares, and
+durations. For a real number without an exact ratio method or rational
+representation, conversion to a float must preserve its value. Otherwise,
+the evaluator raises `InvalidParameterError` to avoid rounding across a step.
+
 Use equal weights for sample prevalence or give one positive duration per
 observation in a common unit. The caller defines the intervals and their coverage
 of gaps. The evaluator preserves order and IDs. Slice both inputs at the same

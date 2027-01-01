@@ -12,5 +12,5 @@ Args:
 
 Raises:
     InvalidParameterTypeError: Неверный тип поля.
-    InvalidParameterError: Неконечная степень.
+    InvalidParameterError: Степень неконечна или её не удалось представить точной дробью.
     InvalidDomainError: Степень вне отрезка $[0, 1]$.
