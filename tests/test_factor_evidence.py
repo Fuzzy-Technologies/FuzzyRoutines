@@ -8,6 +8,7 @@
 from dataclasses import FrozenInstanceError
 from fractions import Fraction
 from itertools import product
+from numbers import Real
 from sys import float_info as floatInfo
 
 import pytest
@@ -216,3 +217,39 @@ def test_SelectionRequiresOrderedUniqueFactorsAndExplicitPolicy():
 
     with pytest.raises(TypeError, match="policy"):
         SummarizeFactors((row,))
+
+
+@Real.register
+class _FloatOnlyReal:
+    """Expose an exact magnitude through comparison but a rounded float conversion."""
+
+    def __init__(self, magnitude: Fraction) -> None:
+        """Retain the value before conversion."""
+
+        self.magnitude = magnitude
+
+    def __float__(self) -> float:
+        """Round as required by the float protocol."""
+
+        return float(self.magnitude)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the original magnitude with the converted number."""
+
+        return self.magnitude == other
+
+
+def test_LossyWeightsCannotEraseMissingEvidenceOrChangeAnObservedGrade():
+    """A positive missing weight must not round to zero and permit a score."""
+
+    tiny = Fraction(1, 2 ** 1200)
+    observed = FactorEvidence("a", _FloatOnlyReal(Fraction(1, 2)), 1, "observed")
+    exact = SummarizeFactors((observed, FactorEvidence("b", None, tiny, "missing")), policy="abstain")
+    assert exact.coverage < 1 and exact.value is None and exact.reason == "incomplete"
+
+    for weight in (tiny, -tiny):
+        with pytest.raises(InvalidParameterError, match="exactly"):
+            FactorEvidence("b", None, _FloatOnlyReal(weight), "missing")
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        FactorEvidence("a", _FloatOnlyReal(Fraction(1, 2) + tiny), 1, "observed")

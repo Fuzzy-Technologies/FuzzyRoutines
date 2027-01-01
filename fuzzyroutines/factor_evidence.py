@@ -12,12 +12,11 @@ float. This module has no model, persistence or application dependencies.
 
 from dataclasses import dataclass
 from fractions import Fraction
-from numbers import Rational
 from typing import Literal
 
 from .exceptions import InvalidParameterError, InvalidParameterTypeError
 from .membership import MembershipScalar
-from .numeric import _ExactRealRatio, _RequireFiniteReal, _RequireGrade
+from .numeric import _CheckedRealRatio
 
 __all__ = ["FactorContribution", "FactorEvidence", "FactorSummary", "SummarizeFactors"]
 
@@ -30,11 +29,7 @@ type _Reason = Literal["ok", "no-applicable-weight", "no-usable-evidence", "inco
 def _Weight(value: MembershipScalar) -> Fraction:
     """Preserve integers and rationals beyond the finite float range."""
 
-    if isinstance(value, Rational) and not isinstance(value, bool):
-        weight = _ExactRealRatio(value)
-
-    else:
-        weight = _ExactRealRatio(_RequireFiniteReal(value, "weight"))
+    weight = _CheckedRealRatio(value, "weight")
 
     if weight < 0:
         raise InvalidParameterError("weight must be nonnegative")
@@ -95,12 +90,11 @@ class FactorEvidence:
         if (grade is None) != (state == "missing"):
             raise InvalidParameterError("grade must be None exactly when state is missing")
 
-        try:
-            exactGrade = None if grade is None else _ExactRealRatio(_RequireGrade(grade, "grade"))
-            exactWeight = _Weight(weight)
+        exactGrade = None if grade is None else _CheckedRealRatio(grade, "grade")
+        exactWeight = _Weight(weight)
 
-        except OverflowError as error:
-            raise InvalidParameterError("grade or weight exceeds the supported scalar range") from error
+        if exactGrade is not None and not 0 <= exactGrade <= 1:
+            raise InvalidParameterError("grade must lie in the closed interval [0, 1]")
 
         object.__setattr__(self, "factorId", factorId)
         object.__setattr__(self, "grade", exactGrade)
