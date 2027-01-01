@@ -187,6 +187,13 @@ def BuildIndependentCandidate(
 
         StampProjectVersion(sourceDirectory / "pyproject.toml", packageVersion)
 
+    project = tomllib.loads((sourceDirectory / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+    if project.get("name") == "fuzzyroutines":
+        from tools.release_content import PrepareExport
+
+        PrepareExport(sourceDirectory, revision)
+
     timestamp = epoch + timestampOffset
 
     for sourcePath in sourceDirectory.rglob("*"):
