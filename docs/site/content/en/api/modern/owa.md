@@ -27,8 +27,17 @@ Use group evidence to describe the contribution of tied grades.
 
 The declared factor set must be nonempty and complete, including grades at
 zero-weight ranks. Before evaluating a different set, give it its own rank
-weights. To replay a result portably, retain the input sequence and encode each
-grade and rank weight by its integer numerator and positive denominator.
+weights.
+
+To reproduce the value, preserve the input order and ID types. Store each grade
+and each rank's `effectiveWeight` as an integer numerator and a positive
+denominator. The effective weights sum to one exactly.
+
+To reproduce the full trace, also save the original numeric type and exact
+ratio of each supplied weight. Restore those types before calling
+`EvaluateOwa`. For example, the Python floats 0.1 and 0.9 have an exact sum
+of $1 + 2^{-55}$. Passing their ratios as two `Fraction` values fails the
+strict unit-mass check for rational inputs.
 
 ```python
 from fractions import Fraction

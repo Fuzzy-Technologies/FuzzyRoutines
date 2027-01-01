@@ -7,6 +7,7 @@
 
 from fractions import Fraction
 from itertools import permutations, product
+from numbers import Real
 
 import pytest
 
@@ -179,3 +180,55 @@ def test_InvalidOrIncompleteNamedGradesRemainUnrankable(grades, weights, error, 
 
     with pytest.raises(error, match=reason):
         EvaluateOwa(grades, weights)
+
+
+def test_PortableReplayDistinguishesEffectiveWeightsFromSuppliedFloatRatios():
+    """Recover the value from exact rank weights and the trace from typed inputs."""
+
+    grades = ((1, 0), ("1", 1))
+    result = EvaluateOwa(grades, (0.1, 0.9))
+    assert result.suppliedWeightMass == 1 + Fraction(1, 2 ** 55)
+
+    with pytest.raises(InvalidParameterError, match="unit mass"):
+        EvaluateOwa(grades, result.suppliedRankWeights)
+
+    effective = tuple(row.effectiveWeight for row in result.ranks)
+    replay = EvaluateOwa(grades, effective)
+    assert replay.value == result.value and replay.suppliedWeightMass == 1
+    assert tuple(row.factorId for row in replay.ranks) == ("1", 1)
+    restored = tuple(float(weight) for weight in result.suppliedRankWeights)
+    assert EvaluateOwa(grades, restored) == result
+
+
+@Real.register
+class _FloatOnlyReal:
+    """Expose an exact magnitude through comparison but a rounded float conversion."""
+
+    def __init__(self, magnitude: Fraction) -> None:
+        """Retain the value before conversion."""
+
+        self.magnitude = magnitude
+
+    def __float__(self) -> float:
+        """Round as required by the float protocol."""
+
+        return float(self.magnitude)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the original magnitude with the converted number."""
+
+        return self.magnitude == other
+
+
+def test_RoundingCannotHideAnInvalidGradeOrCreateATie():
+    """Do not move a grade across a boundary to form an exact tie."""
+
+    gap = Fraction(1, 2 ** 80)
+    assert EvaluateOwa((("a", _FloatOnlyReal(1)),), (1,)).value == 1
+
+    for grade in (1 + gap, 1 - gap):
+        with pytest.raises(InvalidParameterError, match="exactly"):
+            EvaluateOwa((("a", _FloatOnlyReal(grade)), ("b", 1)), (1, 0))
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        EvaluateOwa((("a", 1),), (_FloatOnlyReal(1 - gap),))

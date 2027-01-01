@@ -6583,27 +6583,27 @@ reviewedAt = "2026-12-30T00:10:09Z"
 id = "page:api.modern.owa"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/owa.md"
-sourceHash = "sha256:8a504c224379e85535ac8820334f19e325bc7eeb05717c3a56c1e972b60a5d1a"
+sourceHash = "sha256:e0a39258731bf0c25c8f4c2c347ff38c2ea5d1225073babf060227bc7972187c"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/api/modern/owa.md"
-sourceHash = "sha256:8a504c224379e85535ac8820334f19e325bc7eeb05717c3a56c1e972b60a5d1a"
+sourceHash = "sha256:e0a39258731bf0c25c8f4c2c347ff38c2ea5d1225073babf060227bc7972187c"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:8a504c224379e85535ac8820334f19e325bc7eeb05717c3a56c1e972b60a5d1a"
-reviewedTranslationHash = "sha256:94dbba7d8824515ecfd728d7fa555c87eab9e277ddd658250ae8865468352868"
-reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
-reviewedAt = "2026-12-30T00:10:28.799942Z"
+reviewedSourceHash = "sha256:e0a39258731bf0c25c8f4c2c347ff38c2ea5d1225073babf060227bc7972187c"
+reviewedTranslationHash = "sha256:7fc2c42c249c6783b4327354dc6ecd6c32d6c20fdff15eea9fcfed035b632e5e"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T19:57:27Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:8a504c224379e85535ac8820334f19e325bc7eeb05717c3a56c1e972b60a5d1a"
-reviewedTranslationHash = "sha256:94dbba7d8824515ecfd728d7fa555c87eab9e277ddd658250ae8865468352868"
-reviewer = "AIna-Dev (AI, delegated independent mathematical review for #560)"
-reviewedAt = "2026-12-30T00:10:09Z"
+reviewedSourceHash = "sha256:e0a39258731bf0c25c8f4c2c347ff38c2ea5d1225073babf060227bc7972187c"
+reviewedTranslationHash = "sha256:7fc2c42c249c6783b4327354dc6ecd6c32d6c20fdff15eea9fcfed035b632e5e"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical review for RU 2.3, #584)"
+reviewedAt = "2027-01-01T19:57:24Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.owa.EvaluateOwa"

@@ -13,33 +13,20 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import groupby
-from numbers import Rational, Real
+from numbers import Rational
 
 from .exceptions import (
     InvalidParameterError,
     InvalidParameterTypeError,
 )
 from .membership import MembershipScalar
-from .numeric import _ExactRealRatio
+from .numeric import _CheckedRealRatio
 
 __all__ = ["EvaluateOwa", "OwaRank", "OwaResult", "OwaTieGroup"]
 
 _FLOAT_MASS_TOLERANCE = Fraction(1, 2 ** 52)
 
 type _NamedGrade = tuple[str | int, MembershipScalar]
-
-
-def _Ratio(value: object, label: str) -> Fraction:
-    """Convert a finite real to a ratio before comparisons or aggregation."""
-
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise InvalidParameterTypeError(f"{label} must be a non-boolean real number")
-
-    try:
-        return _ExactRealRatio(value)
-
-    except (OverflowError, ValueError, ZeroDivisionError) as error:
-        raise InvalidParameterError(f"{label} must be finite") from error
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,7 +131,7 @@ def EvaluateOwa(namedGrades: Sequence[_NamedGrade], rankWeights: Sequence[Member
     if not suppliedGrades or len(suppliedGrades) != len(suppliedWeights):
         raise InvalidParameterError("OWA requires nonempty support and one rank weight per grade")
 
-    weights = tuple(_Ratio(weight, f"rankWeights[{index}]") for index, weight in enumerate(suppliedWeights))
+    weights = tuple(_CheckedRealRatio(weight, f"rankWeights[{index}]") for index, weight in enumerate(suppliedWeights))
 
     if any(weight < 0 for weight in weights):
         raise InvalidParameterError("rankWeights must be nonnegative")
@@ -173,7 +160,7 @@ def EvaluateOwa(namedGrades: Sequence[_NamedGrade], rankWeights: Sequence[Member
         if grade is None:
             raise InvalidParameterError(f"namedGrades[{inputIndex}] is missing a grade")
 
-        exactGrade = _Ratio(grade, f"namedGrades[{inputIndex}] grade")
+        exactGrade = _CheckedRealRatio(grade, f"namedGrades[{inputIndex}] grade")
 
         if not 0 <= exactGrade <= 1:
             raise InvalidParameterError(f"namedGrades[{inputIndex}] grade must lie in the closed interval [0, 1]")

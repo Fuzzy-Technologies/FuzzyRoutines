@@ -44,8 +44,11 @@ named-factor coverage and imputation policies of
 [Task #554](https://github.com/Fuzzy-Technologies/FuzzyRoutines/issues/554)
 before preparing inputs to OWA.
 
-Portable inputs can encode each grade and weight as integer numerator and
-positive denominator. Keep factors in a sequence to preserve tie order and the
-distinction between integer and string IDs. Validate the reconstructed inputs
-on replay. The project schema and the existing scalar inference and norm APIs
-retain their current contracts.
+For portable value replay, encode each grade and each rank's effective weight
+as an integer numerator and a positive denominator. Keep the factor sequence
+and distinguish integer IDs from string IDs. To reproduce the supplied mass
+and the full trace, also keep the numeric type and exact ratio of each
+original weight. Restore those types before validation. For example, the
+Python floats 0.1 and 0.9 sum to $1 + 2^{-55}$ in exact arithmetic. Their
+ratios alone would fail the exact rational mass check. The project schema and
+the existing scalar inference and norm APIs retain their current contracts.

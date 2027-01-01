@@ -19,6 +19,7 @@ validation or an explicit check that the endpoint is bounded.
 import math
 from fractions import Fraction
 from numbers import Rational, Real
+from operator import index
 from typing import cast
 
 from fuzzyroutines.exceptions import (
@@ -40,6 +41,37 @@ def _ExactRealRatio(value: float | Real) -> Fraction:
         return Fraction(int(numerator), int(denominator))
 
     return Fraction(float(value))
+
+
+def _CheckedRealRatio(value: object, label: str = "value") -> Fraction:
+    """Keep exact scalar evidence or reject a lossy conversion to binary64."""
+
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise InvalidParameterTypeError(f"{label} must be a non-boolean real number")
+
+    try:
+        if isinstance(value, Rational):
+            return Fraction(index(value.numerator), index(value.denominator))
+
+        ratio = getattr(value, "as_integer_ratio", None)
+
+        if callable(ratio):
+            numerator, denominator = ratio()
+            return Fraction(index(numerator), index(denominator))
+
+        rounded = float(value)
+        result = Fraction(rounded)
+
+    except TypeError as error:
+        raise InvalidParameterTypeError(f"{label} must have a numeric ratio") from error
+
+    except (OverflowError, ValueError, ZeroDivisionError) as error:
+        raise InvalidParameterError(f"{label} must be a finite real number") from error
+
+    if value != rounded:
+        raise InvalidParameterError(f"{label} cannot be represented exactly as a ratio")
+
+    return result
 
 
 def _RequireFiniteReal(value: object, parameterName: str) -> float:
