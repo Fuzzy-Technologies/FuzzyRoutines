@@ -16,8 +16,7 @@ import pytest
 from fuzzyroutines.capacities import ExplicitCapacity, TwoAdditiveCapacity
 from fuzzyroutines.choquet import EvaluateChoquet, EvaluateTwoAdditiveChoquet
 from fuzzyroutines.exceptions import InvalidParameterError, InvalidParameterTypeError
-from research import choquet_interaction_figure
-from research.choquet_interaction_figure import ComputePoints, RenderFigure
+from research import choquet_interaction_figure as interactionFigure
 
 CRITERIA = ("a", "b")
 POSITIVE = TwoAdditiveCapacity(CRITERIA, {"a": Fraction(2, 5), "b": Fraction(3, 10)}, (("a", "b", Fraction(3, 10)),))
@@ -230,7 +229,7 @@ def test_UnvalidatedCapacitiesAndWrongRepresentationAreRejected():
 def test_InteractionFigureUsesVerifiedDataAndAccessibleMetadata():
     """Verify all five score points and the shared SVG referenced by both guides."""
 
-    points = ComputePoints()
+    points = interactionFigure.ComputePoints()
 
     assert tuple(score for _, score in points) == (
         Fraction(31, 50), Fraction(23, 40), Fraction(53, 100), Fraction(97, 200), Fraction(11, 25),
@@ -239,7 +238,7 @@ def test_InteractionFigureUsesVerifiedDataAndAccessibleMetadata():
     content = Path(__file__).resolve().parents[1] / "docs/site/content"
     figure = content / "en/assets/figures/choquet-interaction.svg"
     assert list(figure.parent.glob("choquet-interaction*.svg")) == [figure]
-    assert figure.read_bytes() == RenderFigure(points).encode("utf-8")
+    assert figure.read_bytes() == interactionFigure.RenderFigure(points).encode("utf-8")
 
     for locale in ("en", "ru"):
         guide = content / locale / "api/modern/choquet.md"
@@ -260,9 +259,9 @@ def test_InteractionFigureUsesVerifiedDataAndAccessibleMetadata():
 def test_InteractionFigureCheckNeverWritesMissingOrStaleOutput(tmpPath, monkeypatch):
     """Require a current chart without modifying missing or stale output."""
 
-    monkeypatch.setattr(choquet_interaction_figure, "_ROOT", tmpPath)
+    monkeypatch.setattr(interactionFigure, "_ROOT", tmpPath)
     figure = tmpPath / "docs/site/content/en/assets/figures/choquet-interaction.svg"
-    main = choquet_interaction_figure.Main
+    main = interactionFigure.Main
 
     with pytest.raises(SystemExit) as missing:
         main(["--check"])
