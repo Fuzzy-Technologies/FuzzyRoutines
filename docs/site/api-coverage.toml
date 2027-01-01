@@ -80,6 +80,11 @@ source = "fuzzyroutines/membership.py"
 mode = "authored"
 
 [[surfaces]]
+module = "fuzzyroutines.owa"
+source = "fuzzyroutines/owa.py"
+mode = "authored"
+
+[[surfaces]]
 module = "fuzzyroutines.operators"
 source = "fuzzyroutines/operators.py"
 mode = "authored"

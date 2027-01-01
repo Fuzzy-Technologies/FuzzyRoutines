@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Public API example index
 
-All 299 inventoried public symbols are linked to executed examples (58 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
+All 303 inventoried public symbols are linked to executed examples (59 standalone Python blocks), with every declared optional extra enabled. Root exports are verified aliases of the corresponding module objects.
 
 Functions, constructors, methods and properties require actual execution; imports alone do not count. Result constructors also run when their producer returns them; see [result records](results.md) for explicit reconstruction. Typing contracts require a real annotation, and exception classes require constructed instances. Private helpers and generated dataclass methods remain outside the authored public inventory.
 
@@ -238,6 +238,10 @@ This index establishes example availability, not independent proof of every math
 | `fuzzyroutines.operators.SNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
 | `fuzzyroutines.operators.TNormPolicy`                                        | [composition, block 1](../api/modern/composition.md); [rule-audits, block 1](../api/modern/rule-audits.md)                   |
 | `fuzzyroutines.operators.TNormPolicy.Evaluate`                               | [composition, block 1](../api/modern/composition.md); [alarm, block 1](alarm.md)                                             |
+| `fuzzyroutines.owa.EvaluateOwa`                                              | [owa, block 1](../api/modern/owa.md)                                                                                         |
+| `fuzzyroutines.owa.OwaRank`                                                  | [owa, block 1](../api/modern/owa.md)                                                                                         |
+| `fuzzyroutines.owa.OwaResult`                                                | [owa, block 1](../api/modern/owa.md)                                                                                         |
+| `fuzzyroutines.owa.OwaTieGroup`                                              | [owa, block 1](../api/modern/owa.md)                                                                                         |
 | `fuzzyroutines.plotting.ExportMembershipPlot`                                | [plot-export, block 1](plot-export.md); [plot-export, block 2](plot-export.md)                                               |
 | `fuzzyroutines.plotting.PlotSamplingError`                                   | [plot-export, block 1](plot-export.md)                                                                                       |
 | `fuzzyroutines.point_membership.DiscreteMembershipTable`                     | [defuzzification, block 1](../api/modern/defuzzification.md); [point-membership, block 1](../api/modern/point-membership.md) |
