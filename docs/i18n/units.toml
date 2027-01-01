@@ -5777,27 +5777,27 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+sourceHash = "sha256:aeafa8767d4ac6161ec16170c5241a8155c1d8ec0322eb2566bae25ad3f1354d"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+sourceHash = "sha256:aeafa8767d4ac6161ec16170c5241a8155c1d8ec0322eb2566bae25ad3f1354d"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedSourceHash = "sha256:aeafa8767d4ac6161ec16170c5241a8155c1d8ec0322eb2566bae25ad3f1354d"
+reviewedTranslationHash = "sha256:f19ece1be81e1b0d564e251f95aa7fe1b18b0cb7180ca65cb4524971f4fbd196"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedSourceHash = "sha256:aeafa8767d4ac6161ec16170c5241a8155c1d8ec0322eb2566bae25ad3f1354d"
+reviewedTranslationHash = "sha256:f19ece1be81e1b0d564e251f95aa7fe1b18b0cb7180ca65cb4524971f4fbd196"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -10242,6 +10242,318 @@ reviewedSourceHash = "sha256:9aa04f2f02abca7d7052c39b19b6c7738c6a7a9971ffbba40d3
 reviewedTranslationHash = "sha256:28cbb2b9dd9ca8a69d76f62ce39984fc169a34b7d444f13e6eb09d4c287769a2"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
 reviewedAt = "2026-12-28T11:45:14Z"
+
+[[units]]
+id = "module:fuzzyroutines.temporal"
+kind = "module"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:f52b027136eded18d277f1fc51afaef699a96669306e01b395ac21003611817f"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.md"
+sourceHash = "sha256:f52b027136eded18d277f1fc51afaef699a96669306e01b395ac21003611817f"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f52b027136eded18d277f1fc51afaef699a96669306e01b395ac21003611817f"
+reviewedTranslationHash = "sha256:2be664c65d373c76beb30e4971e437f82cc7f6527fb954586e115527e2272057"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:f52b027136eded18d277f1fc51afaef699a96669306e01b395ac21003611817f"
+reviewedTranslationHash = "sha256:2be664c65d373c76beb30e4971e437f82cc7f6527fb954586e115527e2272057"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "page:api.modern.temporal"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/temporal.md"
+sourceHash = "sha256:da6068bf9487eefc75783646b32616688298a59b8a0fe923be055a12996e7ec0"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/site/content/ru/api/modern/temporal.md"
+sourceHash = "sha256:da6068bf9487eefc75783646b32616688298a59b8a0fe923be055a12996e7ec0"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:da6068bf9487eefc75783646b32616688298a59b8a0fe923be055a12996e7ec0"
+reviewedTranslationHash = "sha256:1ce9eca8e4d4e46c5ddf81b81f1afad734aa316ef1ee90d7087edf91f4a56b22"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:da6068bf9487eefc75783646b32616688298a59b8a0fe923be055a12996e7ec0"
+reviewedTranslationHash = "sha256:1ce9eca8e4d4e46c5ddf81b81f1afad734aa316ef1ee90d7087edf91f4a56b22"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.EvaluateRelativeQuantifier"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:7c7e15b2b499e4851272c7b28d8579a7d3b5827e7d892c5e8c59506423b410e2"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.EvaluateRelativeQuantifier.md"
+sourceHash = "sha256:7c7e15b2b499e4851272c7b28d8579a7d3b5827e7d892c5e8c59506423b410e2"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:7c7e15b2b499e4851272c7b28d8579a7d3b5827e7d892c5e8c59506423b410e2"
+reviewedTranslationHash = "sha256:5c2a39458b3c5368525db440e37e703481c7f3838b5f70a4b7e9e6a95fdccc25"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:7c7e15b2b499e4851272c7b28d8579a7d3b5827e7d892c5e8c59506423b410e2"
+reviewedTranslationHash = "sha256:5c2a39458b3c5368525db440e37e703481c7f3838b5f70a4b7e9e6a95fdccc25"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.GradeObservation"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:9ce5d83b07a7b9a81f20503c44791d27cbf2ce72c50be64ea502214c3c91af6c"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.GradeObservation.md"
+sourceHash = "sha256:9ce5d83b07a7b9a81f20503c44791d27cbf2ce72c50be64ea502214c3c91af6c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9ce5d83b07a7b9a81f20503c44791d27cbf2ce72c50be64ea502214c3c91af6c"
+reviewedTranslationHash = "sha256:b64413506750fa6b377feb047eba56dcd65849cf09f8f7813027539db8e2d374"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:9ce5d83b07a7b9a81f20503c44791d27cbf2ce72c50be64ea502214c3c91af6c"
+reviewedTranslationHash = "sha256:b64413506750fa6b377feb047eba56dcd65849cf09f8f7813027539db8e2d374"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.RelativeQuantifier"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:a7f7a2f7d53cad33d23d5506866f61892efb9ced42eba1a94e3335bb5517c0e3"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.RelativeQuantifier.md"
+sourceHash = "sha256:a7f7a2f7d53cad33d23d5506866f61892efb9ced42eba1a94e3335bb5517c0e3"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a7f7a2f7d53cad33d23d5506866f61892efb9ced42eba1a94e3335bb5517c0e3"
+reviewedTranslationHash = "sha256:693c604dcda359958064c12a471460f06f9ecd700b003d0bc45d486a52d3bee9"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:a7f7a2f7d53cad33d23d5506866f61892efb9ced42eba1a94e3335bb5517c0e3"
+reviewedTranslationHash = "sha256:693c604dcda359958064c12a471460f06f9ecd700b003d0bc45d486a52d3bee9"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.TemporalQuantifierResult"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:777b0780c560be08ed1553c5c0a4a13b90c1e7e1ebf9b9e7b9fd994395e86640"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.TemporalQuantifierResult.md"
+sourceHash = "sha256:777b0780c560be08ed1553c5c0a4a13b90c1e7e1ebf9b9e7b9fd994395e86640"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:777b0780c560be08ed1553c5c0a4a13b90c1e7e1ebf9b9e7b9fd994395e86640"
+reviewedTranslationHash = "sha256:dfa5ab9c99ff74e666cb88dba848c6bff2181b7037cef7be6a1b03f72aafb873"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:777b0780c560be08ed1553c5c0a4a13b90c1e7e1ebf9b9e7b9fd994395e86640"
+reviewedTranslationHash = "sha256:dfa5ab9c99ff74e666cb88dba848c6bff2181b7037cef7be6a1b03f72aafb873"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.TemporalQuantifierResult.durationCoverage"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:cb2bdb09e5c3976a068ef99a4b5bcb09ec4368a8309cfa5169c1572c6d1fc35b"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.TemporalQuantifierResult.durationCoverage.md"
+sourceHash = "sha256:cb2bdb09e5c3976a068ef99a4b5bcb09ec4368a8309cfa5169c1572c6d1fc35b"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:cb2bdb09e5c3976a068ef99a4b5bcb09ec4368a8309cfa5169c1572c6d1fc35b"
+reviewedTranslationHash = "sha256:3f8c5ed38b585beae61699fc0c1d0d74b4a809c6974e4eddfa05164dafc70247"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:cb2bdb09e5c3976a068ef99a4b5bcb09ec4368a8309cfa5169c1572c6d1fc35b"
+reviewedTranslationHash = "sha256:3f8c5ed38b585beae61699fc0c1d0d74b4a809c6974e4eddfa05164dafc70247"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.TemporalQuantifierResult.eligibleFraction"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:0c5adbe64d9b7ec981edba67403b0730460a4f07f1a59c60fef68da3134c58db"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.TemporalQuantifierResult.eligibleFraction.md"
+sourceHash = "sha256:0c5adbe64d9b7ec981edba67403b0730460a4f07f1a59c60fef68da3134c58db"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:0c5adbe64d9b7ec981edba67403b0730460a4f07f1a59c60fef68da3134c58db"
+reviewedTranslationHash = "sha256:9a6ef97aad71a7467b8f8b7fedabf818c2e38834e1fe32f9c8ee60443a3cc1ac"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:0c5adbe64d9b7ec981edba67403b0730460a4f07f1a59c60fef68da3134c58db"
+reviewedTranslationHash = "sha256:9a6ef97aad71a7467b8f8b7fedabf818c2e38834e1fe32f9c8ee60443a3cc1ac"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.TemporalQuantifierResult.sampleCoverage"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:966819086da4809274abb65865674d48e32ab5a2240bd96fb2439483870ed812"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.TemporalQuantifierResult.sampleCoverage.md"
+sourceHash = "sha256:966819086da4809274abb65865674d48e32ab5a2240bd96fb2439483870ed812"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:966819086da4809274abb65865674d48e32ab5a2240bd96fb2439483870ed812"
+reviewedTranslationHash = "sha256:bf0bd6f80e03a19ed717c2caa8a39daaf24d50d4990861514b58cacc5db79d71"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:966819086da4809274abb65865674d48e32ab5a2240bd96fb2439483870ed812"
+reviewedTranslationHash = "sha256:bf0bd6f80e03a19ed717c2caa8a39daaf24d50d4990861514b58cacc5db79d71"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.GradeObservation.__init__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:051333d4c7d66c69e1fd908e2945e84cfd265e3d7d6a13f9017d825d97b81e3a"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.GradeObservation.__init__.md"
+sourceHash = "sha256:051333d4c7d66c69e1fd908e2945e84cfd265e3d7d6a13f9017d825d97b81e3a"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:051333d4c7d66c69e1fd908e2945e84cfd265e3d7d6a13f9017d825d97b81e3a"
+reviewedTranslationHash = "sha256:7e1f83a5b1baabe72a8eddac3f6fd779e020b6f28a9abc72560942350c3f1017"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:051333d4c7d66c69e1fd908e2945e84cfd265e3d7d6a13f9017d825d97b81e3a"
+reviewedTranslationHash = "sha256:7e1f83a5b1baabe72a8eddac3f6fd779e020b6f28a9abc72560942350c3f1017"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.RelativeQuantifier.__call__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:f82b8121c7554e2b3506b6cf1662df1135490bcabbfc3cbae84dc9d04c6057e2"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.RelativeQuantifier.__call__.md"
+sourceHash = "sha256:f82b8121c7554e2b3506b6cf1662df1135490bcabbfc3cbae84dc9d04c6057e2"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:f82b8121c7554e2b3506b6cf1662df1135490bcabbfc3cbae84dc9d04c6057e2"
+reviewedTranslationHash = "sha256:d51893ac5f446fb2f04c86da578ce7891d8d0fadddac38f2aa44af51ca0f3234"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:f82b8121c7554e2b3506b6cf1662df1135490bcabbfc3cbae84dc9d04c6057e2"
+reviewedTranslationHash = "sha256:d51893ac5f446fb2f04c86da578ce7891d8d0fadddac38f2aa44af51ca0f3234"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.temporal.RelativeQuantifier.__init__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/temporal.py"
+sourceHash = "sha256:5d64c9e92482a1e4f013ffa7d5bc916650b69224aa4d6037111eb5a3d1f87fbc"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.temporal.RelativeQuantifier.__init__.md"
+sourceHash = "sha256:5d64c9e92482a1e4f013ffa7d5bc916650b69224aa4d6037111eb5a3d1f87fbc"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:5d64c9e92482a1e4f013ffa7d5bc916650b69224aa4d6037111eb5a3d1f87fbc"
+reviewedTranslationHash = "sha256:965e07672bf84dc300b8a969abe1f7896cbc0c513982879016f5438a5785304c"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T18:25:19Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:5d64c9e92482a1e4f013ffa7d5bc916650b69224aa4d6037111eb5a3d1f87fbc"
+reviewedTranslationHash = "sha256:965e07672bf84dc300b8a969abe1f7896cbc0c513982879016f5438a5785304c"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical reviewer for RU 2.3, #550)"
+reviewedAt = "2027-01-01T18:24:56Z"
 
 [[units]]
 id = "module:fuzzyroutines.scale_fitting"

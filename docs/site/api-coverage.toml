@@ -365,6 +365,12 @@ source = "fuzzyroutines/rule_audits.py"
 mode = "exports"
 
 [[surfaces]]
+module = "fuzzyroutines.temporal"
+source = "fuzzyroutines/temporal.py"
+mode = "authored"
+includeSpecialMethods = true
+
+[[surfaces]]
 module = "fuzzyroutines.scale_fitting"
 source = "fuzzyroutines/scale_fitting.py"
 mode = "exports"
