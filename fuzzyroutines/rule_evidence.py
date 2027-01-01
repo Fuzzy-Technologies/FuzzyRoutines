@@ -32,7 +32,7 @@ from .inference import (
     _RuleStrengths,
 )
 from .membership import MembershipScalar
-from .numeric import _ExactRealRatio, _RequireFiniteReal, _RequireGrade
+from .numeric import _CheckedRealRatio, _RequireGrade
 from .operators import SNormPolicy
 
 __all__ = [
@@ -193,13 +193,13 @@ def _ConsequentIdentity(rule: MamdaniRule | SugenoRule) -> _ConsequentId:
         return consequent
 
     if isinstance(consequent, ConstantConsequent):
-        return _ExactRealRatio(consequent.value), ()
+        return _CheckedRealRatio(consequent.value), ()
 
     coefficients = tuple(sorted(
-        (name, _ExactRealRatio(value)) for name, value in consequent.coefficients if value != 0
+        (name, _CheckedRealRatio(value)) for name, value in consequent.coefficients if value != 0
     ))
 
-    return _ExactRealRatio(consequent.intercept), coefficients
+    return _CheckedRealRatio(consequent.intercept), coefficients
 
 
 def _MamdaniSettings(
@@ -220,7 +220,7 @@ def _MamdaniSettings(
         raise InvalidParameterError(f"sampleCount requires 2 to {_MAX_SAMPLES} points and at most {_MAX_RULE_SAMPLES} rule samples")
 
     domain.ValidateWithin(cast(ContinuousUniverse, model.output.terms[0].fuzzySet.universe))
-    left, right = map(_ExactRealRatio, (domain.left, domain.right))
+    left, right = map(_CheckedRealRatio, (domain.left, domain.right))
     step = (right - left) / (sampleCount - 1)
 
     return domain, CentroidPolicy() if policy is None else policy, tuple(left + index * step for index in range(sampleCount))
@@ -369,7 +369,7 @@ def ObserveRuleEvidence(
 def _Tolerance(value: MembershipScalar, name: str) -> Fraction:
     """Validate a nonnegative finite scalar tolerance and preserve its exact ratio."""
 
-    ratio = _ExactRealRatio(_RequireFiniteReal(value, name))
+    ratio = _CheckedRealRatio(value, name)
 
     if ratio < 0:
         raise InvalidParameterError(f"{name} must be non-negative")
@@ -390,6 +390,21 @@ def _OppositionPairs(model: _Model, pairs: tuple[_Opposition, ...] | None) -> tu
     seen: set[frozenset[_ConsequentId]] = set()
 
     for pair in pairs:
+        for identity in pair:
+            if isinstance(identity, str):
+                continue
+
+            if not isinstance(identity, tuple) or len(identity) != 2 or not isinstance(identity[1], tuple):
+                raise InvalidParameterTypeError("opposition requires a term or affine consequent ID")
+
+            _CheckedRealRatio(identity[0], "opposition intercept")
+
+            for item in identity[1]:
+                if not isinstance(item, tuple) or len(item) != 2 or not isinstance(item[0], str):
+                    raise InvalidParameterTypeError("opposition coefficients require named pairs")
+
+                _CheckedRealRatio(item[1], "opposition coefficient")
+
         try:
             identities = frozenset(pair)
 
@@ -415,7 +430,7 @@ def _Support(
         return None
 
     maximum = max(cast(float, rule.firingStrength) for rule in rules)
-    total = sum((_ExactRealRatio(rule.firingStrength) for rule in rules), Fraction())
+    total = sum((_CheckedRealRatio(rule.firingStrength) for rule in rules), Fraction())
     leading = tuple(sorted(rule.ruleId for rule in rules if maximum > 0 and rule.firingStrength == maximum))
     weak = maximum < cast(float, weakThreshold) if maximum > 0 and weakThreshold is not None else None
     conflicts = None
@@ -443,11 +458,11 @@ def _Geometry(left: RuleObservation, right: RuleObservation) -> tuple[Fraction |
         return None, None
 
     differences = tuple(
-        abs(_ExactRealRatio(first) - _ExactRealRatio(second))
+        abs(_CheckedRealRatio(first) - _CheckedRealRatio(second))
         for first, second in zip(left.aggregateGrades, right.aggregateGrades, strict=True)
     )
     widths = (
-        _ExactRealRatio(last) - _ExactRealRatio(first) for first, last in pairwise(left.samplePoints)
+        _CheckedRealRatio(last) - _CheckedRealRatio(first) for first, last in pairwise(left.samplePoints)
     )
     area = sum((width * (first + last) / 2 for width, (first, last) in zip(widths, pairwise(differences), strict=True)), Fraction())
 
@@ -554,7 +569,7 @@ def CompareRuleEvidence(
         changed = tuple(sorted(ruleId for ruleId, item in leftRules.items() if item != rightRules[ruleId]))
 
     if left.output is not None and right.output is not None:
-        first, second = map(_ExactRealRatio, (left.output, right.output))
+        first, second = map(_CheckedRealRatio, (left.output, right.output))
         distance = abs(first - second)
         appliedTolerance = max(absolute, relative * max(abs(first), abs(second)))
         similar = distance <= appliedTolerance

@@ -7,6 +7,7 @@
 
 from dataclasses import FrozenInstanceError, replace
 from fractions import Fraction
+from numbers import Real
 
 import pytest
 
@@ -397,3 +398,39 @@ def test_InvalidOppositionAndToleranceAreRejected():
 
     with pytest.raises(InvalidParameterError, match="closed interval"):
         CompareRuleEvidence(observation, observation, weakSupportThreshold=2)
+
+
+@Real.register
+class _FloatOnlyReal:
+    """Expose an exact magnitude through comparison but a rounded float conversion."""
+
+    def __init__(self, magnitude: Fraction) -> None:
+        """Retain the value before conversion."""
+
+        self.magnitude = magnitude
+
+    def __float__(self) -> float:
+        """Round as required by the float protocol."""
+
+        return float(self.magnitude)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the original magnitude with the converted number."""
+
+        return self.magnitude == other
+
+
+def test_ComparisonRejectsLossyTolerancesAndNonRealIdentifiers():
+    """A rounded threshold or Python numeric alias cannot authorize a comparison."""
+
+    model = _Sugeno()
+    sample = ObserveRuleEvidence(model, {"x": 0, "unused": 0.5}, modelId="test", sampleId=1)
+    below = _FloatOnlyReal(Fraction(1, 2) - Fraction(1, 2 ** 80))
+    assert CompareRuleEvidence(sample, sample, absoluteTolerance=_FloatOnlyReal(0)).similarOutput
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        CompareRuleEvidence(sample, sample, absoluteTolerance=below)
+
+    for invalid in (True, 1 + 0j):
+        with pytest.raises(InvalidParameterTypeError):
+            CompareRuleEvidence(sample, sample, opposingConsequents=(((invalid, ()), (Fraction(0), ())),))
