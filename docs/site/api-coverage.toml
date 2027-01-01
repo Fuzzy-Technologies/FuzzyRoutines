@@ -95,6 +95,12 @@ source = "fuzzyroutines/properties.py"
 mode = "authored"
 
 [[surfaces]]
+module = "fuzzyroutines.capacities"
+source = "fuzzyroutines/capacities.py"
+mode = "authored"
+includeSpecialMethods = true
+
+[[surfaces]]
 module = "fuzzyroutines.relations"
 source = "fuzzyroutines/relations.py"
 mode = "authored"
