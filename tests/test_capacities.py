@@ -8,6 +8,7 @@
 from dataclasses import FrozenInstanceError
 from fractions import Fraction
 from itertools import combinations, product
+from numbers import Real
 
 import pytest
 
@@ -297,3 +298,43 @@ def test_SizeLimitsPrecedeExpansionAndLargeSparseFormStaysSparse(monkeypatch):
 
     with pytest.raises(InvalidParameterError, match="100000 pair rows"):
         TwoAdditiveCapacity(TWO, {"air": 1, "heat": 0}, (("air", "heat", 0),) * 100001)
+
+
+@Real.register
+class _FloatOnlyReal:
+    """Expose an exact magnitude through comparison but a rounded float conversion."""
+
+    def __init__(self, magnitude: Fraction) -> None:
+        """Retain the value before conversion."""
+
+        self.magnitude = magnitude
+
+    def __float__(self) -> float:
+        """Round as required by the float protocol."""
+
+        return float(self.magnitude)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the original magnitude with the converted number."""
+
+        return self.magnitude == other
+
+
+def test_LossyConversionCannotRepairNormalizationOrANegativeMarginal():
+    """Preserve full-set endpoints and the sign of every marginal."""
+
+    gap = Fraction(1, 2 ** 80)
+    below = _FloatOnlyReal(1 - gap)
+    assert ExplicitCapacity(("a",), {(): 0, ("a",): _FloatOnlyReal(1)}).Value(("a",)) == 1
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        ExplicitCapacity(("a",), {(): 0, ("a",): below})
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        TwoAdditiveCapacity(("a",), {"a": below})
+
+    with pytest.raises(InvalidParameterError, match="exactly"):
+        TwoAdditiveCapacity(
+            TWO, {"air": _FloatOnlyReal(Fraction(1, 2) - gap), "heat": 1},
+            (("air", "heat", -0.5),), normalizationTolerance=0.25,
+        )

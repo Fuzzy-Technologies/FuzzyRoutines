@@ -13,7 +13,7 @@ from types import MappingProxyType
 
 from .exceptions import InvalidParameterError, InvalidParameterTypeError
 from .membership import MembershipScalar
-from .numeric import _ExactRealRatio, _RequireFiniteReal
+from .numeric import _CheckedRealRatio, _RequireFiniteReal
 
 __all__ = ["ExplicitCapacity", "TwoAdditiveCapacity"]
 
@@ -75,7 +75,9 @@ def _Ratio(value: object, label: str) -> Fraction:
     """Keep the exact ratio of a finite scalar in the public number contract."""
 
     try:
-        return _ExactRealRatio(_RequireFiniteReal(value, label))
+        exact = _CheckedRealRatio(value, label)
+        _RequireFiniteReal(exact, label)
+        return exact
 
     except OverflowError as error:
         raise InvalidParameterError(f"{label} must be a finite real number") from error
