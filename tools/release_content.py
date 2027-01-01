@@ -27,7 +27,7 @@ REPOSITORY = "https://github.com/Fuzzy-Technologies/FuzzyRoutines"
 PROJECT = "https://pypi.org/project/fuzzyroutines"
 AGENT_GUIDE = "https://fuzzy-technologies.com/FuzzyRoutines/api/latest/en/agent-quickstart/"
 STABLE = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)"
-PIN = re.compile(r"(?i)\bfuzzyroutines(?:\[[\w,.-]+\])?==([\w.+-]+)")
+PIN = re.compile(r"(?i)\bfuzzyroutines(?:\[[\w,.-]+\])?[ \t]*==[ \t]*([\w.+-]+)")
 PLACEHOLDER = re.compile(r"@[A-Z][A-Z_]*@|\{\{[^}\n]+\}\}|\$\{(?:PACKAGE_)?VERSION\}")
 LIVE_GUIDES = (
     "quick-start", "agent-quickstart", "guides/centroid", "guides/inference",
@@ -164,6 +164,8 @@ def _CheckMetadata(raw: bytes, location: str, version: str, revision: str, proje
     _Require(actual, expected, location, "Python classifiers")
     guides = [url for url in metadata.get_all("Project-URL", []) if url.startswith("Agent Quick Start,")]
     _Require(guides, [f"Agent Quick Start, {AGENT_GUIDE}"], location, "Agent Quick Start")
+    urls = sorted(f"{label}, {url}" for label, url in project["urls"].items())
+    _Require(sorted(metadata.get_all("Project-URL", [])), urls, location, "Project-URL")
     text = metadata.get_payload()
     _Require(PLACEHOLDER.findall(text), [], location, "unresolved template")
     development = ".dev" in version
@@ -185,6 +187,8 @@ def _CheckMetadata(raw: bytes, location: str, version: str, revision: str, proje
 
 def VerifyArchives(directory: Path, version: str, revision: str, root: Path = PROJECT_ROOT) -> None:
     """Reject stale or contradictory descriptions, guides, offline indexes or citations."""
+
+    from tools.packaged_discovery import BuildPackagedDiscovery
 
     sourceRevision = (directory / "source-revision.txt").read_text(encoding="utf-8").strip()
     _Require(sourceRevision, revision, "source-revision.txt", "source commit")
@@ -227,7 +231,11 @@ def VerifyArchives(directory: Path, version: str, revision: str, root: Path = PR
         _Require(ReadSource("README.md").decode().rstrip("\n") == expected, True, "README.md [en]", "sdist description")
         _Require(ReadSource("CITATION.cff").decode(), expectedCitation, "CITATION.cff [en]", "citation")
 
-        for file in ("api-index.json", "quick-start.en.md", "quick-start.ru.md", "api-cheatsheet.en.md", "api-cheatsheet.ru.md"):
+        packaged = tomllib.loads(ReadSource("pyproject.toml").decode())["project"]
+        _Require(packaged["version"], version, "pyproject.toml [en]", "sdist version")
+        _Require(packaged["urls"], project["urls"], "pyproject.toml [en]", "sdist project URLs")
+
+        for file, expectedPayload in BuildPackagedDiscovery(root, version).items():
             path = f"fuzzyroutines/offline/{file}"
             _Require(binary.namelist().count(path), 1, path, "member count")
             payload = binary.read(path)
@@ -243,15 +251,38 @@ def VerifyArchives(directory: Path, version: str, revision: str, root: Path = PR
             elif file.startswith("api-cheatsheet"):
                 _Require(PIN.findall(content), [version], location, "offline package pin")
 
-            else:
+            elif file.startswith("quick-start."):
                 _Require(PIN.findall(content), [], location, "unexpected offline installation pins")
                 _Require(re.findall(r"\bpip(?:3)?\s+install\b[^\n]*", content), [], location, "unexpected installation commands")
                 _Require(f"`{version}`" in content, True, location, f"version {version}")
                 _Require(re.findall(r"^expected = '([^']+)'$", content, re.MULTILINE), [version], location, "example guard")
 
+            # Identical archives can share the same stale executable or API entry.
+            _Require(payload == expectedPayload, True, location, "canonical offline content")
+
+
+def _CheckOnlineReferences(path: str, text: str, version: str, locale: str) -> None:
+    """Check current executable instructions and both locale-specific company links."""
+
+    location = f"{path} [{locale}]"
+    for field, pattern in (
+        ("expected version", r"""--expect-version(?:[ \t]+|=)["']?([\w.+-]+)"""),
+        ("installed version", r"""(?:installed|version\(["']fuzzyroutines["']\))\s*==\s*["']([^"']+)["']"""),
+        ("source ref", r"Fuzzy-Technologies/FuzzyRoutines/(?:blob/)?([^/ \n]+)/(?:examples/|docs/requirements-plots\.txt)"),
+    ):
+        expected = f"v{version}" if field == "source ref" else version
+
+        for value in re.findall(pattern, text):
+            _Require(value, expected, location, field)
+
+    if path in ("docs/index.html", "docs/ru/index.html"):
+        company = "https://fuzzy-technologies.com/" + ("ru/" if locale == "ru" else "")
+        links = re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>\s*(?:<strong>)?Fuzzy Technologies\b', text)
+        _Require(links, [company, company], location, "company links")
+
 
 def StagePublished(
-    root: Path, directory: Path, evidence: Path, released: date, output: Path,
+    root: Path, directory: Path, evidence: Path, released: date, output: Path, *, revision: str,
 ) -> None:
     """Stage online instructions separately after both public downloads have been verified.
 
@@ -264,7 +295,6 @@ def StagePublished(
     files = CandidateFiles(directory, version)
     _Require(report["artifacts"], files, str(evidence), "public and approved bytes")
     _Require(report["releaseUrl"], f"{PROJECT}/{version}/", str(evidence), "published URL")
-    revision = (directory / "source-revision.txt").read_text(encoding="utf-8").strip()
     VerifyArchives(directory, version, revision, root)
     published = PublishedVersion(root)
     paths = ["README.md", "docs/index.html", "docs/ru/index.html", "docs/llms.txt"]
@@ -275,8 +305,10 @@ def StagePublished(
         source = (root / path).read_text(encoding="utf-8")
         text = RenderDescription(root, version, revision) if path == "README.md" else _VersionedText(source, published, version, revision)
 
+        locale = "ru" if "/ru/" in path else "en"
+        _CheckOnlineReferences(path, text, version, locale)
+
         if path in paths[:4] or PIN.search(source):
-            locale = "ru" if "/ru/" in path else "en"
             _Require(set(PIN.findall(text)), {version}, f"{path} [{locale}]", "published install pin")
 
             if path in paths[:4] or path.endswith(("/quick-start.md", "/agent-quickstart.md", "/numpy-batches.md")):
@@ -309,6 +341,7 @@ def Main(arguments: list[str] | None = None) -> None:
     verify.add_argument("--version", required=True)
     verify.add_argument("--revision", required=True)
     stage = modes.add_parser("stage-published")
+    stage.add_argument("--revision", required=True, help="Independently approved source commit")
     stage.add_argument("--evidence", type=Path, required=True)
     stage.add_argument("--released", type=date.fromisoformat, required=True)
     stage.add_argument("--output", type=Path, required=True)
@@ -319,7 +352,7 @@ def Main(arguments: list[str] | None = None) -> None:
         print(f"Verified release content for {options.version} at {options.revision}")
 
     else:
-        StagePublished(PROJECT_ROOT, options.artifacts, options.evidence, options.released, options.output)
+        StagePublished(PROJECT_ROOT, options.artifacts, options.evidence, options.released, options.output, revision=options.revision)
         print(f"Staged current installation references for review in {options.output}")
 
 

@@ -61,16 +61,18 @@ def Archives(directory, version=VERSION, *, mutate=None):
     description = Export(root, version)
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     classifiers = "".join(f"Classifier: {name}\n" for name in project["classifiers"])
+    urls = "".join(f"Project-URL: {name}, {url}\n" for name, url in project["urls"].items())
     header = (
         f"Metadata-Version: 2.4\nName: fuzzyroutines\nVersion: {version}\n"
         f"Requires-Python: {project['requires-python']}\n{classifiers}"
-        f"Project-URL: Agent Quick Start, {content.AGENT_GUIDE}\n\n"
+        f"{urls}\n"
     )
     metadata = (header + description).encode()
     common = {f"fuzzyroutines/offline/{name}": data for name, data in Resources(version).items()}
     wheel = {**common, f"{prefix}.dist-info/METADATA": metadata}
     source = {
         **common, "PKG-INFO": metadata, "README.md": description.encode(),
+        "pyproject.toml": (root / "pyproject.toml").read_bytes(),
         "CITATION.cff": (root / "CITATION.cff").read_bytes(),
     }
 
@@ -144,7 +146,12 @@ def test_VerifyFinalBytesAndDevelopmentInstructions(tmpPath, version):
     ("PKG-INFO", "Python :: 3.14", "Python :: 3.12", "Python classifiers"),
     ("PKG-INFO", f"Use FuzzyRoutines {VERSION}", "Use FuzzyRoutines @VERSION@", "unresolved template"),
     ("PKG-INFO", "Comfort", "Stale", "line [0-9]+"),
+    ("pyproject.toml", f'version = "{VERSION}"', 'version = "2.1.0"', "sdist version"),
+    ("METADATA", "Homepage, https://fuzzy-technologies.com/", "Homepage, https://example.org/", "Project-URL"),
     ("CITATION.cff", VERSION, "2.2.339", "citation"),
+    ("temperature.py.txt", f"expected = '{VERSION}'", "expected = '2.2.339'", "temperature.*canonical offline content"),
+    ("abstention.py.txt", f"expected = '{VERSION}'", "expected = '2.2.339'", "abstention.*canonical offline content"),
+    ("api-entries.jsonl", "fuzzyroutines", "wrongpackage", "api-entries.*canonical offline content"),
     ("api-index.json", VERSION, "2.2.339", "packageVersion"),
     ("api-cheatsheet.en.md", VERSION, "2.2.339", "offline package pin"),
     ("quick-start.ru.md", f"expected = '{VERSION}'", "expected = '2.2.339'", r"ru.md \[ru\] example guard"),
@@ -182,12 +189,16 @@ def test_PublicInstructionsRequireVerifiedDownloadEvidence(tmpPath):
     released = date(2027, 1, 5)
 
     with pytest.raises(ValueError, match="public and approved bytes"):
-        content.StagePublished(ROOT, directory, evidence, released, output)
+        content.StagePublished(ROOT, directory, evidence, released, output, revision=REVISION)
 
     assert not output.exists()
     report["artifacts"] = CandidateFiles(directory, VERSION)
     evidence.write_text(json.dumps(report), encoding="utf-8")
-    content.StagePublished(ROOT, directory, evidence, released, output)
+    with pytest.raises(ValueError, match="source commit"):
+        content.StagePublished(ROOT, directory, evidence, released, output, revision="cd" * 20)
+
+    assert not output.exists()
+    content.StagePublished(ROOT, directory, evidence, released, output, revision=REVISION)
     assert content.PublishedVersion(output) == VERSION
     assert 'date-released: "2027-01-05"' in (output / "CITATION.cff").read_text(encoding="utf-8")
 
@@ -207,8 +218,26 @@ def test_PublicInstructionsRequireVerifiedDownloadEvidence(tmpPath):
     assert not (output / "docs/release-notes-2.2.0.md").exists()
 
 
-def test_StaleProductLinkBesideCorrectPinPreventsStaging(tmpPath, monkeypatch):
-    """Keep a working install command from hiding a wrong Russian PyPI target."""
+@pytest.mark.parametrize(("path", "old", "new", "field"), (
+    ("docs/ru/index.html", f"{content.PROJECT}/{{stable}}/", f"{content.PROJECT}/2.1.0/", "published PyPI URLs"),
+    ("docs/ru/index.html", "https://fuzzy-technologies.com/ru/", "https://fuzzy-technologies.com/", "company links"),
+    ("docs/index.html", "https://fuzzy-technologies.com/\"", "https://fuzzy-technologies.com/ru/\"", "company links"),
+    ("docs/site/content/ru/agent-quickstart.md", "--expect-version {stable}", "--expect-version 2.1.0", "expected version"),
+    ("docs/site/content/en/agent-quickstart.md", "/v{stable}/examples/", "/v2.1.0/examples/", "source ref"),
+    ("docs/site/content/ru/quick-start.md", "installed == '{stable}'", "installed == '2.1.0'", "installed version"),
+    ("docs/site/content/ru/guides/plot-export.md", "fuzzyroutines[plot]=={stable}", "fuzzyroutines[plot] == 2.1.0", "published install pin"),
+    (
+        "docs/site/content/ru/agent-quickstart.md", "/v{stable}/docs/requirements-plots.txt",
+        "/v2.1.0/docs/requirements-plots.txt", "source ref",
+    ),
+    (
+        "docs/site/content/en/guides/numpy-batches.md", "version('fuzzyroutines') == '{stable}'",
+        "version('fuzzyroutines') == '2.1.0'", "installed version",
+    ),
+    ("docs/llms.txt", "/blob/v{stable}/examples/", "/blob/v2.1.0/examples/", "source ref"),
+))
+def test_StaleInstructionPreventsStaging(tmpPath, monkeypatch, path, old, new, field):
+    """Change a single current instruction while leaving the other references valid."""
 
     directory = tmpPath / "dist"
     Archives(directory)
@@ -216,22 +245,23 @@ def test_StaleProductLinkBesideCorrectPinPreventsStaging(tmpPath, monkeypatch):
     report = {"version": VERSION, "releaseUrl": f"{content.PROJECT}/{VERSION}/", "artifacts": CandidateFiles(directory, VERSION)}
     evidence.write_text(json.dumps(report), encoding="utf-8")
     read = Path.read_text
-    old = f"{content.PROJECT}/{content.PublishedVersion()}/"
+    token = old.replace("{stable}", content.PublishedVersion())
 
-    def WithStaleLink(path, *args, **kwargs):
-        """Mutate only the Russian hyperlink in memory."""
+    def WithStaleReference(file, *args, **kwargs):
+        """Modify only one field of the intended document in memory."""
 
-        text = read(path, *args, **kwargs)
+        text = read(file, *args, **kwargs)
 
-        if path == ROOT / "docs/ru/index.html":
-            return text.replace(old, f"{content.PROJECT}/2.1.0/")
+        if file == ROOT / path:
+            assert token in text
+            return text.replace(token, new, 1)
 
         return text
 
-    monkeypatch.setattr(Path, "read_text", WithStaleLink)
+    monkeypatch.setattr(Path, "read_text", WithStaleReference)
 
-    with pytest.raises(ValueError, match=r"docs/ru/index.html \[ru\] published PyPI URLs.*2.1.0"):
-        content.StagePublished(ROOT, directory, evidence, date(2027, 1, 5), tmpPath / "out")
+    with pytest.raises(ValueError, match=rf"{re.escape(path)} .*{field}"):
+        content.StagePublished(ROOT, directory, evidence, date(2027, 1, 5), tmpPath / "out", revision=REVISION)
 
     assert not (tmpPath / "out").exists()
 

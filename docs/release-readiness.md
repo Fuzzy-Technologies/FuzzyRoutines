@@ -25,14 +25,16 @@ result and any retest for every page. Review EN and RU separately.
    and caches. Compare both downloads with the approved hashes. Keep release
    acceptance open until every locale passes and every correction is retested.
 
+Install the pinned dependencies in `requirements-build.txt` for both checks.
 The build stamps only temporary exports. Verify their final bytes with
 `python -m tools.release_content --artifacts dist verify --version "$PACKAGE_VERSION" --revision "$GITHUB_SHA"`.
 Keep public installation instructions at the verified stable release until
 the public download comparison succeeds. Then stage the next online copy
-in a new directory for review.
+in a new directory for review. Set `APPROVED_SHA` to the full commit recorded
+at candidate approval. Read it independently of the downloaded files.
 
 ```console
-python -m tools.release_content --artifacts dist stage-published --evidence published-artifacts.json --released "$RELEASE_DATE" --output pending-docs
+python -m tools.release_content --artifacts dist stage-published --revision "$APPROVED_SHA" --evidence published-artifacts.json --released "$RELEASE_DATE" --output pending-docs
 ```
 
 Use the actual ISO publication date. Review the staged diff and renew
