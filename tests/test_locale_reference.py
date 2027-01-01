@@ -136,6 +136,11 @@ def test_TranslatedRealApiRetainsConstructorContracts(tmpPath):
     assert str(constructor.parameters["family"].annotation) == "str"
     diagnostic = module["_config_json.ConfigurationError.__init__"]
     translations = json.loads(translationMap.read_text(encoding="utf-8"))
+    for path in ("capacities.ExplicitCapacity.__init__", "capacities.TwoAdditiveCapacity.__init__"):
+        expected = translations[f"fuzzyroutines.{path}"]
+        assert module[path].docstring.value == expected
+        assert "Args:" in expected and "Raises:" in expected
+
     assert diagnostic.docstring.value == "", "Only the duplicate constructor summary should disappear."
     assert diagnostic.parent.docstring.value == translations["fuzzyroutines._config_json.ConfigurationError"]
 

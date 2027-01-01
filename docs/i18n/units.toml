@@ -5777,27 +5777,27 @@ reviewedAt = "2026-10-10T18:08:54Z"
 id = "page:guides.example-index"
 kind = "page"
 sourcePath = "docs/site/content/en/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+sourceHash = "sha256:ebba755ef9dda35c66fc8fead936d35c3dac6163952d2fdad2d177b6fc71c6a4"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/guides/example-index.md"
-sourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
+sourceHash = "sha256:ebba755ef9dda35c66fc8fead936d35c3dac6163952d2fdad2d177b6fc71c6a4"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedSourceHash = "sha256:ebba755ef9dda35c66fc8fead936d35c3dac6163952d2fdad2d177b6fc71c6a4"
+reviewedTranslationHash = "sha256:fd44f1060849f316122e7b96ec3b0fdc3b8d3b9a6818eb461b6618b5a083ae34"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.048427Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:b7c9b7a0c69ec5044d227f35bb634bdb134ce5a2ca07279b4e78cfd4177f4cca"
-reviewedTranslationHash = "sha256:83e5c2c90cf282ebecf7c8c519c16e96321d253a1b36f970229e421c5de78fde"
-reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
-reviewedAt = "2026-12-28T11:45:14Z"
+reviewedSourceHash = "sha256:ebba755ef9dda35c66fc8fead936d35c3dac6163952d2fdad2d177b6fc71c6a4"
+reviewedTranslationHash = "sha256:fd44f1060849f316122e7b96ec3b0fdc3b8d3b9a6818eb461b6618b5a083ae34"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
 
 [[units]]
 id = "page:guides.historical-recipes"
@@ -6604,6 +6604,474 @@ reviewedSourceHash = "sha256:7c989f09299cd314c66cc9a70d48d0e4cfc44d10eb3046f18c5
 reviewedTranslationHash = "sha256:d54cf3d025cdde6d26bd990a458d77e3291b7dbff949174523245d2231a27c5c"
 reviewer = "AIna-Dev (AI, maintainer-delegated RU 2.2.0 review, 2026-12-28)"
 reviewedAt = "2026-12-28T12:33:23Z"
+
+[[units]]
+id = "module:fuzzyroutines.choquet"
+kind = "module"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:c56f6ee4f940f081cc883bab58d9a124e01d13078ed5f96613c3fd305e9456f5"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.md"
+sourceHash = "sha256:c56f6ee4f940f081cc883bab58d9a124e01d13078ed5f96613c3fd305e9456f5"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:c56f6ee4f940f081cc883bab58d9a124e01d13078ed5f96613c3fd305e9456f5"
+reviewedTranslationHash = "sha256:6076a2ebfcff4e4266f2d84a90ff794e28fe43a066c320a41f4beb9e80f73d7a"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.048772Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:c56f6ee4f940f081cc883bab58d9a124e01d13078ed5f96613c3fd305e9456f5"
+reviewedTranslationHash = "sha256:6076a2ebfcff4e4266f2d84a90ff794e28fe43a066c320a41f4beb9e80f73d7a"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "page:api.modern.choquet"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/choquet.md"
+sourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/site/content/ru/api/modern/choquet.md"
+sourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
+reviewedTranslationHash = "sha256:d8ac836356ff49b252a4e779538db4c00e8b90757352795a554e02d6f1fff503"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T19:19:15Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
+reviewedTranslationHash = "sha256:d8ac836356ff49b252a4e779538db4c00e8b90757352795a554e02d6f1fff503"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical review for RU 2.3, #597)"
+reviewedAt = "2027-01-01T19:19:17Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.choquet.ChoquetInteraction"
+kind = "symbol"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:7568c97b07b0232acb8f86510c4ecb16c1dadaf9657678c9985b0ffa78761d45"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.ChoquetInteraction.md"
+sourceHash = "sha256:7568c97b07b0232acb8f86510c4ecb16c1dadaf9657678c9985b0ffa78761d45"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:7568c97b07b0232acb8f86510c4ecb16c1dadaf9657678c9985b0ffa78761d45"
+reviewedTranslationHash = "sha256:c21175ce2920f9a373b85e2d7e900495ad630a14cff088163d46ee44a40c134b"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.095697Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:7568c97b07b0232acb8f86510c4ecb16c1dadaf9657678c9985b0ffa78761d45"
+reviewedTranslationHash = "sha256:c21175ce2920f9a373b85e2d7e900495ad630a14cff088163d46ee44a40c134b"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.choquet.ChoquetLevel"
+kind = "symbol"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:231a9200f86c03b0e56d253da0b2a988611448c27d9485865170b6aa8308b235"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.ChoquetLevel.md"
+sourceHash = "sha256:231a9200f86c03b0e56d253da0b2a988611448c27d9485865170b6aa8308b235"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:231a9200f86c03b0e56d253da0b2a988611448c27d9485865170b6aa8308b235"
+reviewedTranslationHash = "sha256:dc75d15873ed87e22f12e99ba8dd6a744b62dc69ce88343ee8da64b2ab8a9726"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.095769Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:231a9200f86c03b0e56d253da0b2a988611448c27d9485865170b6aa8308b235"
+reviewedTranslationHash = "sha256:dc75d15873ed87e22f12e99ba8dd6a744b62dc69ce88343ee8da64b2ab8a9726"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.choquet.ChoquetResult"
+kind = "symbol"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:a382cf2ea40ff2c4ac105f0586ec166e3dbed944211765b66070aec6bdbab606"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.ChoquetResult.md"
+sourceHash = "sha256:a382cf2ea40ff2c4ac105f0586ec166e3dbed944211765b66070aec6bdbab606"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a382cf2ea40ff2c4ac105f0586ec166e3dbed944211765b66070aec6bdbab606"
+reviewedTranslationHash = "sha256:ebce2a6c11e902814eba81086aea9716c0afb121757209e2932e84d2c6e3dc70"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.095821Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:a382cf2ea40ff2c4ac105f0586ec166e3dbed944211765b66070aec6bdbab606"
+reviewedTranslationHash = "sha256:ebce2a6c11e902814eba81086aea9716c0afb121757209e2932e84d2c6e3dc70"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.choquet.ChoquetSingleton"
+kind = "symbol"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:e63454be0d4b038796cb5a8728e97ae661a654ddcae28afc644f53473862f120"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.ChoquetSingleton.md"
+sourceHash = "sha256:e63454be0d4b038796cb5a8728e97ae661a654ddcae28afc644f53473862f120"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:e63454be0d4b038796cb5a8728e97ae661a654ddcae28afc644f53473862f120"
+reviewedTranslationHash = "sha256:e370acf94c0d077f8255a4292fc5328442993a087c6fcd900c575bd271a8ac50"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.095868Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:e63454be0d4b038796cb5a8728e97ae661a654ddcae28afc644f53473862f120"
+reviewedTranslationHash = "sha256:e370acf94c0d077f8255a4292fc5328442993a087c6fcd900c575bd271a8ac50"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.choquet.EvaluateChoquet"
+kind = "symbol"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:80c28acc0a3b19cc7432ea20f613a1113fe6138d97f703293995e8509e4bbf66"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.EvaluateChoquet.md"
+sourceHash = "sha256:80c28acc0a3b19cc7432ea20f613a1113fe6138d97f703293995e8509e4bbf66"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:80c28acc0a3b19cc7432ea20f613a1113fe6138d97f703293995e8509e4bbf66"
+reviewedTranslationHash = "sha256:cc89680ad7aa47a888db22d82f4bc68715f28633ba1044417e888885249cd2aa"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.095914Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:80c28acc0a3b19cc7432ea20f613a1113fe6138d97f703293995e8509e4bbf66"
+reviewedTranslationHash = "sha256:cc89680ad7aa47a888db22d82f4bc68715f28633ba1044417e888885249cd2aa"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.choquet.EvaluateTwoAdditiveChoquet"
+kind = "symbol"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:0f6aeefaa263d424eb80c5b83fc814ee8472bce6e9f2f780310a31c7e9a6788c"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.EvaluateTwoAdditiveChoquet.md"
+sourceHash = "sha256:0f6aeefaa263d424eb80c5b83fc814ee8472bce6e9f2f780310a31c7e9a6788c"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:0f6aeefaa263d424eb80c5b83fc814ee8472bce6e9f2f780310a31c7e9a6788c"
+reviewedTranslationHash = "sha256:96bb15fa293c5090a9194def62851279d36f8c620f793dfaefafca2ec3158dfc"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.095960Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:0f6aeefaa263d424eb80c5b83fc814ee8472bce6e9f2f780310a31c7e9a6788c"
+reviewedTranslationHash = "sha256:96bb15fa293c5090a9194def62851279d36f8c620f793dfaefafca2ec3158dfc"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.choquet.TwoAdditiveChoquetResult"
+kind = "symbol"
+sourcePath = "fuzzyroutines/choquet.py"
+sourceHash = "sha256:22e2734d574381b8a34eb47974dd9abcaf3facaa2e728d7fc8196d8066a6affa"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.choquet.TwoAdditiveChoquetResult.md"
+sourceHash = "sha256:22e2734d574381b8a34eb47974dd9abcaf3facaa2e728d7fc8196d8066a6affa"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:22e2734d574381b8a34eb47974dd9abcaf3facaa2e728d7fc8196d8066a6affa"
+reviewedTranslationHash = "sha256:472412fa3686c8af68c9b25dc245f4604d16d52853977c9f515605936c9090d7"
+reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
+reviewedAt = "2026-12-30T00:25:40.096002Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:22e2734d574381b8a34eb47974dd9abcaf3facaa2e728d7fc8196d8066a6affa"
+reviewedTranslationHash = "sha256:472412fa3686c8af68c9b25dc245f4604d16d52853977c9f515605936c9090d7"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
+reviewedAt = "2026-12-30T00:24:32Z"
+
+[[units]]
+id = "module:fuzzyroutines.capacities"
+kind = "module"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:b55b2d7f33f80c6f0e95e7d11c36efd0ed531975bb22e7d294ca86c19374d5a2"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.md"
+sourceHash = "sha256:b55b2d7f33f80c6f0e95e7d11c36efd0ed531975bb22e7d294ca86c19374d5a2"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:b55b2d7f33f80c6f0e95e7d11c36efd0ed531975bb22e7d294ca86c19374d5a2"
+reviewedTranslationHash = "sha256:2293a09dc6b85604f9800823a0c18dd01f72a11322611bdd0cd77b66b895549d"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:b55b2d7f33f80c6f0e95e7d11c36efd0ed531975bb22e7d294ca86c19374d5a2"
+reviewedTranslationHash = "sha256:2293a09dc6b85604f9800823a0c18dd01f72a11322611bdd0cd77b66b895549d"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "page:api.modern.capacities"
+kind = "page"
+sourcePath = "docs/site/content/en/api/modern/capacities.md"
+sourceHash = "sha256:c06d9ba28279a867029fd7e6237b65ba5cf0a6f6b35543b41e38fe730f0a9f49"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/site/content/ru/api/modern/capacities.md"
+sourceHash = "sha256:c06d9ba28279a867029fd7e6237b65ba5cf0a6f6b35543b41e38fe730f0a9f49"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:c06d9ba28279a867029fd7e6237b65ba5cf0a6f6b35543b41e38fe730f0a9f49"
+reviewedTranslationHash = "sha256:57c5a42a43bf72e6ce54e7f84b30c107d104f2ffca7d78773e5724c4b15ed5f1"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:c06d9ba28279a867029fd7e6237b65ba5cf0a6f6b35543b41e38fe730f0a9f49"
+reviewedTranslationHash = "sha256:57c5a42a43bf72e6ce54e7f84b30c107d104f2ffca7d78773e5724c4b15ed5f1"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.capacities.ExplicitCapacity"
+kind = "symbol"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:115808ca59775c2c041095ee0d3b7becf071e20b805aa2a2b4c613c20903d753"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.ExplicitCapacity.md"
+sourceHash = "sha256:115808ca59775c2c041095ee0d3b7becf071e20b805aa2a2b4c613c20903d753"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:115808ca59775c2c041095ee0d3b7becf071e20b805aa2a2b4c613c20903d753"
+reviewedTranslationHash = "sha256:344da121cee92a7f0506c3a680935bd3d4d02eb00ddd18987612de77bf0e41b0"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:115808ca59775c2c041095ee0d3b7becf071e20b805aa2a2b4c613c20903d753"
+reviewedTranslationHash = "sha256:344da121cee92a7f0506c3a680935bd3d4d02eb00ddd18987612de77bf0e41b0"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.capacities.ExplicitCapacity.Value"
+kind = "symbol"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:bf54edc429525d931a6e2bb4b5fbb3cab92faef6c7314deb86afd626da1c3754"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.ExplicitCapacity.Value.md"
+sourceHash = "sha256:bf54edc429525d931a6e2bb4b5fbb3cab92faef6c7314deb86afd626da1c3754"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:bf54edc429525d931a6e2bb4b5fbb3cab92faef6c7314deb86afd626da1c3754"
+reviewedTranslationHash = "sha256:fa9b2b8611e51cb1139290927254d301b51e552195cc925c31b9c169228fee23"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:bf54edc429525d931a6e2bb4b5fbb3cab92faef6c7314deb86afd626da1c3754"
+reviewedTranslationHash = "sha256:fa9b2b8611e51cb1139290927254d301b51e552195cc925c31b9c169228fee23"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.capacities.TwoAdditiveCapacity"
+kind = "symbol"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:8f273b62aa6bda93ed3e7957556f429341b3ccfd94eb8e0b988f11a797f694f0"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.TwoAdditiveCapacity.md"
+sourceHash = "sha256:8f273b62aa6bda93ed3e7957556f429341b3ccfd94eb8e0b988f11a797f694f0"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:8f273b62aa6bda93ed3e7957556f429341b3ccfd94eb8e0b988f11a797f694f0"
+reviewedTranslationHash = "sha256:cf8d8e1b847abe7b0af208ddf432dad7b05023e62b0827f07e8c12214cdc76ab"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:8f273b62aa6bda93ed3e7957556f429341b3ccfd94eb8e0b988f11a797f694f0"
+reviewedTranslationHash = "sha256:cf8d8e1b847abe7b0af208ddf432dad7b05023e62b0827f07e8c12214cdc76ab"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.capacities.TwoAdditiveCapacity.ToExplicit"
+kind = "symbol"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:5ad287032a899fd5b44795c9b171e3268e884098bb92bd0cc64e957f49d63a25"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.TwoAdditiveCapacity.ToExplicit.md"
+sourceHash = "sha256:5ad287032a899fd5b44795c9b171e3268e884098bb92bd0cc64e957f49d63a25"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:5ad287032a899fd5b44795c9b171e3268e884098bb92bd0cc64e957f49d63a25"
+reviewedTranslationHash = "sha256:6fc9d7202efa459dbc2579196d5d19d42c9cf974d6d1560b444f3d0611d1b8ae"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:5ad287032a899fd5b44795c9b171e3268e884098bb92bd0cc64e957f49d63a25"
+reviewedTranslationHash = "sha256:6fc9d7202efa459dbc2579196d5d19d42c9cf974d6d1560b444f3d0611d1b8ae"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.capacities.TwoAdditiveCapacity.Value"
+kind = "symbol"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:991d386ee946f3c4ae58c04f7cc0f23ede4fd4289fe743d90f704e6851e29c2e"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.TwoAdditiveCapacity.Value.md"
+sourceHash = "sha256:991d386ee946f3c4ae58c04f7cc0f23ede4fd4289fe743d90f704e6851e29c2e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:991d386ee946f3c4ae58c04f7cc0f23ede4fd4289fe743d90f704e6851e29c2e"
+reviewedTranslationHash = "sha256:d175207598acf7c93861187fde5f76fe017f2b0d98098034be68244bb355685d"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:991d386ee946f3c4ae58c04f7cc0f23ede4fd4289fe743d90f704e6851e29c2e"
+reviewedTranslationHash = "sha256:d175207598acf7c93861187fde5f76fe017f2b0d98098034be68244bb355685d"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.capacities.ExplicitCapacity.__init__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:a7d2d10a2ae6079e62a15135ec4799ed0c3de245b80661a6e4bcd5ba6ae0264e"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.ExplicitCapacity.__init__.md"
+sourceHash = "sha256:a7d2d10a2ae6079e62a15135ec4799ed0c3de245b80661a6e4bcd5ba6ae0264e"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:a7d2d10a2ae6079e62a15135ec4799ed0c3de245b80661a6e4bcd5ba6ae0264e"
+reviewedTranslationHash = "sha256:a873a9bcef10cc739bc9c733a97fceb5a6ca0bc4a3f79e4880a5e370e5619431"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:12Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:a7d2d10a2ae6079e62a15135ec4799ed0c3de245b80661a6e4bcd5ba6ae0264e"
+reviewedTranslationHash = "sha256:a873a9bcef10cc739bc9c733a97fceb5a6ca0bc4a3f79e4880a5e370e5619431"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
+
+[[units]]
+id = "symbol:fuzzyroutines.capacities.TwoAdditiveCapacity.__init__"
+kind = "symbol"
+sourcePath = "fuzzyroutines/capacities.py"
+sourceHash = "sha256:9fa55db7896290104632287a15c07bef19d203198cd2d0febf2a1b4dbaafd7b0"
+reviewClass = "mathematical"
+
+[units.translations.ru]
+state = "approved"
+path = "docs/i18n/symbols/ru/fuzzyroutines.capacities.TwoAdditiveCapacity.__init__.md"
+sourceHash = "sha256:9fa55db7896290104632287a15c07bef19d203198cd2d0febf2a1b4dbaafd7b0"
+
+[[units.translations.ru.reviews]]
+role = "editorial"
+reviewedSourceHash = "sha256:9fa55db7896290104632287a15c07bef19d203198cd2d0febf2a1b4dbaafd7b0"
+reviewedTranslationHash = "sha256:a74e97251a9522ed21ee49e00e3da5e1761600495af957a1c9f4755d1a1c8492"
+reviewer = "AIna-Dev (AI, delegated independent editorial review for #562)"
+reviewedAt = "2026-12-30T00:16:27Z"
+
+[[units.translations.ru.reviews]]
+role = "mathematical"
+reviewedSourceHash = "sha256:9fa55db7896290104632287a15c07bef19d203198cd2d0febf2a1b4dbaafd7b0"
+reviewedTranslationHash = "sha256:a74e97251a9522ed21ee49e00e3da5e1761600495af957a1c9f4755d1a1c8492"
+reviewer = "AIna-Dev (AI, delegated independent mathematical review for RU 2.3)"
+reviewedAt = "2026-12-30T00:16:39Z"
 
 [[units]]
 id = "module:fuzzyroutines.relations"

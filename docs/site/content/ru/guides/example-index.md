@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Указатель примеров публичного API {#public-api-example-index}
 
-В указателе собраны примеры для всех 299 публичных имён API. Проверка охватывает 58 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
+В указателе собраны примеры для всех 313 публичных имён API. Проверка охватывает 60 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
 
 Чтобы пример попал в указатель, он должен вызвать функцию, конструктор или метод либо обратиться к свойству. Одного импорта недостаточно. Вызов конструктора результата учитывается и тогда, когда объект создаётся внутри функции. Как воссоздать его явно, показано в [руководстве по результатам](results.md). Для типов проверяется использование в аннотациях, для классов исключений — создание экземпляров. В указатель не входят внутренние вспомогательные объекты и автоматически созданные методы классов данных.
 
@@ -112,6 +112,20 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.batches.EvaluateMembershipBatch`                              | [numpy-batches, блок 1](numpy-batches.md)                                                                                  |
 | `fuzzyroutines.batches.FuzzifyBatch`                                         | [numpy-batches, блок 1](numpy-batches.md)                                                                                  |
 | `fuzzyroutines.batches.ScaleBatchResult`                                     | [numpy-batches, блок 1](numpy-batches.md)                                                                                  |
+| `fuzzyroutines.capacities.ExplicitCapacity`                                  | [capacities, блок 1](../api/modern/capacities.md)                                                                          |
+| `fuzzyroutines.capacities.ExplicitCapacity.Value`                            | [capacities, блок 1](../api/modern/capacities.md)                                                                          |
+| `fuzzyroutines.capacities.ExplicitCapacity.__init__`                         | [capacities, блок 1](../api/modern/capacities.md)                                                                          |
+| `fuzzyroutines.capacities.TwoAdditiveCapacity`                               | [capacities, блок 1](../api/modern/capacities.md); [choquet, блок 1](../api/modern/choquet.md)                             |
+| `fuzzyroutines.capacities.TwoAdditiveCapacity.ToExplicit`                    | [capacities, блок 1](../api/modern/capacities.md)                                                                          |
+| `fuzzyroutines.capacities.TwoAdditiveCapacity.Value`                         | [capacities, блок 1](../api/modern/capacities.md)                                                                          |
+| `fuzzyroutines.capacities.TwoAdditiveCapacity.__init__`                      | [capacities, блок 1](../api/modern/capacities.md); [choquet, блок 1](../api/modern/choquet.md)                             |
+| `fuzzyroutines.choquet.ChoquetInteraction`                                   | [choquet, блок 1](../api/modern/choquet.md)                                                                                |
+| `fuzzyroutines.choquet.ChoquetLevel`                                         | [choquet, блок 1](../api/modern/choquet.md)                                                                                |
+| `fuzzyroutines.choquet.ChoquetResult`                                        | [choquet, блок 1](../api/modern/choquet.md)                                                                                |
+| `fuzzyroutines.choquet.ChoquetSingleton`                                     | [choquet, блок 1](../api/modern/choquet.md)                                                                                |
+| `fuzzyroutines.choquet.EvaluateChoquet`                                      | [choquet, блок 1](../api/modern/choquet.md)                                                                                |
+| `fuzzyroutines.choquet.EvaluateTwoAdditiveChoquet`                           | [choquet, блок 1](../api/modern/choquet.md)                                                                                |
+| `fuzzyroutines.choquet.TwoAdditiveChoquetResult`                             | [choquet, блок 1](../api/modern/choquet.md)                                                                                |
 | `fuzzyroutines.composition.CompositionEvaluationError`                       | [composition, блок 1](../api/modern/composition.md)                                                                        |
 | `fuzzyroutines.composition.FailureCategory`                                  | [composition, блок 1](../api/modern/composition.md)                                                                        |
 | `fuzzyroutines.composition.FailurePolicy`                                    | [composition, блок 1](../api/modern/composition.md)                                                                        |

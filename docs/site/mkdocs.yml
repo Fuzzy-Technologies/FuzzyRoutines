@@ -100,6 +100,8 @@ nav:
           - Membership functions: api/modern/membership.md
           - Scalar operators: api/modern/operators.md
           - Derived properties: api/modern/properties.md
+          - Choquet aggregation: api/modern/choquet.md
+          - Finite capacities: api/modern/capacities.md
           - Relations: api/modern/relations.md
       - Historical API:
           - Compatibility facade: api/legacy/index.md
