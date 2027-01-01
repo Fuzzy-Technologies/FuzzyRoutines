@@ -6635,27 +6635,27 @@ reviewedAt = "2026-12-30T00:24:32Z"
 id = "page:api.modern.choquet"
 kind = "page"
 sourcePath = "docs/site/content/en/api/modern/choquet.md"
-sourceHash = "sha256:f7c8bc571a037bfe8462f51333f7734a5ca826adf9d39cb09edb05bc17fb2b2f"
+sourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
 reviewClass = "mathematical"
 
 [units.translations.ru]
 state = "approved"
 path = "docs/site/content/ru/api/modern/choquet.md"
-sourceHash = "sha256:f7c8bc571a037bfe8462f51333f7734a5ca826adf9d39cb09edb05bc17fb2b2f"
+sourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
 
 [[units.translations.ru.reviews]]
 role = "editorial"
-reviewedSourceHash = "sha256:f7c8bc571a037bfe8462f51333f7734a5ca826adf9d39cb09edb05bc17fb2b2f"
-reviewedTranslationHash = "sha256:168e4fed7f586dde0a4ccb2522132296a4f34b50a2582297b394c7dd0a109629"
-reviewer = "AIna-Dev (AI; maintainer-delegated independent editorial review for RU 2.3)"
-reviewedAt = "2026-12-30T00:25:40.095429Z"
+reviewedSourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
+reviewedTranslationHash = "sha256:d8ac836356ff49b252a4e779538db4c00e8b90757352795a554e02d6f1fff503"
+reviewer = "AIna-Dev / editor (AI, independent editorial reviewer for Russian 2.3)"
+reviewedAt = "2027-01-01T19:19:15Z"
 
 [[units.translations.ru.reviews]]
 role = "mathematical"
-reviewedSourceHash = "sha256:f7c8bc571a037bfe8462f51333f7734a5ca826adf9d39cb09edb05bc17fb2b2f"
-reviewedTranslationHash = "sha256:168e4fed7f586dde0a4ccb2522132296a4f34b50a2582297b394c7dd0a109629"
-reviewer = "AIna-Dev (AI, delegated independent mathematical review for #563)"
-reviewedAt = "2026-12-30T00:24:32Z"
+reviewedSourceHash = "sha256:40406e621161d3d0fb585f30c955ab28c23a47dc9fe820cedfad1231929a4ddf"
+reviewedTranslationHash = "sha256:d8ac836356ff49b252a4e779538db4c00e8b90757352795a554e02d6f1fff503"
+reviewer = "OpenAI Codex math_review (AI, independent mathematical review for RU 2.3, #597)"
+reviewedAt = "2027-01-01T19:19:17Z"
 
 [[units]]
 id = "symbol:fuzzyroutines.choquet.ChoquetInteraction"

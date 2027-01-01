@@ -8,6 +8,7 @@
 from collections.abc import Mapping
 from fractions import Fraction
 from itertools import combinations, permutations, product
+from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
@@ -15,6 +16,7 @@ import pytest
 from fuzzyroutines.capacities import ExplicitCapacity, TwoAdditiveCapacity
 from fuzzyroutines.choquet import EvaluateChoquet, EvaluateTwoAdditiveChoquet
 from fuzzyroutines.exceptions import InvalidParameterError, InvalidParameterTypeError
+from research import choquet_interaction_figure
 from research.choquet_interaction_figure import ComputePoints, RenderFigure
 
 CRITERIA = ("a", "b")
@@ -226,7 +228,7 @@ def test_UnvalidatedCapacitiesAndWrongRepresentationAreRejected():
 
 
 def test_InteractionFigureUsesVerifiedDataAndAccessibleMetadata():
-    """Verify all five score points and the accessible labels in both SVGs."""
+    """Verify all five score points and the shared SVG referenced by both guides."""
 
     points = ComputePoints()
 
@@ -234,11 +236,42 @@ def test_InteractionFigureUsesVerifiedDataAndAccessibleMetadata():
         Fraction(31, 50), Fraction(23, 40), Fraction(53, 100), Fraction(97, 200), Fraction(11, 25),
     )
 
-    for locale in ("en", "ru"):
-        svg = ElementTree.fromstring(RenderFigure(points, locale))
-        namespace = {"svg": "http://www.w3.org/2000/svg"}
+    content = Path(__file__).resolve().parents[1] / "docs/site/content"
+    figure = content / "en/assets/figures/choquet-interaction.svg"
+    assert list(figure.parent.glob("choquet-interaction*.svg")) == [figure]
+    assert figure.read_bytes() == RenderFigure(points).encode("utf-8")
 
-        assert svg.get("role") == "img" and svg.get("aria-labelledby") == "title description"
-        assert svg.findtext("svg:title", namespaces=namespace)
-        assert svg.findtext("svg:desc", namespaces=namespace)
-        assert len(svg.findall(".//svg:circle", namespace)) == len(points)
+    for locale in ("en", "ru"):
+        guide = content / locale / "api/modern/choquet.md"
+        link = guide.read_text(encoding="utf-8").split("![", 1)[1].split("](", 1)[1].split(")", 1)[0]
+        assert (guide.parent / link).resolve() == figure
+
+    svg = ElementTree.fromstring(figure.read_bytes())
+    namespace = {"svg": "http://www.w3.org/2000/svg"}
+    assert svg.get("role") == "img" and svg.get("aria-labelledby") == "title description"
+    assert svg.findtext("svg:title", namespaces=namespace) == "Choquet score as the pair coefficient changes"
+    assert svg.findtext("svg:desc", namespaces=namespace)
+    circles = svg.findall(".//svg:circle", namespace)
+    assert [(int(node.get("cx")), int(node.get("cy"))) for node in circles] == [
+        (100, 128), (240, 159), (380, 190), (520, 220), (660, 251),
+    ]
+
+
+def test_InteractionFigureCheckNeverWritesMissingOrStaleOutput(tmpPath, monkeypatch):
+    """Require a current chart without modifying missing or stale output."""
+
+    monkeypatch.setattr(choquet_interaction_figure, "_ROOT", tmpPath)
+    figure = tmpPath / "docs/site/content/en/assets/figures/choquet-interaction.svg"
+    main = choquet_interaction_figure.Main
+
+    with pytest.raises(SystemExit) as missing:
+        main(["--check"])
+
+    assert missing.value.code == 1 and not figure.exists()
+    assert main([]) == main(["--check"]) == 0
+    figure.write_bytes(b"stale")
+
+    with pytest.raises(SystemExit) as stale:
+        main(["--check"])
+
+    assert stale.value.code == 1 and figure.read_bytes() == b"stale"

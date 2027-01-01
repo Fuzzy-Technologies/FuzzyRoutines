@@ -26,14 +26,14 @@ match. Complete the grade mapping using a separately declared evidence policy.
 
 ## Varying a signed pair coefficient
 
-![Exact Choquet scores at five signed pair coefficients, from 0.62 to 0.44](../../assets/figures/choquet-interaction.svg)
+![As the pair coefficient rises from −0.30 to 0.30, the Choquet score falls from 0.62 to 0.44 across five points.](../../assets/figures/choquet-interaction.svg)
 
 Hold the grades at $(0.8,0.2)$. Set the pair coefficient to $p$, and use
 singleton coefficients $0.55-p/2$ and $0.45-p/2$ to keep unit mass. The five
 checked points follow $0.53-0.30p$. The isolated pair term grows with $p$.
 The score falls because this family also reduces the singleton weights.
-Run `python -m research.choquet_interaction_figure` to reproduce both graphs,
-or add `--check` to verify their bytes.
+Run `python -m research.choquet_interaction_figure` to reproduce the shared figure.
+Add `--check` to compare it byte for byte with the saved SVG.
 
 Elicit capacity values from documented judgments about coalitions of criteria.
 A positive pair coefficient models complementarity, and a negative one

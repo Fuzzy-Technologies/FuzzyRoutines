@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-"""Generate or check the bilingual Choquet interaction SVGs from exact scores."""
+"""Generate or check the shared Choquet interaction SVG from exact scores."""
 
 import argparse
 from fractions import Fraction
@@ -14,16 +14,10 @@ from fuzzyroutines.capacities import TwoAdditiveCapacity
 from fuzzyroutines.choquet import EvaluateChoquet, EvaluateTwoAdditiveChoquet
 
 _ROOT = Path(__file__).resolve().parents[1]
-_LOCALES = {
-    "en": (
-        "Choquet score as the pair coefficient changes", "Pair coefficient", "Choquet score",
-        "Inputs stay at 0.8 and 0.2. The normalized score falls from 0.62 to 0.44 as the pair coefficient rises from −0.30 to 0.30.",
-    ),
-    "ru": (
-        "Интеграл Шоке при изменении парного коэффициента", "Парный коэффициент", "Интеграл Шоке",
-        "Входы равны 0,8 и 0,2. При росте парного коэффициента от −0,30 до 0,30 нормированная оценка снижается с 0,62 до 0,44.",
-    ),
-}
+_LABELS = (
+    "Choquet score as the pair coefficient changes", "Pair coefficient", "Choquet score",
+    "Inputs stay at 0.8 and 0.2. The normalized score falls from 0.62 to 0.44 as the pair coefficient rises from −0.30 to 0.30.",
+)
 
 
 def ComputePoints() -> tuple[tuple[Fraction, Fraction], ...]:
@@ -49,18 +43,16 @@ def ComputePoints() -> tuple[tuple[Fraction, Fraction], ...]:
     return tuple(points)
 
 
-def _Label(value: Fraction, locale: str, digits: int = 2) -> str:
-    """Format exact chart ticks in the page language."""
+def _Label(value: Fraction, digits: int = 2) -> str:
+    """Format the shared chart ticks with a decimal point and a minus sign."""
 
-    label = f"{float(value):.{digits}f}".replace("-", "−")
-
-    return label.replace(".", ",") if locale == "ru" else label
+    return f"{float(value):.{digits}f}".replace("-", "−")
 
 
-def RenderFigure(points: tuple[tuple[Fraction, Fraction], ...], locale: str) -> str:
+def RenderFigure(points: tuple[tuple[Fraction, Fraction], ...]) -> str:
     """Render exact plot points to an accessible, deterministic text SVG."""
 
-    title, xLabel, yLabel, description = (Escape(label) for label in _LOCALES[locale])
+    title, xLabel, yLabel, description = (Escape(label) for label in _LABELS)
     xStart, yBottom = 100, 278
     plotWidth, plotHeight = 560, 204
     xMin, xSpan = Fraction(-3, 10), Fraction(3, 5)
@@ -70,7 +62,7 @@ def RenderFigure(points: tuple[tuple[Fraction, Fraction], ...], locale: str) -> 
     for tick in (Fraction(2, 5), Fraction(1, 2), Fraction(3, 5), Fraction(7, 10)):
         y = yBottom - round(plotHeight * (tick - yMin) / ySpan)
         grid.extend((f'  <path d="M{xStart} {y}h{plotWidth}" stroke="#d8e2ee"/>',
-                     f'  <text x="88" y="{y + 5}" text-anchor="end">{_Label(tick, locale, 1)}</text>'))
+                     f'  <text x="88" y="{y + 5}" text-anchor="end">{_Label(tick, 1)}</text>'))
 
     marks: list[str] = []
     coordinates = []
@@ -82,8 +74,8 @@ def RenderFigure(points: tuple[tuple[Fraction, Fraction], ...], locale: str) -> 
         coordinates.append(f"{x},{y}")
         marks.extend((
             f'  <circle cx="{x}" cy="{y}" r="5" fill="#125997"/>',
-            f'  <text x="{labelX}" y="{y - 14}" text-anchor="middle">{_Label(score, locale, 3)}</text>',
-            f'  <text x="{x}" y="{yBottom + 25}" text-anchor="middle">{_Label(interaction, locale)}</text>',
+            f'  <text x="{labelX}" y="{y - 14}" text-anchor="middle">{_Label(score, 3)}</text>',
+            f'  <text x="{x}" y="{yBottom + 25}" text-anchor="middle">{_Label(interaction)}</text>',
         ))
 
     return "\n".join((
@@ -108,25 +100,23 @@ def RenderFigure(points: tuple[tuple[Fraction, Fraction], ...], locale: str) -> 
 
 
 def Main(arguments: list[str] | None = None) -> int:
-    """Generate SVGs from exact data or compare the committed bytes."""
+    """Generate one SVG from exact data or compare the committed bytes."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare the generated SVG bytes without writing files")
     options = parser.parse_args(arguments)
     points = ComputePoints()
 
-    for locale in _LOCALES:
-        suffix = "-ru" if locale == "ru" else ""
-        target = _ROOT / f"docs/site/content/en/assets/figures/choquet-interaction{suffix}.svg"
-        rendered = RenderFigure(points, locale).encode("utf-8")
+    target = _ROOT / "docs/site/content/en/assets/figures/choquet-interaction.svg"
+    rendered = RenderFigure(points).encode("utf-8")
 
-        if options.check:
-            if not target.is_file() or target.read_bytes() != rendered:
-                parser.exit(1, f"SVG is missing or stale: {target}\n")
+    if options.check:
+        if not target.is_file() or target.read_bytes() != rendered:
+            parser.exit(1, f"SVG is missing or stale: {target}\n")
 
-        else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(rendered)
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(rendered)
 
     return 0
 
