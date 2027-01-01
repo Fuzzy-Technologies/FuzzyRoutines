@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-"""Replay synthetic stress and sensor cycles and optionally render bilingual timing diagrams."""
+"""Replay synthetic stress and sensor cycles and optionally render a shared timing diagram."""
 
 import argparse
 import json
@@ -138,27 +138,19 @@ def Replay():
     return reports
 
 
-def Figure(reports, locale):
+def Figure(reports):
     """Align the sampled stress, phase grades, coverage and runs on one minute clock."""
 
-    if locale == "ru":
-        title = "Пять фаз · нагрузка и отклик"
-        phases = ("Покой", "Рост нагрузки", "Спад", "Консолидация", "Восстановление")
-        sensors = ("Холостой ход", "Рост нагрузки", "Спад потока", "Стабилизация", "Рост потока")
-        labels = ("Нагрузка", "Минута", "Степени", "Оценка Q", "С пропусками", "Группировка", "Чередование")
-        description = "На минутах 4 и 5 нагрузка выше порога. Внизу две серии со средним 13/16 и длинами участков 5 и 1."
-
-    else:
-        title = "Five phases · load and response"
-        phases = PHASES
-        sensors = SENSOR
-        labels = ("Load", "Minute", "Grades", "Score Q", "With gaps", "Clustered", "Alternating")
-        description = "Load exceeds the cutoff at minutes 4 and 5. The bottom series average 13/16 with longest runs of 5 and 1."
+    title = "Five phases · load and response"
+    phases = PHASES
+    sensors = SENSOR
+    labels = ("Load", "Minute", "Grades", "Score Q", "With gaps", "Clustered", "Alternating")
+    description = "Load exceeds the cutoff at minutes 4 and 5. The bottom series average 13/16 with longest runs of 5 and 1."
 
     parts = []
 
     def Label(x, y, value, color="#193452", size=15):
-        """Draw a centred text label with a stable numeric anchor."""
+        """Draw a centered text label with a stable numeric anchor."""
 
         parts.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}">{value}</text>')
 
@@ -220,11 +212,11 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 
 def Main(arguments=None):
-    """Print verified JSON and optionally write or check the two timing diagrams."""
+    """Print verified JSON and optionally write or check the shared timing diagram."""
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--figures", type=Path, help="directory for the bilingual SVGs")
-    parser.add_argument("--check", action="store_true", help="compare existing SVGs without writing")
+    parser.add_argument("--figures", type=Path, help="directory for the shared SVG")
+    parser.add_argument("--check", action="store_true", help="compare the existing SVG without writing")
     options = parser.parse_args(arguments)
 
     if options.check and not options.figures:
@@ -236,16 +228,15 @@ def Main(arguments=None):
         if not options.check:
             options.figures.mkdir(parents=True, exist_ok=True)
 
-        for locale, suffix in (("en", ""), ("ru", "-ru")):
-            path = options.figures / f"temporal-phases{suffix}.svg"
-            data = Figure(reports, locale)
+        path = options.figures / "temporal-phases.svg"
+        data = Figure(reports)
 
-            if options.check:
-                if not path.is_file() or path.read_bytes() != data:
-                    parser.error(f"stale or missing diagram: {path}")
+        if options.check:
+            if not path.is_file() or path.read_bytes() != data:
+                parser.error(f"stale or missing diagram: {path}")
 
-            else:
-                path.write_bytes(data)
+        else:
+            path.write_bytes(data)
 
     print(json.dumps(reports, default=str))
 

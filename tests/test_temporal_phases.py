@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Timur Gilmullin and Fuzzy Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-"""Frozen hand controls, closed-prefix stability and bilingual diagrams for the temporal fixture."""
+"""Frozen hand controls, closed-prefix stability and the shared diagram for the temporal fixture."""
 
 import json
 import runpy
@@ -99,32 +99,38 @@ def test_AppendingFutureReadingsDoesNotReviseCompletedEvidence():
             assert prefix["matches"] == [entry for entry in extended["matches"] if entry["end"] < end]
 
 
-def test_BilingualTimelinesReproduceTheSourceCoordinatesAndWindowCounts(tmpPath):
+def test_SharedTimelineReproducesTheSourceCoordinatesAndWindowCounts(tmpPath):
     """Check all plotted input nodes, support labels and the direct script verification mode."""
 
     reports = EXAMPLE["Replay"]()
-    output = str(tmpPath)
+    directory = tmpPath / "figures"
+    output = str(directory)
     main = EXAMPLE["Main"]
     main(["--figures", output])
     main(["--figures", output, "--check"])
 
-    for locale, suffix in (("en", ""), ("ru", "-ru")):
-        name = f"temporal-phases{suffix}.svg"
-        blob = (FIGURES / name).read_bytes()
-        assert blob == (tmpPath / name).read_bytes() == EXAMPLE["Figure"](reports, locale)
-        diagram = ElementTree.fromstring(blob)
-        namespace = "{http://www.w3.org/2000/svg}"
-        assert diagram.attrib["role"] == "img" and diagram.findtext(namespace + "desc")
-        sites = [(int(node.get("cx")), int(node.get("cy"))) for node in diagram.iter(namespace + "circle")]
-        assert sites == [(181+78*i, 248-16*tick) for i, tick in enumerate((0, 1, 3, 5, 8, 7, 5, 4, 2, 1))]
-        labels = {(node.get("x"), node.get("y")): node.text for node in diagram.iter(namespace + "text")}
-        assert [labels[str(220+156*i), "351"] for i in range(5)] == ["0/2", "1/2", "1/2", "1/2", "2/2"]
-        assert labels["71", "274"] == ("Минута" if locale == "ru" else "Minute")
-        guide = ROOT / f"docs/site/content/{locale}/guides/temporal-phases.md"
-        link = guide.read_text(encoding="utf-8").split("[![", 1)[1].split("](", 1)[1].split(")", 1)[0]
-        assert (guide.parent / link).resolve() == FIGURES / name
+    name = "temporal-phases.svg"
+    assert list(directory.iterdir()) == [directory / name]
+    assert list(FIGURES.glob("temporal-phases*.svg")) == [FIGURES / name]
+    blob = (FIGURES / name).read_bytes()
+    assert blob == (directory / name).read_bytes() == EXAMPLE["Figure"](reports)
+    diagram = ElementTree.fromstring(blob)
+    namespace = "{http://www.w3.org/2000/svg}"
+    assert diagram.attrib["role"] == "img" and diagram.findtext(namespace + "desc")
+    sites = [(int(node.get("cx")), int(node.get("cy"))) for node in diagram.iter(namespace + "circle")]
+    assert sites == [(181+78*i, 248-16*tick) for i, tick in enumerate((0, 1, 3, 5, 8, 7, 5, 4, 2, 1))]
+    labels = {(node.get("x"), node.get("y")): node.text for node in diagram.iter(namespace + "text")}
+    assert [labels[str(220+156*i), "351"] for i in range(5)] == ["0/2", "1/2", "1/2", "1/2", "2/2"]
+    assert labels["71", "274"] == "Minute"
 
-    (tmpPath / "temporal-phases-ru.svg").write_bytes(b"stale")
+    for locale in ("en", "ru"):
+        guide = ROOT / f"docs/site/content/{locale}/guides/temporal-phases.md"
+        image = guide.read_text(encoding="utf-8").split("[![", 1)[1].splitlines()[0]
+        source, target = image.split("](", 1)[1].split(")](")
+        assert (guide.parent / source).resolve() == FIGURES / name
+        assert target == source + ")"
+
+    (directory / name).write_bytes(b"stale")
 
     with pytest.raises(SystemExit) as failure:
         main(["--figures", output, "--check"])

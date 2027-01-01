@@ -7,14 +7,15 @@ SPDX-License-Identifier: Apache-2.0
 
 Can high stress persist without a decline? Compare the `high-up` and
 `high-down` cases below. Both have stress $7/8$ throughout. Only the
-second has falling response. Conversely, a high average can coexist
+second has a falling response. Conversely, a high average can coexist
 with a longest run of just one point.
 
 The [script](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/temporal_phases.py) and its
 [portable fixture](https://github.com/Fuzzy-Technologies/FuzzyRoutines/blob/develop/examples/temporal_phases.json) need only the core
 package. Use a matching installation and checkout. The first command checks
-the frozen expectations and prints JSON. The second regenerates the figures
-in memory and compares them with the saved SVGs. Omit `--check` to write them.
+the frozen expectations and prints JSON. The second regenerates the shared
+timing diagram in memory and compares it with the saved SVG. Omit `--check`
+to write the diagram.
 
 ```bash
 python -I examples/temporal_phases.py
@@ -26,16 +27,16 @@ python -I examples/temporal_phases.py --figures docs/site/content/en/assets/figu
 Version 1 uses ten minute marks, 0 through 9. Each case shares the same
 ordered `ids` and `minutes`. Divide `stress8` and `motion8` by eight to get
 stress $s$ and signed response $v$. Positive motion encodes an upward grade,
-negative motion a downward grade. These two channels are supplied separately
-from stress. A pair of JSON nulls is a missing sample. IDs in `masked`
+negative motion a downward grade. The signed response is supplied separately
+from stress. A pair of JSON nulls marks a missing sample. IDs in `masked`
 are warm-up rows. They remain in the coverage denominator.
 
 The `sensor` replay interprets stress as equipment load and motion as
 a change in flow. All five phase calculations remain the same. In the
 positive case, the two phase names above each block refer to these two
-interpretations. The horizontal dashed line marks the inclusive cutoff.
+interpretations. The red dashed line marks the inclusive cutoff of 3/4.
 
-[![Ten samples with high load at E and F. The five blocks meet their cutoffs. With gaps only the last has full support. The lower rows contrast five consecutive highs with isolated highs.](../assets/figures/temporal-phases.svg)](../assets/figures/temporal-phases.svg)
+[![Ten samples with high load at E and F. Both phase grades in each block reach at least 3/4. With gaps only the last has full support. The lower rows contrast five consecutive highs with isolated highs.](../assets/figures/temporal-phases.svg)](../assets/figures/temporal-phases.svg)
 
 Each two-point block uses the indicated phase grade. For rising stress use
 the previous supported minute, including the last point of the prior block.
