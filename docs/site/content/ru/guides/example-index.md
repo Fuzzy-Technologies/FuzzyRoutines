@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Указатель примеров публичного API {#public-api-example-index}
 
-В указателе собраны примеры для всех 299 публичных имён API. Проверка охватывает 58 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
+В указателе собраны примеры для всех 305 публичных имён API. Проверка охватывает 59 самостоятельных блоков кода на Python со всеми дополнительными зависимостями. Имена, доступные прямо из пакета, ссылаются на те же объекты, что и соответствующие имена в модулях. Проверка подтверждает это совпадение.
 
 Чтобы пример попал в указатель, он должен вызвать функцию, конструктор или метод либо обратиться к свойству. Одного импорта недостаточно. Вызов конструктора результата учитывается и тогда, когда объект создаётся внутри функции. Как воссоздать его явно, показано в [руководстве по результатам](results.md). Для типов проверяется использование в аннотациях, для классов исключений — создание экземпляров. В указатель не входят внутренние вспомогательные объекты и автоматически созданные методы классов данных.
 
@@ -284,6 +284,12 @@ SPDX-License-Identifier: Apache-2.0
 | `fuzzyroutines.rule_audits.SampleObservation`                                | [rule-audits, блок 1](../api/modern/rule-audits.md)                                                                        |
 | `fuzzyroutines.rule_diagnostics.InspectRules`                                | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md)                                                              |
 | `fuzzyroutines.rule_diagnostics.RuleDiagnostic`                              | [rule-diagnostics, блок 1](../api/modern/rule-diagnostics.md)                                                              |
+| `fuzzyroutines.rule_evidence.CompareRuleEvidence`                            | [rule-evidence, блок 1](../api/modern/rule-evidence.md)                                                                    |
+| `fuzzyroutines.rule_evidence.ObserveRuleEvidence`                            | [rule-evidence, блок 1](../api/modern/rule-evidence.md)                                                                    |
+| `fuzzyroutines.rule_evidence.RuleEvidence`                                   | [rule-evidence, блок 1](../api/modern/rule-evidence.md)                                                                    |
+| `fuzzyroutines.rule_evidence.RuleEvidenceComparison`                         | [rule-evidence, блок 1](../api/modern/rule-evidence.md)                                                                    |
+| `fuzzyroutines.rule_evidence.RuleObservation`                                | [rule-evidence, блок 1](../api/modern/rule-evidence.md)                                                                    |
+| `fuzzyroutines.rule_evidence.RuleSupport`                                    | [rule-evidence, блок 1](../api/modern/rule-evidence.md)                                                                    |
 | `fuzzyroutines.rule_grammar.BindRule`                                        | [configuration, блок 1](../api/modern/configuration.md)                                                                    |
 | `fuzzyroutines.rule_grammar.BoundRule`                                       | [configuration, блок 1](../api/modern/configuration.md)                                                                    |
 | `fuzzyroutines.rule_grammar.BoundRule.ToWire`                                | [configuration, блок 1](../api/modern/configuration.md)                                                                    |
