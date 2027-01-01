@@ -127,18 +127,17 @@ returns grade 1 for every shifted in-range reading. This stability can hide
 changes in physical load. These synthetic readings have no reference labels,
 so the result describes the scales' behavior and gives no accuracy estimate.
 
-From the repository root with the `config` and `plot` extras installed,
-run the generator in either locale and replay the fitted plot from the
-saved project. Use new output directories.
+Install the `config` and `plot` extras. From the repository root, run the
+comparison once in a new directory and replay the fitted scale from the
+saved project.
 
 ```bash
-python -m examples.scale_fitting_comparison --locale en --artifacts 'load comparison en'
-python -m examples.scale_fitting_comparison --locale ru --artifacts 'load comparison ru'
-python -m fuzzyroutines plot --project 'load comparison en/load-scales.json' --plot fitted --output 'load comparison en/fitted.svg'
-python -m fuzzyroutines plot --project 'load comparison ru/load-scales.json' --plot fitted --output 'load comparison ru/fitted.svg'
+python -m examples.scale_fitting_comparison --artifacts 'load comparison'
+python -m fuzzyroutines plot --project 'load comparison/load-scales.json' --plot fitted --output 'load comparison/fitted.svg'
 ```
 
-Both runs write the same numerical `comparison.json`. Each also writes
-`load-scales.json`, `memberships.svg` and `distribution-shift.svg`. Replay
-uses the saved memberships and selection policy, with presentation labels
-in the chosen language.
+The directory contains the numerical report `comparison.json`, the project
+`load-scales.json` and two shared figures, `memberships.svg` and
+`distribution-shift.svg`. Both guides use the same English figures.
+The optional `--locale ru` flag changes only the saved project's presentation
+labels. Replay uses the saved memberships and selection policy.

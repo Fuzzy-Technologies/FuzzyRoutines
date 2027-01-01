@@ -50,21 +50,18 @@ UNIFORM_KNOTS = (
 COLORS = {"low": "#3565A8", "normal": "#12816F", "high": "#B25728", "abstained": "#808080", "outside": "#40394A"}
 OUTCOMES = (*LABELS, "abstained", "outside")
 FIGURE_TEXT = {
-    "en": {
-        "fitted": "Fitted", "expert": "Expert", "uniform": "Uniform", "low": "low", "normal": "normal", "high": "high",
-        "abstained": "abstained", "outside": "outside", "load": "Motor load", "unit": "% of rated load",
-        "grade": "Membership grade", "readings": "Readings", "quartiles": "Training quartiles",
-        "heldOut": "Held-out readings", "shifted": "+{shift} pp", "scaleTitle": "{name} load scale",
-        "membershipTitle": "Frozen fitted, expert and uniform memberships",
-        "shiftTitle": "Held-out motor loads and their shifted counterparts",
-    },
+    "fitted": "Fitted", "expert": "Expert", "uniform": "Uniform", "low": "low", "normal": "normal", "high": "high",
+    "abstained": "abstained", "outside": "outside", "load": "Motor load", "unit": "% of rated load",
+    "grade": "Membership grade", "readings": "Readings", "quartiles": "Training quartiles",
+    "heldOut": "Held-out readings", "shifted": "+{shift} pp", "scaleTitle": "{name} load scale",
+    "membershipTitle": "Frozen fitted, expert and uniform memberships",
+    "shiftTitle": "Held-out motor loads and their shifted counterparts",
+}
+PROJECT_LABELS = {
+    "en": FIGURE_TEXT,
     "ru": {
-        "fitted": "По выборке", "expert": "Экспертная", "uniform": "Равномерная", "low": "низкая", "normal": "нормальная",
-        "high": "высокая", "abstained": "без решения", "outside": "вне диапазона", "load": "Нагрузка двигателя",
-        "unit": "% номинальной нагрузки", "grade": "Степень принадлежности", "readings": "Отсчёты",
-        "quartiles": "Квартили обучающей выборки", "heldOut": "Отложенные отсчёты", "shifted": "+{shift} п. п.",
-        "scaleTitle": "Шкала нагрузки: {name}", "membershipTitle": "Три зафиксированные шкалы нагрузки",
-        "shiftTitle": "Отложенные отсчёты нагрузки до и после сдвига",
+        "fitted": "По выборке", "expert": "Экспертная", "uniform": "Равномерная",
+        "unit": "% номинальной нагрузки", "load": "Нагрузка двигателя", "scaleTitle": "Шкала нагрузки: {name}",
     },
 }
 SVG_LICENSE = (
@@ -177,7 +174,7 @@ def CompareScales(scales: dict[str, LinguisticScale]) -> dict:
 def BuildProject(scales: dict[str, LinguisticScale], locale: str = "en") -> bytes:
     """Serialize the three data-only models and plot settings for the v1 project CLI."""
 
-    text = FIGURE_TEXT[locale]
+    text = PROJECT_LABELS[locale]
     models = {}
     units = {}
     plots = {}
@@ -213,12 +210,12 @@ def _Svg(figure, title: str) -> bytes:
     return b"\n".join(line.rstrip() for line in content.split(b"\n"))
 
 
-def RenderMemberships(scales: dict[str, LinguisticScale], locale: str = "en") -> bytes:
+def RenderMemberships(scales: dict[str, LinguisticScale]) -> bytes:
     """Draw exact declared breakpoints and included endpoints on the same axes."""
 
     from matplotlib.figure import Figure
 
-    text = FIGURE_TEXT[locale]
+    text = FIGURE_TEXT
     figure = Figure(figsize=(9.5, 3.3), layout="constrained")
     axes = figure.subplots(1, len(scales), sharex=True, sharey=True)
     quartiles = tuple(next(point for point, grade in membership.knots if grade == 1) for membership in Memberships(scales["fitted"]).values())
@@ -243,12 +240,12 @@ def RenderMemberships(scales: dict[str, LinguisticScale], locale: str = "en") ->
     return _Svg(figure, text["membershipTitle"])
 
 
-def RenderShift(report: dict, locale: str = "en") -> bytes:
+def RenderShift(report: dict) -> bytes:
     """Compare before and after panels with common load and outcome axes."""
 
     from matplotlib.figure import Figure
 
-    text = FIGURE_TEXT[locale]
+    text = FIGURE_TEXT
     figure = Figure(figsize=(9.5, 4.5), layout="constrained")
     samples, classifications = figure.subplots(2, 2, sharex="row", sharey="row", height_ratios=(1, 1.35))
     cohorts = ("heldOut", "shifted")
@@ -294,7 +291,7 @@ def Main(arguments: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, help="new directory for the v1 project, report and SVGs")
-    parser.add_argument("--locale", choices=("en", "ru"), default="en", help="language of figure and project labels")
+    parser.add_argument("--locale", choices=("en", "ru"), default="en", help="language of the saved project labels only. The two guide figures use English")
     options = parser.parse_args(arguments)
     directory = options.artifacts
 
@@ -308,7 +305,7 @@ def Main(arguments: list[str] | None = None) -> int:
     if directory is not None:
         outputs = {
             "load-scales.json": BuildProject(scales, options.locale), "comparison.json": encoded,
-            "memberships.svg": RenderMemberships(scales, options.locale), "distribution-shift.svg": RenderShift(report, options.locale),
+            "memberships.svg": RenderMemberships(scales), "distribution-shift.svg": RenderShift(report),
         }
         directory.mkdir()
 

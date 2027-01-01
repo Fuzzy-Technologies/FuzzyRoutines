@@ -135,11 +135,14 @@ def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath, locale) ->
 
     xmlNamespace = {"svg": "http://www.w3.org/2000/svg"}
     witnesses = {
-        "en": {"memberships.svg": {"Fitted", "Expert", "Uniform"}, "distribution-shift.svg": {"+30 pp", "outside", "abstained"}},
-        "ru": {"memberships.svg": {"По выборке", "Экспертная", "Равномерная"}, "distribution-shift.svg": {"+30 п. п.", "вне диапазона", "без решения"}},
+        "memberships.svg": {"Fitted", "Expert", "Uniform"},
+        "distribution-shift.svg": {"+30 pp", "outside", "abstained"},
     }
+    projectDocument = json.loads(projectPath.read_bytes())
+    title = projectDocument["presentation"]["plots"]["fitted"]["title"]
+    assert title == ("Fitted load scale" if locale == "en" else "Шкала нагрузки: По выборке")
 
-    for filename, requiredLabels in witnesses[locale].items():
+    for filename, requiredLabels in witnesses.items():
         figure = ElementTree.parse(destination / filename)
         labels = {node.text for node in figure.findall(".//svg:text", xmlNamespace)}
         assert requiredLabels <= labels, f"{filename} must expose its interpretive labels as SVG text."
@@ -159,8 +162,26 @@ def test_ComparisonArtifactsRoundTripAndReplotWithCalculator(tmpPath, locale) ->
     assert (destination / "comparison.json").read_bytes() == result.stdout, "An existing report must survive a rejected run."
 
 
-@pytest.mark.parametrize("locale", ["en", "ru"])
-def test_FigureArtistsMatchFrozenKnotsAndBothCohorts(monkeypatch, locale) -> None:
+def test_GuidesShareTheCanonicalFigures() -> None:
+    """Require each guide to use one source and both workflow paths to contain identical bytes."""
+
+    content = ROOT / "docs/site/content"
+    figures = content / "en/assets/figures"
+
+    for key in ("memberships", "shift"):
+        canonical = figures / f"scale-fitting-{key}-en.svg"
+        # The existing project replay workflow compares both file names.
+        assert (figures / f"scale-fitting-{key}-ru.svg").read_bytes() == canonical.read_bytes()
+
+        for locale in ("en", "ru"):
+            guide = content / locale / "guides/scale-fitting.md"
+            lines = guide.read_text(encoding="utf-8").splitlines()
+            line, = [row for row in lines if f"scale-fitting-{key}-" in row]
+            image, target = line.split("](", 1)[1].split(")](")
+            assert (guide.parent / image).resolve() == (guide.parent / target.rstrip(")")).resolve() == canonical
+
+
+def test_FigureArtistsMatchFrozenKnotsAndBothCohorts(monkeypatch) -> None:
     """Check actual plot data against independent membership and cohort values."""
 
     pytest.importorskip("matplotlib")
@@ -176,8 +197,8 @@ def test_FigureArtistsMatchFrozenKnotsAndBothCohorts(monkeypatch, locale) -> Non
     monkeypatch.setattr(comparison, "_Svg", Capture)
     scales = comparison.BuildScales()
     report = comparison.CompareScales(scales)
-    comparison.RenderMemberships(scales, locale)
-    comparison.RenderShift(report, locale)
+    comparison.RenderMemberships(scales)
+    comparison.RenderShift(report)
     membershipFigure, shiftFigure = figures
     tracks = (
         (
